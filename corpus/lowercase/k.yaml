@@ -1,0 +1,38 @@
+# Stem, an arm branching off it at the joint, and a leg that roots ALONG the
+# arm, `$junction.limb_gap` away, rather than reaching the joint.
+letter: k
+codepoint: 0x6B
+frame: {vertical: x}
+width: like(n)
+default: plain
+alternates:
+  plain:
+    nodes:
+      stem.top:  {at: {h: left, v: ascender}}
+      stem.foot: {at: {h: left, v: bottom}}
+      joint:     {junction: branch,
+                  at: {h: left,
+                       v: 'axis(dof(joint_height))'}}
+      arm.end:   {at: {h: solve, v: top}}
+      leg.end:   {at: {h: right, v: bottom}}
+    edges:
+      stem:
+        role: stem
+        form: line
+        from: stem.top
+        to: stem.foot
+        through: [{node: joint}]
+      arm:
+        role: arm
+        form: line
+        angle: 'dof(arm_angle)'
+        from: joint
+        to: arm.end
+      leg: {role: leg, form: line, from: joint, to: leg.end,
+           meets: {at: joint, host: arm, seat: along}}
+    counters: {}
+    # the plane is authored: this cut reads horizontal right across the
+    # population, so it is structure, not style.
+    terminals:
+      arm.end: {finish: {plane: on(x_height)}}
+      leg.end: {finish: {plane: on(baseline)}}

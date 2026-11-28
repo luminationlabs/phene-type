@@ -1,0 +1,29 @@
+# E without the baseline arm.
+letter: F
+codepoint: 0x46
+frame: {vertical: cap}
+width: like(E)
+default: plain
+alternates:
+  plain:
+    nodes:
+      top:      {junction: joint, at: {h: left, v: top}}
+      foot:     {at: {h: left, v: bottom}}
+      waist:    {junction: tee, at: {h: left, v: axis($positions.optical_centre)}}
+      a1.end:   {at: {h: right, v: top}}
+      a2.end:   {at: {h: 'axis(dof(mid_arm_reach))', v: solve}}
+    edges:
+      stem:
+        role: stem
+        form: line
+        from: top
+        to: foot
+        through: [{node: waist}]
+      arm1: {role: arm, form: line, from: top, to: a1.end}
+      arm2: {role: arm, form: line, angle: horizontal, from: waist, to: a2.end}
+    counters:
+      upper: {type: open, bounds: [stem, arm1, arm2], opening: [a1.end, a2.end], faces: right}
+    # a `stop`, not a terminal: the stroke ends at a meeting, and a device (a
+      # serif's slab) still belongs there.
+    terminals:
+      top: {stop: true}

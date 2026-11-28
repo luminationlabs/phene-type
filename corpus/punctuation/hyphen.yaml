@@ -1,0 +1,22 @@
+# The dash device: one horizontal crossbar, and the length is the body.  Exports
+# the stroke as `dash`.
+letter: hyphen
+codepoint: 0x2D
+frame: {vertical: x}
+width: dof(hyphen@width)
+default: plain
+alternates:
+  plain:
+    nodes:
+      dash.left:  {at: {h: left,
+                        v: 'axis(dof(dash_height))'}}
+      dash.right: {at: {h: right,
+                        v: 'axis(dof(dash_height))'}}
+    edges:
+      dash: {role: crossbar, form: line, from: dash.left, to: dash.right}
+    counters: {}
+devices:
+  dash:
+    nodes: [dash.left, dash.right]
+    edges: [dash]
+    ports: {left: dash.left, right: dash.right}

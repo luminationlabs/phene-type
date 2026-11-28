@@ -1,0 +1,27 @@
+# The period's dot, twice.
+letter: colon
+codepoint: 0x3A
+frame: {vertical: x}
+width: dof(colon@width)
+default: plain
+alternates:
+  plain:
+    nodes: {}
+    edges: {}
+    use:
+      - device: period/dot
+        weld: {foot: lower}
+        share: full
+        strength: is
+        as: {dot: lower, dot.top: lower.top, dot.foot: lower.foot}
+      - device: period/dot
+        weld: {foot: upper}
+        share: full
+        strength: like
+        as: {dot: upper, dot.top: upper.top, dot.foot: upper.foot}
+        overrides:
+          upper.foot:
+            v: 'axis(dof(dot_stack_gap))'
+          upper.top:
+            v: 'axis(dof(dot_stack_top))'
+    counters: {}

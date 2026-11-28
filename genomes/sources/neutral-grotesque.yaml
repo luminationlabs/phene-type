@@ -1,0 +1,645 @@
+# The SOURCE SPEC for the shipped genome `neutral-grotesque`.
+#
+# A family declares three things -- its style CLASS, its RENDERER and the
+# alternate tags it asserts -- and the generator fills every table and dial
+# from the population's rows for that class.  Everything else here is an
+# OVERRIDE, and an override is legal only while it names the row it would
+# have read and the MEASUREMENT that holds it.  `phene-type lint` counts them.
+#
+#   python tools/generate_genomes.py --write
+#   python tools/generate_genomes.py --check
+#   python tools/generate_genomes.py --overrides
+#
+# `of:` says the held value is a fraction of a genome quantity the generator
+# derives (cap_height, x_height, upm, stem) rather than of the em, which is
+# what lets the frame move under a held value instead of freezing the frame
+# it was first measured in.
+
+name: neutral-grotesque
+serif: false
+style: grotesque
+renderer: grotesque
+version: 0
+seed: 0
+alternates: []
+target: genomes/shipped/neutral-grotesque.yaml
+
+overrides:
+
+  # --- the unit of design -------------------------------------------------
+  metrics.upm:
+    value: 1000
+    row: none
+    reason: "the em is the unit every other number in this file is stated in,
+      so it cannot itself be a measurement over faces stated in ems.  A
+      methodology constant wearing a genome's clothes; no probe closes it"
+
+  # --- width names whose members the population has not all landed --------
+  # Each is a name one of whose glyphs has NO row in the bound artifact, so R1
+  # refuses it: a mean over a subset of a name's members is not the name's
+  # mean.  Where no probe has measured the glyph the row is `none` and the
+  # dial is on the probe queue; otherwise a measurement holds it (R5).
+  widths.cap_wide:
+    value: 0.778066
+    of: cap_height
+    row: D_ink_width_over_cap_height K_ink_width_over_cap_height N_ink_width_over_cap_height
+    reason: "R5.  D K N read 0.7872 / 0.7779 / 0.7778 of cap in this class, mean
+      0.780964, which is 0.5412 em at cap 693 -- and that lands ON the lower
+      edge of a dead band this dial has a swept measurement of.  THE
+      MEASUREMENT: it is K's ARM PLANE.  The terminal resolves
+      `shear_reference: horizontal` and the structural claim is intact, but
+      `tools/measure_corner_orientation.py`'s straight-line fit across its
+      probe band, 0.62-0.85 of cap, stops converging -- residual 18.3 against
+      a tolerance of 10.4 -- so the probe returns 23 readings instead of 24
+      and K's arm is not read at all.  Swept at 0.002 em: the dead band is
+      0.5412 to 0.5512 em and the class mean lands on its lower edge.  0.5392
+      em is the nearest value outside it, the probe reads 24 corners again,
+      and K's arm reads 0.02 degrees off horizontal.  0.5392 / 693 is the
+      0.778066 of cap held here, still inside the class's own 0.7778-0.7872
+      range, which is what makes it a value the population licenses rather
+      than a dodge.  What lifts the hold is K's arm CONSTRUCTION, not this
+      dial: the probe's fit is what fails, and a terminal that stayed straight
+      across its own band would read at the class mean"
+  widths.E@width:
+    value: 0.6775
+    of: cap_height
+    row: E_ink_width_over_cap_height F_ink_width_over_cap_height
+    reason: "ONE DEBT, and it is the DIGITS: none of the nine digits that share this
+      name has a width row at all, so R1 refuses the name -- a mean over two
+      of eleven members is not the name's mean.  What a row would have to
+      state is <digit>_ink_width_over_cap_height over the bound 72, the digit
+      twin of the capitals' own row and the same probe shape
+      measure_cap_width.py already runs.  The value held is E's own grotesque
+      cluster mean, which is the name's widest member and the one the digits
+      were fitted beside"
+  widths.i@width:
+    value: 1.175
+    of: stem
+    row: period_dot_width_over_lc_stem
+    reason: "no width row for i or l, and the class is not a width class at
+      all: TITTLE-OVERHANG.md measured that the box has to hold i's DOT, not
+      i's stem -- over the 38 sans faces of the bound population i's ink box
+      IS its dot's box (dot right edge minus ink right edge 0.0000 lc stems on
+      38 of 38).  The value is therefore $dot.width's own 1.175 lowercase
+      stems, which the registry states from the SQUARE-form sub-population's
+      period_dot_width_over_lc_stem, expressed in ems at this genome's stem.
+      An i_ink_width_over_lc_stem row would close it directly"
+  widths.j@width:
+    value: 2.6705
+    of: stem
+    row: j_stem_axis_over_ink_width
+    reason: "no width row for j, and the same frame-clause finding as widths.i@width
+      from the other side: j's dot is welded to its stem axis at h 0.78 of the
+      body, so the body has to hold half a dot to the right of it -- 0.5 x
+      1.175 stems / (1 - 0.78) = 2.6705 lowercase stems.  The population puts
+      j's dot's right edge ON j's ink right edge (median 0.0000 lc stems, 69
+      of 72 within 0.02).  Reported and not repaired here: the 0.78 the
+      arithmetic uses is the neutral j_stem_axis_over_ink_width held before it
+      row-read 0.765, and at 0.765 the same arithmetic gives 2.5 stems.  A
+      j_ink_width_over_lc_stem row closes both halves"
+  widths.f@width:
+    value: 0.5333
+    of: x_height
+    row: none
+    reason: "no row: the population measures no ink width for f or r.  What a row
+      would have to state is f's and r's ink bounding-box width over the
+      x-height -- f_ink_width_over_x_height and r_ink_width_over_x_height,
+      over the bound 72.  The capital twin <X>_ink_width_over_cap_height is
+      complete, all 26 of it, so the lowercase probe is a straight
+      transposition of a method that has run and reproduced: the same ink
+      bounding box over a different reference, with nothing left undecided in
+      it.  Both rows must land before this name derives -- R1 refuses a mean
+      over one of two members"
+  widths.n@width:
+    value: 0.425
+    row: none
+    reason: "no row: the population measures no ink width for h, k, n, s or u, and
+      the name also holds the space, which has no ink at all.  That makes this
+      the ONE of the six lowercase width names a probe cannot close on its
+      own: no ink-width row can ever have the space as a member, so R1 can
+      never take a mean over this name's members.  What closes it is therefore
+      a GRAMMAR question and not a measurement -- either the space leaves this
+      name (it reaches it by `like(n)`, which is a claim about the advance and
+      not about ink), or the name's derivation states which members an ink row
+      is averaged over.  Until then the five letters' rows would be measured
+      and unusable here, and the R5 measurement below is what holds the value.
+      HELD IN EMS, not as a fraction of x-height: both bars it has to clear
+      are about ABSOLUTE ink inside the box, and the stroke does not shrink
+      with the frame.  - THE RESOLVER'S OWN IDENTITY.  `openness: 1.0` must
+      move nothing
+      (`tests/test_resolver.py::test_neutral_openness_moves_nothing`), and at
+      0.8095 of this frame's x-height -- 0.4193 em -- s's aperture `start`
+      resolves 47.18 units inboard of where the description authors it, at h
+      1.0 of its own body.  s's mouth terminal sits ON the body's right limit,
+      so §5.2's one-limit cut rule holds it flush only while the body is wide
+      enough for the ink the frame puts in it, and the stem (85) with contrast
+      0.820 crosses that threshold.  Swept at 0.0005 em: 0.4203 still moves
+      it, 0.4208 is flush.  Reverting weights.stem or weights.contrast alone
+      restores it too, which is what says this is a RATIO crossing a limit
+      rather than one dial being wrong -- and this body is the one of the
+      three the population states no row for, so it is the one an override may
+      hold.  - THE POPULATION BAR.  Measured on tier 2 across the window:
+      0.4208 reads median inside-envelope 0.7567 against a recorded 0.7631,
+      0.4225 reads 0.7597, and 0.425 reads 0.7638.  0.425 em is the narrowest
+      value that clears both"
+  widths.b@width:
+    value: 0.8667
+    of: x_height
+    row: none
+    reason: "no row: no ink width for b, c, d, g, p, q or z.  Same probe as
+      widths.f@width -- seven rows, <x>_ink_width_over_x_height, every one of
+      which must land before R1 takes this name.  It is the WIDEST membership
+      of the six lowercase names and therefore the last of them to close,
+      which is a fact about the corpus's `like()` chains and not about the
+      probe"
+  widths.a@width:
+    value: 0.9143
+    of: x_height
+    row: e_width_over_x_height y_width_over_x_height
+    reason: "PARTIALLY measured: e and y have rows (0.8887 and 0.9036 of x-height in
+      this class) and a, v and x do not, so R1 refuses the name -- a mean over
+      three of five members is not the name's mean.  Landing
+      a_ink_width_over_x_height, v_ink_width_over_x_height and
+      x_ink_width_over_x_height closes it, and the two rows already here say
+      the answer will be near 0.90 of x-height.  This is the only width name
+      in the file whose `row:` names LANDED rows and is still held, so it is
+      the one whose debt is smallest and most exactly stated -- three rows of
+      one probe, and the answer already bracketed by the two members that have
+      one"
+  widths.o@width:
+    value: 0.9276
+    of: x_height
+    row: none
+    reason: "no row: the population measures o's CONTRAST (o_contrast_h_over_v) and
+      o's thickness (o_thick_over_lc_stem) but not o's ink width.  An
+      o_ink_width_over_x_height row is the single most-cited missing width in
+      this table, because every other lowercase name is read against the
+      round.  This name has ONE member, so one row closes it and nothing else
+      has to land with it -- the cheapest of the five and the one that
+      unblocks the most reading"
+  widths.m@width:
+    value: 1.3524
+    of: x_height
+    row: none
+    reason: "no row for m or w.  Same probe as widths.f@width:
+      m_ink_width_over_x_height and w_ink_width_over_x_height over the bound
+      72, both of which must land before R1 takes this name"
+
+  # --- roles: the population measures three of sixteen --------------------
+  roles.shoulder.rise_weight:
+    value: 0.41
+    row: n_arch_weight_at_fifth_over_lc_stem
+    reason: "solved against the row on this genome's own build (2026-09-27): the
+      grotesque class's arch reads 0.606 of the stem a fifth of the way across
+      and 0.984 four fifths across, and the ramp is the quadratic through the
+      two ends and the crown, so a fifth across reads 0.48 x rise + 0.64 x
+      taper - 0.12 x fall; with the taper at 0.833 the pair solves to rise 0.41,
+      fall 1.04.  The row is read where the arch is not at its end, so the
+      value is the solve and the envelope binds the row as a proxy"
+  roles.shoulder.fall_weight:
+    value: 1.04
+    row: n_arch_weight_at_descent_over_lc_stem
+    reason: "solved against the row on this genome's own build (2026-09-27): the
+      grotesque class's arch reads 0.984 of the stem four fifths of the way
+      across, heavier than the stem itself by the far side; four fifths across
+      the quadratic ramp reads -0.12 x rise + 0.64 x taper + 0.48 x fall, and
+      the pair solves to fall 1.04 with rise 0.41 (the rise's own reason).  A
+      solve on a proxy row"
+  roles.shoulder.entry_angle:
+    value: 0
+    row: n_arch_ridge_at_fifth_over_x_height
+    reason: "the springing quadrant's own axis crossing (2026-09-28): the
+      population's arch rises from its stem in a superellipse quadrant whose
+      tangent on the stem's axis is the stem's (fitted on the ridge at 0.2,
+      0.3, 0.4 and 0.5 of the way across, RMS 0.0008 over the class mean),
+      so the departure is the quadrant's and the dial reads zero.  The 51
+      degrees solved against this row on 2026-09-27 hit the row by
+      straightening the springing run into a diagonal with the crown's whole
+      turn in one spike, and turned the cap U into a V (PLAN); the row stays
+      the check, read on this build beside the population's 0.855"
+  roles.shoulder.descent:
+    value: 0.70
+    row: n_arch_ridge_at_far_fifth_over_x_height
+    reason: "solved against the row on this genome's own build (2026-09-28):
+      the grotesque class's arch centreline stands at 0.9229 of the x-height
+      a fifth of the way from the FAR stem's centre, and this build reads
+      0.918 with the blend at 0.66, 0.925 at 0.72 and 0.936 at 0.78, monotone;
+      0.70 lands the row.  The far quadrant is the small elliptical one the
+      arch becomes the far stem through, and this is where its curve becomes
+      the straight run -- the height the one-quadrant construction had put the
+      springing at, which the population's springing (0.57) never was"
+  roles.spine.inflection:
+    value: 0.50
+    row: none
+    reason: "no row for where an s's double curve turns.  The population lands
+      s_spine_over_lc_stem (a weight) and s_reach_delta_over_ink_width (a
+      reach), and neither is an inflection height.  On the probe queue"
+  # roles.spine.slope IS NOT HERE.  `observations/envelopes.yaml` binds the
+  # dial to `s_spine_centreline_angle_deg` through `as: row(...) - 180` --
+  # the same line, stated from the other end -- so the population measures
+  # it and R0 reads it like any other row.
+  # roles.spine.tension IS NOT HERE either: the envelope binds it to
+  # `s_spine_exponent` through `as: kappa(row(...))` (2026-11-24) -- the
+  # superellipse exponent of the s's bowls, as the control leg of the cubic
+  # that matches it -- where it had been 0.60, fitted by sweep.
+  roles.spine.cusp:
+    value: smooth
+    row: none
+    reason: "not a number: an enumeration of the loader's own closed set
+      (DESCRIPTION-SPEC §6).  It is counted as an override because the file
+      states it and the population does not"
+  roles.terminal.style:
+    value: sheared
+    row: none
+    reason: "not a number: the loader's own enumeration, as roles.spine.cusp"
+  roles.terminal.shear_reference:
+    value: auto
+    row: none
+    reason: "not a number: the loader's own enumeration, as roles.spine.cusp"
+  roles.terminal.angle:
+    value: 0
+    row: none
+    reason: "no row, and the reason is a failed probe rather than an unwritten one:
+      the population's terminals are cut square to the frame in every MEASURED
+      role -- the grotesque class reads 0 everywhere -- while the roles that
+      carry an oblique cut (bowl, spine, tail, ear, link, loop) are exactly
+      the ones no probe reaches, because an aperture terminal's cut plane has
+      no ink signature the corner probe can see.  0 here is the population's
+      answer for every role it can read; the aperture-terminal probe is the
+      named departure"
+  roles.aperture.openness:
+    value: 1.0
+    row: none
+    reason: "no row: the multiplier is 1.0, which is the identity -- the family
+      takes the corpus registry's own $aperture.openness unscaled.  A dial at
+      its no-op value states nothing the population could contradict, and it
+      is counted so that the count does not flatter the file"
+  roles.junction.taper:
+    value: 0.15
+    row: none
+    reason: "no row: no population reading of how much ink a joint sheds.  The
+      genome's own comment cites '13-17% less ink than naive' from the v1 fit
+      set.  A junction_ink_over_naive row over the bound 72 closes it"
+  roles.junction.taper_extent:
+    value: 1.2
+    row: none
+    reason: "no row: how far along the stroke the taper reaches, in stem
+      widths.  Same probe as roles.junction.taper"
+  roles.junction.limb_gap:
+    value: 1.77
+    row: none
+    reason: "no row: how far along the host member an `along`-seated limb roots, in
+      stem widths (the `meets: gap:` default).  The population lands
+      k_joint_x_over_ink_width and K_joint_x_over_ink_width, which are the
+      knee's own position and not the root's.  Same probe as
+      roles.junction.taper.  What holds the value is TEST-PLAN §b: with the
+      frame the population's, `k.leg.root`'s branch density reads 1.3120
+      against a band of 0.95-1.25, and past 1.30 it also carries the NAIVE-
+      BOOLEAN-UNION signature, which is the one thing this renderer exists not
+      to draw -- a joint whose ink is simply two strokes overlaid.  Swept:
+      taper (0.16-0.20) and taper_extent (1.25-1.40) barely move it, and it is
+      the LIMB GAP that does -- 1.50 reads 1.3350, 1.65 reads 1.2976, 1.75
+      reads 1.2743, 1.76 reads 1.2781, and 1.77 is the first value at which
+      every junction in the corpus is inside its own band with no naive
+      signature anywhere.  1.77 is also all but the humanist family's own 1.8,
+      which is the reading that makes it a family number rather than a dodge: a
+      meeting whose stem is thinner roots its second limb further along"
+
+  # --- cap_roles ----------------------------------------------------------
+  # the arch's weight ramp is a LOWERCASE fact: the population's cap U keeps
+  # its two sides alike (its outer edges agree to 0.002 of the width at the
+  # grotesque median, tests/test_shape_quality's U row over 72 faces) where
+  # the u's rise into its right stem is half its left side's weight, so the
+  # cap frame's ramp ends are the stem, and the cap arch keeps the angle
+  # law's shape: full at its sides, the crown's taper at its bottom
+  cap_roles.shoulder.rise_weight:
+    value: 1.0
+    row: none
+    reason: "no row: the cap arch carries no ramp -- the population's cap U is
+      symmetric where its u is not (2026-09-27)"
+  cap_roles.shoulder.fall_weight:
+    value: 1.0
+    row: none
+    reason: "no row: as cap_roles.shoulder.rise_weight"
+  cap_roles.spine.tension:
+    value: 0.88
+    row: none
+    reason: "no row: it styles only a spine DRAWN in the cap frame -- the
+      braces', the tilde's, the question's.  The S and the dollar's body are
+      the s's spine borrowed and read its shape-stage style where it was
+      declared, roles.spine.tension (bound to s_spine_exponent); the
+      population draws the S's bowls as full as the s's (S - s paired -0.05
+      +/- 0.06).  The value was fitted by sweep on the S, before it borrowed
+      (0.70 -> 0.764, 0.80 -> 0.771, 0.88 -> 0.798, 0.95 -> 0.784)"
+  cap_roles.junction.limb_gap:
+    value: 1.95
+    row: none
+    reason: "no row, as roles.junction.limb_gap"
+
+  # --- counters, spacing, kerning: eight dials, no rows --------------------
+  counters.area:
+    value: 1.0
+    row: none
+    reason: "no row, and the value is the identity: a multiplier of 1.0 on the
+      counter-area target scales nothing.  A row would state a counter's area
+      over the square of the x-height per glyph over the bound 72;
+      refdata/metrics/counter-areas.json holds exactly that shape for the v1
+      fit set and has never been run over the population"
+  counters.tolerance:
+    value: 0.10
+    row: none
+    reason: "no row: how far a counter may sit from its target before the
+      resolver complains.  It is a check's band and not a letterform
+      quantity -- the population cannot state one, and the honest place for it
+      is methodology.yaml.  Reported as such rather than probed"
+  spacing.method:
+    value: profile-area
+    row: none
+    reason: "not a number: the loader's own enumeration, as roles.spine.cusp"
+  spacing.area:
+    value: 0.14
+    row: none
+    reason: "NO ROW, and the derivation claimed here is real but runs over a face and
+      not over the population: a reference n's right sidebearing (~69 units at
+      upm 1000) over the band with the depth cap gives ~38.6k square units =
+      0.14 x x_height^2 (ARCHITECTURE §9, reproduced by
+      tools/calibrate_sidebearings.py).  It is derivable from rows the
+      population COULD state: the ten *_sidebearing_mean_over_lc_stem rows
+      landed are punctuation only, and what is missing is
+      n_sidebearing_mean_over_lc_stem (or the same for the flat-sided
+      lowercase set) plus n's own counter area.  With those two the multiplier
+      is arithmetic.  On the probe queue, and the one no-row dial with a
+      stated recipe"
+  spacing.depth:
+    value: 0.15
+    row: none
+    reason: "no row: how far into a glyph's profile the area is integrated,
+      as a fraction of the frame.  A property of the spacing METHOD rather
+      than of a letterform; no reference face states one.  Reported"
+  spacing.band:
+    value: [-0.02, 1.02]
+    row: none
+    reason: "no row: the vertical band the profile area is taken over, in the
+      glyph's own frame span.  A method property, as spacing.depth; the two
+      hundredths of overshoot on each end are the frame's own overshoot
+      policy restated, not a measurement"
+  # spacing.word_space is DERIVED, not an override: `space_advance_over_em`
+  # is landed by `tools/measure_font_tables.py` and the generator's
+  # TABLE_DIALS reads it under R0.
+  kerning.model:
+    value: class-residual
+    row: none
+    reason: "not a number: the loader's own enumeration, as roles.spine.cusp"
+  # kerning.max is DERIVED too: `kern_max_over_em` is max over ordered pairs
+  # of |kern| / em, over the pairs this corpus's repertoire can form, GPOS's
+  # `kern` feature unioned with the legacy `kern` table.  A face that states
+  # no kern at all reads 0.0, which is a reading and not a skip.
+
+  # `tunables.tail_depth` (g's tail) and `tunables.tail_descent` (j's) stood
+  # here as two omitted dials, each naming the same reported defect: the row
+  # carries `derive: -row(<its own key>)`, because the tunable is a POSITIVE
+  # multiple of the descender while the row is signed downward, and §13.1's
+  # envelope check did not negate the band with it -- so every delta on those
+  # dials, including +0.001, read as an excursion.  The check now pushes a
+  # derive through the band unless it is the IDENTITY on the row, which a
+  # negation is not.  Both dials are DERIVED and neither is this family's to
+  # hold.
+
+  # --- G's two CORRECTED CONTROLS, held by R5 -----------------------------
+  # Both rows are DERIVED -- each reads the population row that IS its own
+  # quantity -- so the family's departure from the population belongs here, as
+  # a counted override naming the row and the measurement.  What holds them is
+  # §5.2's cut plane, not a dial and not a preference.
+  tunables.G@spur_control:
+    value: 0.002
+    row: G_bar_centre_over_cap_height
+    reason: "R5.  The row reads 0.448 and the family holds 0.450, because reading
+      0.448 takes G's bowl waypoint at the frame's right limit out of §5.2's
+      one-limit cut rule -- the ink maximum lands at 647.0 against the
+      body_right less a stem half of 599.5, a cut-plane failure and not a
+      number, measured"
+  tunables.bowl_tangency_control:
+    value: -0.001
+    row: G_bowl_right_tangency_over_cap_height
+    reason: "R5, paired with tunables.G@spur_control in the same §5.2 failure:
+      the row reads 0.1512 and the family holds 0.150"
+
+  # --- the punctuation bodies carry a MEASURED PAD over their own ink ------
+  # Each class has a landed width row, and the row is not what the body must
+  # be: a mark's BODY has to hold its ink at both offsets its own turn puts it
+  # at, and it has to clear the BODY-BOX check's own conservatism, which reads
+  # the UNTAPERED weight law and so over-reports a tapering terminal's face by
+  # half its relief.  Generated at the row exactly, the marks measurably
+  # break.  R5 holds them, each stated as a fraction of its own frame.
+  widths.period@width:
+    value: 1.1932
+    of: stem
+    row: period_dot_width_over_lc_stem comma_width_over_lc_stem
+    reason: "the class's two members read 1.3221 and 1.4839 lowercase stems in this
+      class, mean 1.403, and the body this family draws is 1.1932 -- the
+      SQUARE-form sub-population's number, not the round majority's.
+      $dot.width states 1.175 stems from the 17 faces of 72 that draw the dot
+      square, which is the form this corpus draws, and the body is that plus
+      the frame clause's own room.  Reading the all-72 mean here draws the
+      round form's dot on a square-dot family"
+  widths.colon@width:
+    value: 1.1932
+    of: stem
+    row: colon_lower_over_period_width_ratio
+    reason: "one dot wide, and the same dot: the population says so twice --
+      colon_lower_over_period_width_ratio is INVARIANT at 1.0003 in this class
+      and colon_upper_over_lower_dot_width_ratio at 1.0000 -- so this class
+      takes exactly what widths.period@width takes, for exactly that reason"
+  widths.quoteright@width:
+    value: 2.0227
+    of: stem
+    row: quoteright_width_over_lc_stem
+    reason: "the row reads 1.4989 lowercase stems in this class and the BODY
+      is 2.0227.  The pad is measured, not chosen: the mark's centreline band
+      is CENTRED in its body -- which is what makes `quoteleft`'s turn an
+      identity -- while its INK is not, because its two ends have different
+      widths and different cut faces, so the body has to hold the ink at BOTH
+      offsets or one of them is clipped.  Measured at the ink width exactly,
+      the turn lost 14 units off one tip"
+  widths.quotedblright@width:
+    value: 4.1477
+    of: stem
+    row: quotedblright_over_single_width_ratio
+    reason: "the single's body, twice, on the same pad and for the same reason -- and
+      the ratio between the two is LOAD-BEARING beyond the mark's own width:
+      the ledger's four `quotedblright_*_control` rows place each mark through
+      the window `widths.quoteright@width / widths.quotedblright@width`, so
+      generating this class at the population's 2.3047 moves the window and
+      squashes one mark (`quotedblright_mark_width_over_single_ratio` 1.0678
+      against an observed band of [0.9237, 1.0154]).  The four controls are
+      `derive:`d from the two `quoteright_*` controls through that window --
+      far = (1-w) + w x top, near = w x tip, reach = w x top, start = (1-w) +
+      w x tip -- in two halves, because `derive:` cannot reach a genome value
+      and is not asked to: the `derive:` states the POPULATION's window
+      (`row(quotedblright_over_single_width_ratio)`, w = 1/2.3047 = 0.4339)
+      and the binding's `correction:` states THIS FAMILY's, over
+      `genome(widths.quoteright@width) / genome(widths.quotedblright@width)`
+      and `ledger(<the single's control>)`, evaluated by rule R6 where a
+      genome is in hand.  This override holds the body, and it holds it for
+      the reason above"
+  widths.apostrophe@width:
+    value: 1.0955
+    of: stem
+    row: apostrophe_width_over_lc_stem
+    reason: "the row reads 1.0957 lowercase stems over the 72 and the body is
+      1.0955 -- the same number to four places.  It is held rather than read
+      only because the straight quote shares the turned marks' pad discipline
+      and its own body-box check reads the same untapered weight law; landing
+      it at the row would be right to 0.0002 and wrong in kind"
+  widths.parenleft@width:
+    value: 0.37047
+    of: cap_height
+    row: parenleft_ink_width_over_cap_height
+    reason: "the row reads 0.3306 of cap in this class and the body is
+      0.37047: a 20-unit pad at cap 718, measured.  The bow's crest and the
+      two terminal faces sit on opposite sides of the mark's own centreline
+      band, so the mirror image needs the same room the other way round, and
+      the body-box check reads the UNTAPERED weight law, which over-reports a
+      tapering terminal's face by half its relief.  At the row exactly the
+      mirrored paren is clipped"
+  widths.question@width:
+    value: 0.55348
+    of: cap_height
+    row: question_hook_width_over_cap_height
+    reason: "the row reads 0.6170 of cap in this class -- against a 72-face mean of
+      0.5535, which is what this body holds.  The class's own member is the
+      question mark, whose hook width was fitted with its tail's lean and its
+      dot's placement together; taking the grotesque class's own 0.617 moves
+      the hook without moving the tail controls that were placed against it,
+      and those controls are ledger rows this step may not re-place.  Held at
+      the 72-face mean until the question's tail rows are re-read against a
+      class-scoped hook"
+
+  # --- the dot family: one family number, and it is a measurement -----------
+  # The three SIZES land on one number in every shipped genome, and that
+  # number is off every class mean.  It is not a preference: the dot's WIDTH
+  # is pinned by the frame (a stem-wide line in a dot-wide/stem-wide body,
+  # 0.168 x-heights), so taking the height to the class mean alone draws a BAR
+  # against a population that draws 1.03 : 1 (period_dot_aspect_ratio, mean
+  # 1.031, sd 0.090).  The SQUARE-FORM sub-population -- the 17 faces of 72
+  # that draw the dot square, which is the form this corpus draws -- reads
+  # 0.209 (point), 0.210 (head), 0.194 (tittle) and 0.200 (gap).  At the class
+  # means the colon's own INVARIANT row
+  # `colon_upper_over_lower_dot_height_ratio` reads 1.0905 against an observed
+  # band of [0.9650, 1.0090]: the upper dot stops being the lower one.
+  tunables.point_size:
+    value: -0.037
+    row: period_dot_ink_height_over_x_height
+    reason: "0.242 -> 0.205.  The class mean is 0.2215; the SQUARE-form
+      sub-population's is 0.209 and the §a sweep peaks at 0.205 (period 0.8310
+      / 0.8574 / 0.8627 / 0.8431 / 0.8505 / 0.8369 / 0.8172 / 0.7984 over
+      0.185-0.22).  A square-dot family sits below the all-72 number on
+      purpose: the all-72 mean is the ROUND form's"
+  tunables.head_size:
+    value: -0.021
+    row: comma_ink_top_over_x_height
+    reason: "0.226 -> 0.205, equal to point_size.  The comma-consistency ruling
+      survives as this line rather than as a shared number in the language;
+      the square-form sub-population's own head mean is 0.210"
+  tunables.tittle_size:
+    value: -0.018
+    row: i_tittle_ink_height_over_x_height
+    reason: "0.223 -> 0.205, the same family number.  The class mean is 0.2039
+      and the square-form sub-population's 0.194"
+  tunables.tittle_gap:
+    value: -0.036
+    row: i_tittle_gap_over_x_height
+    reason: "0.216 -> 0.180.  Its own dial and its own measured optimum: at
+      size 0.205 the gap sweep reads i 0.9563 / 0.9711 / 0.9813 / 0.9734 /
+      0.9563 / 0.9417 / 0.9250 over gap 0.16-0.22, a clean peak at 0.18, which
+      puts the tittle's ink top at 1.385 x-heights against a replication set
+      reading 1.380 / 1.372 / 1.377"
+  tunables.dot_stack_gap:
+    value: -0.023
+    row: colon_upper_dot_foot_over_x_height
+    reason: "0.735 -> 0.712, set with dot_stack_top so the upper dot is the SAME SIZE
+      as the lower one and sits the population's own distance above it: upper
+      foot = point_size + colon_dot_gap_over_x_height = 0.205 + 0.507.  At
+      this class's own mean (0.7638) with the class's own top (0.9843) the two
+      dots stop being the same dot -- measured,
+      colon_upper_over_lower_dot_height_ratio 1.0905 against [0.9650, 1.0090]"
+  tunables.dot_stack_top:
+    value: -0.059
+    row: colon_upper_dot_top_over_x_height
+    reason: "0.976 -> 0.917 = upper foot 0.712 + point_size 0.205.  The
+      companion of dot_stack_gap and the same measurement holds it"
+
+  # --- the one capital class the population's own reading breaks -----------
+  widths.one@width:
+    value: 0.369081
+    of: cap_height
+    row: one_width_over_cap_height
+    reason: "R5.  The row is LANDED and its grotesque class mean is 0.4424 of cap, so
+      R0/R1 read it -- and the digit `one` then scores 0.3812 inside the
+      population's own envelope against 0.7749 before (soft IoU 0.4676 ->
+      0.2338), which is on its own most of the tier-2 median's fall from
+      0.7611 to 0.7567, and puts `one` BELOW the population's p05 under the
+      humanist genome -- the one absolute of the tier-2 release gate, whose
+      recorded bar is 0.  The population's `one` is not this corpus's `one`:
+      the row is an INK width over faces most of which draw a foot bar, and
+      this description draws a flag and a stem, whose reach is a fraction of
+      whatever box it is given, so a wider box lengthens the flag instead of
+      widening the letter.  What a row would have to state is the flag's own
+      reach over the digit's ink width on the 38 faces that draw a flag at all
+      -- the same sub-population `one_arm_over_cap_height` is already read
+      over.  On the probe queue"
+
+  # --- the one tunable the ledger had already measured --------------------
+  tunables.vertex_depth:
+    value: -0.065
+    row: M_vertex_over_cap_height
+    reason: "R5.  The row's grotesque class mean is 0.0731 against a neutral of 0.0,
+      so R0 states +0.073 -- and reading it lifts M's vertex off the BASELINE
+      and breaks two signed properties of the M-corner measurement: the arm's
+      root on the stem's rail moves 702.25 -> 701.61 and M.l.top's junction
+      density leaves its band at 1.2500000000000002 against a ceiling of 1.25.
+      Measured again on the generated genome: §b reports `M.l.top: above band
+      (1.250 > 1.25)` and `M.r.top` with it, in every genome that states the
+      dial, and M becomes the worst glyph of §a at 0.5622.  0.0 is the frame's
+      BASELINE and §0.1 exempts a frame value from the magnitude rule.  The
+      row is ROW-READ, so its neutral IS the population's 0.065 and leaving
+      the dial UNSET lands M's vertex exactly where the measurement says it
+      must not go; the delta -0.065 restores the 0.0"
+
+  # --- four dials whose FEATURE names had to be split apart first ----------
+  # A genome's tunable channel is keyed by FEATURE and never by glyph
+  # (§13.0.2), and each of these named a feature another glyph shared against
+  # a DIFFERENT row, so one delta could not land both letters on their own
+  # means.  The names are distinct now -- t `stem_centre` beside j
+  # `stem_axis`, B `stem_waist` beside the eight's `waist`, K
+  # `cap_joint_height` beside k `joint_height` -- and every value here is a
+  # MEASUREMENT holding a value under R5.
+  tunables.stem_axis:
+    value: omit
+    row: j_stem_axis_over_ink_width
+    reason: "NOT a value this family states: the dial is left UNSET, so j lands on the
+      ledger's own row-read neutral for j_stem_axis_over_ink_width.  R0 would
+      put it on the grotesque class mean; whether j should take that is open.
+      QUEUED"
+  tunables.stem_centre:
+    value: +0.060
+    row: t_stem_centre_over_ink_width
+    reason: "R5.  The row is FREE at mean 0.3904 over 72 faces and row-reads 0.390;
+      the family draws 0.45.  The measurement that holds it: landing 0.390 puts
+      t BELOW the population's p05 under all four grotesque genomes -- the one
+      absolute of the tier-2 release gate, whose recorded bar is 0 -- and the
+      median inside-envelope falls 0.7576 -> 0.7520 with it.  What is missing
+      is not a probe: it is t's crossbar construction, which is work of its
+      own"
+  tunables.cap_joint_height:
+    value: -0.060
+    row: K_joint_height_over_body_height
+    reason: "R5.  The row row-reads 0.560 and the family draws 0.50.  The measurement:
+      reading the row (0.500 -> 0.560) takes K's inside-envelope share 0.6245
+      -> 0.5861"
+  tunables.joint_height:
+    value: beyond-observed(-0.137)
+    row: k_joint_height_over_body_height
+    reason: "R5.  The row row-reads 0.587 and the family draws 0.45.  The measurement:
+      k's two rows (this one, 0.450 -> 0.587, and k_arm_angle_deg) take k's
+      inside-envelope share 0.7826 -> 0.7565"

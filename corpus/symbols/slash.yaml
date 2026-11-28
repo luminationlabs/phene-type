@@ -1,0 +1,17 @@
+# One diagonal line, from below the baseline on the left to above the cap line
+# on the right.  Its angle is what the body width and the reach leave it.
+letter: slash
+codepoint: 0x2F
+frame: {vertical: cap}
+width: dof(slash@width)
+default: plain
+alternates:
+  plain:
+    nodes:
+      foot: {at: {h: left,
+                  v: 'axis({ref: cap_height, times: dof(slash@foot)})'}}
+      top:  {at: {h: right,
+                  v: 'axis({ref: cap_height, times: dof(slash@top)})'}}
+    edges:
+      diagonal: {role: leg, form: line, from: top, to: foot}
+    counters: {}

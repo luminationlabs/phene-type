@@ -1,0 +1,9 @@
+# The SOURCE SPEC for the shipped genome `test-single-storey`.
+#
+# As `test-double-storey`: `neutral-grotesque` with one tag asserted, and the
+# tag is the whole difference between the two test genomes.
+
+name: test-single-storey
+extends: neutral-grotesque
+target: genomes/shipped/test-single-storey.yaml
+alternates: [single_storey]

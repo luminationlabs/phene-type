@@ -1,0 +1,31 @@
+{
+ "_doc": "Prose names for the rotated factors of tools/style_space.py, assigned by reading the top loadings of the wide2 solution. A factor is named ONLY when its top loadings describe one recognisable thing AND it survives the population stability tests; the unnamed factors are listed in docs/research/STYLE-SPACE.md with the reason. 'flip' reverses the reported sign of a factor so the axis runs in the direction its name implies; the sign of a factor is arbitrary and the flip changes no correlation, congruence or variance.",
+ "F1": {
+  "name": "contrast",
+  "flip": true,
+  "doc": "Stroke modulation and its retinue, oriented so that t = 1 is the most modulated face. Read the loadings with their probes' polarity in mind: the round forms' horizontal-over-vertical thickness ratio loads -0.93 because a SMALLER ratio is MORE contrast, and the weight of every horizontal bar (H, A, E, f, e) loads negative with it because a modulated face draws thin bars. s's base and crown thin out at |0.90|, and the left/right geometry of the bowl counters moves with them: a modulated bowl puts its widest point somewhere a monoline bowl does not. t = 0 is monoline (the geometrics); t = 1 is fully modulated (the old-styles and transitionals), with the slabs sitting between them at +0.53. This is the axis 0b previewed when it found contrast predicting b's mirror-versus-rotate defect at r = -0.78 — U's mirror-over-point defect is still here, loading +0.91."
+ },
+ "F3": {
+  "name": "spine-asymmetry",
+  "doc": "How far s and S depart from exact 180-degree rotational symmetry. Every one of the top nine loadings is a point-symmetry residual on s or S, and the tenth is b/q's mirror defect. Its class eta-squared is 0.03: this is the rarest and most valuable kind of axis, a dial the four classes do NOT separate on — faces of the same class disagree along it freely, which is exactly the freedom a genome exists to exercise. CAVEAT, load-bearing: the factor rests on a single probe family, so it is also the shape a systematic error in that probe family would take."
+ },
+ "F4": {
+  "name": "weight",
+  "doc": "Stem thickness against counter room. Stem weight in per-mille (lower case and capital together) loads positive, the counter-edge probes on b, d, q, B and P load in the direction of a tighter counter, and n's counter-over-stem ratio loads negative: a heavier stem eats its counter. Every face here is nominally Regular, so this axis is what 'Regular' fails to standardise. It is the only retained factor that is NOT class-contingent — it survives deleting any one class (congruence 0.81), because weight is not a class property."
+ },
+ "F2": {
+  "reason": "The top loadings mix where the terminals of 6, 9, 3 and 5 stop with how high K's knee sits and how far k's leg swings — a family of 'where does a stroke end' quantities that do not resolve into one nameable thing. It is also the least stable of the leading factors (congruence 0.88 across the population tests, 0.75 on face position). Candidate readings considered and rejected: 'terminal height', which the K/k loadings contradict; 'digit finishing', which ignores half the loadings."
+ },
+ "F5": {
+  "reason": "Two constructs in one factor: how far the finishing strokes reach (t's tail and foot, G's chin) loads positive, and how wide the round bodies are (e, G, J, 8's waist, a's bowl counter) loads negative. It is stable (congruence 0.96, score r 0.97 across the population tests) and clearly real — the geometrics sit at -1.31 and the humanists at +0.92 — but every one-word name for it is a class label in disguise ('humanist finishing'), and naming an axis after the class it separates is how a taxonomy gets smuggled in as a measurement. Reported, unnamed, and the best candidate for a follow-up probe set."
+ },
+ "F6": {
+  "reason": "P's and R's bowl-foot heights against B's, with the slab subclass at +1.34 and everything else near zero. That is a slab detector built out of four probes, and its congruence collapses to 0.18 across the population tests: it is one subclass's habit, not an axis."
+ },
+ "F7": {
+  "reason": "No loading above 0.55, no coherent subject, congruence 0.22. Noise with a rotation applied to it."
+ },
+ "F8": {
+  "reason": "l's foot asymmetry and the 3/5 terminal cuts, congruence 0.57. Not interpretable and not stable."
+ }
+}

@@ -1,0 +1,390 @@
+{
+  "fonts": {
+    "face-76": {
+      "per_glyph": {
+        "a": {
+          "closed_counters": 1,
+          "counters": [
+            {
+              "area_over_xheight2": 0.14343,
+              "bottom": 0.1113,
+              "left": 0.1816,
+              "right": 0.6953,
+              "top": 0.502
+            }
+          ],
+          "total_area_over_xheight2": 0.14343
+        },
+        "b": {
+          "closed_counters": 1,
+          "counters": [
+            {
+              "area_over_xheight2": 0.33581,
+              "bottom": 0.1172,
+              "left": 0.1562,
+              "right": 0.6934,
+              "top": 0.8828
+            }
+          ],
+          "total_area_over_xheight2": 0.33581
+        },
+        "d": {
+          "closed_counters": 1,
+          "counters": [
+            {
+              "area_over_xheight2": 0.33611,
+              "bottom": 0.1172,
+              "left": 0.1738,
+              "right": 0.7129,
+              "top": 0.8828
+            }
+          ],
+          "total_area_over_xheight2": 0.33611
+        },
+        "e": {
+          "closed_counters": 1,
+          "counters": [
+            {
+              "area_over_xheight2": 0.12654,
+              "bottom": 0.5957,
+              "left": 0.1855,
+              "right": 0.7422,
+              "top": 0.8828
+            }
+          ],
+          "total_area_over_xheight2": 0.12654
+        },
+        "g": {
+          "closed_counters": 1,
+          "counters": [
+            {
+              "area_over_xheight2": 0.33201,
+              "bottom": 0.1406,
+              "left": 0.1738,
+              "right": 0.7227,
+              "top": 0.8828
+            }
+          ],
+          "total_area_over_xheight2": 0.33201
+        },
+        "o": {
+          "closed_counters": 1,
+          "counters": [
+            {
+              "area_over_xheight2": 0.3673,
+              "bottom": 0.1172,
+              "left": 0.1738,
+              "right": 0.7617,
+              "top": 0.8828
+            }
+          ],
+          "total_area_over_xheight2": 0.3673
+        },
+        "p": {
+          "closed_counters": 1,
+          "counters": [
+            {
+              "area_over_xheight2": 0.33916,
+              "bottom": 0.1172,
+              "left": 0.1543,
+              "right": 0.6953,
+              "top": 0.8887
+            }
+          ],
+          "total_area_over_xheight2": 0.33916
+        },
+        "q": {
+          "closed_counters": 1,
+          "counters": [
+            {
+              "area_over_xheight2": 0.33793,
+              "bottom": 0.1172,
+              "left": 0.1738,
+              "right": 0.7129,
+              "top": 0.8887
+            }
+          ],
+          "total_area_over_xheight2": 0.33793
+        }
+      },
+      "upem": 2048,
+      "x_height": 1062.0,
+      "x_height_px": 512
+    },
+    "face-77": {
+      "per_glyph": {
+        "a": {
+          "closed_counters": 1,
+          "counters": [
+            {
+              "area_over_xheight2": 0.14067,
+              "bottom": 0.1094,
+              "left": 0.1758,
+              "right": 0.666,
+              "top": 0.5078
+            }
+          ],
+          "total_area_over_xheight2": 0.14067
+        },
+        "b": {
+          "closed_counters": 1,
+          "counters": [
+            {
+              "area_over_xheight2": 0.34567,
+              "bottom": 0.1172,
+              "left": 0.1543,
+              "right": 0.709,
+              "top": 0.875
+            }
+          ],
+          "total_area_over_xheight2": 0.34567
+        },
+        "d": {
+          "closed_counters": 1,
+          "counters": [
+            {
+              "area_over_xheight2": 0.34371,
+              "bottom": 0.1113,
+              "left": 0.1777,
+              "right": 0.7305,
+              "top": 0.8711
+            }
+          ],
+          "total_area_over_xheight2": 0.34371
+        },
+        "e": {
+          "closed_counters": 1,
+          "counters": [
+            {
+              "area_over_xheight2": 0.13049,
+              "bottom": 0.5801,
+              "left": 0.1855,
+              "right": 0.7402,
+              "top": 0.875
+            }
+          ],
+          "total_area_over_xheight2": 0.13049
+        },
+        "g": {
+          "closed_counters": 1,
+          "counters": [
+            {
+              "area_over_xheight2": 0.33573,
+              "bottom": 0.125,
+              "left": 0.1738,
+              "right": 0.7207,
+              "top": 0.8691
+            }
+          ],
+          "total_area_over_xheight2": 0.33573
+        },
+        "o": {
+          "closed_counters": 1,
+          "counters": [
+            {
+              "area_over_xheight2": 0.37144,
+              "bottom": 0.1094,
+              "left": 0.1738,
+              "right": 0.7559,
+              "top": 0.8828
+            }
+          ],
+          "total_area_over_xheight2": 0.37144
+        },
+        "p": {
+          "closed_counters": 1,
+          "counters": [
+            {
+              "area_over_xheight2": 0.34356,
+              "bottom": 0.1133,
+              "left": 0.1621,
+              "right": 0.709,
+              "top": 0.877
+            }
+          ],
+          "total_area_over_xheight2": 0.34356
+        },
+        "q": {
+          "closed_counters": 1,
+          "counters": [
+            {
+              "area_over_xheight2": 0.34158,
+              "bottom": 0.1133,
+              "left": 0.1758,
+              "right": 0.7207,
+              "top": 0.873
+            }
+          ],
+          "total_area_over_xheight2": 0.34158
+        }
+      },
+      "upem": 2048,
+      "x_height": 1071.0,
+      "x_height_px": 512
+    },
+    "face-78": {
+      "per_glyph": {
+        "a": {
+          "closed_counters": 1,
+          "counters": [
+            {
+              "area_over_xheight2": 0.13429,
+              "bottom": 0.1191,
+              "left": 0.1621,
+              "right": 0.6465,
+              "top": 0.5
+            }
+          ],
+          "total_area_over_xheight2": 0.13429
+        },
+        "b": {
+          "closed_counters": 1,
+          "counters": [
+            {
+              "area_over_xheight2": 0.34221,
+              "bottom": 0.123,
+              "left": 0.1602,
+              "right": 0.7227,
+              "top": 0.8691
+            }
+          ],
+          "total_area_over_xheight2": 0.34221
+        },
+        "d": {
+          "closed_counters": 1,
+          "counters": [
+            {
+              "area_over_xheight2": 0.34224,
+              "bottom": 0.123,
+              "left": 0.1641,
+              "right": 0.7285,
+              "top": 0.8691
+            }
+          ],
+          "total_area_over_xheight2": 0.34224
+        },
+        "e": {
+          "closed_counters": 1,
+          "counters": [
+            {
+              "area_over_xheight2": 0.12566,
+              "bottom": 0.582,
+              "left": 0.1641,
+              "right": 0.7207,
+              "top": 0.8691
+            }
+          ],
+          "total_area_over_xheight2": 0.12566
+        },
+        "g": {
+          "closed_counters": 1,
+          "counters": [
+            {
+              "area_over_xheight2": 0.32733,
+              "bottom": 0.1602,
+              "left": 0.1641,
+              "right": 0.7305,
+              "top": 0.8691
+            }
+          ],
+          "total_area_over_xheight2": 0.32733
+        },
+        "o": {
+          "closed_counters": 1,
+          "counters": [
+            {
+              "area_over_xheight2": 0.35382,
+              "bottom": 0.123,
+              "left": 0.1641,
+              "right": 0.75,
+              "top": 0.8691
+            }
+          ],
+          "total_area_over_xheight2": 0.35382
+        },
+        "p": {
+          "closed_counters": 1,
+          "counters": [
+            {
+              "area_over_xheight2": 0.34221,
+              "bottom": 0.123,
+              "left": 0.1602,
+              "right": 0.7227,
+              "top": 0.8691
+            }
+          ],
+          "total_area_over_xheight2": 0.34221
+        },
+        "q": {
+          "closed_counters": 1,
+          "counters": [
+            {
+              "area_over_xheight2": 0.34224,
+              "bottom": 0.123,
+              "left": 0.1641,
+              "right": 0.7285,
+              "top": 0.8691
+            }
+          ],
+          "total_area_over_xheight2": 0.34224
+        }
+      },
+      "upem": 2048,
+      "x_height": 1118.0,
+      "x_height_px": 512
+    }
+  },
+  "letters": "oeabdpqg",
+  "means": {
+    "a": {
+      "max": 0.14343,
+      "mean_area_over_xheight2": 0.13946,
+      "min": 0.13429,
+      "n": 3
+    },
+    "b": {
+      "max": 0.34567,
+      "mean_area_over_xheight2": 0.34123,
+      "min": 0.33581,
+      "n": 3
+    },
+    "d": {
+      "max": 0.34371,
+      "mean_area_over_xheight2": 0.34069,
+      "min": 0.33611,
+      "n": 3
+    },
+    "e": {
+      "max": 0.13049,
+      "mean_area_over_xheight2": 0.12756,
+      "min": 0.12566,
+      "n": 3
+    },
+    "g": {
+      "max": 0.33573,
+      "mean_area_over_xheight2": 0.33169,
+      "min": 0.32733,
+      "n": 3
+    },
+    "o": {
+      "max": 0.37144,
+      "mean_area_over_xheight2": 0.36419,
+      "min": 0.35382,
+      "n": 3
+    },
+    "p": {
+      "max": 0.34356,
+      "mean_area_over_xheight2": 0.34164,
+      "min": 0.33916,
+      "n": 3
+    },
+    "q": {
+      "max": 0.34224,
+      "mean_area_over_xheight2": 0.34058,
+      "min": 0.33793,
+      "n": 3
+    }
+  },
+  "method": "enclosed background components of a 512 px x-height raster, 8-connectivity, areas in x-height^2, boxes in x-heights from the glyph's ink-left and the baseline",
+  "missing": []
+}

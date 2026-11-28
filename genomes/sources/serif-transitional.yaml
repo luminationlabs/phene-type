@@ -1,0 +1,122 @@
+# The SOURCE SPEC for the draft genome `serif-transitional`.
+#
+# The slab family's sibling: it differs from `serif-slab` in exactly the
+# numbers the subclass census separates -- the contrast dial and the three
+# serif renderer_params -- plus the frame those dials oblige, which is why the
+# frame overrides are here too, in the transitional subclass's numbers.
+
+name: serif-transitional
+extends: serif-slab
+target: genomes/draft/serif-transitional.yaml
+style: transitional
+renderer_params:
+  serif:
+    foot_plateau: 0.38
+    foot_bracket: 0.211
+    head_slope_deg: 8.5
+    head_drop: 0.38
+    head_plateau: 0.357   # l_head_plateau_over_lc_stem, transitional median 0.3566
+    bracket_slope_deg: 21.46   # l_foot_bracket_slope_deg, transitional median 21.4606
+
+overrides:
+
+  # --- the teardrop terminal (2026-10) --------------------------------------
+  # Every curved free end of these roles is drawn as a teardrop WHERE its
+  # description declares a swell wider than the stroke there: the serif
+  # class swells the top of c, the hooks of a and f, the arm of r, the tails
+  # of y and j and the ends of 2, 3 and 5 to about a stem, over a stroke of
+  # about half a stem (tools/measure_terminal_swell.py); every other end of
+  # these roles keeps its cut and the devices a cut carries.
+  terminal_roles.bowl.style: &teardrop
+    value: teardrop
+    row: none
+    reason: "not a number: the loader's own enumeration.  The serif class's
+      curved free ends swell to about a stem (c's top 1.03, r's arm 1.07, y's
+      tail 0.97 stems) where the stroke behind them is about half a stem; the
+      size is each site's own row, this names the form that draws it"
+  terminal_roles.shoulder.style: *teardrop
+  terminal_roles.tail.style: *teardrop
+
+  # --- the dot device's form follows the class --------------------------------
+  # The base genome draws the dot square on purpose, the minority form of the
+  # whole population.  Split by class, the row's own class means sit on either
+  # side of tools/measure_punctuation.py's own fill bands (round 0.74-0.87,
+  # square >= 0.90): serif 0.800, so this class draws the dot round.
+  roles.dot.shape:
+    value: round
+    row: period_dot_fill_ratio
+    reason: "not a number: the loader's own enumeration, read off the row by
+      the probe's own fill bands.  period_dot_fill_ratio's serif class mean is
+      0.8002 (sd 0.064, n 34), inside the round band 0.74-0.87; per face 31 of
+      34 serif faces draw the round form, 2 the square, 1 neither (slab
+      subclass 4 / 2 of 6).  Grotesque reads 0.9036 (square, 8 of 15 faces),
+      humanist 0.8616 and geometric 0.8561 (round)"
+
+  # --- the four dials the subclass census separates, plus their frame -----
+  metrics.x_height: {value: 496}
+  metrics.cap_height: {value: 699}
+  metrics.ascender: {value: 754}
+  metrics.descender: {value: -237}
+  metrics.overshoot: {value: 12}
+  weights.stem: {value: 90}
+  weights.cap_stem: {value: 100}
+  weights.contrast:
+    value: 0.47
+    row: o_contrast_h_over_v
+    reason: "THE TRANSITIONAL DIAL, against the slab's 0.67 and the serif class's own
+      BANDED mean of 0.4985 -- which this subclass sits almost exactly on, and
+      the slab does not.  That asymmetry is the finding: the serif class's
+      mean contrast is a transitional number, and a slab family reads as a
+      different subclass because of it.  Subclass grain is not in the bound
+      artifact, so the generator cannot reach it"
+
+  # --- the held widths, in this family's own frame -------------------------
+  widths.i@width: {value: 2.7444}
+  widths.j@width: {value: 2.7522}
+  widths.f@width: {value: 0.6895}
+  widths.n@width: {value: 0.379}   # em, not of: x_height -- see the base spec: both bars this class clears are about absolute ink
+  widths.b@width: {value: 0.8508}
+  widths.a@width: {value: 1.0081}
+  widths.o@width: {value: 0.9526}
+  widths.m@width: {value: 1.3185}
+
+  # --- the punctuation bodies, in this family's own frame ------------------
+  widths.period@width: {value: 1.4489}
+  widths.colon@width: {value: 1.3889}
+  widths.quoteright@width: {value: 1.9778}
+  widths.quotedblright@width: {value: 4.0556}
+  widths.apostrophe@width: {value: 1.0667}
+  widths.parenleft@width: {value: 0.38054}
+  widths.question@width: {value: 0.56795}
+  widths.one@width: {value: 0.529757}
+
+  # --- the one dial the descriptions cap ----------------------------------
+  roles.bowl.weight:
+    value: 1.108
+    row: o_thick_over_lc_stem
+    reason: "R5, and the narrowest hold in this table: the serif class's own BANDED
+      mean is 1.1194 and this family draws 1.108, eleven thousandths below it.
+      At the class mean g's rasterized outline encloses 2 regions against the
+      1 closed counter the resolved glyph declares -- a HygieneError, not a
+      score -- under the GROTESQUE control renderer this family is compared
+      against; under its own `serif` renderer the class mean draws clean.
+      1.108 is the heaviest bowl that resolves clean under BOTH renderers,
+      found by sweeping the key at this table's 0.001 grid: a class's own
+      mean, moved to the nearest value its own descriptions can be drawn at.
+      `serif-slab` needs no such hold -- at 1.1194 it resolves clean under
+      both renderers, and the difference between the two families here is the
+      contrast dial, 0.47 against 0.67"
+
+  # --- 2's head, held by a HygieneError ------------------------------------
+  tunables.head_extreme_control:
+    value: -0.024
+    row: two_head_right_skeleton_v_over_ink_height
+    reason: "R5.  `two_head_extreme_control` is closed on the population's own
+      CENTRELINE row -- 0.7243, n 72, sd 0.0171, inside its own tolerance --
+      and every other build takes it.  This family cannot: at 0.7243 two's
+      rasterized outline encloses 1 region against the 0 closed counters the
+      resolved glyph declares, a HygieneError and not a score, because this
+      family's contrast (0.47) carries the head's arc into the drop and shuts
+      the aperture.  0.700 resolves clean.  The hold is this family's, not the
+      row's: the three shipped grotesque families and `serif-slab` all draw the
+      population's number without complaint"

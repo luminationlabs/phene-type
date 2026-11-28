@@ -1,0 +1,28 @@
+# Stem plus arm.
+letter: one
+codepoint: 0x31
+frame: {vertical: cap}
+width: dof(one@width)
+default: plain
+alternates:
+  plain:
+    nodes:
+      top:      {junction: joint, at: {h: right, v: top}}
+      foot:     {at: {h: right, v: bottom}}
+      arm.end:  {at: {h: left,
+                      v: 'axis(dof(flag_height))'}}
+    edges:
+      stem: {role: stem, form: line, from: top, to: foot}
+      arm:
+        role: arm
+        form: line
+        from: top
+        to: arm.end
+        taper:
+          at: arm.end
+          ratio: 'dof(flag_taper)'
+    counters: {}
+    # a `stop`, not a terminal: the stroke ends at a meeting, and a device (a
+      # serif's slab) still belongs there.
+    terminals:
+      top: {stop: true}

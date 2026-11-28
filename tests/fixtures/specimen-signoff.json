@@ -1,0 +1,40 @@
+{
+  "$schema_note": "The owner's sign-off on each shipped build's outlines, by charstring digest.  Written ONLY by tools/specimen_signoff.py --sign, after a person has looked at the sheet that tool writes; read by tests/test_specimen_signoff.py (release), which fails for every build whose tracked digest is not the signed one.  `whole` is the same digest build-digests.json and SHIPPED_CHARSTRINGS record.  A signature is a statement a person makes; nothing here is a threshold.",
+  "builds": {
+    "demo-contrast/grotesque": {
+      "whole": "02754c50240b4fcb32a53135613b6a168277d33d9196e86b256430d9eb7047b9",
+      "sheet": "622be8de3f9f1d4c2203d5db12bdda035cb1f814d252c314a57568cccbb200cd",
+      "signed_by": "the owner",
+      "date": "2026-11-27",
+      "note": "re-signed 2026-11-27 at canonical start points: no outline moved (1,428 glyphs compared segment by segment), only contour start points, so macOS and Linux builds agree byte for byte"
+    },
+    "humanist/grotesque": {
+      "whole": "e2710d6ee73e626064daf8439f7f60badd44bef123dbaa504112f0caa0052f51",
+      "sheet": "361d3250b7f9f60a36f34382614061fc6518b268ab535d3216115b4723b1cf7e",
+      "signed_by": "the owner",
+      "date": "2026-11-27",
+      "note": "re-signed 2026-11-27 at canonical start points: no outline moved (1,428 glyphs compared segment by segment), only contour start points, so macOS and Linux builds agree byte for byte"
+    },
+    "neutral-grotesque/grotesque": {
+      "whole": "eb3d3baef1be31c1d38c9005b51f5443b52015682de4681ccf6c97d250e7d4be",
+      "sheet": "edba614f9f8f07146b226141dd6fe53782938e35240d31eb6df19c189e586462",
+      "signed_by": "the owner",
+      "date": "2026-11-27",
+      "note": "re-signed 2026-11-27 at canonical start points: no outline moved (1,428 glyphs compared segment by segment), only contour start points, so macOS and Linux builds agree byte for byte"
+    },
+    "test-double-storey/grotesque": {
+      "whole": "08c754d3e931ba71ec8238aaf0b54e595092eeea17558bb5f12bbb1eb2351ef2",
+      "sheet": "2d65d8a5bd7daaee8985ecb1d9c63694a88a9169be06d42318e7650205184434",
+      "signed_by": "the owner",
+      "date": "2026-11-27",
+      "note": "re-signed 2026-11-27 at canonical start points: no outline moved (1,428 glyphs compared segment by segment), only contour start points, so macOS and Linux builds agree byte for byte"
+    },
+    "test-single-storey/grotesque": {
+      "whole": "36491bc899787144cb732562a978b1e04902c23f558a87f1d8fea4e6963c1bcf",
+      "sheet": "7baad01fa5d7864782b6294a2fc74678de66111d105eea82245bf9d9690dda9f",
+      "signed_by": "the owner",
+      "date": "2026-11-27",
+      "note": "re-signed 2026-11-27 at canonical start points: no outline moved (1,428 glyphs compared segment by segment), only contour start points, so macOS and Linux builds agree byte for byte"
+    }
+  }
+}

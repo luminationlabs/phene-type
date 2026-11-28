@@ -1,0 +1,195 @@
+# `tools/` — the index
+
+Measurement probes, gates and instruments. Everything here runs from the repository root; `tools/probe.py` puts `tools/`, the root and `src/` on the path when it is imported, so a probe needs no `PYTHONPATH` and no `sys.path` preamble of its own:
+
+```
+python tools/<tool>.py [--check]
+```
+
+A tool lives here if the runner, a gate, the CLI, a test or a documented workflow invokes it. One-shot migrations and scripts nothing reads do not.
+
+## The two runners
+
+### `regenerate_all.py` — the one command
+
+The reproducibility standard as a tool: each stage below is a command a cloner can also run alone, each has an identity check against the tracked tree, and one line is printed per stage — `IDENTICAL` / `DIFFERS` / `SKIPPED`, always with why. Nothing on disk moves unless `--write` says so.
+
+```
+python tools/regenerate_all.py            # the default: the cheap half
+python tools/regenerate_all.py --full     # + the population stages (b), (c)
+python tools/regenerate_all.py --list     # the stage table
+python tools/regenerate_all.py --suite    # and stage (h)
+```
+
+The **default** run is the cheap self-consistency check — (a), (d), (e), (f), (g), a few minutes. `--full` adds the two POPULATION stages, which measure the manifest's 78 faces and cost twenty to thirty-five minutes cold; they are the release job, not the per-change one. `--stages` names stages directly and ignores the split.
+
+| id | stage | the command it is | the identity check | when |
+|---|---|---|---|---|
+| **a** | fonts present and digest-verified | `phene-type fonts check` | every manifest face present, at the digest `refdata/fonts.yaml` records | default |
+| **b** | the population artifact | `python tools/regenerate_evidence.py --check` | every row of `verdicts.json` and every entry of `domains.json` is what the 22 probes produce, and every tracked population table regenerates byte for byte | `--full` |
+| **c** | the reference subset | `python tools/style_space.py` (if needed) then `python tools/select_subset.py --check` | the selection rule chooses the roles the cache holds, the embedding's two *tracked* outputs regenerate identically, and the calibration record over that subset regenerates byte for byte | `--full` |
+| **d** | the ledger's derived values | `phene-type ledger --gate` | every row-read neutral and every `derive:` control re-resolves from the artifact; **0 discrepancies** | default |
+| **e** | the shipped genomes | `python tools/generate_genomes.py --check` | each genome is byte-for-byte what its source spec plus the population generate | default |
+| **f** | the twelve builds | `python tools/f7_report.py --drafts` | every `whole` / `hmtx` / `kern` / `otf` digest equals `tests/fixtures/build-digests.json` | default |
+| **g** | the standing gates | six tools (`record_population_gates --check`, `phene-type lint --gate`, `evidence`, `validate`, `lint_names`, `check_doc_links`) | each reports what it recorded | default |
+| **h** | the suite | `python -m pytest tests/ -q -rs -n 2 -m ""` | green | `--suite` |
+
+Stages are ordered, not a set: nothing later may pass while something earlier differs. Only (b), (c), (e) and (f) have a tracked file `--write` can move.
+
+### `regenerate_evidence.py` — the population artifact
+
+Regenerates `refdata/wide/verdicts.json` and `domains.json` **whole**, from every probe in the registry, in registry order; `--check` asserts object identity with what is tracked (786 rows today). `--no-cache` ignores the per-probe cache, `--remeasure` the per-face ones, `--order` prints the registry, `--bootstrap-order` the corpus-loading probes and the measures the ledger reads.
+
+## Writing a probe
+
+A **probe** measures one question over the reference population and lands its answer as rows. `tools/probe.py` carries everything every probe does the same way: the path bootstrap, the per-face sweep, the `analyze_wide.analyse` call, `official_run()`, `--check` against `replication.py`, the JSON sidecar and `main()`. A probe declares the rest:
+
+```python
+import probe
+
+class Taper(probe.Probe):
+    module   = "measure_taper"       # its own module name
+    batch    = "20-taper"            # the stamp its rows carry
+    out      = "taper.json"          # the gitignored sidecar, under refdata/wide/
+    landed   = NEW_ROWS              # the measures it means to land
+    method   = METHOD                # free-form, published in the sidecar
+    domains  = DOMAINS               # measure -> typing, one per landed row
+    expected = EXPECTED              # {measure: {role: value}}, the guard's table
+
+    def measure_face(self, profile):
+        return {...}                 # {measure: value} for ONE face
+
+PROBE = Taper()
+probe.expose(PROBE, globals())       # official_run / main / check / measure_face
+```
+
+`measure_face` is the whole contract. Everything else has a default and is overridden only where the probe's own shape needs it:
+
+| what | default | override when |
+|---|---|---|
+| `profile()` | `measure_settling.SettlingProfile` | a `ProbeProfile`, a `WideProfile` or the raw path |
+| `sweep()` | every population face, guarded, empty readings dropped | a second face set (`faces=`), a census (`on_face`) |
+| `analyse()` / `analyse_landed()` | readings through the family bar | `keep`/`mode`, or `subset` for rows over a subset of faces |
+| `stamp()` | filter to `landed`, add `batch` and `corpus`, sort | `order = "landed"`, `no_face_names = True` |
+| `check()` | `expected` over the replication set | the guard compares something other than per-role readings |
+| `official_run()` | sweep → analyse → stamp → report → blob | anything else — this is the **escape hatch** |
+
+A module with no `PROBE` is on the escape hatch entirely: it carries a module-level `official_run()` and the runner calls that. `measure_wide2.py` is the one, and says why in its own source.
+
+## The registry
+
+`tools/probe.py`'s `PROBES` is the order the runner runs them in, and where a new probe declares itself. The order matters only for reproducibility, not for meaning: rows are written sorted by measure, every row carries its `batch` stamp, and no row's position says anything. `python tools/probe.py` prints the table.
+
+| tool | what it measures |
+|---|---|
+| `measure_wide2.py` | the base pipeline: every wide property and every settling property over the population |
+| `measure_digit_variants.py` | the open 4 and the barred 7 |
+| `measure_probe_batch.py` | l's tail, 1's flag and their bows; the congruence rotation |
+| `measure_shape_quality.py` | the shape-quality readings (curvature steps, mirror defects) |
+| `measure_five_corner.py` | the corner on 5's bowl |
+| `measure_punctuation.py` | the fourteen marks |
+| `measure_symbols.py` | the straight marks and the single-line symbols |
+| `measure_operators.py` | the maths operators and the two wave marks |
+| `measure_brackets.py` | the square brackets and the curly braces |
+| `measure_signs.py` | the number sign and the percent sign |
+| `measure_asterisk.py` | the asterisk in its five- and six-pointed forms |
+| `measure_dollar.py` | the dollar sign |
+| `measure_at.py` | the at sign |
+| `measure_ampersand.py` | the ampersand |
+| `measure_taper.py` | the four pre-registered taper probes |
+| `measure_owner_round.py` | the rows the observations asked for |
+| `measure_question_tail.py` | the question mark's tail and waist |
+| `measure_serif.py` | the serif census: contrast, plateau, bracket, head slope |
+| `measure_samples.py` | the sample rows, re-measured over the population |
+| `measure_corner_orientation.py` | terminal cut planes at a corner, as ink |
+| `measure_terminal_cut.py` | cut tilt at a cardinal terminal |
+| `measure_j_tail.py` | the lowercase j's tail |
+| `measure_cap_width.py` | every capital's ink width over cap height |
+| `measure_ledger_offsets.py` | the centreline rows behind the ink, for the ledger's controls and turn neutrals |
+| `measure_seed_queue.py` | the rows the ledger's unmeasured values pre-register |
+| `measure_aperture_terminal.py` | the cut plane at the free end of a curve |
+| `measure_font_tables.py` | the two dials a face states in its tables: word-space advance, kern maximum |
+| `measure_exponent.py` | a bowl's superellipse exponent, off the skeleton |
+| `measure_branch.py` | where a bowl branches from its stem, on the medial axis |
+| `measure_bowl_density.py` | section b's junction density where a bowl branches from its stem, on the population |
+| `measure_junction_sites.py` | section b's junction density at the x's and plus's crossing and the brackets' and braces' vertices, on the population |
+| `measure_departure.py` | the angle a stroke leaves its host at, on the skeleton: the arch from the stem |
+| `measure_at_mouth.py` | the at sign's mouth: the white gap between its tail's tip and its rising side |
+| `measure_shoulder_notch.py` | the shoulder's notch and inner springing on n h m r; the arch's ridge a fifth across, and the springing quadrant it rises in -- centre and exponent -- with the far fifth, on n h u U |
+| `measure_arch_weight.py` | the arch's thickness at the springing run, the crown and the descent, on n and h |
+| `measure_terminal_swell.py` | how wide a curved stroke is at its free end -- a ball, a cut or a thinning -- at fourteen terminal sites of c e a r f y j 2 3 5 6 9: the widest disc the end holds, over the lowercase stem |
+| `measure_spacing_multipliers.py` | the spacing table: per face, the multiplier on the engine's area that reproduces the designer's sidebearings, per frame (lowercase / capitals and figures) and side class, read with the engine's own body-line reading |
+| `measure_junction_angle.py` | where round a ring host a branch leaves it |
+| `measure_slab_sites.py` | which structural sites a serif face finishes with a slab -- stem feet, a diagonal's foot under an apex or under a bar, a lone diagonal's ends, an arm's free end off a framed or a spanning stem, a bowl's jaw -- as the ink an end grows over its stroke, in stems, with a pre-registered decision rule; and the jaw's form, whether a face draws the G's inward bar at all and where its jaw tops out |
+| `measure_hook_reach.py` | where the double-storey a's hook ends -- its leftmost ink from the glyph's ink left, the reading the terminal-centre row hid on a steep thin terminal -- and the direction of the face that cuts it, from the horizontal and from square to the stroke |
+| `measure_terminal_end.py` | where the six's head and the nine's and five's tails end -- the middle of the face that cuts each, found from the stroke's ink extreme -- as centreline coordinates in the digit's frame, the quantity the corpus's end nodes name; a descending (old-style) figure reads nothing |
+| `measure_spine_tangent.py` | the direction of the S's and s's spine CENTRELINE where it crosses its middle, read off the thinned ink -- the quantity the inflection's `tangent:` (`spine.slope`) names, which the ink runs' middles read seven or eight degrees steeper |
+| `measure_spine_fullness.py` | how full the S's and s's bowls are: the superellipse exponent of the spine CENTRELINE's crown and base quadrants, read off the thinned ink by `measure_exponent.py`'s quadrant reader -- the quantity `spine.tension` names through `kappa(n)` |
+| `measure_two_shoulder.py` | how the 2's head turns into its diagonal, on the thinned CENTRELINE: the sharpest turn over 0.05 of the path's height between the head's right extreme and the diagonal, and where 90 % of that turn is done -- the place the shoulder node of a `junction: tangent` stands |
+| `measure_waist_thickness.py` | how thick the B's waist is: the vertical ink between its two counters over the same glyph's top and bottom bars at the same cuts -- one bar shared by both bowls reads 1, two bars stacked a gap apart read more |
+| `measure_hook_shape.py` | the column the nine's tail turns at (its ink bottom, by the crest rule the six's crown row uses) and how far the six's head and the nine's tail turn over their last 0.48 of the glyph's height, read off the thinned ink -- a hook that curls tight at its tip turns more there than one that turns evenly |
+| `measure_side_upright.py` | how far the six's left side and the nine's right side (the six turned half round) carry within 0.05 of the ink width of upright from their widest point before they turn into the crown or the bottom, read off the ink edge -- a side that turns early stoops the digit over its loop |
+| `measure_digit_width.py` | every digit's ink width over cap height, by `measure_cap_width.py`'s own instrument -- the rows the width name the digits share with E and F waited on; the 1 is measured as the guard against its landed row and not landed twice |
+| `measure_g_link.py` | the double-storey g's link and loop, on the faces whose g has an eye (`measure_settling.py`'s own test) and a closed loop: where the loop's ink top stands and so the gap the link spans down from the eye, the loop's ink height, its counter's height and aspect, its ink width over the x-height and over the eye's, and the link's least and greatest thickness square to its lean over the middle of the gap |
+| `measure_join_nick.py` | the deepest nick in the outline of a b d g p q y G K Q R and the at sign: over every stretch an eighth of a stem long, the smaller of the outline's greatest distances on the two sides of the stretch's chord -- a curve, a corner or a fillet reads 0, a step or a dent cornered on both sides reads up to half its depth |
+| `measure_stem_past_bowl.py` | how far a stem's free end stands past where its bowl's outer edge leaves its side, at a b d's foot and p q's top: the spur the join leaves -- 0 where the bowl's edge runs into the stem's end corner |
+| `measure_bowl_entry.py` | how a bowl enters its stem at the stem's free end (a b d's foot, p q's top), read on 25 columns outside the stem's edge: the height its centreline crosses the edge at, the angle it crosses at, its thickness square to its course a quarter stem out, and the fitted length of the smoothstep ease that brings it back to its own weight |
+
+Every probe carries `--check`: a **reproduction guard** that re-measures the replication set (`replication.py`) and compares it with the columns the probe itself records. `--check` is the cheap loop; the expensive one is `regenerate_evidence.py --check` over the whole population.
+
+## Gates and checks
+
+| tool | what it holds |
+|---|---|
+| `generate_genomes.py` | writes the shipped and draft genomes from their source specs; `--check` asserts each regenerates exactly. A width reads its members' ink rows less the ink the genome's own renderer draws past each body (rule R7, `--rules`), which draws each glyph of a non-grotesque genome once per pass; a member whose class does not draw it alike with its group takes its own `<glyph>@width` (R8) |
+| `record_population_gates.py` | the two tier bars, recomputed; `--check` reports whether any recorded bar moved |
+| `select_subset.py` | runs a named subset rule (`class-1`, `span-8`) and prints what it selects; `--check` asserts determinism |
+| `lint_names.py` | new names against `docs/GLOSSARY.md`; report-only |
+| `check_doc_links.py` | every `.md` path a kept document names resolves, or says it is archived |
+| `f7_report.py` | F7: builds every genome under every renderer and digests the charstrings, `hmtx`, `kern` and `otf` — the inertness gate |
+| `describe.py` | renders the corpus back to prose; `--all --counts` is TEST-PLAN gate F1 |
+| `readme_figures.py` | draws the README's four figures (the pipeline strip, the styles grid, a number's provenance and the type specimen) into `docs/figures/`, each in a light and a dark file, from the real pipeline, at a pinned genome, renderer and seed; `--check` asserts each regenerates byte for byte |
+
+## Libraries
+
+Imported by the probes; not run on their own.
+
+| tool | what it provides |
+|---|---|
+| `probe.py` | the probe base and the registry — the contract above |
+| `analyze_wide.py` | the verdict rule, the tolerance ladder, `unit_of`, the class tables |
+| `measure_wide.py` | glyph geometry, ink runs, the corpus loader every probe shares |
+| `measure_settling.py` | the settling profile: transforms, defects, inner boxes |
+| `measure_refs.py` | font loading and glyph geometry over a single face |
+| `skeleton.py` | the STROKE instrument: centrelines, free ends and meetings, for the questions ink readings cannot answer |
+| `measure_pair_gaps.py` | shaped pair gaps and the advance-design grouping |
+| `replication.py` | the replication set by ROLE, recomputed from the population — what every `--check` measures on |
+| `probe_cache.py` | the runner's per-probe row cache, keyed on the probe's source closure, the font manifest's digest and the engine tree hash. A cache: gitignored, every failure a miss, absent on a clone. `--clear` drops it, `--status` says warm or cold |
+
+## Artifact generators
+
+Each writes a tracked file something else reads. A clean clone rebuilds the file by running the tool.
+
+| tool | writes |
+|---|---|
+| `measure_population_band.py` | `refdata/wide/population-band.json`, `population-band-classes.json` |
+| `measure_population_pairgaps.py` | `refdata/wide/population-pairgaps.json` |
+| `measure_counters.py` | `refdata/metrics/counter-areas.json` |
+| `measure_diagonals.py` | the measured reference diagonals behind the weight model |
+| `calibrate_sidebearings.py` | the spacing engine's class multipliers, and the per-side reading the spacing-table probe uses (the engine's own body-line reading) |
+| `calibrate_kerning.py` | the kerning engine's correction |
+| `style_space.py` | `refdata/wide/style-space.json` and `docs/research/STYLE-SPACE.md` |
+| `fetch_fonts.py` | the population itself — step 1 of the README's setup |
+
+## Instruments
+
+Run by hand, when something has to be looked at.
+
+| tool | what it draws |
+|---|---|
+| `eval_serif.py` | scores a serif build against serif references, through the public API's own reference seam |
+| `serif_specimen.py` | a specimen sheet from a compiled OTF, at a size a serif is visible at |
+| `specimen_signoff.py` | the eye check that can fail: one sheet per shipped build (every glyph on its metric lines, and kerned text as a text engine sets it), and `--sign` to record a person's sign-off on that build's charstring digest; `tests/test_specimen_signoff.py` (release) fails for every build whose outlines are not the signed ones |
+| `debug_wide_overlay.py` | the measurement canvas: a glyph with its probe's geometry drawn on it |
+| `debug_settling_overlay.py` | the same canvas for the settling probes; `measure_settling.py --overlay` calls it |
+| `measure_centreline_node.py` | the centreline locator: the medial axis of a glyph's ink, and where a branch's own centreline meets its host ring's. **Refused at its own control** — neither the axis's fork nor the branch axis's crossing reproduces our own declared node to the 2° bar (4.8–5.5° at Q, 3.1–10.7 at g's ear, 3.7–18.6 at its link top, 3.5–5.9 at its foot, 34–39 at 6 and 9, where the tangential join states no crossing at all) — so it lands no row and is absent from `PROBES`. `--check` reproduces the control table; the six ledger seeds carry the numbers in their own `refused:` |

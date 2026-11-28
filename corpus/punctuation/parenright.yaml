@@ -1,0 +1,9 @@
+# parenleft, mirrored (construction).
+letter: parenright
+codepoint: 0x29
+frame: {vertical: cap}
+width: like(parenleft)
+construction:
+  from: parenleft/plain
+  transform: mirror-h
+  strength: like

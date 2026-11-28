@@ -1,0 +1,46 @@
+# An arch open to the lower left, a tapering tail, and the period's dot.
+letter: question
+codepoint: 0x3F
+frame: {vertical: cap}
+width: dof(question@width)
+default: plain
+alternates:
+  plain:
+    nodes:
+      hook.end: {at: {h: left,
+                      v: 'axis(dof(arch_end))'}}
+      tail.top: {junction: tangent, at: {h: right, v: level(hook.end)}}
+      tail.foot: {at: {h: 'axis(dof(tail_reach))',
+                       v: 'axis(dof(tail_foot))'}, tangent: vertical}
+    edges:
+      hook:
+        role: bowl
+        form: arc
+        from: hook.end
+        to: tail.top
+        through:
+          - {h: centre, v: 'ink(dof(hook_top))'}
+      tail:
+        role: tail
+        form: s_curve
+        from: tail.top
+        to: tail.foot
+        through:
+          - {h: 'axis(dof(tail_waist_reach))',
+             v: 'axis(dof(tail_waist_height))',
+             tangent: 'dof(tail_waist_lean)'}
+          - {h: 'axis(dof(tail_lower_reach))',
+             v: 'axis(dof(tail_lower_height))'}
+        taper:
+          at: tail.foot
+          ratio: 'dof(tail_taper)'
+    use:
+      - device: period/dot
+        weld: {foot: dot}
+        share: full
+        strength: like
+        overrides:
+          dot.top:
+            v: 'axis({ref: x_height,
+                       times: dof(dot_top)})'
+    counters: {}

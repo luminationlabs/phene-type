@@ -1,0 +1,25 @@
+# Two arms meeting at an apex below the cap line; the right arm is the left one
+# mirrored.  It is the one mark of this batch that is NOT on the maths axis.
+letter: asciicircum
+codepoint: 0x5E
+frame: {vertical: cap}
+width: dof(asciicircum@width)
+default: plain
+alternates:
+  plain:
+    symmetry:
+      kind: mirror
+      axis: {h: centre}
+      maps: {down: up}
+      generates: {right: left}
+    nodes:
+      apex: {junction: apex, at: {h: centre,
+                  v: 'ink({ref: cap_height, times: dof(asciicircum@apex)})'}}
+      left: {at: {h: left,
+                  v: 'ink({ref: cap_height, times: dof(asciicircum@foot)})'}}
+    edges:
+      down: {role: arm, form: line, from: left, to: apex}
+      up:   {role: arm, form: line, from: apex, to: right}
+    counters:
+      inner: {type: open, bounds: [down, up], opening: [left, right],
+              faces: down}

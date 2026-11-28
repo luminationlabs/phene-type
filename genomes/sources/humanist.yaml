@@ -1,0 +1,215 @@
+# The SOURCE SPEC for the shipped genome `humanist`.
+#
+# This family declares class `humanist`, so every
+# class-scoped table takes the HUMANIST class's population means; it extends
+# `neutral-grotesque`'s overrides because what the population does not measure
+# does not become measurable when a family changes its mind, and restates only
+# the VALUES a humanist family holds differently -- which is what the
+# `extends:` merge is for (a dial's `row:` and `reason:` are properties of the
+# population's silence, not of the family).
+#
+# The one block that is this family's alone is `terminal_roles`: the overlay
+# that cuts the roles the population MEASURES square and leaves the oblique
+# cut on the roles no probe reaches.
+
+name: humanist
+extends: neutral-grotesque
+target: genomes/shipped/humanist.yaml
+serif: false
+style: humanist
+renderer: grotesque
+alternates: [double_storey, tailed]
+
+overrides:
+
+  # --- f's hook top: R6's correction, HELD IN THIS FAMILY ONLY ------------
+  tunables.hook_ink_top:
+    value: -0.128
+    row: f_hook_ink_top_over_x_height
+    reason: "R5, and the measurement is a POPULATION GATE.  f_hook_ink_top is a
+      derived row whose binding carries R6's correction -- min(row, (ascender
+      + overshoot) / x_height), §7.3's frame cap computed per family -- and in
+      the three grotesque families that fires and f's hook top rises from 1.375
+      to the class mean 1.4116, with every recorded bar holding or rising.  In
+      THIS family it does not: the correction lands 1.4675 and takes
+      `humanist/grotesque`'s tier-2 median inside-envelope from 0.7593 to
+      0.7562.  The population gate governs over any other reading, always, so
+      this family holds 1.375 and says why.  What would lift the hold is f's
+      HOOK CONSTRUCTION: the arc through this waypoint is what degrades when
+      the waypoint rises, not the waypoint's height"
+
+  # --- the capital widths ---------------------------------------------------
+  # Every name but two DERIVES at this class's own means.  E@width stays in
+  # the base spec (its nine digit members have no row), and so does cap_wide,
+  # held by K's arm plane under R5.  The value restated here is this class's
+  # own D K N mean -- the number R1 derives -- so the hold costs this family
+  # nothing; it is here only because the override is one dial across the
+  # `extends:` chain and the base spec's value is the grotesque families'.
+  widths.cap_wide: {value: 0.7650}
+
+  # --- the lowercase body classes the population does not measure ----------
+  widths.f@width: {value: 0.5294}
+  widths.n@width: {value: 0.44}   # em, not of: x_height -- see the base spec: both bars this class clears are about absolute ink
+  widths.b@width: {value: 0.9216}
+  widths.a@width: {value: 0.9804}
+  widths.o@width: {value: 0.9902}
+  widths.m@width: {value: 1.4510}
+
+  # --- roles ---------------------------------------------------------------
+  roles.shoulder.rise_weight:
+    value: 0.52
+    row: n_arch_weight_at_fifth_over_lc_stem
+    reason: "solved against the row on this genome's own build (2026-09-27): the
+      humanist class's arch reads 0.644 of the stem a fifth of the way across
+      and 0.959 four fifths across; on the quadratic ramp through the two ends
+      and the crown (taper 0.815) the pair solves to rise 0.52, fall 1.04; as
+      the neutral grotesque's, a solve on a proxy row"
+  roles.shoulder.fall_weight:
+    value: 1.04
+    row: n_arch_weight_at_descent_over_lc_stem
+    reason: "solved against the row on this genome's own build (2026-09-27): the
+      humanist class's arch reads 0.959 of the stem four fifths of the way
+      across; solved as a pair with the rise (its own reason); as the neutral
+      grotesque's, a solve on a proxy row"
+  roles.shoulder.entry_angle:
+    value: 0
+    row: n_arch_ridge_at_fifth_over_x_height
+    reason: "the springing quadrant's own axis crossing (2026-09-28), as the
+      neutral grotesque's: the departure is the fitted quadrant's, and the dial
+      reads zero; the row stays the check"
+  roles.shoulder.descent:
+    value: 0.72
+    row: n_arch_ridge_at_far_fifth_over_x_height
+    reason: "solved against the row on this genome's own build (2026-09-28), as
+      the neutral grotesque's: the humanist class's arch centreline stands at
+      0.9258 of the x-height a fifth from the far stem's centre, and 0.72 lands
+      it on this build"
+  roles.spine.inflection: {value: 0.5}
+  roles.junction.taper: {value: 0.2}
+  roles.junction.taper_extent: {value: 1.5}
+  roles.junction.limb_gap: {value: 1.8}
+  roles.terminal.shear_reference: {value: perpendicular}
+  roles.terminal.angle:
+    value: 14
+    row: none
+    reason: "NO ROW, and no arithmetic over the population reproduces it: 14 is a
+      sketch value from DESCRIPTION-SPEC §9.  The population's terminals ARE
+      measured for every role a corner probe can see, and every one of them is
+      cut SQUARE -- the grotesque class reads 0 everywhere, and so does this
+      class -- so the face-level 14 survives only on the six roles no probe
+      reaches (bowl, spine, tail, ear, link, loop; 43 terminals in this
+      build), which `terminal_roles` below states one role at a time.  The
+      aperture-terminal probe REFUSED the derivation: the population states no
+      plane at 45.8 % of this class's readings there, and splits where it does"
+  cap_roles.spine.tension: {value: 0.76}
+  cap_roles.shoulder.rise_weight: {value: 1.0}
+  cap_roles.shoulder.fall_weight: {value: 1.0}
+
+  # --- the per-stroke-role terminal overlay ---------------------------------
+  # Seven roles the population measures, cut square; six it does not, holding
+  # the face-level oblique.  One override each, because each is a separate
+  # claim about what the population can and cannot see.
+  terminal_roles.stem.shear_reference: &measured_ref
+    value: auto
+    row: none
+    reason: "not a number: the loader's own enumeration"
+  terminal_roles.crossbar.shear_reference: *measured_ref
+  terminal_roles.tittle.shear_reference: *measured_ref
+  terminal_roles.arm.shear_reference: *measured_ref
+  terminal_roles.leg.shear_reference: *measured_ref
+  terminal_roles.spur.shear_reference: *measured_ref
+  terminal_roles.shoulder.shear_reference: *measured_ref
+  terminal_roles.stem.angle: &measured_square
+    value: 0
+    row: none
+    reason: "MEASURED SQUARE.  Over the bound population every terminal a corner
+      probe can see is cut square to its frame, in this class as in the
+      grotesque one.  The row is `none` because the probe writes a corner
+      ORIENTATION census (refdata/wide/corner-orientation.json) rather than a
+      landed per-role angle row; landing that census as
+      <role>_terminal_angle_deg is what turns this override into a reading"
+  terminal_roles.crossbar.angle: *measured_square
+  terminal_roles.tittle.angle: *measured_square
+  terminal_roles.arm.angle: *measured_square
+  terminal_roles.leg.angle: *measured_square
+  terminal_roles.spur.angle: *measured_square
+  terminal_roles.shoulder.angle: *measured_square
+  terminal_roles.bowl.shear_reference: &curve_ref
+    value: perpendicular
+    row: none
+    reason: "not a number: the loader's own enumeration"
+  terminal_roles.spine.shear_reference: *curve_ref
+  terminal_roles.tail.shear_reference: *curve_ref
+  terminal_roles.ear.shear_reference: *curve_ref
+  terminal_roles.link.shear_reference: *curve_ref
+  terminal_roles.loop.shear_reference: *curve_ref
+  terminal_roles.bowl.angle: &curve_angle
+    value: 14
+    row: none
+    reason: "UNMEASURED, and this overlay is what confines the sketch value to the
+      roles that are.  See roles.terminal.angle: 14 is DESCRIPTION-SPEC §9's
+      sketch, no population row states it, and no arithmetic over the rows
+      reproduces it.  It survives on the six curve roles because they are
+      exactly the ones the corner probe cannot read -- an aperture terminal's
+      cut plane leaves no ink signature it can see -- and it is held rather
+      than zeroed because zeroing it would assert a measurement nobody has
+      made either.  The aperture-terminal probe REFUSED the derivation: the
+      population states no plane at 45.8 % of this class's readings there, and
+      splits where it does"
+  terminal_roles.spine.angle: *curve_angle
+  terminal_roles.tail.angle: *curve_angle
+  terminal_roles.ear.angle: *curve_angle
+  terminal_roles.link.angle: *curve_angle
+  terminal_roles.loop.angle: *curve_angle
+
+  # --- counters, spacing -----------------------------------------------------
+  counters.tolerance: {value: 0.12}
+  spacing.area: {value: 0.155}
+  spacing.depth: {value: 0.17}
+  # spacing.word_space is not stated here: `space_advance_over_em` is FREE
+  # with a class spread inside its own tolerance, so R0 gives every family the
+  # 72-face mean and this family has nothing of its own to restate.
+  widths.one@width: {value: 0.377622}
+  tunables.lower_cut_reach:
+    value: omit
+    row: five_lower_terminal_shear_h_over_ink_width
+    reason: "R5, caught by the resolver-diagnostic guard, which
+      pins each genome's resolver diagnostics exactly.  The row's humanist
+      class mean is 0.0827 against a neutral of 0.117, so R0 states -0.034 --
+      and at that value `resolve` raises `ink-outside-body-box` at
+      `five/edges/bowl` in this family: cutting five's lower terminal that far
+      back pulls the bowl's ink past its own body edge.  The same rule answers
+      it as for a width: a class's own mean is taken only where its own
+      descriptions can be drawn at it.  Unset, five's cut lands on the
+      ledger's own neutral"
+  widths.E@width:
+    value: 0.666667
+    of: cap_height
+    row: E_ink_width_over_cap_height F_ink_width_over_cap_height
+    reason: "MEASURED and NOT LANDED for E and F, NEVER MEASURED for the nine digits
+      -- and, uniquely in this table, REFUSED BY THE DESCRIPTIONS at its own
+      class's mean.  The humanist class draws E at 0.5953 of cap and F at
+      0.5782, mean 0.5867, and the class cannot be drawn that narrow: nine
+      digits share it and `resolve` raises `ink-outside-body-box` at
+      `three/edges/lower` and `five/edges/bowl`.  The value is the class's own
+      mean RAISED to the narrowest box its own descriptions fit in.  The floor
+      is not a fraction of the cap, because the stroke that has to fit inside
+      the box is `weights.stem` and does not shrink with the frame, so the
+      sweep is on the table's own 0.001 em grid against the THREE bars a box
+      has to clear: a class's mean is raised to the narrowest box at which its
+      own descriptions RESOLVE, BUILD, and hold the recorded population bar.
+      All three are measurements and the third is the population's own.  -
+      0.4401 em fails `resolve` at `three/edges/lower`; - 0.4411 resolves
+      clean, and the grotesque renderer's boolean pass then raises
+      `PathOpsError: operation did not succeed` -- a build failure, not a
+      diagnostic, and only at the genome's own seed 0; - 0.4421 resolves and
+      builds clean at every seed, and takes tier 2's median inside-envelope to
+      0.7544 against a recorded bar of 0.7555, so holding it there would lower
+      a bar; - measured across the window: 0.4421 / 0.446 / 0.450 / 0.453 all
+      read 0.7544, 0.460 reads 0.7550, 0.462 reads 0.7572, 0.464 and 0.466
+      read 0.7590 and 0.7596; - above 0.50 em `two/edges/head` starts to fail
+      from the other side.  0.462 em is the narrowest value that clears all
+      three, and 0.462 / 693 is the 0.666667 of cap held here.  The window
+      between where the descriptions can first be drawn and where the
+      population is content is four thousandths of an em wide, which is the
+      argument for measuring the nine digits rather than sweeping their class"

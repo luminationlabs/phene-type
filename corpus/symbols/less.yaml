@@ -1,0 +1,22 @@
+# Two arms meeting at a vertex on the maths axis.  The angle is not stated: it
+# is what the body width and the arms' reach leave it.
+letter: less
+codepoint: 0x3C
+frame: {vertical: cap}
+width: dof(less@width)
+default: plain
+alternates:
+  plain:
+    nodes:
+      top:    {at: {h: right,
+                    v: 'ink({ref: cap_height, times: dof(less@top_control)})'}}
+      vertex: {junction: vertex, at: {h: left,
+                    v: 'axis({ref: cap_height, times: dof(math_axis)})'}}
+      foot:   {at: {h: right,
+                    v: 'ink({ref: cap_height, times: dof(less@foot_control)})'}}
+    edges:
+      upper: {role: arm, form: line, from: top, to: vertex}
+      lower: {role: arm, form: line, from: vertex, to: foot}
+    counters:
+      inner: {type: open, bounds: [upper, lower], opening: [top, foot],
+              faces: right}

@@ -1,0 +1,78 @@
+# Single-storey g: bowl, descending stem, and a tail that hooks left and back
+# up.  Alternate `double_storey`: eye, link, loop and ear.
+letter: g
+codepoint: 0x67
+frame: {vertical: x}
+width: like(b)
+default: single_storey
+alternates:
+  single_storey:
+    tags: [single_storey]
+    nodes:
+      stem.top:  {at: {h: right, v: top}}
+      turn:      {junction: tangent, at: {h: right, v: level(tail.end)}}
+      tail.end:  {at: {h: 'axis(dof(tail_terminal_centre))',
+                       v: 'axis({ref: descender,
+                                  times: dof(tail_depth)})'}}
+    edges:
+      stem:
+        role: stem
+        form: line
+        from: stem.top
+        to: turn
+      bowl:
+        role: bowl
+        form: arc
+        meets: {at: 'band(stem, inset: $bowl.attach_inset)'}
+        through:
+          - {h: axis(dof(g@bowl_crown_reach)), v: top}
+          - {h: left,  v: centre}
+          - {h: axis(dof(bowl_bottom_centre)), v: bottom}
+      tail:
+        role: tail
+        form: arc
+        from: turn
+        to: tail.end
+        through: [{h: centre, v: descender}]
+    counters:
+      bowl: {type: closed, bounds: [bowl, stem]}
+      tail: {type: open, bounds: [tail, stem], opening: [tail.end], faces: left}
+  double_storey:
+    tags: [double_storey]
+    nodes:
+      ear.root:  {junction: tee}
+      ear.end:   {at: {h: right, v: top}}
+      link.top:  {junction: branch}
+      link.foot: {junction: branch}
+    edges:
+      eye:
+        role: bowl
+        form: ring
+        box:
+          left:   'axis(dof(eye_left))'
+          right:  'axis(dof(eye_right))'
+          top:    top
+          bottom: 'axis(dof(eye_floor))'
+        through: [{node: ear.root}, {node: link.top}]
+      ear:
+        role: ear
+        form: line
+        from: ear.root
+        to: ear.end
+        meets: {at: ear.root, host: eye, around: dof(g@ear_root_angle)}
+      link:
+        role: link
+        form: arc
+        via: left
+        from: link.top
+        to: link.foot
+        # meets at BOTH ends -- the top on the eye, the foot on the loop.
+        meets: [{at: link.top, host: eye, around: dof(g@link_top_angle)}, {at: link.foot, host: loop, around: dof(g@link_foot_angle)}]
+      loop:
+        role: loop
+        form: ring
+        box: {left: left, right: right, top: 'ink(dof(g@loop_ink_top))', bottom: descender}
+        through: [{node: link.foot}]
+    counters:
+      counter: {type: closed, bounds: [eye]}
+      loop: {type: closed, bounds: [loop]}

@@ -1,0 +1,28 @@
+# e's bowl without the bar.  Its opening has TWO mouth terminals, so the counter
+# is structurally `open` rather than an aperture.
+letter: c
+codepoint: 0x63
+frame: {vertical: x}
+width: like(b)
+default: plain
+alternates:
+  plain:
+    nodes:
+      start: {at: {h: right, v: axis($positions.bowl_terminal_top)}}
+      # both terminals reach ink-right; the auto cut gives them horizontal
+      # faces.
+      end:   {at: {h: right, v: axis(dof(lower_terminal_control))}}
+    edges:
+      bowl:
+        role: bowl
+        form: arc
+        from: start
+        to: end
+        through:
+          - {h: centre, v: top}
+          - {h: left,  v: centre}
+          - {h: centre, v: bottom}
+    counters:
+      inner: {type: open, bounds: [bowl], opening: [start, end], faces: right}
+    terminals:
+      start: {finish: {swell: 'dof(c@upper_swell)'}}

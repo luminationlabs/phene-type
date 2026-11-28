@@ -1,0 +1,46 @@
+"""Renderers: ResolvedGlyph -> contours (ARCHITECTURE §7).
+
+``base`` carries the plugin API (the :class:`~phene_type.render.base.Renderer`
+ABC, the name registry and the :class:`~phene_type.render.base.RenderedGlyph`
+and :class:`~phene_type.render.base.EdgeProfile` types), ``profiles`` the shared
+exact edge-profile helper of ARCHITECTURE §10, ``geom`` the
+geometry the renderers share, ``monoline`` the v0 strategy-A renderer that
+strokes centerlines at a uniform width, ``grotesque`` the strategy-B
+renderer that builds two independent rails per stroke, and ``serif`` the
+strategy-C renderer that reuses that body and adds the serif device.
+
+Importing this package registers every renderer shipped with PheneType, so
+``render.base.get("monoline")`` works without the caller naming the module.
+"""
+
+from __future__ import annotations
+
+from phene_type.render import (  # noqa: F401
+    base, geom, grotesque, monoline, profiles, serif,
+)
+from phene_type.render.base import (
+    Contour,
+    CubicSegment,
+    EdgeProfile,
+    Point,
+    RenderedGlyph,
+    Renderer,
+    UnsupportedTerminal,
+    registry,
+)
+
+__all__ = [
+    "Contour",
+    "CubicSegment",
+    "EdgeProfile",
+    "Point",
+    "RenderedGlyph",
+    "Renderer",
+    "UnsupportedTerminal",
+    "base",
+    "geom",
+    "grotesque",
+    "monoline",
+    "profiles",
+    "registry",
+]

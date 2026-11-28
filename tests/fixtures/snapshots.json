@@ -1,0 +1,143 @@
+{
+  "test_aperture_terminal": {
+    "share of readings that state a plane": 0.624,
+    "terminals in the probe table": 16,
+    "terminals per role": {
+      "bowl": 10,
+      "spine": 2,
+      "tail": 4
+    }
+  },
+  "test_corner_orientation": {
+    "K arm cut plane deg": 0.02,
+    "horizontal readings": 1716
+  },
+  "test_dot_family": {
+    "ledger rows": 302
+  },
+  "test_evidence_completion": {
+    "nine_joint_ink_merge_ring_angle_deg mean": 327.6981,
+    "six_joint_ink_merge_ring_angle_deg mean": 147.9133
+  },
+  "test_exclamation_and_rail_fit": {
+    "S: shipped curvature step mean": 1.088,
+    "exclam bar foot over x height": 0.372,
+    "exclam bar span over cap height": 0.7219,
+    "o: shipped curvature step mean": 1.242,
+    "question tail foot slope deg": 1.92,
+    "question tail steepest v over tail": 0.575,
+    "s: shipped curvature step mean": 3.545
+  },
+  "test_falsification": {
+    "disabled alternates": 2,
+    "ledger control rows": 53,
+    "ledger neutral rows": 227,
+    "ledger norm rows": 5,
+    "ledger rows": 302,
+    "ledger seed rows": 12,
+    "ledger universal rows": 5,
+    "parked rows": 3,
+    "unmeasured baseline": 9
+  },
+  "test_five_shoulder_corner": {
+    "five shoulder centre row n": 69,
+    "five_shoulder_centre_v neutral": 0.544,
+    "population median inner corner": 0.592
+  },
+  "test_ledger": {
+    "R_bowl_widest_control": 0.722,
+    "ledger rows": 302,
+    "unmeasured baseline": 9
+  },
+  "test_probe_claims": {
+    "Y_crotch_over_cap_height neutral": 0.401,
+    "batch 19 row count": 21,
+    "j_stem_axis_over_ink_width neutral": 0.765,
+    "ledger neutral rows": 227,
+    "ledger rows": 302,
+    "ledger seed rows": 12,
+    "n_vs_h_skeleton_rms mean": 0.0529,
+    "n_vs_u_skeleton_rms mean": 0.0908,
+    "one_arm_over_cap_height neutral": 0.769,
+    "tail_belly_depth neutral": 0.05,
+    "tail_belly_reach neutral": 0.6,
+    "tail_terminal_height neutral": 0.2,
+    "tail_turn_height neutral": 0.25,
+    "w_vertex_spread neutral": 0.207,
+    "w_vertex_spread_over_ink_width mean": 0.2071
+  },
+  "test_punctuation": {
+    "apostrophe_straight_axis": 64,
+    "colon_dots_same_size": 71,
+    "colon_lower_is_period": 64,
+    "exclam_bar_narrows_downward": 68,
+    "i_tittle_size_is_period": 13,
+    "landed row count": 158,
+    "ledger rows": 302,
+    "period_dot_other": 1,
+    "period_dot_round": 54,
+    "period_dot_square": 17,
+    "quoteright_straight_axis": 12,
+    "semicolon_lower_is_comma": 66,
+    "semicolon_upper_at_colon_upper": 68
+  },
+  "test_punctuation_composition": {
+    "dot.width base parameter": 1.175,
+    "humanist: exclam bar width over lc stem": 1.1765,
+    "humanist: period dot width over lc stem": 1.1765,
+    "humanist: quotedbl over single width ratio": 2.3846,
+    "ledger rows": 302,
+    "ledger seed rows": 12,
+    "neutral-grotesque: exclam bar width over lc stem": 1.1765,
+    "neutral-grotesque: period dot width over lc stem": 1.1765,
+    "neutral-grotesque: quotedbl over single width ratio": 2.3139,
+    "one_arm_taper_ratio neutral": 0.689,
+    "test-double-storey: exclam bar width over lc stem": 1.1765,
+    "test-double-storey: period dot width over lc stem": 1.1765,
+    "test-double-storey: quotedbl over single width ratio": 2.3139,
+    "test-single-storey: exclam bar width over lc stem": 1.1765,
+    "test-single-storey: period dot width over lc stem": 1.1765,
+    "test-single-storey: quotedbl over single width ratio": 2.3139
+  },
+  "test_question_tail": {
+    "question/plain authored lines": 38,
+    "waist minus lower, population means": 0.2172
+  },
+  "test_springs_and_ports": {
+    "disabled alternates": 2,
+    "ledger control rows": 53,
+    "ledger rows": 302,
+    "ledger seed rows": 12,
+    "parked rows": 3,
+    "unmeasured rows": 9
+  },
+  "test_tail_departures": {
+    "question tail foot slope population mean": 1.0491,
+    "question tail steepest v population mean": 0.553,
+    "y right edge turn max": 1.4178,
+    "y tail carrier offset mean": -0.0058
+  },
+  "test_terminal_cut": {
+    "c_upper ours/grotesque face from horizontal deg": 37.46,
+    "c_upper ours/grotesque reading": 15.49,
+    "census over all faces": {
+      "oblique": 32,
+      "pointed": 1,
+      "square": 773,
+      "turned": 0
+    },
+    "census over the humanist class": {
+      "oblique": 3,
+      "pointed": 0,
+      "square": 153,
+      "turned": 0
+    },
+    "humanist class size": 13,
+    "humanist worst class mean deg": 0.54,
+    "humanist worst reading deg": 7.04,
+    "landed row count": 12,
+    "population worst reading deg": 15.35,
+    "square terminals": 188,
+    "terminals in the humanist build": 241
+  }
+}

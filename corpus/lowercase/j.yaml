@@ -1,0 +1,39 @@
+# i's stem, g's tail device and the square tittle, in one narrow frame.
+letter: j
+codepoint: 0x6A
+frame: {vertical: x}
+width: dof(j@width)
+default: plain
+alternates:
+  plain:
+    landmarks:
+      stem_axis: {h: 'axis(dof(stem_axis))'}
+    nodes:
+      top:      {at: {h: stem_axis, v: top}}
+      turn:     {junction: tangent,
+                 at: {h: stem_axis,
+                      v: 'axis({ref: descender,
+                                 times: dof(turn_depth)})'}}
+      tail.end: {at: {h: ink(0.0),
+                      v: 'axis({ref: descender,
+                                 times: dof(tail_descent)})'}}
+    edges:
+      stem:
+        role: stem
+        form: line
+        from: top
+        to: turn
+      tail:
+        role: tail
+        form: arc
+        from: turn
+        to: tail.end
+        through: [{h: 'axis(dof(tail_bottom_centre))', v: descender}]
+    use:
+      # j's tittle IS i's tittle, welded to j's own stem axis; `share: full`
+      # because nothing measured contradicts the identity.
+      - {device: i/tittle, weld: {axis: stem_axis}, share: full}
+    counters:
+      tail: {type: open, bounds: [tail, stem], opening: [tail.end], faces: left}
+    terminals:
+      tail.end: {finish: {swell: 'dof(j@tail_swell)'}}

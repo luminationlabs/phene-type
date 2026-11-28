@@ -1,0 +1,421 @@
+"""Shared knobs: the axis registry, the genome's `axes:` block, `widths.scale`.
+
+The project's headline objective in one file — *a few high-level axes drive
+many correlated style parameters, while every individual parameter stays
+tweakable*.  What is asserted here is the resolution rule and nothing about
+taste: an axis at each pole puts every parameter it drives at that pole, an
+`off-axis()` pin beats the axis, a plain value beside an active axis is
+refused by name, a coordinate outside the observed envelope has to say so, and
+a genome with no `axes:` block is the genome it was before axes existed.
+"""
+
+from __future__ import annotations
+
+import textwrap
+
+import pytest
+
+from phene_type import api
+from phene_type.model.errors import SchemaError
+from phene_type.schema import axes as axes_module
+from phene_type.schema.loader import base_params, load_genome
+
+SHIPPED_WITHOUT_AXES = ("humanist", "neutral-grotesque",
+                        "test-double-storey", "test-single-storey")
+
+
+@pytest.fixture(scope="module")
+def corpus():
+    return api.load_corpus()
+
+
+def _dial(genome, drive):
+    """The value *drive* writes, wherever in the genome it writes it."""
+    if drive.role == "weights":
+        return genome.weights[drive.param]
+    return genome.roles[drive.role][drive.param]
+
+
+# ---------------------------------------------------------------------------
+# the registry
+# ---------------------------------------------------------------------------
+
+def test_the_registry_loads_and_every_driven_carrier_is_a_genome_dial():
+    """A gearing that writes nowhere is worse than no gearing at all."""
+    registry = api.load_axes()
+    assert registry.names() == ("contrast", "spine-asymmetry", "weight")
+    known = base_params()
+    for name in registry.names():
+        axis = registry[name]
+        for carrier, drive in axis.drives.items():
+            if drive.role == "weights":
+                assert drive.param in axes_module.WEIGHT_DIALS, carrier
+            else:
+                assert drive.role in known, carrier
+                assert drive.param in known[drive.role], carrier
+            assert isinstance(drive.at0, float) and isinstance(drive.at1, float)
+            assert abs(drive.r) >= 0.5, carrier
+            assert drive.measure
+
+
+def test_every_recorded_gearing_says_why_it_is_not_applied():
+    registry = api.load_axes()
+    for name in registry.names():
+        for carrier, drive in registry[name].not_driven.items():
+            assert drive.why, f"{name}/{carrier}"
+
+
+def test_contrast_drives_the_five_parameters_stated_in_their_own_units():
+    """The adoption rule, read back off the file the tool wrote."""
+    drives = api.load_axes()["contrast"].drives
+    assert sorted(drives) == ["bowl.weight", "crossbar.height",
+                              "crossbar.weight", "junction.taper",
+                              "weights.contrast"]
+
+
+def test_the_spine_slope_is_recorded_because_its_envelope_binds_another_row():
+    """`spine.slope` reads the spine CENTRELINE's direction
+    (`s_spine_centreline_angle_deg`, 2026-11-23); the study fitted the ink
+    runs' middles (`s_spine_angle_deg`), seven degrees steeper on the
+    population, so the adoption rule records the gearing and drives nothing."""
+    recorded = api.load_axes()["contrast"].not_driven["spine.slope"]
+    assert recorded.measure == "s_spine_angle_deg"
+    assert "binds another row" in recorded.why
+    assert "s_spine_centreline_angle_deg" in recorded.why
+
+
+def test_contrast_drives_the_thin_over_thick_ratio():
+    """The axis's headline dial: the round's thin stroke over its thick.
+
+    `weights.contrast` is the row `o_contrast_h_over_v` itself -- the
+    generator writes it from that row unconverted -- so the gearing drives it
+    and the poles run from a near-monoline round to a modulated one.
+    """
+    drive = api.load_axes()["contrast"].drives["weights.contrast"]
+    assert drive.path == "weights.contrast"
+    assert drive.measure == "o_contrast_h_over_v"
+    assert not drive.as_
+    assert drive.r <= -0.5
+    assert drive.at1 < drive.at0
+
+
+def test_a_converted_gearing_states_its_poles_in_the_dials_own_units():
+    """`junction.taper` is the relief; the row is the ink the joint keeps.
+
+    The gearing drives THROUGH the binding's `as:`: `--adopt` pushes both
+    poles through it, keeps the row's own readings beside them, and the
+    registry applies nothing further -- so the whole of the conversion is
+    visible in the file and none of it is hidden in the loader.
+    """
+    from phene_type.schema.envelopes import through_derive
+
+    drive = api.load_axes()["contrast"].drives["junction.taper"]
+    assert drive.as_ == "1 - row(font_junction_over_naive_ratio)"
+    assert drive.measured_at0 == pytest.approx(0.8526)
+    assert drive.measured_at1 == pytest.approx(0.721)
+    assert drive.at0 == pytest.approx(0.1474)
+    assert drive.at1 == pytest.approx(0.279)
+    for pole, raw in ((drive.at0, drive.measured_at0),
+                      (drive.at1, drive.measured_at1)):
+        assert pole == pytest.approx(through_derive(drive.as_, raw), abs=1e-4)
+
+
+def test_a_converted_gearing_without_its_raw_poles_is_refused(tmp_path):
+    path = tmp_path / "axes.yaml"
+    path.write_text(textwrap.dedent("""\
+        study: {artifact: nowhere}
+        axes:
+          invented:
+            doc: made up
+            factor: f1
+            stability: moderate
+            var_explained: 0.1
+            drives:
+              spine.slope:
+                at0: -25.0
+                at1: -33.0
+                r: -0.662
+                measure: s_spine_angle_deg
+                as: row(s_spine_angle_deg) - 180
+        """))
+    with pytest.raises(SchemaError) as caught:
+        axes_module.load_axes(path)
+    assert "measured_at0" in str(caught.value)
+
+
+def test_a_gearing_whose_carrier_is_no_genome_dial_is_refused(tmp_path):
+    path = tmp_path / "axes.yaml"
+    path.write_text(textwrap.dedent("""\
+        study: {artifact: nowhere}
+        axes:
+          invented:
+            doc: made up
+            factor: F9
+            stability: moderate
+            var_explained: 0.1
+            drives:
+              bowl.nonesuch: {at0: 0.0, at1: 1.0, r: 0.9, measure: m}
+        """))
+    with pytest.raises(SchemaError) as caught:
+        axes_module.load_axes(path)
+    assert "bowl.nonesuch" in str(caught.value)
+
+
+def test_a_gearing_missing_r_is_refused(tmp_path):
+    path = tmp_path / "axes.yaml"
+    path.write_text(textwrap.dedent("""\
+        axes:
+          invented:
+            doc: made up
+            factor: F9
+            stability: moderate
+            var_explained: 0.1
+            drives:
+              bowl.weight: {at0: 1.0, at1: 1.1, measure: m}
+        """))
+    with pytest.raises(SchemaError) as caught:
+        axes_module.load_axes(path)
+    assert "r" in str(caught.value)
+
+
+# ---------------------------------------------------------------------------
+# the genome's axes: block
+# ---------------------------------------------------------------------------
+
+def _genome_text(axes_block: str, extra_roles: str = "",
+                 weights: str | None = None) -> str:
+    """A minimal genome file, with an `axes:` block spliced in.
+
+    Under the `contrast` axis the file states no `weights.contrast`, which
+    that axis drives, exactly as a generated genome does.
+    """
+    if weights is None:
+        weights = ("{stem: 78}" if "contrast" in axes_block
+                   else "{stem: 78, contrast: 0.9}")
+    return textwrap.dedent(f"""\
+        name: probe
+        version: 0
+        serif: false
+        style: grotesque
+        {axes_block}
+        metrics: {{upm: 1000, x_height: 518, cap_height: 700, ascender: 740,
+                  descender: -200, overshoot: 10}}
+        weights: {weights}
+        widths: {{n@width: 0.5}}
+        roles:
+          bowl: {{squareness: 0.1}}
+        {extra_roles}
+        alternates: []
+        """)
+
+
+def _write(tmp_path, text: str):
+    path = tmp_path / "probe.yaml"
+    path.write_text(text)
+    return path
+
+
+@pytest.mark.parametrize("t,pole", [(0, "at0"), (1, "at1")])
+def test_each_pole_puts_every_driven_parameter_at_that_pole(tmp_path, t, pole):
+    genome = load_genome(_write(tmp_path,
+                                _genome_text(f"axes: {{contrast: {t}}}")))
+    for carrier, drive in api.load_axes()["contrast"].drives.items():
+        assert _dial(genome, drive) == getattr(drive, pole), carrier
+        assert genome.axis_driven[drive.path] == "contrast"
+
+
+def test_a_coordinate_between_the_poles_is_the_linear_gearing(tmp_path):
+    genome = load_genome(_write(tmp_path,
+                                _genome_text("axes: {contrast: 0.25}")))
+    drive = api.load_axes()["contrast"].drives["bowl.weight"]
+    assert genome.roles["bowl"]["weight"] == pytest.approx(
+        drive.at0 + 0.25 * (drive.at1 - drive.at0))
+
+
+def test_an_off_axis_pin_wins(tmp_path):
+    genome = load_genome(_write(tmp_path, _genome_text(
+        "axes: {contrast: 1.0}",
+        '  crossbar: {height: "off-axis(0.55)"}')))
+    assert genome.roles["crossbar"]["height"] == 0.55
+    assert genome.axis_pinned == ("roles.crossbar.height",)
+    assert "roles.crossbar.height" not in genome.axis_driven
+    # and the parameters it did NOT pin still moved
+    assert genome.roles["bowl"]["weight"] == \
+        api.load_axes()["contrast"].drives["bowl.weight"].at1
+
+
+def test_a_plain_pin_under_an_active_axis_is_refused_by_name(tmp_path):
+    path = _write(tmp_path, _genome_text("axes: {contrast: 1.0}",
+                                         "  crossbar: {height: 0.55}"))
+    with pytest.raises(SchemaError) as caught:
+        load_genome(path)
+    message = str(caught.value)
+    assert "crossbar/height" in message
+    assert "off-axis(" in message
+
+
+def test_a_weight_the_axis_drives_is_pinned_the_same_way(tmp_path):
+    genome = load_genome(_write(tmp_path, _genome_text(
+        "axes: {contrast: 1.0}",
+        weights='{stem: 78, contrast: "off-axis(0.9)"}')))
+    assert genome.weights["contrast"] == 0.9
+    assert "weights.contrast" in genome.axis_pinned
+    assert "weights.contrast" not in genome.axis_driven
+
+
+def test_a_plain_weight_under_an_active_axis_is_refused_by_name(tmp_path):
+    path = _write(tmp_path, _genome_text(
+        "axes: {contrast: 1.0}", weights="{stem: 78, contrast: 0.9}"))
+    with pytest.raises(SchemaError) as caught:
+        load_genome(path)
+    message = str(caught.value)
+    assert "weights/contrast" in message
+    assert "off-axis(" in message
+
+
+def test_a_genome_with_no_contrast_and_no_axis_is_refused(tmp_path):
+    with pytest.raises(SchemaError) as caught:
+        load_genome(_write(tmp_path, _genome_text("", weights="{stem: 78}")))
+    assert "contrast" in str(caught.value)
+
+
+def test_an_off_axis_weight_no_active_axis_drives_is_refused(tmp_path):
+    path = _write(tmp_path, _genome_text(
+        "", weights='{stem: 78, contrast: "off-axis(0.9)"}'))
+    with pytest.raises(SchemaError) as caught:
+        load_genome(path)
+    assert "weights/contrast" in str(caught.value)
+
+
+def test_an_off_axis_pin_no_active_axis_drives_is_refused(tmp_path):
+    path = _write(tmp_path, _genome_text(
+        "", '  spine: {slope: "off-axis(-18)"}'))
+    with pytest.raises(SchemaError) as caught:
+        load_genome(path)
+    assert "spine/slope" in str(caught.value)
+
+
+def test_beyond_observed_parses_and_extrapolates(tmp_path):
+    genome = load_genome(_write(tmp_path, _genome_text(
+        'axes: {contrast: "beyond-observed(1.3)"}')))
+    assert genome.axes["contrast"].t == 1.3
+    assert genome.axes["contrast"].beyond_observed
+    drive = api.load_axes()["contrast"].drives["bowl.weight"]
+    assert genome.roles["bowl"]["weight"] == pytest.approx(
+        drive.at0 + 1.3 * (drive.at1 - drive.at0))
+    # ... and it is past at1, which is what "beyond observed" means
+    assert genome.roles["bowl"]["weight"] > drive.at1
+
+
+def test_a_bare_coordinate_outside_the_envelope_is_refused(tmp_path):
+    with pytest.raises(SchemaError) as caught:
+        load_genome(_write(tmp_path, _genome_text("axes: {contrast: 1.3}")))
+    assert "beyond-observed" in str(caught.value)
+
+
+def test_an_unknown_axis_names_the_ones_that_exist(tmp_path):
+    with pytest.raises(SchemaError) as caught:
+        load_genome(_write(tmp_path, _genome_text("axes: {invented: 0.5}")))
+    assert "contrast" in str(caught.value)
+
+
+def test_an_axis_that_drives_nothing_warns_loudly(tmp_path):
+    with pytest.warns(UserWarning, match="drives no style parameter"):
+        load_genome(_write(tmp_path, _genome_text("axes: {weight: 0.5}")))
+
+
+# ---------------------------------------------------------------------------
+# with_params
+# ---------------------------------------------------------------------------
+
+def test_with_params_on_an_axis_regears_every_dial_it_drives():
+    genome = api.load_genome("demo-contrast")
+    moved = genome.with_params({"axes.contrast": 0.0})
+    for carrier, drive in api.load_axes()["contrast"].drives.items():
+        if drive.path in genome.axis_driven:
+            assert _dial(moved, drive) == drive.at0, carrier
+    # the pin is the genome's own number and does not move with the axis.
+    # `junction.taper` is the pinned one: `spine.slope` stopped being pinned
+    # when it became a population read.
+    assert "roles.junction.taper" in genome.axis_pinned
+    assert moved.roles["junction"]["taper"] == genome.roles["junction"]["taper"]
+    assert genome.axes["contrast"].t == 0.8, "the receiver is unchanged"
+
+
+def test_setting_a_driven_dial_by_hand_takes_it_off_the_axis():
+    genome = api.load_genome("demo-contrast")
+    mine = genome.with_params({"roles.bowl.weight": 1.05})
+    assert "roles.bowl.weight" not in mine.axis_driven
+    assert "roles.bowl.weight" in mine.axis_pinned
+    assert mine.with_params({"axes.contrast": 0.0}).roles["bowl"]["weight"] \
+        == 1.05
+
+
+def test_describe_genome_reports_a_geared_dial_by_its_axis():
+    dials = {d.path: d for d in
+             api.describe_genome(api.load_genome("demo-contrast"))}
+    assert dials["roles.bowl.weight"].kind == "axis:contrast"
+    assert dials["roles.crossbar.height"].kind == "axis:contrast"
+    assert dials["roles.spine.slope"].kind == "roles"
+    assert dials["weights.contrast"].kind == "axis:contrast"
+    assert dials["roles.junction.taper"].kind == "roles"
+    assert dials["axes.contrast"].value == 0.8
+
+
+# ---------------------------------------------------------------------------
+# widths.scale
+# ---------------------------------------------------------------------------
+
+@pytest.mark.parametrize("name", SHIPPED_WITHOUT_AXES)
+def test_a_shipped_genome_states_no_axis_and_scales_by_one(name):
+    genome = api.load_genome(name)
+    assert genome.axes == {}
+    assert genome.axis_driven == {}
+    assert genome.width_scale == 1.0
+
+
+def test_width_scale_multiplies_every_width_dial():
+    genome = api.load_genome("neutral-grotesque")
+    wider = genome.with_params({"widths.scale": 1.1})
+    assert wider.width_scale == 1.1
+    assert set(wider.widths) == set(genome.widths)
+    for key, value in genome.widths.items():
+        assert wider.widths[key] == pytest.approx(value * 1.1)
+
+
+def test_width_scale_of_one_is_the_exact_identity():
+    genome = api.load_genome("neutral-grotesque")
+    same = genome.with_params({"widths.scale": 1.0})
+    assert same.widths == genome.widths
+
+
+def test_width_scale_scales_the_advances(corpus):
+    """The point of the dial: the font comes out wider.
+
+    Not by the full 10%, and that is right: the width dial is the glyph's INK
+    width, and the sidebearings the spacer computes around it are a function
+    of that ink rather than a fraction of the dial.  A wider n therefore gains
+    its ink and keeps its own fitted flanks.
+    """
+    genome = api.load_genome("neutral-grotesque")
+    plain = api.build(corpus, genome, renderer="grotesque", seed=7, epoch=0,
+                      glyphs=["n", "o"])
+    wider = api.build(corpus, genome.with_params({"widths.scale": 1.1}),
+                      renderer="grotesque", seed=7, epoch=0, glyphs=["n", "o"])
+    for glyph in ("n", "o"):
+        before = plain.font["hmtx"][glyph][0]
+        after = wider.font["hmtx"][glyph][0]
+        assert after > before, glyph
+        assert 1.05 < after / before < 1.1, glyph
+
+
+def test_a_genome_file_may_state_the_scale(tmp_path):
+    path = tmp_path / "probe.yaml"
+    path.write_text(_genome_text("").replace(
+        "widths: {n@width: 0.5}", "widths: {n@width: 0.5, scale: 2.0}"))
+    genome = load_genome(path)
+    assert genome.width_scale == 2.0
+    assert genome.widths == {"n@width": 1.0}
+    assert genome.authored_widths == {"n@width": 0.5}
+    assert "widths.scale" in genome.paths()
+    assert "scale" not in genome.widths

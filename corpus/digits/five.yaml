@@ -1,0 +1,35 @@
+# Top flag, short drop, lower bowl.
+letter: five
+codepoint: 0x35
+frame: {vertical: cap}
+width: like(E)
+default: plain
+alternates:
+  plain:
+    nodes:
+      flag.r:   {at: {h: axis(dof(flag_reach_control)), v: top}}
+      corner:   {junction: joint, at: {h: axis(dof(corner_control)), v: top}}
+      shoulder: {junction: joint,
+                 at: {h: axis(dof(five@shoulder_control)),
+                      v: 'axis(dof(shoulder_spring))'}}
+      end:      {at: {h: 'axis(dof(lower_cut_reach))',
+                      v: axis(dof(five@terminal_height))}}
+    edges:
+      flag: {role: arm, form: line, from: flag.r, to: corner}
+      drop: {role: stem, form: line, from: corner, to: shoulder}
+      bowl:
+        role: bowl
+        form: arc
+        from: shoulder
+        to: end
+        meets: {at: shoulder, host: drop, angle: $bowl.joint_departure}
+        through:
+          - {h: right,  v: axis(dof(bowl_right_control))}
+          - {h: centre, v: bottom}
+    counters:
+      lower: {type: open, bounds: [bowl], opening: [end], faces: left}
+    # a `stop`, not a terminal: the stroke ends at a meeting, and a device (a
+      # serif's slab) still belongs there.
+    terminals:
+      end: {finish: {swell: 'dof(five@lower_swell)'}}
+      corner: {stop: true}

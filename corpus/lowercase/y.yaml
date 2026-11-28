@@ -1,0 +1,56 @@
+# v whose right stroke continues through the crotch into a tail that hooks left.
+# Alternate `straight_tail`: the same tail drawn as a straight limb.
+letter: y
+codepoint: 0x79
+frame: {vertical: x}
+width: like(a)
+default: plain
+alternates:
+  plain:
+    nodes:
+      nw:       {at: {h: left, v: top}}
+      ne:       {at: {h: right, v: top}}
+      crotch:   {junction: branch, at: {h: centre, v: bottom}}
+      tail.end: {at: {h: 'axis(dof(tail_terminal_tip))',
+                      v: axis(dof(tail_terminal_depth))}}
+    edges:
+      down: {role: arm, form: line, from: nw, to: crotch}
+      up:   {role: leg, form: line, from: crotch, to: ne}
+      tail:
+        role: tail
+        form: arc
+        via: down
+        from: crotch
+        to: tail.end
+        meets: {at: crotch, host: up, tangent: true}
+    counters:
+      inner: {type: open, bounds: [down, up], opening: [nw, ne], faces: up}
+    # the plane is authored: this cut reads horizontal right across the
+    # population, so it is structure, not style.
+    terminals:
+      tail.end: {finish: {swell: 'dof(y@tail_swell)'}}
+      ne: {finish: {plane: on(x_height)}}
+      nw: {finish: {plane: on(x_height)}}
+  straight_tail:
+    tags: [straight_tail]
+    nodes:
+      nw:       {at: {h: left, v: top}}
+      ne:       {at: {h: right, v: top}}
+      crotch:   {junction: tee, at: {h: centre, v: bottom}}
+      tail.end:
+        at: {h: 'along(up)', v: axis(dof(tail_terminal_depth))}
+    edges:
+      down: {role: arm, form: line, from: nw, to: crotch}
+      up:
+        role: leg
+        form: line
+        from: tail.end
+        to: ne
+        through: [{node: crotch}]
+    counters:
+      inner: {type: open, bounds: [down, up], opening: [nw, ne], faces: up}
+    # the plane is authored: this cut reads horizontal right across the
+    # population, so it is structure, not style.
+    terminals:
+      ne: {finish: {plane: on(x_height)}}
+      nw: {finish: {plane: on(x_height)}}

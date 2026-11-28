@@ -1,0 +1,33 @@
+# Stem plus three arms; the middle arm is the shorter one.
+letter: E
+codepoint: 0x45
+frame: {vertical: cap}
+width: dof(E@width)
+default: plain
+alternates:
+  plain:
+    nodes:
+      top:      {junction: joint, at: {h: left, v: top}}
+      heel:     {junction: joint, at: {h: left, v: bottom}}
+      waist:    {junction: tee, at: {h: left, v: axis($positions.optical_centre)}}
+      a1.end:   {at: {h: right, v: top}}
+      a2.end:   {at: {h: 'axis(dof(mid_arm_reach))', v: solve}}
+      a3.end:   {at: {h: right, v: bottom}}
+    edges:
+      stem:
+        role: stem
+        form: line
+        from: top
+        to: heel
+        through: [{node: waist}]
+      arm1: {role: arm, form: line, from: top, to: a1.end}
+      arm2: {role: arm, form: line, angle: horizontal, from: waist, to: a2.end}
+      arm3: {role: arm, form: line, from: heel, to: a3.end}
+    counters:
+      upper: {type: open, bounds: [stem, arm1, arm2], opening: [a1.end, a2.end], faces: right}
+      lower: {type: open, bounds: [stem, arm2, arm3], opening: [a2.end, a3.end], faces: right}
+    # a `stop`, not a terminal: the stroke ends at a meeting, and a device (a
+      # serif's slab) still belongs there.
+    terminals:
+      heel: {stop: true}
+      top:  {stop: true}

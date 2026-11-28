@@ -1,0 +1,98 @@
+# One stroke that crosses itself twice.  It starts at the leg's tip in the
+# lower right and runs up and left as a diagonal, crossing the bowl's
+# rising side at the JOIN and the loop's own return at the PINCH; it
+# carries on as the upper loop's left wall, turns at the crown, comes back
+# down the loop's right wall to the pinch, inflects there into the lower
+# bowl, runs round the bowl's left and along its bottom at the keel, up the
+# bowl's right side to the join, and rises from there to the arm's tip,
+# whose endcap is near horizontal.  The loop turns clockwise and the bowl
+# counter-clockwise, which is the order a hand draws them in.
+#
+# The PINCH is measured: the population pinches the white between its two
+# counters to nothing there (`ampersand_pinch_h_over_ink_width`), at the
+# upper loop's own bottom wall.  The JOIN is NOT, and the attempt is worth
+# recording: the bowl's rising side and the diagonal run near-tangent
+# through each other and are one run over a sixth of the cap height on
+# nearly every face, so no scanline reads two strokes there.  Four recipes
+# were pre-registered for it and all four measured something else -- where
+# a filter column was crossed, where the strokes part, a serif's tip, a
+# bowl caught whole.  So the join is not a magnitude at all: it is where
+# two members CROSS, which `crossing(diagonal, bowl)` has the resolver read
+# off the two of them once both are built.  It has to be a node, because
+# the counter it closes needs a boundary to walk; it must not be a node
+# EITHER MEMBER NAMES, because the bowl inflected at every height that was
+# tried.  The construct is exactly that pair of requirements.
+#
+# The closed form is the default: the population closes the upper loop on
+# 57 of 72 faces (`ampersand_closed_share` 0.792).  The arm is the default
+# too, drawn on the faces `ampersand_armed_share` counts (0.649), and its
+# placement is read over those faces alone -- the asterisk's path for a
+# form a minority draws.  The bowls take the bowl role's weight, where the
+# population reads 1.04 of the lowercase stem
+# (`ampersand_bowl_wall_over_lc_stem`), which no dial can state.
+letter: ampersand
+codepoint: 0x26
+frame: {vertical: cap}
+width: dof(ampersand@width)
+default: plain
+alternates:
+  plain:
+    nodes:
+      # the measured crossing: the diagonal and the loop's return cross here
+      pinch: {junction: cross, at: {h: 'axis(dof(ampersand@pinch))',
+              v: 'axis({ref: cap_height, times: dof(ampersand@pinch_height)})'}}
+      # The second crossing, and the one the population cannot state: the
+      # two strokes run near-tangent through each other and are ONE run
+      # over a sixth of the cap height on nearly every face, so four
+      # pre-registered recipes all measured something else and all four
+      # were withdrawn.  It is not a magnitude here either.  The resolver
+      # intersects the two members and reads it off them, which is the
+      # only way this letter can have both the counter and the shape: a
+      # node either member went THROUGH would be a node either member bent
+      # to reach, and the bowl inflected at every height that was tried.
+      join: {junction: cross, at: 'crossing(diagonal, bowl)'}
+      # the two places the stroke turns
+      crown: {junction: tangent, at: {h: 'axis(dof(ampersand@crown))',
+              v: 'ink({ref: cap_height, times: dof(ampersand@top)})'}}
+      # the two free ends
+      # on the axis, not an ink claim: the keel already claims the ink's
+      # bottom, and two claims on one extreme is what refuses to converge
+      leg.end: {at: {h: 'axis(dof(ampersand@leg))',
+                v: 'axis({ref: cap_height, times: dof(ampersand@foot)})'}}
+      # at the ink's right edge, which the frame word insets by half the
+      # nominal weight: `ampersand_arm_h_over_ink_width` measures the run's
+      # END and not its centreline, so stating it on the axis puts half a
+      # stroke outside the body box.  The row is published as the evidence
+      # for the edge -- 0.954 of the width, and ten faces read exactly 1.
+      arm.end: {at: {h: right,
+                v: 'axis({ref: cap_height, times: dof(ampersand@arm_height)})'}}
+    edges:
+      # ONE straight line from the leg's tip, up and left THROUGH the join
+      # and on to the pinch, where the loop begins: the diagonal does not
+      # stop at the crossing and turn.  Cut at the join instead, the eye
+      # reads a corner there and the bowl leaving it downward, which is
+      # not the gesture the hand or the population makes.  The three
+      # points are collinear to 1.6% of the span, inside the form's 2%.
+      diagonal: {role: leg, form: line, from: leg.end, to: pinch}
+      # then the loop, clockwise from the pinch: up its left wall, over
+      # the crown, down its right wall and back to the pinch
+      loop.left: {role: bowl, form: arc, from: pinch, to: crown,
+                  meets: {at: pinch, host: diagonal, tangent: true}, through: [
+        {h: 'axis(dof(ampersand@upper_left))',
+         v: 'axis({ref: cap_height, times: dof(ampersand@upper_height)})'}]}
+      loop.right: {role: bowl, form: arc, from: crown, to: pinch, through: [
+        {h: 'axis(dof(ampersand@upper_right))',
+         v: 'axis({ref: cap_height, times: dof(ampersand@upper_height)})'}]}
+      # ONE simple arc: the pinch, the bowl's left, its bottom at the
+      # keel, and on out to the arm's tip.  Nothing at the crossing: the
+      # bowl runs on as the arm and the resolver cuts it where the
+      # diagonal crosses it, so the join is two strokes crossing and not
+      # four stubs meeting.
+      bowl: {role: bowl, form: arc, from: pinch, to: arm.end, through: [
+        {h: left,
+         v: 'axis({ref: cap_height, times: dof(ampersand@lower_height)})'},
+        {h: 'axis(dof(ampersand@keel))',
+         v: 'ink({ref: cap_height, times: dof(ampersand@foot)})'}]}
+    counters:
+      upper: {type: closed, bounds: [loop.left, loop.right]}
+      lower: {type: closed, bounds: [bowl, diagonal]}

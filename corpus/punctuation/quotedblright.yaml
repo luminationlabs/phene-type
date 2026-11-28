@@ -1,0 +1,32 @@
+# The right single quote, twice.
+letter: quotedblright
+codepoint: 0x201D
+frame: {vertical: cap}
+width: dof(quotedblright@width)
+default: plain
+alternates:
+  plain:
+    nodes: {}
+    edges: {}
+    use:
+      - device: quoteright/quote
+        weld: {top: left}
+        share: full
+        strength: like
+        as: {mark: left, mark.top: left.top, mark.tip: left.tip}
+        overrides:
+          left.tip:
+            h: 'axis(dof(near_control))'
+          left.top:
+            h: 'axis(dof(reach_control))'
+      - device: quoteright/quote
+        weld: {top: right}
+        share: full
+        strength: like
+        as: {mark: right, mark.top: right.top, mark.tip: right.tip}
+        overrides:
+          right.tip:
+            h: 'axis(dof(start_control))'
+          right.top:
+            h: 'axis(dof(far_control))'
+    counters: {}

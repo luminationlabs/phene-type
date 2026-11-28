@@ -1,0 +1,30 @@
+# Stem, an arm branching off it at the knee, and a leg that roots ALONG the arm
+# rather than reaching the knee.
+letter: K
+codepoint: 0x4B
+frame: {vertical: cap}
+width: {cluster: cap_wide}
+default: plain
+alternates:
+  plain:
+    nodes:
+      stem.top:  {at: {h: left, v: top}}
+      stem.foot: {at: {h: left, v: bottom}}
+      joint:     {junction: branch,
+                  at: {h: left,
+                       v: 'axis(dof(cap_joint_height))'}}
+      arm.end:   {at: {h: inboard(right), v: top}}
+      leg.end:   {at: {h: right, v: bottom}}
+    edges:
+      stem: {role: stem, form: line, from: stem.top, to: stem.foot, through: [{node: joint}]}
+      arm:  {role: arm, form: line, from: joint, to: arm.end}
+      leg:  {role: leg, form: line, from: joint, to: leg.end,
+             meets: {at: joint, host: arm, seat: along}}
+    counters:
+      upper: {type: open, bounds: [stem, arm], opening: [stem.top, arm.end], faces: up-right}
+      lower: {type: open, bounds: [stem, arm, leg], opening: [leg.end, stem.foot], faces: down}
+    # the plane is authored: this cut reads horizontal right across the
+    # population, so it is structure, not style.
+    terminals:
+      arm.end: {finish: {plane: on(cap_height)}}
+      leg.end: {finish: {plane: on(baseline)}}

@@ -1,0 +1,18 @@
+# Bar, diagonal, bar; two corners.
+letter: Z
+codepoint: 0x5A
+frame: {vertical: cap}
+width: {cluster: cap_upright}
+default: plain
+alternates:
+  plain:
+    nodes:
+      t.l: {at: {h: left, v: top}}
+      t.r: {junction: joint, at: {h: right, v: top}}
+      b.l: {junction: joint, at: {h: left, v: bottom}}
+      b.r: {at: {h: right, v: bottom}}
+    edges:
+      top:    {role: arm, form: line, from: t.l, to: t.r}
+      diag:   {role: leg, form: line, from: t.r, to: b.l}
+      bottom: {role: arm, form: line, from: b.l, to: b.r}
+    counters: {}

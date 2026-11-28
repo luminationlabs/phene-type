@@ -1,0 +1,9 @@
+# braceleft, mirrored left-for-right (construction).
+letter: braceright
+codepoint: 0x7D
+frame: {vertical: cap}
+width: like(braceleft)
+construction:
+  from: braceleft/plain
+  transform: mirror-h
+  strength: like

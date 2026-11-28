@@ -1,0 +1,27 @@
+# The straight apostrophe: one tapering upright mark.
+letter: apostrophe
+codepoint: 0x27
+frame: {vertical: cap}
+width: dof(apostrophe@width)
+default: plain
+alternates:
+  plain:
+    nodes:
+      mark.top: {at: {h: centre,
+                      v: 'axis(dof(straight_top))'}}
+      mark.tip: {at: {h: centre, v: 'axis(dof(apostrophe@foot_control))'}}
+    edges:
+      mark:
+        role: stem
+        form: line
+        from: mark.top
+        to: mark.tip
+        taper:
+          at: mark.tip
+          ratio: 'dof(apostrophe@taper_control)'
+    counters: {}
+devices:
+  quote:
+    nodes: [mark.top, mark.tip]
+    edges: [mark]
+    ports: {top: mark.top, tip: mark.tip}

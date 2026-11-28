@@ -1,0 +1,43 @@
+# Two rings and a diagonal.  Each ring is the o's device -- the ring form the
+# bowls of o and 8 are drawn with -- placed and sized from the percent sign's
+# own readings, never from the 8's; the diagonal runs from below the upper
+# ring's right to above the lower ring's left.  The population draws the
+# lower half as the upper half turned about the centre (the ledger's
+# `percent_point_symmetry_defect` is that reading), but a ring's box has no
+# image under a symmetry, so both rings state their own box.  Each ring's
+# outer corner is the mark's own: the upper ring sits on the frame's left
+# and top, the lower on its right and bottom, and only the inner sides are
+# measured positions.
+letter: percent
+codepoint: 0x25
+frame: {vertical: cap}
+width: dof(percent@width)
+default: plain
+alternates:
+  plain:
+    nodes:
+      d.top:  {at: {h: 'axis(dof(percent@diagonal_top))',
+                    v: 'ink({ref: cap_height, times: dof(percent@top)})'}}
+      d.foot: {at: {h: 'axis(dof(percent@diagonal_foot))',
+                    v: 'ink({ref: cap_height, times: dof(percent@foot)})'}}
+    edges:
+      upper:
+        role: bowl
+        form: ring
+        box:
+          left: left
+          right: 'axis(dof(percent@upper_right))'
+          top: top
+          bottom: 'axis({ref: cap_height, times: dof(percent@upper_bottom)})'
+      lower:
+        role: bowl
+        form: ring
+        box:
+          left: 'axis(dof(percent@lower_left))'
+          right: right
+          top: 'axis({ref: cap_height, times: dof(percent@lower_top)})'
+          bottom: bottom
+      diagonal: {role: leg, form: line, from: d.foot, to: d.top}
+    counters:
+      upper: {type: closed, bounds: [upper]}
+      lower: {type: closed, bounds: [lower]}

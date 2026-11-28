@@ -1,0 +1,154 @@
+# The SOURCE SPEC for the draft genome `serif-slab`.
+#
+# A draft, not one of the shipped genomes: it lives in `genomes/draft/` and is
+# loaded by path, which is the same door a third party's own genome comes
+# through.  Generated exactly like the shipped ones, from class `serif`, so
+# every derived number is measured over the 34 serif faces.
+#
+# It extends `neutral-grotesque` for the dials the population does not measure
+# at all: those are the same silences in every family.
+
+name: serif-slab
+extends: neutral-grotesque
+target: genomes/draft/serif-slab.yaml
+serif: true
+style: slab
+renderer: serif
+renderer_params:
+  serif:
+    foot_plateau: 0.605
+    foot_bracket: 0.152
+    head_slope_deg: 0.0
+    head_drop: 0.06
+    head_plateau: 0.611   # l_head_plateau_over_lc_stem, slab median 0.6114 (measure_serif census)
+    bracket_slope_deg: 11.03   # l_foot_bracket_slope_deg, slab median 11.0333 (measure_serif census)
+# The G draws no bar: `G_jaw_bar_drawn` (tools/measure_slab_sites.py) reads
+# 0.088 in the serif class -- 3 of 34 faces draw an inward bar over 1.5 cap
+# stems at the jaw, the probe's own BAR -- and a class draws the bar-less
+# form when fewer than half its faces draw the bar (grotesque 1.00 and
+# humanist 0.62 keep it).  `tests/test_jaw_form.py` holds every genome's
+# tag to its class's reading.
+alternates: [barless]
+
+overrides:
+
+  # --- the teardrop terminal (2026-10) --------------------------------------
+  # Every curved free end of these roles is drawn as a teardrop WHERE its
+  # description declares a swell wider than the stroke there: the serif
+  # class swells the top of c, the hooks of a and f, the arm of r, the tails
+  # of y and j and the ends of 2, 3 and 5 to about a stem, over a stroke of
+  # about half a stem (tools/measure_terminal_swell.py); every other end of
+  # these roles keeps its cut and the devices a cut carries.
+  terminal_roles.bowl.style: &teardrop
+    value: teardrop
+    row: none
+    reason: "not a number: the loader's own enumeration.  The serif class's
+      curved free ends swell to about a stem (c's top 1.03, r's arm 1.07, y's
+      tail 0.97 stems) where the stroke behind them is about half a stem; the
+      size is each site's own row, this names the form that draws it"
+  terminal_roles.shoulder.style: *teardrop
+  terminal_roles.tail.style: *teardrop
+
+  # --- the dot device's form follows the class --------------------------------
+  # The base genome draws the dot square on purpose, the minority form of the
+  # whole population.  Split by class, the row's own class means sit on either
+  # side of tools/measure_punctuation.py's own fill bands (round 0.74-0.87,
+  # square >= 0.90): serif 0.800, so this class draws the dot round.
+  roles.dot.shape:
+    value: round
+    row: period_dot_fill_ratio
+    reason: "not a number: the loader's own enumeration, read off the row by
+      the probe's own fill bands.  period_dot_fill_ratio's serif class mean is
+      0.8002 (sd 0.064, n 34), inside the round band 0.74-0.87; per face 31 of
+      34 serif faces draw the round form, 2 the square, 1 neither (slab
+      subclass 4 / 2 of 6).  Grotesque reads 0.9036 (square, 8 of 15 faces),
+      humanist 0.8616 and geometric 0.8561 (round)"
+
+  # --- the frame follows the SUBCLASS, and that is a measurement -----------
+  # A family whose serif dials are its subclass's medians has to take its frame
+  # from the same place or it is two families at once, and the serif CLASS
+  # median x-height 0.4835 is dragged down by the old-style faces -- worth
+  # 0.04 of median soft IoU.  R5: a measurement holds the value.  The rows are
+  # the class rows the generator would otherwise read; what the artifact lacks
+  # is the SUBCLASS grain.
+  metrics.x_height:
+    value: 524
+    row: font_x_height_over_em
+    reason: "the slab subclass's own median x-height/upm 0.5242 over its 6 faces of
+      the bound population, not the serif class's 0.4796; taking the class
+      instead costs 0.04 of median soft IoU.  A subclass mean is not in the
+      bound artifact, so this is a measurement the generator cannot reach, and
+      the n = 6 cell carries the SUBSET-POPULATION caution"
+  metrics.cap_height:
+    value: 716
+    row: font_cap_height_over_em
+    reason: "the slab subclass's median 0.7155; see metrics.x_height"
+  metrics.ascender:
+    value: 767
+    row: font_ascender_over_em
+    reason: "the slab subclass's median 0.7669, and LOAD-BEARING besides:
+      src/phene_type/render/serif.py tells a lowercase ascender head (a
+      one-sided sloped wedge) from a cap-frame head (a two-sided slab) by
+      which metric line the terminal lands on, so ascender == cap makes the
+      two the same line.  The population says they are not"
+  metrics.descender:
+    value: -228
+    row: font_descender_over_em
+    reason: "the slab subclass's median -0.2275; see metrics.x_height"
+  metrics.overshoot:
+    value: 10
+    row: font_overshoot_lc_top_over_x_height
+    reason: "the slab subclass's median o-top minus x-top 0.0100; see
+      metrics.x_height"
+  weights.stem:
+    value: 91
+    row: font_lc_stem_pm
+    reason: "the slab subclass's median lc stem/upm 0.0907; see
+      metrics.x_height"
+  weights.cap_stem:
+    value: 95
+    row: font_cap_stem_pm
+    reason: "the slab subclass's median cap stem/upm 0.0954; see
+      metrics.x_height"
+  weights.contrast:
+    value: 0.67
+    row: o_contrast_h_over_v
+    reason: "THE SLAB DIAL.  o_contrast_h_over_v is BANDED and its serif class mean
+      is 0.4985; the slab subclass's own median is 0.67, and this dial plus
+      the three serif renderer_params are what separate slab from transitional
+      -- the serif device is dialled rather than forked.  Subclass grain
+      again: see metrics.x_height"
+
+  # --- the held widths, restated in their own frame -----------------------
+  widths.i@width: {value: 2.6044}
+  widths.j@width: {value: 2.6813}
+  widths.f@width: {value: 0.6355}
+  widths.n@width: {value: 0.401}   # em, not of: x_height -- see the base spec: both bars this class clears are about absolute ink
+  widths.b@width: {value: 0.8321}
+  widths.a@width: {value: 0.9532}
+  widths.o@width: {value: 0.9160}
+  widths.m@width: {value: 1.3111}
+  # Every capital width name DERIVES: R1 reads this class's own means
+  # straight from the population.  E@width was held here on its nine digit
+  # members, which had no row; tools/measure_digit_width.py lands them, and
+  # the base spec's hold (the grotesque class's E, and its debt) is dropped
+  # for this family: under R7 E and F lose their arms' slab reach, and under
+  # R8 the members this class does not draw alike take their own rows.
+  widths.E@width:
+  # ... and cap_wide is NOT held here.  The base spec holds it on K's arm
+  # plane, a dead band the corner probe meets on the GROTESQUE body at cap
+  # 693; this family's frame is not that one.  The restated 0.9817 was D K
+  # N's INK width, slabs included, held as their BODY -- written before R7
+  # read the slab ink off a width -- so the D drew a full slab's width too
+  # wide.  Dropped, the name derives under R1, R7 and R8 like the other five.
+  widths.cap_wide:
+
+  # --- the punctuation bodies, in this family's own frame ------------------
+  widths.period@width: {value: 1.2363}
+  widths.colon@width: {value: 1.3736}
+  widths.quoteright@width: {value: 1.9560}
+  widths.quotedblright@width: {value: 4.0110}
+  widths.apostrophe@width: {value: 1.0549}
+  widths.parenleft@width: {value: 0.37151}
+  widths.question@width: {value: 0.55447}
+  widths.one@width: {value: 0.453073}

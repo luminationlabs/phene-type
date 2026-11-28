@@ -1,0 +1,30 @@
+# A stem with an arm at each end, both reaching the full width.  The fence
+# reaches above the cap line and below the baseline by its own measured
+# amounts, as the parenthesis does; the arms are the stem's corners turned
+# right; each arm's two ends state the same row, which is what keeps it
+# level while the ink pass moves it.  The corners author no stop: the
+# population's serif faces draw the bracket plain, and a stop is the device
+# a serif's slab belongs to.
+letter: bracketleft
+codepoint: 0x5B
+frame: {vertical: cap}
+width: dof(bracketleft@width)
+default: plain
+alternates:
+  plain:
+    nodes:
+      top:    {junction: joint, at: {h: left,
+               v: 'ink({ref: cap_height, times: dof(bracketleft@top)})'}}
+      heel:   {junction: joint, at: {h: left,
+               v: 'ink({ref: cap_height, times: dof(bracketleft@foot)})'}}
+      a1.end: {at: {h: right,
+               v: 'ink({ref: cap_height, times: dof(bracketleft@top)})'}}
+      a2.end: {at: {h: right,
+               v: 'ink({ref: cap_height, times: dof(bracketleft@foot)})'}}
+    edges:
+      stem: {role: stem, form: line, from: top, to: heel}
+      arm1: {role: arm, form: line, from: top, to: a1.end}
+      arm2: {role: arm, form: line, from: heel, to: a2.end}
+    counters:
+      inner: {type: open, bounds: [stem, arm1, arm2],
+              opening: [a1.end, a2.end], faces: right}

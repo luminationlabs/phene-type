@@ -1,0 +1,65 @@
+# Spokes from one point, mirror-symmetric about the centre column with one
+# spoke straight up.  The population draws it two ways -- five spokes on 45
+# of the 72 faces (`asterisk_five_pointed_share` 0.625), six on 27 -- so the
+# five-pointed form is the default and the six-pointed the tagged alternate.
+# Each form states its hub (the ink centroid), its top tip and the right tip
+# of each pair on the centreline: a spoke's end is cut on a cardinal through
+# its node, so the ray from the hub leaves the ink at the node itself, which
+# is what the rows read.  The hub is a `star`: five or more strokes at one
+# point, which no other character has.  The two forms take one width, the
+# five-pointed form's (the six-pointed reads 0.524 of cap against 0.514).
+letter: asterisk
+codepoint: 0x2A
+frame: {vertical: cap}
+width: dof(asterisk@width)
+default: five
+alternates:
+  five:
+    tags: [five_pointed]
+    symmetry:
+      kind: mirror
+      axis: {h: centre}
+    nodes:
+      hub: {junction: star, at: {h: centre,
+                v: 'axis({ref: cap_height, times: dof(asterisk@centre)})'}}
+      top: {at: {h: centre,
+                 v: 'axis({ref: cap_height, times: dof(asterisk@top)})'}}
+      ur:  {at: {h: 'axis(dof(asterisk@upper_tip))',
+                 v: 'axis({ref: cap_height, times: dof(asterisk@upper_tip_height)})'}}
+      ul:  {at: {h: mirror(ur), v: level(ur)}}
+      lr:  {at: {h: 'axis(dof(asterisk@lower_tip))',
+                 v: 'axis({ref: cap_height, times: dof(asterisk@lower_tip_height)})'}}
+      ll:  {at: {h: mirror(lr), v: level(lr)}}
+    edges:
+      up:          {role: arm, form: line, from: hub, to: top}
+      upper.right: {role: arm, form: line, from: hub, to: ur}
+      upper.left:  {role: arm, form: line, from: hub, to: ul}
+      lower.right: {role: arm, form: line, from: hub, to: lr}
+      lower.left:  {role: arm, form: line, from: hub, to: ll}
+    counters: {}
+  six:
+    tags: [six_pointed]
+    symmetry:
+      kind: mirror
+      axis: {h: centre}
+    nodes:
+      hub:  {junction: star, at: {h: centre,
+                 v: 'axis({ref: cap_height, times: dof(asterisk@six_centre)})'}}
+      top:  {at: {h: centre,
+                  v: 'axis({ref: cap_height, times: dof(asterisk@six_top)})'}}
+      foot: {at: {h: centre,
+                  v: 'axis({ref: cap_height, times: dof(asterisk@six_foot)})'}}
+      ur:   {at: {h: 'axis(dof(asterisk@six_upper_tip))',
+                  v: 'axis({ref: cap_height, times: dof(asterisk@six_upper_tip_height)})'}}
+      ul:   {at: {h: mirror(ur), v: level(ur)}}
+      lr:   {at: {h: 'axis(dof(asterisk@six_lower_tip))',
+                  v: 'axis({ref: cap_height, times: dof(asterisk@six_lower_tip_height)})'}}
+      ll:   {at: {h: mirror(lr), v: level(lr)}}
+    edges:
+      up:          {role: arm, form: line, from: hub, to: top}
+      down:        {role: arm, form: line, from: hub, to: foot}
+      upper.right: {role: arm, form: line, from: hub, to: ur}
+      upper.left:  {role: arm, form: line, from: hub, to: ul}
+      lower.right: {role: arm, form: line, from: hub, to: lr}
+      lower.left:  {role: arm, form: line, from: hub, to: ll}
+    counters: {}

@@ -1,0 +1,33 @@
+# A tapering bar, and the period's dot.
+letter: exclam
+codepoint: 0x21
+frame: {vertical: cap}
+width: like(colon)
+default: plain
+alternates:
+  plain:
+    nodes:
+      bar.top:  {at: {h: centre,
+                      v: 'axis({ref: cap_height,
+                                 times: dof(bar_top)})'}}
+      bar.foot: {at: {h: centre,
+                      v: 'axis({ref: x_height, times: dof(bar_foot)})'}}
+    edges:
+      bar:
+        role: stem
+        form: line
+        from: bar.top
+        to: bar.foot
+        taper:
+          at: bar.foot
+          ratio: 'dof(bar_taper)'
+    use:
+      - device: period/dot
+        weld: {foot: dot}
+        share: full
+        strength: like
+        overrides:
+          dot.top:
+            v: 'axis({ref: x_height,
+                       times: dof(dot_top)})'
+    counters: {}

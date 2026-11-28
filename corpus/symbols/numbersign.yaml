@@ -1,0 +1,42 @@
+# Two leaning uprights crossed by two bars, drawn about the frame's centre:
+# the right upright is the left one turned, the lower bar the upper one, and
+# the four crossings are where a bar meets an upright.  The uprights' lean is
+# stated at their two ends, on the centreline: the ends are cut on the
+# horizontal, so the centreline's top is the ink's top.  The bars run the
+# full width and take the crossbar's weight.  The one closed counter is the
+# square in the middle.
+letter: numbersign
+codepoint: 0x23
+frame: {vertical: cap}
+width: dof(numbersign@width)
+default: plain
+alternates:
+  plain:
+    symmetry:
+      kind: point
+      about: {h: centre, v: centre}
+    nodes:
+      l.top:   {at: {h: 'axis(dof(numbersign@upright_top))',
+                     v: 'axis(dof(numbersign@top))'}}
+      l.foot:  {at: {h: 'axis(dof(numbersign@upright_foot))', v: mirror(l.top)}}
+      r.top:   {at: {h: mirror(l.foot), v: level(l.top)}}
+      r.foot:  {at: {h: mirror(l.top), v: level(l.foot)}}
+      u.left:  {at: {h: left, v: 'axis(dof(numbersign@upper_bar))'}}
+      u.right: {at: {h: right, v: level(u.left)}}
+      d.left:  {at: {h: left, v: mirror(u.left)}}
+      d.right: {at: {h: right, v: level(d.left)}}
+      x.ul:    {junction: cross, at: {h: on(left), v: level(u.left)}}
+      x.ur:    {junction: cross, at: {h: on(right), v: level(u.left)}}
+      x.dl:    {junction: cross, at: {h: on(left), v: level(d.left)}}
+      x.dr:    {junction: cross, at: {h: on(right), v: level(d.left)}}
+    edges:
+      left:  {role: leg, form: line, from: l.foot, to: l.top,
+              through: [{node: x.dl}, {node: x.ul}]}
+      right: {role: leg, form: line, from: r.foot, to: r.top,
+              through: [{node: x.dr}, {node: x.ur}]}
+      upper: {role: crossbar, form: line, from: u.left, to: u.right,
+              through: [{node: x.ul}, {node: x.ur}]}
+      lower: {role: crossbar, form: line, from: d.left, to: d.right,
+              through: [{node: x.dl}, {node: x.dr}]}
+    counters:
+      middle: {type: closed, bounds: [left, right, upper, lower]}

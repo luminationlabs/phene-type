@@ -1,0 +1,19 @@
+# O plus a tail branching off the ring's lower right, running out and down.
+letter: Q
+codepoint: 0x51
+frame: {vertical: cap}
+width: like(M)
+default: plain
+alternates:
+  plain:
+    nodes:
+      root:     {junction: branch}
+      tail.end: {at: {h: inboard(right), v: below(0.0)}}
+    edges:
+      bowl:
+        role: bowl
+        form: ring
+        through: [{node: root}]
+      tail: {role: tail, form: line, from: root, to: tail.end, meets: {at: root, host: bowl, around: dof(Q@tail_joint_angle)}}
+    counters:
+      inner: {type: closed, bounds: [bowl]}

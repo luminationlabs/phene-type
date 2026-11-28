@@ -1,0 +1,11 @@
+# h is n with an ascending stem (construction).
+letter: h
+codepoint: 0x68
+frame: {vertical: x}
+width: like(n)
+construction:
+  from: n/plain
+  transform: reframe(x)
+  strength: like
+  overrides:
+    stem.top: {v: ascender, identity: reaches}

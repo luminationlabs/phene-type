@@ -1,0 +1,198 @@
+"""The renderer plugin API (ARCHITECTURE §7) and its data types.
+
+A renderer is *features in, contours out*: it consumes a
+:class:`~phene_type.model.resolved.ResolvedGlyph` — in which the genome has
+already been applied, so every number is concrete — and returns a
+:class:`RenderedGlyph`.  It may use any strategy (centerline expansion,
+two-sided construction, ...); the contract constrains the output, not the
+method.
+
+Contract obligations restated here because they are easy to lose:
+
+* renderers are **pure and deterministic** — no file access, no genome, no
+  global state, no ``set`` iteration reaching an output;
+* returned contours are **closed cubic contours** and may overlap freely
+  (:mod:`phene_type.hygiene` unions them), and their direction is not yet
+  required to mean anything;
+* a renderer must not fail on any valid corpus character, and must never
+  carry a per-character special case — a character that needs one is a
+  description-language defect to be filed against ``docs/DESCRIPTION-SPEC.md``.
+
+``RenderedGlyph.advance`` is the *provisional body advance*: the spacing
+engine replaces it from the edge profiles, so a renderer states the body
+width and nothing about sidebearings.
+
+Coordinates are font units with y = 0 on the baseline and x = 0 at the left
+body edge; angles are degrees CCW from +x, as everywhere else in the system.
+"""
+
+from __future__ import annotations
+
+from abc import ABC, abstractmethod
+from dataclasses import dataclass
+from typing import ClassVar
+
+from phene_type.model.errors import PheneTypeError
+from phene_type.model.resolved import ResolvedGlyph
+
+__all__ = [
+    "Contour",
+    "CubicSegment",
+    "EdgeProfile",
+    "PROFILE_ROWS",
+    "Point",
+    "RenderedGlyph",
+    "Renderer",
+    "UnsupportedTerminal",
+    "available",
+    "get",
+    "make",
+    "register",
+    "registry",
+]
+
+Point = tuple[float, float]
+#: One cubic Bézier: ``(p0, c1, c2, p3)`` — the same shape as
+#: :data:`phene_type.model.resolved.Cubic` and
+#: :data:`phene_type.evaluate.raster.CubicSegment`, so contours pass straight
+#: into the rasterizer.
+CubicSegment = tuple[Point, Point, Point, Point]
+#: A **closed** contour: consecutive segments share endpoints and the last
+#: segment's endpoint equals the first segment's start point.
+Contour = tuple[CubicSegment, ...]
+
+#: Sample rows in an :class:`EdgeProfile`, fixed by ARCHITECTURE §10.
+PROFILE_ROWS = 64
+
+
+class UnsupportedTerminal(PheneTypeError):
+    """A renderer met a terminal style it does not implement.
+
+    ARCHITECTURE §5.2 reserves ``ball``, ``teardrop``, ``serif`` and
+    ``flared``: they parse and validate but v0 renderers raise this.
+    """
+
+
+@dataclass(frozen=True)
+class EdgeProfile:
+    """Leftmost/rightmost ink per sample row (ARCHITECTURE §10).
+
+    ``band`` is the font-unit y range sampled (``genome.spacing.band`` ×
+    x-height); the profile has :data:`PROFILE_ROWS` rows sampled at row
+    *centres*, so row ``i`` reports the ink extremes on the line
+    ``band[0] + (i + 0.5) · (band[1] − band[0]) / rows``.  A row with no ink
+    carries ``+inf`` on the left and ``-inf`` on the right, which is what makes
+    the spacing integral's "rows with no ink contribute ``cap``" fall out
+    without a special case.
+    """
+
+    rows: int
+    band: tuple[float, float]
+    left: tuple[float, ...]
+    right: tuple[float, ...]
+
+    def __post_init__(self) -> None:
+        if self.rows <= 0:
+            raise ValueError("an edge profile needs at least one row")
+        if len(self.left) != self.rows or len(self.right) != self.rows:
+            raise ValueError(
+                f"edge profile declares {self.rows} rows but carries "
+                f"{len(self.left)} left / {len(self.right)} right values")
+
+    @property
+    def row_height(self) -> float:
+        """Font units between adjacent sample rows."""
+        return (self.band[1] - self.band[0]) / self.rows
+
+    def row_y(self, index: int) -> float:
+        """Font-unit y of row ``index``'s sample line (its centre)."""
+        return self.band[0] + (index + 0.5) * self.row_height
+
+    def has_ink(self, index: int) -> bool:
+        """Whether row ``index`` met any ink."""
+        return self.right[index] >= self.left[index]
+
+
+@dataclass(frozen=True)
+class RenderedGlyph:
+    """One glyph's finished contours, pre-hygiene (ARCHITECTURE §7)."""
+
+    name: str
+    contours: tuple[Contour, ...]
+    advance: float
+    profiles: EdgeProfile
+
+
+class Renderer(ABC):
+    """Base class of every renderer; ``name`` is its registry key."""
+
+    name: ClassVar[str] = ""
+
+    def __init_subclass__(cls, **kwargs: object) -> None:
+        super().__init_subclass__(**kwargs)
+        if getattr(cls, "name", ""):
+            register(cls)
+
+    @abstractmethod
+    def render(self, glyph: ResolvedGlyph) -> RenderedGlyph:
+        """Turn one resolved glyph into contours.  Pure and deterministic."""
+
+
+#: name -> renderer class (ARCHITECTURE §7).  Subclasses with a non-empty
+#: ``name`` register themselves on definition.
+registry: dict[str, type[Renderer]] = {}
+
+
+def register(cls: type[Renderer]) -> type[Renderer]:
+    """Add a renderer class to :data:`registry`; usable as a decorator."""
+    name = getattr(cls, "name", "")
+    if not name:
+        raise ValueError(f"{cls.__name__} has no registry name")
+    existing = registry.get(name)
+    if existing is not None and existing is not cls:
+        raise ValueError(
+            f"renderer name {name!r} is already registered to "
+            f"{existing.__module__}.{existing.__qualname__}")
+    registry[name] = cls
+    return cls
+
+
+def _load_entry_points() -> None:
+    """Register third-party renderers from the ``phene_type.renderers`` group.
+
+    A plugin that fails to import is skipped rather than allowed to break the
+    shipped renderers; asking for its name then fails with the ordinary
+    "unknown renderer" error, naming what *is* available.
+    """
+    from importlib.metadata import entry_points
+
+    for entry in entry_points(group="phene_type.renderers"):
+        if entry.name in registry:
+            continue
+        try:
+            register(entry.load())
+        except Exception:  # pragma: no cover - depends on installed plugins
+            continue
+
+
+def available() -> tuple[str, ...]:
+    """Every registered renderer name, sorted."""
+    _load_entry_points()
+    return tuple(sorted(registry))
+
+
+def get(name: str) -> type[Renderer]:
+    """The renderer class registered under ``name``."""
+    if name not in registry:
+        _load_entry_points()
+    try:
+        return registry[name]
+    except KeyError:
+        raise KeyError(
+            f"unknown renderer {name!r}; available: {', '.join(available())}"
+        ) from None
+
+
+def make(name: str, **options: object) -> Renderer:
+    """Instantiate the renderer registered under ``name``."""
+    return get(name)(**options)  # type: ignore[call-arg]

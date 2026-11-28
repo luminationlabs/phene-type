@@ -1,0 +1,138 @@
+# Per-character topology invariants (DESCRIPTION-SPEC §7).  Not inferred from the
+# descriptions: a self-derived invariant cannot fail.
+#
+# Every dimension is a COUNT or a NAME SET, which is what keeps this table
+# independent of the descriptions and number-free by grammar.  `reaches:` is
+# the one that is not a count: the METRIC LINES a skeleton touches, by name --
+# the thing that tells an h from an n.  It is optional, and it is a REACH
+# claim rather than an extremes claim, because i's and j's dots top out where
+# no metric is.
+n: {plain:      {closed: 0, open: 1, aperture: 0, terminals: 3, inflections: 0, roles: [stem, shoulder], reaches: [baseline, x_height]}}
+h: {plain:      {closed: 0, open: 1, aperture: 0, terminals: 3, inflections: 0, roles: [stem, shoulder], reaches: [baseline, ascender]}}
+u: {plain:      {closed: 0, open: 1, aperture: 0, terminals: 3, inflections: 0, roles: [stem, shoulder]}}
+b: {plain:      {closed: 1, open: 0, aperture: 0, terminals: 2, inflections: 0, roles: [stem, bowl]}}
+d: {plain:      {closed: 1, open: 0, aperture: 0, terminals: 2, inflections: 0, roles: [stem, bowl]}}
+p: {plain:      {closed: 1, open: 0, aperture: 0, terminals: 2, inflections: 0, roles: [stem, bowl]}}
+q: {plain:      {closed: 1, open: 0, aperture: 0, terminals: 2, inflections: 0, roles: [stem, bowl]}}
+m: {plain:      {closed: 0, open: 2, aperture: 0, terminals: 4, inflections: 0, roles: [stem, shoulder, shoulder]}}
+r: {plain:      {closed: 0, open: 1, aperture: 0, terminals: 3, inflections: 0, roles: [stem, shoulder]}}
+c: {plain:      {closed: 0, open: 1, aperture: 0, terminals: 2, inflections: 0, roles: [bowl]}}
+l:
+  plain:        {closed: 0, open: 0, aperture: 0, terminals: 2, inflections: 0, roles: [stem], reaches: [baseline, ascender]}
+  tailed:       {closed: 0, open: 0, aperture: 0, terminals: 2, inflections: 0, roles: [stem, tail]}
+i: {plain:      {closed: 0, open: 0, aperture: 0, terminals: 4, inflections: 0, roles: [stem, tittle], reaches: [baseline, x_height]}}
+t: {plain:      {closed: 0, open: 0, aperture: 0, terminals: 4, inflections: 0, roles: [stem, crossbar, tail]}}
+f: {plain:      {closed: 0, open: 0, aperture: 0, terminals: 4, inflections: 0, roles: [stem, crossbar, shoulder]}}
+j: {plain:      {closed: 0, open: 1, aperture: 0, terminals: 4, inflections: 0, roles: [stem, tail, tittle], reaches: [baseline, x_height]}}
+v: {plain:      {closed: 0, open: 1, aperture: 0, terminals: 2, inflections: 0, roles: [arm, leg]}}
+w: {plain:      {closed: 0, open: 2, aperture: 0, terminals: 2, inflections: 0, roles: [arm, arm, leg, leg]}}
+y:
+  plain:        {closed: 0, open: 1, aperture: 0, terminals: 3, inflections: 0, roles: [arm, leg, tail]}
+  straight_tail: {closed: 0, open: 1, aperture: 0, terminals: 3, inflections: 0, roles: [arm, leg]}
+z: {plain:      {closed: 0, open: 0, aperture: 0, terminals: 2, inflections: 0, roles: [arm, arm, leg]}}
+k: {plain:      {closed: 0, open: 0, aperture: 0, terminals: 4, inflections: 0, roles: [stem, arm, leg]}}
+x: {plain:      {closed: 0, open: 0, aperture: 0, terminals: 4, inflections: 0, roles: [arm, leg]}}
+period: {plain: {closed: 0, open: 0, aperture: 0, terminals: 2, inflections: 0, roles: [tittle]}}
+comma: {plain:  {closed: 0, open: 0, aperture: 0, terminals: 2, inflections: 0, roles: [tittle, tail]}}
+o: {plain:      {closed: 1, open: 0, aperture: 0, terminals: 0, inflections: 0, roles: [bowl]}}
+s: {plain:      {closed: 0, open: 0, aperture: 2, terminals: 2, inflections: 1, roles: [spine]}}
+e: {plain:      {closed: 1, open: 0, aperture: 1, terminals: 1, inflections: 0, roles: [bowl, crossbar]}}
+a:
+  double_storey: {closed: 1, open: 0, aperture: 1, terminals: 3, inflections: 0, roles: [stem, shoulder, bowl, spur]}
+  single_storey: {closed: 1, open: 0, aperture: 0, terminals: 2, inflections: 0, roles: [stem, bowl]}
+g:
+  single_storey: {closed: 1, open: 1, aperture: 0, terminals: 2, inflections: 0, roles: [stem, bowl, tail]}
+  double_storey: {closed: 2, open: 0, aperture: 0, terminals: 1, inflections: 0, roles: [bowl, ear, link, loop]}
+
+# --- capitals ---
+I: {plain:      {closed: 0, open: 0, aperture: 0, terminals: 2, inflections: 0, roles: [stem], reaches: [baseline, cap_height]}}
+L: {plain:      {closed: 0, open: 0, aperture: 0, terminals: 2, inflections: 0, roles: [stem, arm]}}
+T: {plain:      {closed: 0, open: 0, aperture: 0, terminals: 3, inflections: 0, roles: [crossbar, stem]}}
+H: {plain:      {closed: 0, open: 2, aperture: 0, terminals: 4, inflections: 0, roles: [stem, stem, crossbar]}}
+E: {plain:      {closed: 0, open: 2, aperture: 0, terminals: 3, inflections: 0, roles: [stem, arm, arm, arm]}}
+F: {plain:      {closed: 0, open: 1, aperture: 0, terminals: 3, inflections: 0, roles: [stem, arm, arm]}}
+O: {plain:      {closed: 1, open: 0, aperture: 0, terminals: 0, inflections: 0, roles: [bowl]}}
+Q: {plain:      {closed: 1, open: 0, aperture: 0, terminals: 1, inflections: 0, roles: [bowl, tail]}}
+C: {plain:      {closed: 0, open: 1, aperture: 0, terminals: 2, inflections: 0, roles: [bowl]}}
+G:
+  plain:        {closed: 0, open: 1, aperture: 0, terminals: 2, inflections: 0, roles: [bowl, arm]}
+  barless:      {closed: 0, open: 1, aperture: 0, terminals: 2, inflections: 0, roles: [bowl, bowl]}
+D: {plain:      {closed: 1, open: 0, aperture: 0, terminals: 0, inflections: 0, roles: [stem, bowl]}}
+U:
+  plain:        {closed: 0, open: 1, aperture: 0, terminals: 2, inflections: 0, roles: [stem, shoulder, stem]}
+  spurred:      {closed: 0, open: 1, aperture: 0, terminals: 3, inflections: 0, roles: [stem, shoulder, stem, spur]}
+S: {plain:      {closed: 0, open: 0, aperture: 2, terminals: 2, inflections: 1, roles: [spine]}}
+V: {plain:      {closed: 0, open: 1, aperture: 0, terminals: 2, inflections: 0, roles: [arm, leg]}}
+W: {plain:      {closed: 0, open: 2, aperture: 0, terminals: 2, inflections: 0, roles: [arm, arm, leg, leg]}}  # roles normalised to w's order; the check compares multisets
+X: {plain:      {closed: 0, open: 0, aperture: 0, terminals: 4, inflections: 0, roles: [arm, leg]}}
+A: {plain:      {closed: 1, open: 1, aperture: 0, terminals: 2, inflections: 0, roles: [arm, leg, crossbar]}}
+N: {plain:      {closed: 0, open: 2, aperture: 0, terminals: 2, inflections: 0, roles: [stem, stem, arm]}}
+M: {plain:      {closed: 0, open: 2, aperture: 0, terminals: 2, inflections: 0, roles: [stem, stem, arm, leg]}}
+K: {plain:      {closed: 0, open: 2, aperture: 0, terminals: 4, inflections: 0, roles: [stem, arm, leg]}}
+Y: {plain:      {closed: 0, open: 1, aperture: 0, terminals: 3, inflections: 0, roles: [arm, leg, stem]}}
+Z: {plain:      {closed: 0, open: 0, aperture: 0, terminals: 2, inflections: 0, roles: [arm, leg, arm]}}
+B: {plain:      {closed: 2, open: 0, aperture: 0, terminals: 0, inflections: 0, roles: [stem, bowl, bowl]}}
+P: {plain:      {closed: 1, open: 0, aperture: 0, terminals: 1, inflections: 0, roles: [stem, bowl]}}
+R: {plain:      {closed: 1, open: 0, aperture: 0, terminals: 2, inflections: 0, roles: [stem, bowl, leg]}}
+J: {plain:      {closed: 0, open: 1, aperture: 0, terminals: 2, inflections: 0, roles: [stem, tail]}}
+
+# --- digits ---
+zero:  {plain:  {closed: 1, open: 0, aperture: 0, terminals: 0, inflections: 0, roles: [bowl]}}
+one:   {plain:  {closed: 0, open: 0, aperture: 0, terminals: 2, inflections: 0, roles: [stem, arm]}}
+two:   {plain:  {closed: 0, open: 0, aperture: 0, terminals: 2, inflections: 0, roles: [bowl, leg, arm]}}
+three: {plain:  {closed: 0, open: 2, aperture: 0, terminals: 2, inflections: 0, roles: [bowl, bowl]}}
+four:
+  plain:   {closed: 1, open: 0, aperture: 0, terminals: 2, inflections: 0, roles: [stem, arm, crossbar]}
+  open:    {closed: 0, open: 0, aperture: 0, terminals: 4, inflections: 0, roles: [stem, arm, crossbar]}
+  pronged: {closed: 0, open: 0, aperture: 0, terminals: 4, inflections: 0, roles: [stem, arm, crossbar]}
+five:  {plain:  {closed: 0, open: 1, aperture: 0, terminals: 2, inflections: 0, roles: [arm, stem, bowl]}}
+six:   {plain:  {closed: 1, open: 0, aperture: 1, terminals: 1, inflections: 0, roles: [bowl, bowl]}}
+seven:
+  plain:   {closed: 0, open: 0, aperture: 0, terminals: 2, inflections: 0, roles: [arm, leg]}
+  crossed: {closed: 0, open: 0, aperture: 0, terminals: 4, inflections: 0, roles: [arm, leg, crossbar]}
+eight: {plain:  {closed: 2, open: 0, aperture: 0, terminals: 0, inflections: 0, roles: [bowl, bowl]}}
+nine:  {plain:  {closed: 1, open: 0, aperture: 1, terminals: 1, inflections: 0, roles: [bowl, bowl]}}
+
+# --- punctuation ---
+hyphen: {plain: {closed: 0, open: 0, aperture: 0, terminals: 2, inflections: 0, roles: [crossbar]}}
+endash: {plain: {closed: 0, open: 0, aperture: 0, terminals: 2, inflections: 0, roles: [crossbar]}}
+emdash: {plain: {closed: 0, open: 0, aperture: 0, terminals: 2, inflections: 0, roles: [crossbar]}}
+colon: {plain:  {closed: 0, open: 0, aperture: 0, terminals: 4, inflections: 0, roles: [tittle, tittle]}}
+semicolon: {plain: {closed: 0, open: 0, aperture: 0, terminals: 4, inflections: 0, roles: [tittle, tittle, tail]}}
+exclam: {plain: {closed: 0, open: 0, aperture: 0, terminals: 4, inflections: 0, roles: [stem, tittle]}}
+question: {plain: {closed: 0, open: 0, aperture: 0, terminals: 4, inflections: 1, roles: [bowl, tail, tittle]}}
+quoteright: {plain: {closed: 0, open: 0, aperture: 0, terminals: 2, inflections: 0, roles: [tail]}}
+quoteleft: {plain: {closed: 0, open: 0, aperture: 0, terminals: 2, inflections: 0, roles: [tail]}}
+quotedblright: {plain: {closed: 0, open: 0, aperture: 0, terminals: 4, inflections: 0, roles: [tail, tail]}}
+quotedblleft: {plain: {closed: 0, open: 0, aperture: 0, terminals: 4, inflections: 0, roles: [tail, tail]}}
+quotedbl: {plain: {closed: 0, open: 0, aperture: 0, terminals: 4, inflections: 0, roles: [stem, stem]}}
+apostrophe: {plain: {closed: 0, open: 0, aperture: 0, terminals: 2, inflections: 0, roles: [stem]}}
+parenleft: {plain: {closed: 0, open: 0, aperture: 0, terminals: 2, inflections: 0, roles: [bowl]}}
+parenright: {plain: {closed: 0, open: 0, aperture: 0, terminals: 2, inflections: 0, roles: [bowl]}}
+grave: {plain: {closed: 0, open: 0, aperture: 0, terminals: 2, inflections: 0, roles: [stem]}}
+
+# --- symbols ---
+underscore: {plain: {closed: 0, open: 0, aperture: 0, terminals: 2, inflections: 0, roles: [crossbar]}}
+bar: {plain: {closed: 0, open: 0, aperture: 0, terminals: 2, inflections: 0, roles: [stem]}}
+slash: {plain: {closed: 0, open: 0, aperture: 0, terminals: 2, inflections: 0, roles: [leg]}}
+backslash: {plain: {closed: 0, open: 0, aperture: 0, terminals: 2, inflections: 0, roles: [leg]}}
+plus: {plain: {closed: 0, open: 0, aperture: 0, terminals: 4, inflections: 0, roles: [crossbar, stem, stem]}}
+equal: {plain: {closed: 0, open: 0, aperture: 0, terminals: 4, inflections: 0, roles: [crossbar, crossbar]}}
+less: {plain: {closed: 0, open: 1, aperture: 0, terminals: 2, inflections: 0, roles: [arm, arm]}}
+greater: {plain: {closed: 0, open: 1, aperture: 0, terminals: 2, inflections: 0, roles: [arm, arm]}}
+asciicircum: {plain: {closed: 0, open: 1, aperture: 0, terminals: 2, inflections: 0, roles: [arm, arm]}}
+asciitilde: {plain: {closed: 0, open: 0, aperture: 0, terminals: 2, inflections: 1, roles: [spine]}}
+bracketleft: {plain: {closed: 0, open: 1, aperture: 0, terminals: 2, inflections: 0, roles: [stem, arm, arm]}}
+bracketright: {plain: {closed: 0, open: 1, aperture: 0, terminals: 2, inflections: 0, roles: [stem, arm, arm]}}
+braceleft: {plain: {closed: 0, open: 1, aperture: 0, terminals: 2, inflections: 2, roles: [spine, spine]}}
+braceright: {plain: {closed: 0, open: 1, aperture: 0, terminals: 2, inflections: 2, roles: [spine, spine]}}
+numbersign: {plain: {closed: 1, open: 0, aperture: 0, terminals: 8, inflections: 0, roles: [leg, leg, crossbar, crossbar]}}
+percent: {plain: {closed: 2, open: 0, aperture: 0, terminals: 2, inflections: 0, roles: [bowl, bowl, leg]}}
+asterisk:
+  five: {closed: 0, open: 0, aperture: 0, terminals: 5, inflections: 0, roles: [arm, arm, arm, arm, arm]}
+  six: {closed: 0, open: 0, aperture: 0, terminals: 6, inflections: 0, roles: [arm, arm, arm, arm, arm, arm]}
+dollar:
+  plain: {closed: 2, open: 0, aperture: 2, terminals: 4, inflections: 1, roles: [spine, stem]}
+  broken: {closed: 0, open: 0, aperture: 2, terminals: 6, inflections: 1, roles: [spine, stem, stem]}
+at: {plain: {closed: 1, open: 0, aperture: 1, terminals: 2, inflections: 0, roles: [stem, bowl, bowl]}}
+ampersand: {plain: {closed: 2, open: 0, aperture: 0, terminals: 2, inflections: 0, roles: [leg, bowl, bowl, bowl]}}

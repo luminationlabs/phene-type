@@ -1,0 +1,21 @@
+# One upright line, running from below the baseline to above the cap line.
+# Degenerate h-frame (DESCRIPTION-SPEC section 1): the body is the stroke, so the
+# bar is as wide as the other character whose whole h-extent is one upright
+# stem.  The population's own `bar_ink_width_over_lc_stem` is 0.824 -- a bar
+# THINNER than a lowercase stem -- and this family draws one stem weight, so
+# the body holds the stem it draws rather than the ink the population draws.
+letter: bar
+codepoint: 0x7C
+frame: {vertical: cap}
+width: like(l)
+default: plain
+alternates:
+  plain:
+    nodes:
+      top:  {at: {h: centre,
+                  v: 'axis({ref: cap_height, times: dof(bar@top)})'}}
+      foot: {at: {h: centre,
+                  v: 'axis({ref: cap_height, times: dof(bar@foot)})'}}
+    edges:
+      stem: {role: stem, form: line, from: top, to: foot}
+    counters: {}

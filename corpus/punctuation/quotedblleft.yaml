@@ -1,0 +1,10 @@
+# The right double quote, turned (construction).
+letter: quotedblleft
+codepoint: 0x201C
+frame: {vertical: cap}
+width: like(quotedblright)
+construction:
+  from: quotedblright/plain
+  transform: rotate180
+  about: extent
+  strength: like

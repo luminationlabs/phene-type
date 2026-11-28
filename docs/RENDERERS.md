@@ -1,0 +1,186 @@
+# Writing a renderer
+
+A renderer is the one place in phene-type where *style of execution* lives: it turns a fully resolved skeleton into contours. Everything upstream — the description, the observations, the genome — is renderer-blind, which is what makes "the same character, drawn a different way" a plug rather than a fork.
+
+This page is the third-party contract. It is deliberately short and it is **executable**: the worked example below is run as a test (`tests/test_api_renderer.py`), so it cannot rot. The normative design statements it points at are `docs/ARCHITECTURE.md` §7 (the plugin API) and §10 (edge profiles); the API it uses is `docs/API.md`.
+
+## 1. The contract
+
+```python
+class Renderer(ABC):
+    name: ClassVar[str] = ""
+    def render(self, glyph: ResolvedGlyph) -> RenderedGlyph: ...
+```
+
+One method. Everything else is an obligation on what comes out of it.
+
+1. **Pure and deterministic.** No file access, no clock, no randomness, no global state, no genome — and no `set` iteration reaching an output. Same `ResolvedGlyph` in, same contours out, byte for byte, in any process.
+2. **Closed cubic contours.** Every contour's last segment ends where its first segment starts, and consecutive segments share endpoints exactly. Straight runs are still cubics; the compiler recognises them and writes `lineTo`.
+3. **Overlap freely.** `phene_type.hygiene` unions your contours before anything else sees them, so stamping overlapping pieces is not just allowed, it is the easy way to write a renderer. Contour *direction* is not yet required to mean anything — hygiene normalises it.
+4. **Never fail on a valid corpus character, and never carry a per-character special case.** A character that needs one is a defect in the description language, to be filed against `docs/DESCRIPTION-SPEC.md` and fixed there. This rule is the project's spine; a renderer that breaks it has stopped being a renderer.
+5. **Return an edge profile.** `RenderedGlyph.profiles` is what the spacing engine spaces from. Call `api.renderers.edge_profile(contours, glyph)` — the exact ARCHITECTURE §10 computation both shipped renderers use. Do not re-implement it.
+6. **`advance` is the provisional *body* advance**, not a final width: state the body and say nothing about sidebearings, because the spacing engine replaces it from the profiles.
+7. **A terminal style you do not implement raises `UnsupportedTerminal`.** ARCHITECTURE §5.2 reserves `ball`, `teardrop`, `serif` and `flared`: they parse and validate, and a renderer that cannot draw one must say so rather than draw something else.
+
+Coordinates are font units, y = 0 on the baseline, x = 0 at the left body edge; angles are degrees counter-clockwise from +x.
+
+## 2. What you are given
+
+`ResolvedGlyph` — every number in it is concrete font units, the genome already applied:
+
+| field | what it carries |
+|---|---|
+| `name`, `codepoint` | the glyph's identity |
+| `frame` | `upm`, `baseline`, `x_height`, `cap_height`, `ascender`, `descender`, `overshoot`, `body_left`, `body_right` |
+| `segments` | the centerlines: each has `id`, `parent_edge`, `role`, `form`, `centerline` (a tuple of cubics), `start`/`end` node ids, a `style` mapping and an optional `taper` |
+| `junctions` | where strokes meet: `kind` (apex, branch, cross, joint, tangent, tee, vertex), `position`, the `members` with their tangents and each member's `stop` |
+| `terminals` | free stroke ends: `style`, and for a `cut` terminal the resolved `shear_reference` and `shear_angle_deg` |
+| `counters` | declared counters and their type (`closed`, `open`, `aperture`) |
+| `style` | `stem_width`, `contrast`, the per-role `params`, `counters`, and `renderer_params` — the one renderer-aware field, keyed to **your** `name` in the genome |
+
+You are not obliged to use all of it. The example below uses `segments`, `frame` and `style.stem_width` and nothing else, and it draws the whole 100-character corpus.
+
+## 3. Three ways to be reachable
+
+| door | how | when |
+|---|---|---|
+| **subclass** | `class Mine(Renderer): name = "mine"` — defining the class registers it | you control the import; the shipped renderers do this |
+| **decorate** | `@api.register_renderer` above the class | you want the registration visible at the definition site |
+| **hand it over** | `api.build(corpus, genome, renderer=Mine(width=90))` | a renderer under development, one that needs constructor options, or a test that must not leak a global name |
+
+`api.renderers()` lists what is registered. A fourth door exists for *installed* renderers: declare an entry point in the `phene_type.renderers` group and the name resolves without anyone importing your module —
+
+```toml
+[project.entry-points."phene_type.renderers"]
+mine = "mypackage.renderer:MineRenderer"
+```
+
+A plugin that fails to import is skipped rather than allowed to break the shipped renderers; asking for its name then fails with the ordinary "unknown renderer" error, naming what *is* available.
+
+Registering a second class under a name already taken raises `ValueError` rather than replacing it silently.
+
+## 4. A complete renderer, start to finish
+
+A **skeleton brush**: stamp a round nib along every centerline and let hygiene union the stamps. It is not a good renderer — the edges scallop and the terminals are all round — but it is a *whole* one, and it is written against nothing but `phene_type.api`.
+
+<!-- renderer-example -->
+```python
+import math
+
+from phene_type import api
+
+_K = 0.5522847498307936      # circle-from-cubics constant
+
+
+def _disc(cx, cy, r):
+    """A circle of radius ``r`` as four closed cubic segments."""
+    k = _K * r
+    on = [(cx + r, cy), (cx, cy + r), (cx - r, cy), (cx, cy - r)]
+    ctrl = [((cx + r, cy + k), (cx + k, cy + r)),
+            ((cx - k, cy + r), (cx - r, cy + k)),
+            ((cx - r, cy - k), (cx - k, cy - r)),
+            ((cx + k, cy - r), (cx + r, cy - k))]
+    return tuple((on[i], ctrl[i][0], ctrl[i][1], on[(i + 1) % 4])
+                 for i in range(4))
+
+
+def _at(cubic, t):
+    """The point at parameter ``t`` of one cubic."""
+    (x0, y0), (x1, y1), (x2, y2), (x3, y3) = cubic
+    u = 1.0 - t
+    a, b, c, d = u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t
+    return (a * x0 + b * x1 + c * x2 + d * x3,
+            a * y0 + b * y1 + c * y2 + d * y3)
+
+
+def _length(cubic, steps=16):
+    """Polyline length of one cubic — good enough to space the stamps."""
+    points = [_at(cubic, i / steps) for i in range(steps + 1)]
+    return sum(math.dist(points[i], points[i + 1]) for i in range(steps))
+
+
+class SkeletonBrushRenderer(api.Renderer):
+    """Stamp a round nib along every centerline; hygiene unions the stamps."""
+
+    name = "skeleton-brush"
+
+    def __init__(self, *, width=None, step=0.5):
+        #: nib diameter in font units; ``None`` means the genome's stem width
+        self.width = width
+        #: stamp pitch as a fraction of the nib radius
+        self.step = step
+
+    def render(self, glyph):
+        radius = 0.5 * (self.width if self.width is not None
+                        else glyph.style.stem_width)
+        pitch = max(self.step * radius, 1.0)
+        contours = []
+        for segment in glyph.segments:
+            for cubic in segment.centerline:
+                stamps = max(int(math.ceil(_length(cubic) / pitch)), 1)
+                for i in range(stamps + 1):
+                    x, y = _at(cubic, i / stamps)
+                    contours.append(_disc(x, y, radius))
+        contours = tuple(contours)
+        return api.RenderedGlyph(
+            name=glyph.name,
+            contours=contours,
+            advance=float(glyph.frame.body_right - glyph.frame.body_left),
+            profiles=api.renderers.edge_profile(contours, glyph),
+        )
+```
+
+Build a font with it:
+
+```python
+corpus = api.load_corpus()
+genome = api.load_genome("neutral-grotesque")
+result = api.build(corpus, genome, renderer=SkeletonBrushRenderer(), seed=7)
+api.save_font(result.font, "skeleton-brush.otf")
+```
+
+101 compiled glyphs, 102 in the font (`.notdef` is the compiler's) — and the same for **all five shipped genomes**, which is §6's first checklist item and is gated by `test_the_toy_renderer_survives_every_shipped_genome`. Measured against the shipped `monoline` build of the neutral genome, `n` scores a soft IoU of **0.918** — the same character, drawn a cruder way, which is what a toy renderer should score.
+
+## 5. What the example teaches, and what it dodges
+
+It is worth being explicit about *why* the nib is stamped rather than the centerline offset, because the reason is the first thing a real renderer has to solve.
+
+An earlier version of this example emitted one **rectangular slab per cubic** plus a disc at each node. It built almost every glyph — and then failed hygiene's sanity pass on `A`:
+
+```
+A: rasterized outline encloses 2 region(s) but the resolved glyph declares
+   1 closed counter(s)
+```
+
+At the apex, the two arms' slabs are butt-capped perpendicular to their own directions, so their inner corners cross each other and seal off a small triangle just under the point. That triangle is a *second* counter, and hygiene caught it, because the description says how many closed counters `A` has and the renderer disagreed. **Joins are the hard part of a stroking renderer**, and hygiene's counter check is the gate that will tell you when you have got one wrong. Stamping a nib sidesteps joins entirely, at the cost of a scalloped edge — which is exactly the trade a toy is allowed to make and `grotesque` is not.
+
+The example also dodges, deliberately: `taper`, `contrast`, the terminal taxonomy, `renderer_params`, junction tapering, and overshoot on round extremes. `src/phene_type/render/grotesque.py` is where a real renderer's answers to those live.
+
+## 6. Checklist before you call it done
+
+* `api.build(corpus, genome, renderer=Yours())` succeeds on **every shipped genome** — five of them, `api.shipped_genomes()`.
+* Two builds of the same inputs produce a **byte-identical** OTF (pass `epoch=` to pin the timestamps).
+* Hygiene raises nothing: closed-counter counts match the descriptions.
+* `api.evaluate(result)` runs. §a needs reference faces you probably do not have — that is expected and documented in `docs/API.md` §4 — but §b (junction density) and the structural checks score without them.
+* No per-character special case anywhere in your code. If you needed one, the description language is missing something; say so.
+
+## 7. What this contract does **not** carry
+
+This page was dogfooded in 2026-09-03 by building a third renderer against it — `src/phene_type/render/serif.py`, the serif renderer built as the language's generalization test — with the standing instruction to reach past `phene_type.api` only where the public contract genuinely could not carry a quality renderer, and to record every such place. It could not carry seven of them. They are listed here rather than in a research document because a third party meets them on their first afternoon, and each one names the internal seam the shipped renderers use, so that "internal" is at least a known road and not a wall. Every row is a candidate for promotion; none is promised.
+
+| # | what a quality renderer needs | where it lives today | why the public surface does not carry it |
+|---|---|---|---|
+| 1 | **stroke expansion** — offset rails fitted adaptively to cubics, `left_normal`, `line_cubic`, `quarter_arc`, `close_contour`, `orient_ccw`, `signed_area`, `stitch`, `reverse_path` | `phene_type.render.geom` | §4's worked example dodges every one of them by stamping a nib. A renderer that offsets a centreline re-implements the whole module, starting with an adaptive cubic fitter |
+| 2 | **the §7.1 weight law** — weight from (role, tangent angle) with the §7.2 role table | `phene_type.model.weight.WeightLaw` | its own docstring calls it "the *only* copy in the code, so the table cannot drift". A third party has to write a second copy from ARCHITECTURE §7.1/§7.2's prose, which is exactly the drift the single copy exists to prevent. `ResolvedGlyph.style` gives `stem_width`, `contrast` and the per-role `params` — every input to the law, and not the law |
+| 3 | **boolean ops** — union, difference, intersect, direction normalisation | `phene_type.hygiene` | §1's rule 3 ("overlap freely, hygiene unions your contours") covers a renderer that only ever *adds* ink. One that must **subtract** — `grotesque`'s cut trims, any notch, any ink trap — has no public door, and neither has one that wants to union before it computes its own edge profile |
+| 4 | **the local half-width and the displaced centreline at a point** | `phene_type.render.grotesque._Stroke.half(u, side)` / `.centre(u)` | this is the load-bearing one. `Segment.centerline` is the resolved centreline *before* the renderer's own overshoot displacement (§7.3's rule is a renderer duty), and nothing public turns a parameter into a weight. A device that has to land exactly on another stroke's ink face — a serif, a ball, a spur — cannot find that face through `phene_type.api` |
+| 5 | **which frame this glyph is drawn in** | nowhere: `Frame` carries `x_height`, `cap_height`, `ascender`, `descender` and no *kind* | serif craft differs by frame — a cap stem's head serif is two-sided (`I_head_span_over_cap_stem` 2.85 cap stems) where a lowercase ascender's is one-sided (`l_head_span_over_lc_stem` 1.92, all of it on one side). The serif renderer infers the frame from *which metric line the terminal lands on*, which is exact only while a genome keeps `ascender` and `cap_height` apart. **All five shipped genomes set them equal**, so under all five the inference is degenerate |
+| 6 | ~~**a stroke's end that is also a junction**~~ — **CARRIED: `JunctionMember.stop`** | `ResolvedGlyph.junctions[*].members[*].stop` | B's and D's stems begin and end where a bowl attaches, so a renderer that reads only `terminals` draws **no serif at all** on either glyph — and none on the top of E, F, P, R, M, N or the heel of B, D, E, L. Seventeen sites. The terminal/junction line is drawn exactly where a *stroking* renderer needs it (a free end needs a cap, a meeting needs a join); a *device* renderer needs a third fact the model does not carry — **this stroke stops here**, whether or not another starts. Recovering them took a junction walk with a `kind` test, which was public but which the renderer had to know to do. **The corpus states it now** — `terminals: {<node>: {stop: true}}` — and it arrives as `stop` on the member whose stroke ends: cap what `terminals` lists, join what `junctions` lists, attach a device where a member says it stops. What is still the device's own is *which* device belongs there (a serif slabs a stem head, on a metric line), which is anatomy and not graph. Row kept, struck through, because the seam it names is the one a third party meets first |
+| 7 | **opening a reference face** for `evaluate(references=…)` | `phene_type.evaluate.raster.load_font` | `api.evaluate`'s `references=` argument is the right seam and it works — it is how the serif renderer was scored against serif references without touching the shipped §a gate. But the `(label, font)` pairs it takes need a font object whose type is not public and whose loader is not exported |
+
+Two more things a renderer author should know, neither of them a missing name:
+
+* **`terminal.style: serif` is not the door to a serif.** ARCHITECTURE §5.2 reserves the value and describes it as "serif as attached component", and §1's rule 7 above tells you to raise `UnsupportedTerminal` on it. What neither says is that the value is **unusable for the thing it names**: setting `roles.terminal.style: serif` on a genome moves 35 of the corpus's 181 terminal positions (up to 35 font units), because the resolver's terminal-inset stage computes a cut plane only for `cut` and falls through to a bare perpendicular stub otherwise — so no lateral room is reserved for the serif at all. A serif renderer reads ordinary `cut` terminals and adds the device itself, which is what `src/phene_type/render/serif.py` does.
+* **A serif is ink outside the body box, and §7.3 does not quite say so.** The frame obligation exempts "terminal styles that extend past their node", which is written for a device extending *along* a stroke (a `rounded` cap, a `pointed` taper). A serif extends *across* one. The serif renderer treats §5.2's "attached component" as covering it and does not clamp its serifs, clamping only the stroke body; the decision is recorded in that module, and it is unreviewed.
+
+**Adding a genome is a path, not a file drop.** `api.shipped_genomes()` globs the package's own genome directory, and `phene-type eval` iterates whatever it returns, so dropping your genome in there changes what the shipped gate scores. Keep it outside and load it by path — `api.load_genome("genomes/mine.yaml")`, which §1's `load_genome` accepts and which is what the two serif genomes do.

@@ -1,0 +1,41 @@
+# t's device flipped: a hook over the top in the shoulder role, a cross at
+# x-height, a straight foot.  The hook is the one lowercase stroke that exceeds
+# the ascender.
+letter: f
+codepoint: 0x66
+frame: {vertical: x}
+width: dof(f@width)
+default: plain
+alternates:
+  plain:
+    nodes:
+      foot:     {at: {h: axis(dof(stem_centre_over_ink_width)), v: bottom}}
+      cross:    {junction: cross, at: {h: on(stem), v: top}}
+      turn:     {junction: tangent, at: {h: solve, v: axis(dof(f@turn_height))}}
+      bar.left: {at: {h: left, v: top}}
+      bar.right: {at: {h: inboard(right), v: top}}
+      hook.end: {at: {h: right, v: axis(dof(hook_end_control))}}
+    edges:
+      stem:
+        role: stem
+        form: line
+        angle: vertical
+        from: foot
+        to: turn
+        through: [{node: cross}]
+      bar:
+        role: crossbar
+        form: line
+        from: bar.left
+        to: bar.right
+        through: [{node: cross}]
+      hook:
+        role: shoulder
+        form: arc
+        from: turn
+        to: hook.end
+        through:
+          - {h: axis(dof(hook_crown_reach)), v: 'ink(dof(hook_ink_top))'}
+    counters: {}
+    terminals:
+      hook.end: {finish: {swell: 'dof(f@hook_swell)'}}

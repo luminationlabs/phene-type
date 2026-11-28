@@ -1,0 +1,30 @@
+# Stem plus one full-height bowl: flat top and bottom running right into the
+# curve.
+letter: D
+codepoint: 0x44
+frame: {vertical: cap}
+width: {cluster: cap_wide}
+default: plain
+alternates:
+  plain:
+    nodes:
+      top:  {junction: joint, at: {h: left, v: top}}
+      heel: {junction: joint, at: {h: left, v: bottom}}
+    edges:
+      stem: {role: stem, form: line, from: top, to: heel}
+      bowl:
+        role: bowl
+        form: arc
+        from: top
+        to: heel
+        through:
+          - {h: "beside(centre, away: stem)", v: top}
+          - {h: right,  v: centre}
+          - {h: "beside(centre, away: stem)", v: bottom}
+    counters:
+      inner: {type: closed, bounds: [stem, bowl]}
+    # a `stop`, not a terminal: the stroke ends at a meeting, and a device (a
+      # serif's slab) still belongs there.
+    terminals:
+      heel: {stop: true}
+      top:  {stop: true}

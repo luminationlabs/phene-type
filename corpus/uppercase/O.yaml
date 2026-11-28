@@ -1,0 +1,13 @@
+# The o device in the cap frame.
+letter: O
+codepoint: 0x4F
+frame: {vertical: cap}
+width: like(M)
+default: plain
+alternates:
+  plain:
+    nodes: {}
+    edges:
+      bowl: {role: bowl, form: ring}
+    counters:
+      inner: {type: closed, bounds: [bowl]}

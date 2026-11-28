@@ -1,0 +1,104 @@
+# A small single-storey a with a stroke that leaves its stem's foot and
+# sweeps round it -- down, out to the left, over the top and down the right
+# side -- and ends there.  The inner a is b's device the other way about: a
+# stem with a bowl branching from it where the skeleton branches, above
+# the stem's foot at the top and above the bowl's floor at the bottom,
+# every placement the at sign's own reading.
+# The sweep is one arc leaving the bowl's foot, where the stem ends: it
+# keeps descending past that junction and turns 0.15 of cap below it
+# (`at_sweep_turn_h_`/`_v_over_cap_height`, the first waypoint), then runs
+# through its four extremes and back under the a to its tail.  It is drawn
+# at the bowl role's weight; the population draws it at 0.81 of the
+# lowercase stem (`at_sweep_wall_over_lc_stem`), which no dial can state.
+# The population ends the sweep at the side on 69 of 72 faces
+# (`at_side_ending_share` 0.958); the three that carry it on under the
+# bowl are too few for the tail's end to land a row, so that form is not
+# shipped.  Where the tail ends is not a placement but a MOUTH: the region
+# the sweep encloses under the a opens at the right, between the tail's
+# tip and the sweep's own rising side, and the population keeps that gap
+# at 0.12 of cap (`at_mouth_gap_over_cap_height`, one white run on every
+# face).  The tail's end is derived from it, as e's is from its throat.
+letter: at
+codepoint: 0x40
+frame: {vertical: cap}
+width: dof(at@width)
+default: plain
+alternates:
+  plain:
+    nodes:
+      stem.top:  {at: {h: 'axis(dof(at@stem))',
+                       v: 'ink({ref: cap_height, times: dof(at@stem_top)})'}}
+      # the two places the bowl branches from the stem, read where the
+      # population's SKELETON branches (`at_attach_top_skeleton_v_` and
+      # `at_attach_foot_skeleton_v_over_cap_height`) and not where its ink
+      # fillets meet: the ink read the top attachment a twentieth of the
+      # counter from the stem and placed the foot at the bowl's FLOOR, and
+      # the bowl between them was a rounded rectangle -- b's square
+      # shoulder, one letter over.  The foot branches at 0.25 of cap where
+      # the floor lies at 0.13, so the bowl curves down to its keel and
+      # back up into the stem, which runs on below it into the sweep.
+      bowl.top:  {junction: branch,
+                  at: {h: on(stem),
+                       v: 'axis({ref: cap_height, times: dof(at@attach_top)})'}}
+      bowl.foot: {junction: branch,
+                  at: {h: 'axis(dof(at@stem))',
+                       v: 'axis({ref: cap_height, times: dof(at@attach_foot)})'}}
+      # the tail's end is the mouth of the region under the a: derived from
+      # the declared neutral gap (the `ring` counter below), cut on the
+      # sweep's final quadrant where the white between the tip and the
+      # rising side is what the population draws
+      tail.end:  {at: {derive: aperture}}
+    edges:
+      stem: {role: stem, form: line, from: stem.top, to: bowl.foot,
+             through: [{node: bowl.top}]}
+      bowl:
+        role: bowl
+        form: arc
+        from: bowl.top
+        to: bowl.foot
+        # three EXTREMES, which is what a waypoint on an arc is: the crown
+        # where the top wall is highest, the left wall where it is leftmost
+        # (below the counter's centre on this leaning bowl), and the floor
+        # where it is lowest (right of the crown's column).  Read at the
+        # counter's centre lines instead, the same three walls drew a
+        # rectangle with rounded corners.
+        through:
+          - {h: 'axis(dof(at@bowl_crown))',
+             v: 'axis({ref: cap_height, times: dof(at@bowl_top)})'}
+          - {h: 'axis(dof(at@bowl_left))',
+             v: 'axis({ref: cap_height, times: dof(at@bowl_left_height)})'}
+          - {h: 'axis(dof(at@bowl_floor))',
+             v: 'axis({ref: cap_height, times: dof(at@bowl_floor_height)})'}
+      sweep:
+        role: bowl
+        form: arc
+        from: bowl.foot
+        to: tail.end
+        # counter-clockwise, which is how the hand and the population draw
+        # it: the stem carries on down through the turn and out to the
+        # RIGHT, rises up the ring's right side, crosses the top, comes
+        # down the left and runs back along the bottom to the tail's tip at
+        # the lower right.  The skeleton of the reference faces settles it:
+        # the at sign has two free ends and two junctions, both junctions
+        # the bowl's -- so the ring is not attached to the a, it IS the a's
+        # stem carried on.  No tangent claim at the foot: an edge whose far
+        # end is a derived mouth may state no departure (its chain is cut by
+        # the throat solver), and the turn waypoint 0.15 of cap below the
+        # foot is what carries the stem's line on.
+        through:
+          - {h: 'axis(dof(at@sweep_turn))', v: 'axis({ref: cap_height, times: dof(at@sweep_turn_height)})'}
+          - {h: right,
+             v: 'axis({ref: cap_height, times: dof(at@sweep_right)})'}
+          - {h: 'axis(dof(at@sweep_top))',
+             v: 'ink({ref: cap_height, times: dof(at@top)})'}
+          - {h: left,
+             v: 'axis({ref: cap_height, times: dof(at@sweep_left)})'}
+          - {h: 'axis(dof(at@sweep_bottom))',
+             v: 'ink({ref: cap_height, times: dof(at@foot)})'}
+    counters:
+      bowl: {type: closed, bounds: [bowl, stem]}
+      # the throat is a FEATURE -- the gap between the tail's tip and the
+      # sweep's own rising side, the mouth of the region the sweep encloses
+      # under the a
+      ring: {type: aperture, bounds: [sweep], opening: [tail.end], faces: right,
+             throat: under-the-a, neutral: 'dof(at@mouth_gap)'}

@@ -1,0 +1,519 @@
+# The description language
+
+Normative. This is the one reference for writing a character description: the grammar, the schema, the ledger a description reads its numbers from, and the genome that styles it. It absorbs what used to be spread across three documents.
+
+Companions: `ARCHITECTURE.md` (the pipeline, `ResolvedGlyph`, the renderer contract, the weight law), `RENDERERS.md` (writing a renderer), `BOUNDARIES.md` (which directory owns which kind of fact), `GLOSSARY.md` (every closed vocabulary, with the trade's word beside ours).
+
+Two worked examples close the document: `Z`, which is as simple as a character gets, and `a`, which uses most of the language.
+
+## 0. Ground rules
+
+1. Descriptions are **declarative data** (YAML). No control flow, no arithmetic, no conditionals, no includes. Anything that computes lives in the resolver, the genome, or the renderer. The expression parser refuses operators outright.
+2. Descriptions are **renderer-agnostic**. No renderer names, hints or capability flags in `corpus/`.
+3. **No absolute coordinates.** All placement is frame-relative (§1).
+4. **A description carries no numbers.** Every magnitude is a ledger row or a genome value, reached through `dof(<feature>)` (§2, §6). A numeral at a placement is a load error.
+5. **No invented vocabulary.** Established type-anatomy terms only, each used at its own layer.
+6. Unknown keys and duplicate keys are validation **errors**, everywhere.
+7. **Style attaches to roles and features, never to characters.** Nothing in the genome is keyed by a character's identity.
+
+### The five layers
+
+| layer | where | what it answers |
+|---|---|---|
+| 1 TOPOLOGY | character file: `nodes`, `edges`, `counters` | what is this character? (identity, validatable) |
+| 2 ROLES | `role:` on edges, `junction:` / `terminal:` on nodes | what is each part, in anatomy terms? |
+| 3 PLACEMENT | `at:`, `through:`, `box:` values | where, in a frame-relative space? |
+| 4 ALTERNATES | `alternates:`, `default:`, `corpus/alternate-conflicts.yaml` | which alternative constructions exist? |
+| 5 STYLE | a genome under `genomes/` | how is all of it styled? |
+
+Layers 1–4 are one YAML file per character under `corpus/`. Layer 5 is a genome. The magnitudes all four layers need live in `observations/`.
+
+## 1. The placement frame
+
+Every position in a description is a point in one normalised frame, but a description never writes a point as a number. It names one — a frame word, a metric line, a relation to another node, a lattice step — or cites a freedom with `dof(<name>)` and lets the ledger or the genome supply the value. A bare numeral such as `v: 0.7` parses, and the resolver would honour it, but the shipped corpus is validated with no magnitudes at all (`description-magnitude` is a load error under the default `validate="full"`); only an outside corpus built with `validate="structural"` may use one. The frame below is what those names resolve to.
+
+- **Vertical `v`**: 0 is the baseline, 1 is the frame top — x-height for `frame: {vertical: x}`, cap height for `cap` — **as ink limits**. A flat feature at `v: top` puts its ink top exactly on the metric line; round extremes overshoot outside the frame by `metrics.overshoot`, which is the renderer's obligation and never appears in a description. A resolved position may fall outside [0, 1] (a descender, an ascender).
+- **Horizontal `h`**: 0 is the leftmost and 1 the rightmost **ink** extreme. The physical span is `genome.widths[<name>] × upm` — the BODY the strokes span; ink a renderer draws past it under ARCHITECTURE §7.3 (b), a serif's slab, is the renderer's, and a generated genome reads its class's ink rows less that ink (`tools/generate_genomes.py` R7). Sidebearings are the spacing engine's and never appear here.
+- **Every coordinate names its domain.** There are two. `ink(<quantity>)` — *the stroke's outer edge reaches this quantity*. `axis(<quantity>)` — *the centreline passes through it*. The quantity is a `dof()`, a `$role.param` or a metric reference, never a numeral in the shipped corpus. Ten spellings carry their domain in the construct and need no wrapper: the four frame words and the five metric names are **ink**, and so is `ink_inset()`; `centre`, the three lattice steps and `offset()` are **axis**; `on()`, `along()`, `level()`, `solve`, `mirror()`, `{derive: aperture}` and a landmark reference state a **locus** and take the domain of where they land. Everything else — `dof()`, `$role.param`, `{ref:, times:}` — is a bare quantity that says how much and not of what, and **must be wrapped**. An unwrapped one is `placement-without-domain`; a wrapper restating a reading its argument already carries (`ink(left)`, `axis(centre)`) is `domain-longhand`. Both are load errors: one spelling per name.
+- Where a stroke must reach a frame extreme, the resolver insets the constructed centreline by half the nominal local weight, so nominal ink lands on the frame. `{h: left, v: top}` is that claim said short.
+- **Degenerate h-frames.** A character whose structural h-extent is one stroke (`l`) has a body one stroke wide, so its stem's centreline sits at `h: centre` and its ink spans the frame. `i` looks the same but is not: its widest ink is its tittle, so its body is the dot's — `i` declares the width and `l` is `like(i)`.
+- **Nominal ink stays inside the body box.** Every placement must keep `position ± half the nominal local weight` inside `h ∈ [0, 1]` and the flat vertical limits, or every ink-left-aligned measurement misregisters.
+
+## 2. Placement value grammar
+
+A coordinate is one of the forms below. Axis column: which of `h`, `v`, `tangent` it is legal on. Constructs are **string scalars parsed by PheneType**, not YAML structure; a scalar carrying `", "` must be quoted, which is YAML plumbing and never syntax.
+
+| form | axes | domain | what it says |
+|---|---|---|---|
+| `left` `right` | h | ink | the frame's own ink limit, named |
+| `bottom` `top` | v | ink | the same, vertically. Frame-relative: `top` is the capline in a cap frame |
+| `baseline` `x_height` `cap_height` `ascender` `descender` | v | ink | a metric line |
+| `centre` | h, v | axis | the frame's structural centre, said structurally rather than as a number |
+| `horizontal` `vertical` | tangent | — | 0° / 90° |
+| `onward` | tangent | — | an arc's end cut from a curve that runs on past it: the quadrant beyond keeps the shape of the one before, and gives the direction (§3.1) |
+| `$role.param` | h, v, tangent | — | a registry parameter (§5) |
+| *landmark name* | h, v | inherits | a name declared in `landmarks:` |
+| `solve` | h, v | derived | determined by the constraint pass |
+| `{ref: <metric>, times: <ref>}` | v | — | a scaled metric reference; one scaling, no nesting |
+| `ink(<value>)` / `axis(<value>)` | h, v | ink / axis | the two domain heads |
+| `ink_inset(<left\|right>, $classtables.<t>)` | h | ink | the ink edge sits in from that limit by a class-table value (spur reach) |
+| `on(<edge>)` | h, v | derived | this axis solves from that edge's constructed geometry |
+| `along(<edge>)` | h, v | derived | this endpoint lies on the **carrier** of its own line edge — the line it already is, continued |
+| `crossing(<edge>, <edge>)` | whole `at:` | derived | the node is where those two members cross (§3.4a) |
+| `level(<node>)` | v | derived | the same height as that node |
+| `mirror(<node>)` | h, v | derived | the image under the enclosing `symmetry:` |
+| `above(<ref>)` / `below(<ref>)` | v | axis | one 0.05 lattice step off a fixed reference |
+| `beside(<ref>, away: <edge>)` | h | axis | one step off the reference, signed away from that edge's axis |
+| `inboard(<left\|right>)` | h | axis | one step inboard of that frame limit |
+| `offset(<ref>, toward: <left\|right\|bottom\|top>)` | axis of the token | axis | a displacement from the enclosing `symmetry:`'s axis |
+| `dof(<feature>)` | h, v, tangent | — | **the one citation form**: there is a freedom here and it is called this |
+| `{derive: aperture}` | whole `at:` | derived | the mouth terminal solves from the declared openness (§3.4) |
+
+`at:` takes three shapes: `{h:, v:}`; a scalar construct placing both axes (`at: solve`, `at: mirror(x)`); or `{derive: aperture}`. It may be omitted only where a `meets: around:` block places the node.
+
+**Rule Zero.** A placement the declared structure already determines — whether authored as a number or re-derived — is an error. Where a position is necessarily equal to one already declared, it is written by *reference* (`on()`, `solve`, `level()`, a landmark) so that drift is impossible, not re-authored so that drift is merely detectable.
+
+**`dof(<feature>)`** takes one name and nothing else. Where its number comes from is `observations/bindings.yaml`'s business (§6), which is what keeps a description free of both numbers and row names. A feature name may be glyph-scoped with `@` (`dof(a@width)`); two characters citing one unscoped feature *is* the statement that they share a freedom. An unbound name is `unbound-freedom`.
+
+**`offset()`** exists because a reflected axis has no arithmetic. Its anchor is not an argument — there is exactly one symmetry in scope — and its image under the reflection is the same declaration with the token flipped, so one dial moves both readings and they stay mirror images to the unit. Its value must be a reference, and `centre` is not a direction. The generators also write a derived spelling, `reflected(<value>, about: <c>)`, which appears in dumps and prose and is **refused at the corpus surface**.
+
+## 3. The character file
+
+```yaml
+letter: <string>          # required. the one character this file describes
+codepoint: <int>          # required, e.g. 0x6E
+advance_only: <bool>      # optional. true = a metrics-only glyph (space):
+                          # no frame, width, default or alternates; no outline;
+                          # the advance is genome.spacing.word_space × upm
+frame: {vertical: x|cap}  # required unless advance_only
+width: <statement>        # required. ONE of:
+                          #   like(<glyph>)      as wide as that character
+                          #   {cluster: <name>}  a group the population isolates
+                          #   dof(<glyph>@width) this character's own freedom
+default: <alternate name> # required. used when the genome chooses nothing
+alternates:
+  <name>:                 # >= 1. each is a COMPLETE structure, never a diff
+    tags: [<string>, ...] # optional. how a genome selects it
+    width: <statement>    # optional. overrides the character's width for this
+                          # form only: width is a property of the FORM
+    disabled: true        # optional. described, well-formed, and NO GENOME MAY
+    reason: <string>      # SELECT IT -- required with `disabled`, refused
+                          # without. The population draws no such form, so
+                          # nothing about it can be measured
+    nodes: {<id>: <Node>}
+    edges: {<id>: <Edge>}         # required, >= 1
+    counters: {<id>: <Counter>}   # required, may be empty (i l I)
+    terminals: {<id>: <Terminal>} # optional
+    landmarks: {<name>: {h|v: <placement>}}   # optional
+    symmetry: <Symmetry>          # optional
+    relations: [<Relation>, ...]  # optional
+    use: [<Use>, ...]             # optional
+    construction: <Construction>  # optional; a derived alternate states no
+                                  # nodes/edges/counters/terminals of its own
+construction: <Construction>      # optional, character level (d from b)
+devices: {<name>: <Device>}       # optional
+asserts: [<evidence tag>, ...]    # optional
+```
+
+A `like()` chain must reach a cluster or a `dof` name that the genome's `widths:` table defines, and may not cycle. `proportion:` is retired and refused by name.
+
+A group is a fact about a CLASS, so a genome may answer one member apart: a `<glyph>@width` entry in its `widths:` table is read before the name the glyph's statement reaches. The generator writes one where the genome's class does not draw that member alike with the rest of its group — the group's mean lies more than one class sd from the member's own row (`tools/generate_genomes.py` R8: on the serif class the S, a narrow letter there, leaves `cap_upright`; on the grotesque class nothing leaves). The description keeps its group and names no class.
+
+### 3.1 Node
+
+```yaml
+<node id>:
+  junction: apex|vertex|branch|joint|tangent|tee|cross|star
+  terminal: ball|flared|pointed|rounded|serif|sheared|teardrop
+  at: {h: <placement>, v: <placement>}
+  tangent: <direction>
+```
+
+`junction:` is **required iff the node's graph degree ≥ 2** and forbidden below it — degree alone cannot tell a branch from a tee, or a joint from a tangent. Every kind implies an exact degree except `star`, five or more strokes meeting at one point (the asterisk's spokes), which is a count and not a shape and is stated as a minimum. `terminal:` is optional on a degree-1 node, defaults to `$terminal.style`, and is forbidden on a junction. `at:` is required except where a `meets: around:` block places the node. `tangent:` — the direction a curve is left in — is legal on a degree-1 terminal of a curved edge. `tangent: onward` is the one value that is not a direction: the end is CUT from an arc that runs on past it, in a quadrant shaped like the one before it, so the end arrives along the curve rather than at its extreme — the form a tail takes that is cut square while still rising (t's). It is an arc's word alone (`onward-not-an-arc`), and a mirror leaves it unchanged.
+
+Degree counts edge endpoints plus 2 per `through:` reference. A declared kind inconsistent with the degree is an error. Nodes carry no anatomy role: anatomy lives on edges.
+
+### 3.2 Edge
+
+```yaml
+<edge id>:
+  role: arm|bowl|crossbar|ear|leg|link|loop|shoulder|spine|spur|stem|tail|tittle
+  form: line|arc|arch|ring|s_curve      # default per role
+  from: <node id>                       # required unless form: ring
+  to: <node id>                         # required unless form: ring
+  through: [<Through>, ...]             # ordered along the path
+  via: up|down|left|right                # which side an arc or arch bulges
+  box: {left, right, top, bottom: <placement>}   # form: ring only
+  angle: horizontal|vertical|<dof>       # form: line; the centreline direction
+  camber: <reference>                    # form: line; curvature as style
+  taper: {at: <node id or two>, ratio: <reference>}
+  meets: <Meets> | [<Meets>, ...]
+  same: <Same>
+  stack: <Stack>
+  symmetry: <Symmetry>
+```
+
+Default form by role: `line` for stem, crossbar, arm, leg, ear, spur; `arc` for bowl, tail, link; `arch` for shoulder; `s_curve` for spine; `ring` for loop, tittle.
+
+A `Through` entry is `{node: <id>}` (a junction lying on this edge), a waypoint `{h:, v:, tangent?}`, or the bare word `mirrored`.
+
+Form semantics, all applying the half-nominal-weight frame inset:
+
+- **`line`** — straight; through-nodes must be collinear within 0.02 of the span. `camber:` is the one exception: a signed maximum perpendicular deviation of the centreline from its own chord, over chord length, positive to the left of the chord directed from lower to upper endpoint. `camber:` and `along()` on one edge are refused.
+- **`arc`** — one G2 run, no inflection, bulging per `via:` or its waypoints; built as superellipse quadrants (exponent `2 + 4 × squareness`) between constraint points. An arc with no waypoints requires `via:`. A free end (no junction, not a derived mouth) within half the edge's nominal weight of a `{v: top}` or `{v: bottom}` waypoint's line IS that extreme: the waypoint is dropped, and an arc left with its two ends bulges toward the dropped limit. Kept, the waypoint would turn the stroke through the frame's limit and back to an end already on its line. Which ends that reaches is decided by where the class ends them, not by the letter: the humanist and serif classes end the six's head at the top and the nine's tail at the baseline (`tools/measure_terminal_end.py`), so their sixes and nines draw open; the humanist five's tail ends above its bowl's bottom and keeps the turn. The decision is held while the aperture lever slides a mouth terminal along its stroke. An arc that leaves a ring along the ring's own tangent (`meets: {host: <ring>, tangent: true}`) continues the ring's stroke, so a free end of it that stops short of the ring's side is CUT from a quadrant running on to that side and is not an extreme of its own; bounded by its own arc, the end arrived vertical and curled the hook tight at its tip (the grotesque six's head and nine's tail, `six_head_turn_deg` and `nine_tail_turn_deg`, `tools/measure_hook_shape.py`). An end on the frame's top or bottom line is that line's extreme by the rule above and is not cut. An arc that carries a side of the glyph on past the ring it leaves -- the six's left side up into its crown, the nine's right side down into its bottom -- states that side's extreme as a waypoint on the frame's side, at the height the class measures it, and turns from there: the quadrant stands on the side's own extreme and not on the point where the arc leaves its ring. Leaving the ring along its tangent, such an arc leaves it at the ring's own side or before it in the stroke's travel (the nine's tail leaves its loop a little above the loop's side, already running outward and down), never past it: past the side the ring has already turned in, and a stroke leaving there leans inward from the joint and stoops over the loop -- the six left at 172.2 degrees and now leaves at its loop's side (`six_side_upright_over_ink_height`, `nine_side_upright_over_ink_height`, `tools/measure_side_upright.py`).
+- **`arch`** — two quadrants. It springs from `from:` at `$shoulder.entry_angle` off the through-stroke's tangent, rotated toward the `via` extreme, and rises in a superellipse quadrant of exponent `2 + 4 × $shoulder.squareness` (the population's lowercase arch is BELOW an ellipse here); crown at the horizontal midpoint, at the `via` frame extreme; then the far quadrant, at `$bowl.squareness`'s exponent, blends into the straight descent at `$shoulder.descent`, entering `to:` parallel to the nearest stem axis, G1 at the blend. `$shoulder.spring` (the springing's height) and `$shoulder.descent` (the blend's) are distances from the via-*opposite* extreme, so one pair places n's arch and u's. An arch whose `to:` is a second springing (a degree-2 junction shared with another stroke, the cap U's) is symmetric: the springing quadrant at both ends, the blend at the springing height. A `through:` node on an arch is an attachment point on the post-blend straight run.
+- **`ring`** — a closed G2 superellipse kissing the four `box` extremes. A through-node is a locating hint the resolver projects onto the curve, warning past 0.08 of the frame span.
+- **`s_curve`** — exactly one inflection; tension per role. An authored interior tangent must lie within the cone of its two adjacent chord directions ±2°; steeper than both forces spurious inflections.
+- **`taper:`** — the **one width fact a description may state**. `at:` names the narrow end, or two ends for a tent; `ratio:` is a reference in (0, 1] multiplying the weight law, linear in arc length. Above 1 is refused: the other direction is a different *description*, not a different number. It must terminate at a free end — `$junction.taper` owns the relief where strokes meet, and two mechanisms may not write one stroke's ink. A bare number or a `$role.param` as the ratio is refused by name.
+
+  Where a glyph carries both `taper:` and a `construction:` turning `about: extent`, the image's ink displacement must be **measured at adoption, not predicted**: the arithmetic `(w_top − w_tip) / 2` is a lower bound for a terminal whose ink reaches past its node, exactly zero for a sheared terminal on a near-vertical stroke, and carries no lean of its own. Two glyphs adopt both, and both were measured against a compiled build: **B2 MEASURED: quoteleft** — h −2.53 units, v 0.00. **B2 MEASURED: quotedblleft** — h −2.54, v 0.00. The predicted 20.3 units was an order of magnitude out, which is why the rule says measure it. `tests/test_transform_alternate.py` requires a `B2 MEASURED: <glyph>` line here for every glyph that adopts both.
+
+### 3.3 Meetings — `meets:`
+
+One block per **end** of the member, or a list keyed by distinct `at:`. This is the single block for *how this member's end sits on another member*; it replaced four narrower ones.
+
+```yaml
+meets:
+  at: <node id> | band(<host edge>, inset: <placement>)   # required
+  host: <edge id>
+  seat: axis | rail | along        # default axis
+  gap: $<role>.<param>             # seat: along only
+  tangent: true
+  angle: $<role>.<param>
+  around: dof(<feature>)
+```
+
+- `at: band(...)` generates `<edge>.top` and `<edge>.foot` on the host and needs no `from:`/`to:`; it names its own host, so `host:` beside it is refused. `on(...)` here is refused: `at:` is a node, not a locus. The band's inset is where the bowl's centreline crosses the host's EDGE; a band end short of the bowl's far side's level runs on from there into the host to its axis, where the generated node ends up, and an end beyond it is the bowl's own extreme on the axis (ARCHITECTURE §5.1).
+- `seat:` says which **surface** of the host the end sits on. `axis` — the two centrelines converge at the node. `rail` — the member's centreline starts where the host's ink stops. `along` — the member roots along the host's centreline, `gap:` stem widths away (default `$junction.limb_gap`).
+- **One meeting, one stroke.** Two strokes that leave a through-stroke at one place share the stroke there: the second lands on the first (a `through:` node of the first, a `branch`), and they are never two nodes a lattice step apart. Two meetings a step apart draw two bars stacked into one thick one -- B's bowls, left the stem 0.05 of the cap height apart, drew a waist 1.46 bars thick where every class draws one bar (`B_waist_thickness_ratio`, `tools/measure_waist_thickness.py`).
+- `tangent: true` — the member leaves along the host's own tangent. There is no `false`: an absent key is the absence of the claim.
+- `angle:` — the direction the member leaves in. A magnitude or a `dof` here is refused; the angle is a registry parameter.
+- `around:` — where **round a ring host** the member leaves it: degrees counter-clockwise from the host's own right extreme, in the host's normalised frame. It requires a ring host and `seat: axis`, and the node it places states no `at:` of its own. A point on a ring is one freedom, which is why this replaced the two-number ordering hint that used to ride on `on()`.
+
+### 3.4 Counter
+
+```yaml
+<counter id>:
+  type: closed | open | aperture    # required
+  bounds: [<edge id>, ...]          # required: the edges lining the region
+  opening: [<node id>, ...]         # open: 1-2 terminals; aperture: exactly 1
+  faces: up|down|left|right|up-left|up-right|down-left|down-right
+  throat: <placement>               # aperture only
+  neutral: <reference>              # aperture only
+```
+
+A `closed` counter is the region its `bounds:` enclose **together**: its boundary walk runs along every edge the list names, so where two of them share a stretch the cycle that closes on fewer of them -- the neighbouring counter -- is not this one. B's upper bowl lands on the lower bowl's waist, so its eye is `bounds: [stem, upper, lower]` and its belly `[stem, lower]`.
+
+Counter counts by type are the primary identity discriminator. The `aperture` / `open` distinction is **declared, never inferred**: an `aperture` is a style-governed mouth whose throat the resolver adjusts by `$aperture.openness`; an `open` counter is a structural opening that no style knob may touch. The neutral throat is a **centreline** metric — the distance from the mouth terminal to the nearest point of the boundary centrelines, with the terminal's own edge excluded where the counter has more than one bound.
+
+An `open` counter with **one** mouth terminal (`g`'s and `j`'s tails, `N`'s and `M`'s halves) has no second terminal to close against, so its boundary walk stops where a stroke outside its `bounds:` arrives, and the mouth chord runs from there back to the terminal. One refinement, because the stopping node is not always where the region ends: if that outside stroke runs on past the node and comes **nearer the mouth** than the node is, it is the region's ceiling, and the boundary follows it — on the piece adjacent to the node, up to its nearest approach to the terminal — with the chord running from that point. A chord to the node would cut across white that belongs to the counter (`g`'s tail once its bowl attaches high on the stem: the bowl's underside is the ceiling, and the chord to the attachment left a crescent above it). The reach stops at the adjacent piece because past the next node the stroke belongs to another region. This changes no outline: a counter's boundary is what the evaluators read, not what the renderers draw.
+
+### 3.4a Crossings — `crossing(<edge>, <edge>)`
+
+A letter that crosses itself and closes a counter at the crossing has a problem the rest of the language cannot solve. A closed counter's boundary must cycle through declared **nodes** (§3.4), so the crossing has to be a node; but a node either member reaches is a node either member **bends** to reach, because it joins that member's own constraint set and the curve is re-fitted through it. The counter and the shape are then mutually exclusive.
+
+`crossing(a, b)` is the way out. It places a node at the intersection of the two members' **constructed centrelines**:
+
+```yaml
+nodes:
+  join: {junction: cross, at: 'crossing(diagonal, bowl)'}
+```
+
+Its defining rule is a negative one, and it is checked at load: **the node may not be an end or a `through:` node of either edge it names** (`crossing-node-of-its-own-edge`). That is what keeps the constraint graph acyclic — both members are built knowing nothing of the node — and it is the same sentence as the guarantee: a member that does not know about the node cannot be bent by it.
+
+Three consequences follow, and they are the reason it is its own construct:
+
+- It is derived **later than every other derivation**. The constraint pass (§3.1) solves a node against an edge that is expecting it and knows to leave it out; here there is nothing to leave out, and the answer does not exist until both centrelines are finished. So it is read off them afterwards, in the same pass that cuts them.
+- It cuts **both** members at the point it finds. A crossing that cut one would leave a counter's boundary walk no way across, and the counter would be refused as having no cycle. Cutting is not constraining: the cut is applied to the finished curve.
+- Uniqueness is not relaxed. No crossing and more than one crossing are both errors, never a silent pick — §2.0's rule for every other derivation. Two members that **meet** at a shared end touch there and do not cross; that is a node both of them name, and not this.
+
+Contrast `use:`'s `crossings:` (§3.7), which reads the same word for a different thing: there the crossing place is one the borrowed device already names, so the consumer's node takes its position by reference. `crossing(...)` is for the case where nobody names it.
+
+### 3.5 Terminals
+
+```yaml
+terminals:
+  <node id>:
+    finish: {plane: auto | on(<metric line>) | vertical | cross-stroke,
+             swell: dof(<glyph>@<name>)}
+    stop: true
+```
+
+`finish.swell` (2026-10) says this free end HAS a swell -- how wide it is at its widest, over the lowercase stem -- and names the degree of freedom whose neutral is its population row (`<glyph>_<site>_terminal_swell_over_lc_stem`). Either key may stand alone. A bare number and a `$role.param` are refused by name: the population draws a terminal's swell per site. The description states where; the genome's terminal style decides whether it is drawn (ARCHITECTURE §5.2, `teardrop`).
+
+Two orthogonal facts about one end of a stroke. `finish.plane` is the plane a free end's face is cut on: `auto` is the style chain and is the statement that the plane is *style*; anything else is a claim that the plane is **structure**. `on(<line>)` names the metric line, which is what makes the claim checkable against the node's own `v:`; a bare `horizontal` is refused for exactly that reason, and `perpendicular` is spelled `cross-stroke` because it is a relation to the stroke. `stop: true` says *this stroke stops here*, at a node another stroke also uses — a place the trade draws constantly and names nowhere, and where a device such as a slab serif belongs all the same.
+
+Refusals: an entry naming no node; `stop:` on a free end (already a terminal); `finish:` on a junction member with no `stop:` beside it; an `on(<line>)` the node is not placed on.
+
+## 4. Relations, generators and shared form
+
+### Within one character
+
+- **`symmetry:`** — `kind: mirror|point`, plus `axis:` (mirror; exactly one of h/v) or `about:` (point; both). `maps:` and `generates:` are name maps; `overrides:` restates a coordinate on the generated half. It is what `mirror()`, a bare `mirrored` waypoint and `offset()` resolve against. A bare-number symmetry centre is refused: write `centre`, so that a structural centre *says* it is structural.
+- **`same:`** — `as:` (an edge id), `transform: mirror-h|scale|translate`, optional `anchor: centred` and `ratio:`. *This edge is that edge, transformed.*
+- **`relations:`** — a list of `kind: widest-at` (`of:`, `v:`) or `kind: width-ratio` (`of:`, `to:`, `value:`). The proportional statements a designer makes in prose, made checkable.
+- **`landmarks:`** — a flat symbol table of glyph-local named coordinates, one axis each. A landmark may not reference another landmark: one shared fact is one value, and a landmark needing a landmark is a derivation wearing a name. Reserved names (the metric lines, the frame words, `ink`, `axis`, `centre`, `solve`, `mirrored`) may not be shadowed.
+
+### Across characters
+
+- **`construction:`** — `from: <letter>/<alternate>`, `transform:` (one of `mirror-h`, `mirror-v`, `rotate180`, `reframe(cap)`, `reframe(x)`), `strength: is|like`, optional `about: frame|extent`, `alternates:`, `rename:` and `overrides:`. Whole-character derivation: `d` is `b` mirrored. `is` claims the forms are the same form; `like` claims a neutral construction that a genome may part from.
+- **`devices:`** — a named sub-assembly a character owns: `{nodes: [...], edges: [...], ports: {<port>: <node id>}}`. A **port** is where a consumer welds in.
+- **`use:`** — `device: <letter>/<device>`, `weld: {<port>: <local node>}`, `share: full|structure`, `strength: is|like`, optional `ports:` (declaring the junction kind a port becomes in this consumer), `as:` (a rename map), `overrides:` and `crossings: {<local node>: <waypoint id>}`. A crossing makes a named waypoint of the device's edge (`crown`, or a generated image by `mirror(crown)`) the consumer's own junction node: the node is declared with its kind and no `at:`, takes the waypoint's placement, and any consumer edge may pass `through:` it. The waypoint's tangent rides on the reference. It is how a stroke crosses a reused part where that part already names the place — the dollar sign's bar through the s's spine. `share: structure` takes the structure without the metrics: structure and metrics are separate claims, and a character may borrow one without the other.
+- **`asserts:`** — character-level evidence claims that steer no geometry. The one place a `universal(...)` warrant is written in the corpus.
+
+An override entry carries `h:`/`v:` plus either `evidence:` or `identity: reaches`, never both. Only a number-free value may wear an identity warrant: that is the anti-laundering rule.
+
+## 5. `$role.param` — the parameter registry
+
+`corpus/params.yaml` is the **closed set of parameter names**. An entry declares a name, a type, a stage, a bridge and, for an enum, the words it may take — and **no number at all**. The values are `genomes/base.yaml`'s, which every genome inherits and which must state every registry name. The population envelope each style parameter is judged against is `observations/envelopes.yaml`'s. A class table's rows are `kind: norm` ledger rows.
+
+A parameter enters the registry when it is anatomically shared — *would two characters use it for the same reason?* — or when isolation is needed so that role families vary independently. It leaves when nothing consumes it: no dead entries. A genome naming an unknown parameter is an error.
+
+The role → constructor and weight binding table is normative in `ARCHITECTURE.md` §7.2, in one copy.
+
+## 6. The ledger, the bindings, and the evidence grammar
+
+Three files, one tier, swapped together (`BOUNDARIES.md` §1). They are keyed in three different spaces on purpose: the ledger by **measure**, the bindings by **feature**, the envelopes by **style parameter**.
+
+### 6.1 `observations/observed.yaml` — the ledger
+
+Every row is measured over **the population: the 72 faces** of `refdata/fonts.yaml` whose `roles:` include `population` (`BOUNDARIES.md` §1). Five kinds:
+
+| kind | what it is | required fields | verdict it must carry |
+|---|---|---|---|
+| `universal` | a numeric fact every observed face draws | `value` | INVARIANT |
+| `norm` | a class-indexed fact: one value per style class | `columns` | BANDED |
+| `control` | the authored value that renders a measured fact | `aims_at` | — |
+| `neutral` | a declared freedom's neutral default | — | FREE |
+| `seed` | an honest unmeasured value, on the 0.05 grid | `value`, `settles` | — |
+
+Cross-cutting fields: `derive:` (arithmetic over rows — `row(<key>)`, `row(<key>).class(<c>)`, the four operators — evaluated at load, on controls and neutrals only); `pending:` (the probe that would make the number computable); `reason:` (the residue no probe can close); `refused:` (`{row:, read:, gate|reason:}`, on a seed or an underived control — a refusal with numbers is a result, recorded where the change would have gone). Computed values carry three decimal places.
+
+The loader refuses an unknown kind or key, a neutral stating a value with neither `pending:` nor `reason:`, a control with neither `value:` nor `derive:`, a seed off the 0.05 grid without `projection: true`, and **any row naming a population face** in any field.
+
+Against the measured artifact the checker enforces the verdict each kind must carry — column by column for a `norm` — a `universal`'s value within tolerance of the population mean, and that a `control`'s `aims_at:` names a real row. A `neutral` is never value-checked and a `control` is never compared with what it aims at: a control is legitimately different from the thing it renders. A row no description consumes is an orphan. The seed count is a ceiling that may only fall.
+
+### 6.2 `observations/bindings.yaml` — which row a freedom reads
+
+One entry per feature, in exactly one of four forms:
+
+| form | meaning | genome-settable |
+|---|---|---|
+| `from: row(M)` | a declared freedom; the row's value is its neutral | yes, via `tunables:` |
+| `seed: row(M)` | an unmeasured coarse choice | no |
+| `control: row(M)` | the authored value | only with `correction:` |
+| `measured: row(M)` | a population fact read straight | no |
+
+Modifiers: `by: class` (on `measured:` only — the row is a `norm` and the genome's class picks the column); `claim: free|provisional` with `note:`; `domain:` and `note:` stating the claim about the *use*; `shared_by:` naming the characters expected to share the freedom; `correction:` (an expression over `row()`, `genome()` and `ledger()`, folded by min/max) which the genome generator turns into a delta.
+
+A shared freedom may bind a per-glyph map keyed exactly by `shared_by:`. One dial stays one dial: the genome key is the feature name and the delta reaches each sharer off that sharer's own neutral.
+
+The join runs at load, before derived characters are expanded, so a derived character inherits *values*, never keys. Nothing under `resolver/` or `render/` imports the ledger. The one exception to inlining is `by: class`, which cannot resolve before a genome exists and so resolves at environment-build; a class with no column is an error, never a fall back to a grand mean.
+
+### 6.3 Identity against universal norm
+
+Two different claims, and conflating them is how numbers creep into identity.
+
+**Identity** is topological and **number-free**: cardinalities, role multisets, inflection counts, the metric lines the skeleton reaches, the declared topology and its generators. Violating it produces a **non-letter**. It is not an evidence class and carries no citation tag.
+
+**A universal norm** is numeric and observed in every face of the population. Violating it produces an **unprecedented but legible** letter. It is spelled as a `kind: universal` row plus a `measured:` binding.
+
+What the split forbids: no freedom may sit on a universal-valued quantity — a `dof()` citing an INVARIANT measure is an error; no numbers in identity claims; and an `identity:` warrant may sit in an override's evidence slot only where the placement carries no magnitude. The identity claim is falsifiable: the resolver reports `identity-reach-unmet` when no resolved point comes within the overshoot of a metric the row names.
+
+Steering order: universal > norm > control and neutral > seed. Strongest steering, never binding. Changing a row's kind is a value move: it needs per-genome build evidence and a signature.
+
+## 7. The genome
+
+A genome lives outside every description and, given the corpus, fully determines a font.
+
+```yaml
+name: <string>            # required
+version: <int>            # required
+serif: <bool>             # required   \  the two axes. The CLASS is derived
+style: <style name>       # required   /  from them, never declared
+renderer: <plugin name>
+seed: <int>
+axes:    {<axis name>: <t in [0,1]>}    # the shared knobs (below)
+metrics: {upm, x_height, cap_height, ascender, descender, overshoot}  # all six
+weights: {stem, contrast, cap_stem?}    # contrast: geared under axes.contrast
+widths:  {<width name>: <em ratio>,     # keyed by cluster or by <glyph>@width
+          scale: <multiplier>}          # optional, default 1.0
+roles:   {<role>: {<param>: <value>}}   # the overlay on genomes/base.yaml
+cap_roles:      {<role>: {<param>: <value>}}   # cap-frame glyphs only
+terminal_roles: {<role>: {<terminal param>: <value>}}  # by the stroke's role
+alternates: [<tag>, ...]                # the style tags this genome asserts
+tunables:   {<feature>: <±delta>}       # the feature-name delta channel
+derivations: rotation | mirror | as-declared
+counters: {area, tolerance}
+spacing:  {method, area, depth, band, word_space,
+           x_flat, x_round, x_diagonal, x_open,      # the spacing table
+           cap_flat, cap_round, cap_diagonal, cap_open,  # (ARCHITECTURE §9)
+           spanning}                             # a delimiter's open side
+kerning:  {model, max}
+renderer_params: {<renderer>: {...}}
+```
+
+`style:` must belong to the declared side — sans takes geometric, grotesque, humanist; serif takes didone, old-style, slab, transitional — and the derived class (`sans/grotesque`, `serif`, …) indexes every class-scoped table and every `norm` row's columns.
+
+`alternates:` names **tags**, never characters: for each character the candidates are the alternates whose `tags:` intersect the set; none means the `default:`, more than one is an error. `tunables:` is keyed by **feature**, and the schema admits no character name anywhere. A delta that lands a declarer outside its own observed envelope must be written `beyond-observed(+0.10)` — and a marked delta whose declarers all land inside is equally an error.
+
+### Shared knobs — `axes:`
+
+`axes:` is the one place a genome turns several dials with one number. `corpus/axes.yaml` — the axis registry, beside `params.yaml` — names each axis and the style parameters it **drives**, each with two poles fitted over the observed population. A pole is always stated in the **dial's own units**: where the carrier's envelope binds a row through an `as:` conversion, the registry's generator pushes both poles through that same conversion and keeps the row's raw readings beside them as `measured_at0`/`measured_at1`, so a gearing whose correlate is measured as a complement still drives (a conversion that is not monotone-affine is recorded under `not_driven:` instead). A driven parameter is a role parameter or a genome weight: `contrast` also drives `weights.contrast`, the round's thin stroke over its thick, which the generator writes straight from `o_contrast_h_over_v`; under that axis a genome states no `weights.contrast`, or pins it `off-axis(...)`. A genome states one coordinate per axis and every parameter that axis drives takes
+
+```
+value = at0 + t * (at1 - at0)
+```
+
+`t = 0` is the 5th percentile of that factor's score over the study population and `t = 1` the 95th, so `[0, 1]` is the **observed** span. Outside it is legal and never silent: `contrast: "beyond-observed(1.3)"`, the same marker a tunable delta outside its envelope takes, and a marker claiming an excursion the number does not make is equally an error.
+
+**Every individual parameter stays tweakable**, and that is the whole point of the escape. A genome that states a driven parameter while its axis is set must say which of the two it means: the pin is spelled `off-axis(<value>)` and wins, and a plain number there is a load error naming the parameter and the marker. `off-axis(...)` on a parameter no active axis drives is equally an error — a marker that can mean nothing stops meaning anything.
+
+```yaml
+axes:  {contrast: 0.8}
+roles: {spine: {slope: "off-axis(-18)"}}   # this one is mine
+```
+
+The gearing runs **at load**, so a geared genome is an ordinary genome everywhere downstream; `api.describe_genome` reports a geared dial with `kind: "axis:<name>"` and its effective value. An axis the registry records but that drives nothing is legal to set and warns, loudly, that it does nothing — an axis that silently no-ops is worse than one that refuses. A genome with no `axes:` block behaves exactly as it did before axes existed.
+
+`widths.scale` is the other shared knob and the plainest: one multiplier over every per-glyph width dial, applied at load. `1.0` is the default and the exact identity.
+
+`genomes/base.yaml` is the floor: it holds only `roles:`, states no name, axis or renderer, and builds no font. A registry parameter it does not state is a load error.
+
+A **shipped** genome is generated, from a source spec naming the two axes, the renderer, the tags, the overrides and any shared knobs; every value in the output carries a comment saying which population row it reads or that it is an override, with the measurement that holds it. A hand-written genome with no source spec loads exactly as before: that is the door a third party's own genome comes through.
+
+### Stage tags
+
+Every registry entry declares a `stage:` — `shape`, `presentation` or `validation` — naming the stage whose output expresses its intent. It is a classification, not an isolation guarantee. The guarantee is a short enumerated list of **bridges**, the declared crossings where the resolver may read a presentation parameter, all through one module (`resolver/bridge.py`): `nominal-ink` (the weights, the bowl and crossbar weights, the shoulder taper, the overshoot, the dot width) and `terminal-shear` (the three `$terminal` parameters). No renderer may read a shape parameter; no resolver module may read a presentation parameter except through the bridge; a parameter enumerated bridge-free may declare no bridge. Behaviourally, two genomes differing only in a bridge-free presentation parameter produce byte-identical skeletons.
+
+## 8. The two corpus registries
+
+**`corpus/identity.yaml`** pins what makes each character that character — separately from the descriptions, because a self-derived invariant cannot fail. A row carries counter counts by type, the edge-role **multiset** (duplicates significant: m is `[stem, shoulder, shoulder]`), the terminal count, the centreline inflection count, and `reaches:` — the metric lines the skeleton must touch, which is the one dimension that is not a count and the only thing that tells `n` from `h`, or `l` from `I`.
+
+```yaml
+n: {plain: {closed: 0, open: 1, aperture: 0, terminals: 3, inflections: 0,
+            roles: [stem, shoulder]}}
+a:
+  double_storey: {closed: 1, open: 0, aperture: 1, terminals: 3, inflections: 0,
+                  roles: [stem, shoulder, bowl, spur]}
+  single_storey: {closed: 1, open: 0, aperture: 0, terminals: 2, inflections: 0,
+                  roles: [stem, bowl]}
+```
+
+**`corpus/alternate-conflicts.yaml`** states which alternates cohere, **keyed by tag**: `when: [tailed]` / `warns-against: [straight_tail]`. A tailed `l` is a finishing-stroke idiom and a straight-tailed `y` is the opposite one; mixing them is a taste failure rather than a topology failure, so it warns and builds.
+
+**A form the population splits on by class is an alternate the genome selects by its class's census.** G's `barless` (2026-11-23) is the worked case: the bowl turns up into a straight upright -- the jaw, the bowl's own end, so one stroke and one weight -- that stops free as the second lip of the counter's mouth, where `plain` rises to a corner and a bar. `tools/measure_slab_sites.py` reads `G_jaw_bar_drawn` on every face (an inward reach over 1.5 cap stems is a bar), and a genome asserts `barless` when fewer than half its class's faces draw the bar: serif 0.088 (3 of 34) does; grotesque 1.00 and humanist 0.62 keep `plain`. The description is number-free and names no style: whether a renderer finishes the jaw's top with a slab is the renderer's own site rule.
+
+```yaml
+G:
+  plain:   {closed: 0, open: 1, aperture: 0, terminals: 2, inflections: 0, roles: [bowl, arm]}
+  barless: {closed: 0, open: 1, aperture: 0, terminals: 2, inflections: 0, roles: [bowl, bowl]}
+```
+
+## 9. What `phene-type validate` enforces
+
+1. **Schema** — unknown keys, duplicate keys, missing required fields.
+2. **Graph** — every reference exists; junction kind against degree; line through-nodes collinear; ring edges have no `from`/`to`; `via:` present where required; arch through-nodes on the straight run; ring through-node projection within 0.08 (warning).
+3. **Placement** — every value parses; every coordinate carries a domain; ring boxes well-ordered; an aperture counter has exactly one mouth terminal.
+4. **Numbers** — no magnitude in a description; every `dof()` bound; every binding's form matching its row's kind; no freedom on a universal value.
+5. **Identity** — counter counts by type, role multiset, terminal count, inflection count and reaches match `identity.yaml`, per alternate.
+6. **Covariation** — the genome's tag selection satisfies the rules; every `width:` name exists in the genome's table; spacing is solvable (`area < depth × |band|`).
+7. **Budget** — the simplicity gate. A *structural line* is every non-blank, non-comment-only line in the selected alternate's body, excluding the alternate-name and `tags:` lines. The caps are in `src/phene_type/schema/validate.py`: 45 per alternate, 8 for a round character, and a corpus-wide total over all 101 characters.
+
+## 10. Worked: `Z`, the whole language at its smallest
+
+```yaml
+# Bar, diagonal, bar; two corners.
+letter: Z
+codepoint: 0x5A
+frame: {vertical: cap}
+width: {cluster: cap_upright}
+default: plain
+alternates:
+  plain:
+    nodes:
+      t.l: {at: {h: left, v: top}}
+      t.r: {junction: joint, at: {h: right, v: top}}
+      b.l: {junction: joint, at: {h: left, v: bottom}}
+      b.r: {at: {h: right, v: bottom}}
+    edges:
+      top:    {role: arm, form: line, from: t.l, to: t.r}
+      diag:   {role: leg, form: line, from: t.r, to: b.l}
+      bottom: {role: arm, form: line, from: b.l, to: b.r}
+    counters: {}
+```
+
+Everything here is structure. Four nodes sit at frame limits, which are ink statements, so the resolver insets each centreline by half the local weight and the ink lands on the frame. Two of the four are junctions and say which kind; the other two are free ends and take the genome's terminal style. The diagonal needs no angle: it is the line between two placed nodes. Nothing in the file is a number, and nothing in it selects a style — the arms' weight, the terminals' plane, the stroke width and the body width all arrive from the genome, through `role:` and through `width: {cluster: cap_upright}`.
+
+## 11. Worked: `a`, the hostile case
+
+```yaml
+letter: a
+codepoint: 0x61
+frame: {vertical: x}
+width: dof(a@width)
+default: double_storey
+alternates:
+  double_storey:
+    tags: [double_storey]
+    nodes:
+      stem.top:  {junction: joint,
+                  at: {h: "ink_inset(right, $classtables.spur_reach)",
+                       v: axis(dof(plateau_control))}}
+      stem.foot: {at: {h: solve, v: bottom}}
+      spur.root: {junction: tee,
+                  at: {h: on(stem), v: axis(dof(a@spur_control))}}
+      spur.end:  {at: {h: right, v: level(spur.root)}}
+      hook.end:  {at: {h: ink(dof(hook_tip_inset)),
+                       v: axis(dof(aperture_floor))}}
+    edges:
+      stem:
+        role: stem
+        form: line
+        angle: vertical
+        from: stem.top
+        to: stem.foot
+        through: [{node: spur.root}]
+      spur: {role: spur, form: line, from: spur.root, to: spur.end}
+      hook:
+        role: shoulder
+        form: arc
+        from: stem.top
+        to: hook.end
+        through: [{h: centre, v: top}]
+      bowl:
+        role: bowl
+        form: arc
+        meets: {at: "band(stem, inset: dof(attach_band_control))"}
+        through:
+          - {h: axis(dof(a@bowl_crown_reach)), v: centre}
+          - {h: left, v: axis(dof(bowl_left_height))}
+          - {h: axis(dof(bowl_bottom_control)), v: bottom}
+    counters:
+      bowl:     {type: closed, bounds: [bowl, stem]}
+      aperture: {type: aperture, bounds: [hook, bowl, stem],
+                 opening: [hook.end], faces: left}
+  single_storey:
+    tags: [single_storey]
+    construction:
+      from: b/plain
+      transform: mirror-h
+      strength: like
+      overrides:
+        stem.top: {v: top}
+```
+
+Read it as claims rather than as coordinates.
+
+- **`width: dof(a@width)`** — a has a width freedom of its own, glyph-scoped. The binding table says which population row supplies the neutral; the genome may move it by a delta, within the observed envelope.
+- **`ink_inset(right, $classtables.spur_reach)`** — the stem's top right is not at a fixed place: its *ink* sits in from the right limit by a class-indexed amount, so a grotesque and an old-style put it in different places from one statement.
+- **`axis(dof(plateau_control))`** — a centreline height, declared as a freedom. The `axis()` wrapper is not decoration: without it the same number would mean *the ink reaches this height*, which is a different letter.
+- **`h: ink(dof(hook_tip_inset))`** on `hook.end` — the hook's END is stated where the eye reads it, as the leftmost ink of the stroke, and the resolver moves the centreline end until that ink lands there. Its row reads the same leftmost ink on the population. The middle of the ink run at the cut's height, which this placement read before, is not the end: on a terminal that runs out nearly level and is cut near vertically that run's middle stands far right of the tip, so a build sat on its row while its hook stopped a third of the width short.
+- **`h: on(stem)`** on `spur.root` — the spur roots wherever the stem is. The stem may move and the spur cannot drift off it, which is Rule Zero.
+- **`h: solve`** on `stem.foot` — nothing is stated, because the stem's `angle: vertical` and its top already determine it.
+- **`v: level(spur.root)`** — the spur is horizontal, said as a relation rather than as two matching heights.
+- **`meets: {at: band(stem, inset: ...)}`** on the bowl — the bowl does not start at a node the file placed: it attaches to the stem over a *band*, and the resolver generates the two nodes. The inset is a freedom, so how high and how deep the attachment sits is style. The band says where the bowl's centreline crosses the stem's edge; the a's bowl rises past its far side's level to its lower node, so that end is its own extreme and stands on the stem's axis.
+- **The aperture counter** — declared, never inferred, with exactly one mouth terminal and the side it faces. That declaration is what lets `$aperture.openness` open a's mouth without touching the closed bowl beside it.
+- **The `single_storey` alternate is not drawn at all.** It is `b`'s form mirrored, with one override, and it is selected by a genome asserting the `single_storey` tag. Its identity row is different from the double-storey's — two terminals, no aperture — and `identity.yaml` holds both.
+
+Nine freedoms, one class table, one registry parameter chain, and not one number in the file.

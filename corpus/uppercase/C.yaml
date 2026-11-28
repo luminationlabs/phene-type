@@ -1,0 +1,9 @@
+# C is c, drawn in the cap frame (construction).
+letter: C
+codepoint: 0x43
+frame: {vertical: cap}
+width: like(A)
+construction:
+  from: c/plain
+  transform: reframe(cap)
+  strength: is

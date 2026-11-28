@@ -1,0 +1,124 @@
+{
+ "generated_by": "tools/style_space.py",
+ "study": "docs/research/STYLE-SPACE.md",
+ "corpus": "wide2",
+ "doc": "LANGUAGE-V2 \u00a713.2 axis content. t in [0,1] spans the 5th-95th percentile of the factor score over the study population; each driven carrier is geared linearly between at0 and at1, which are the least-squares predictions of its measured correlate at those two score values. Only carriers with |r| >= 0.5 against the factor are listed.",
+ "axes": {
+  "contrast": {
+   "doc": "Stroke modulation and its retinue, oriented so that t = 1 is the most modulated face. Read the loadings with their probes' polarity in mind: the round forms' horizontal-over-vertical thickness ratio loads -0.93 because a SMALLER ratio is MORE contrast, and the weight of every horizontal bar (H, A, E, f, e) loads negative with it because a modulated face draws thin bars. s's base and crown thin out at |0.90|, and the left/right geometry of the bowl counters moves with them: a modulated bowl puts its widest point somewhere a monoline bowl does not. t = 0 is monoline (the geometrics); t = 1 is fully modulated (the old-styles and transitionals), with the slabs sitting between them at +0.53. This is the axis 0b previewed when it found contrast predicting b's mirror-versus-rotate defect at r = -0.78 \u2014 U's mirror-over-point defect is still here, loading +0.91.",
+   "evidence": {
+    "study": "refdata/wide/style-space.json",
+    "axis": "F1",
+    "stability": "moderate"
+   },
+   "var_explained": 0.2755092364745375,
+   "drives": {
+    "weights.contrast": {
+     "at0": 0.8907,
+     "at1": 0.4274,
+     "r": -0.929,
+     "measure": "o_contrast_h_over_v"
+    },
+    "crossbar.weight": {
+     "at0": 0.8199,
+     "at1": 0.4709,
+     "r": -0.885,
+     "measure": "e_bar_weight_over_lc_stem"
+    },
+    "classtables.crown_step": {
+     "at0": 0.023,
+     "at1": 0.1256,
+     "r": 0.867,
+     "measure": "b_crown_offset_over_ink_width"
+    },
+    "junction.taper": {
+     "at0": 0.8526,
+     "at1": 0.721,
+     "r": -0.839,
+     "measure": "font_junction_over_naive_ratio"
+    },
+    "bowl.weight": {
+     "at0": 1.0161,
+     "at1": 1.1362,
+     "r": 0.801,
+     "measure": "o_thick_over_lc_stem"
+    },
+    "classtables.spur_reach": {
+     "at0": 0.028,
+     "at1": 0.1978,
+     "r": 0.798,
+     "measure": "a_stem_inset_over_ink_width"
+    },
+    "classtables.mid_arm_reach": {
+     "at0": 0.9109,
+     "at1": 0.756,
+     "r": -0.737,
+     "measure": "E_mid_arm_reach_over_ink_width"
+    },
+    "classtables.top_arm_reach": {
+     "at0": 0.9957,
+     "at1": 0.9264,
+     "r": -0.735,
+     "measure": "E_top_arm_reach_over_ink_width"
+    },
+    "bowl.squareness": {
+     "at0": 0.8215,
+     "at1": 0.6536,
+     "r": -0.701,
+     "measure": "o_counter_aspect_ratio"
+    },
+    "spine.slope": {
+     "at0": 154.7049,
+     "at1": 147.0127,
+     "r": -0.662,
+     "measure": "s_spine_angle_deg"
+    },
+    "crossbar.height": {
+     "at0": 0.5154,
+     "at1": 0.5841,
+     "r": 0.643,
+     "measure": "e_bar_centre_over_x_height"
+    },
+    "aperture.openness": {
+     "at0": 0.1887,
+     "at1": 0.2937,
+     "r": 0.635,
+     "measure": "e_aperture_over_x_height"
+    },
+    "classtables.aperture_neutral": {
+     "at0": 0.1887,
+     "at1": 0.2937,
+     "r": 0.635,
+     "measure": "e_aperture_over_x_height"
+    }
+   }
+  },
+  "spine-asymmetry": {
+   "doc": "How far s and S depart from exact 180-degree rotational symmetry. Every one of the top nine loadings is a point-symmetry residual on s or S, and the tenth is b/q's mirror defect. Its class eta-squared is 0.03: this is the rarest and most valuable kind of axis, a dial the four classes do NOT separate on \u2014 faces of the same class disagree along it freely, which is exactly the freedom a genome exists to exercise. CAVEAT, load-bearing: the factor rests on a single probe family, so it is also the shape a systematic error in that probe family would take.",
+   "evidence": {
+    "study": "refdata/wide/style-space.json",
+    "axis": "F3",
+    "stability": "moderate"
+   },
+   "var_explained": 0.05727129792761967,
+   "drives": {}
+  },
+  "weight": {
+   "doc": "Stem thickness against counter room. Stem weight in per-mille (lower case and capital together) loads positive, the counter-edge probes on b, d, q, B and P load in the direction of a tighter counter, and n's counter-over-stem ratio loads negative: a heavier stem eats its counter. Every face here is nominally Regular, so this axis is what 'Regular' fails to standardise. It is the only retained factor that is NOT class-contingent \u2014 it survives deleting any one class (congruence 0.81), because weight is not a class property.",
+   "evidence": {
+    "study": "refdata/wide/style-space.json",
+    "axis": "F4",
+    "stability": "moderate"
+   },
+   "var_explained": 0.05335051923377793,
+   "drives": {
+    "shoulder.taper": {
+     "at0": 3.6112,
+     "at1": 2.4634,
+     "r": -0.763,
+     "measure": "n_counter_over_lc_stem"
+    }
+   }
+  }
+ }
+}

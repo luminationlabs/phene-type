@@ -1,0 +1,9 @@
+# less, mirrored left-for-right (construction).
+letter: greater
+codepoint: 0x3E
+frame: {vertical: cap}
+width: like(less)
+construction:
+  from: less/plain
+  transform: mirror-h
+  strength: like

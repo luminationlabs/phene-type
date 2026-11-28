@@ -1,0 +1,35 @@
+# v doubled: four lines, two vertices, one apex.
+letter: w
+codepoint: 0x77
+frame: {vertical: x}
+width: like(m)
+default: plain
+alternates:
+  plain:
+    symmetry:
+      kind: mirror
+      axis: {h: centre}
+      maps: {d1: a2, a1: d2}
+      generates: {ne: nw, v2: v1}
+    nodes:
+      nw:   {at: {h: left, v: top}}
+      v1:   {junction: vertex,
+             at: {h: 'offset(dof(vertex_spread),
+                      toward: left)',
+                  v: bottom}}
+      # the vertex spread is a DISPLACEMENT from the symmetry axis, not a
+      # coordinate: the image is this same declaration with `toward:` flipped,
+      # so w's two vertices stay ONE degree of freedom with two images.
+      apex: {junction: apex, at: {h: centre, v: top}}
+    edges:
+      d1: {role: arm, form: line, from: nw, to: v1}
+      a1: {role: leg, form: line, from: v1, to: apex}
+      d2: {role: arm, form: line, from: apex, to: v2}
+      a2: {role: leg, form: line, from: v2, to: ne}
+    counters:
+      left:  {type: open, bounds: [d1, a1], opening: [nw], faces: up}
+      right: {type: open, bounds: [d2, a2], opening: [ne], faces: up}
+    # the plane is authored: this cut reads horizontal right across the
+    # population, so it is structure, not style.
+    terminals:
+      nw: {finish: {plane: on(x_height)}}

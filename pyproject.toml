@@ -1,0 +1,195 @@
+[build-system]
+requires = ["setuptools>=77"]  # >=77 for PEP 639 `license` / `license-files`
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "phene-type"
+# 0.1.0 -- the first public release (CHANGELOG.md).  The licence is DECIDED
+# (see `license` below).  `src/phene_type/__init__.py`'s `__version__` is the
+# same string, and tests/test_api.py holds the two together.
+version = "0.1.0"
+description = "Build typefaces from character structure, measured data and style parameters"
+readme = "README.md"
+authors = [{name = "Lumination Labs", email = "code@luminationlabs.com"}]
+requires-python = ">=3.12"
+dependencies = ["fonttools", "pyyaml", "numpy", "skia-pathops"]
+license = "Apache-2.0 AND CC-BY-SA-4.0"
+license-files = ["LICENSE", "LICENSE-CORPUS", "NOTICE"]
+
+# THE LICENCE, DECIDED 2026-09-04 (the release arc's
+# one irreversible blocker, now closed).  Two licences, split on the stratum
+# boundary docs/BOUNDARIES.md §1 draws:
+#
+#   corpus/**  -- CC BY-SA 4.0 PLUS AN OUTPUT EXCEPTION.  The
+#   descriptions carry share-alike; the type drawn from them does NOT.
+#   Fonts built with this engine are unencumbered and belong to whoever
+#   builds them.  The binding text is the exception at the top of
+#   LICENSE-CORPUS -- not this comment.
+#
+#   everything else      -- Apache-2.0 (LICENSE), for the patent grant and
+#   the trademark clause.  The observation ledger and the genomes are
+#   deliberately NOT share-alike; LICENSING.md §"Path map" says why.
+#
+# LICENSING.md is the path-by-path map and the normative summary.  PEP 639
+# `license` + `license-files` rather than a `License ::` classifier, which
+# is deprecated and cannot express a two-licence split at all.
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Text Processing :: Fonts",
+    "Topic :: Scientific/Engineering :: Visualization",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/luminationlabs/phene-type"
+Source = "https://github.com/luminationlabs/phene-type"
+Changelog = "https://github.com/luminationlabs/phene-type/blob/main/CHANGELOG.md"
+
+[project.scripts]
+phene-type = "phene_type.cli:main"
+
+[project.optional-dependencies]
+dev = ["pytest", "pytest-xdist", "build"]
+# The evaluation half only.  `pillow` rasterises the specimen sheets and
+# `uharfbuzz` shapes the reference faces; neither is on the build path from a
+# corpus to an `.otf`, so a core install carries neither.  Every import of the
+# two is inside the function that needs it, and says `pip install
+# phene-type[eval]` when it is missing.
+eval = ["pillow", "uharfbuzz"]
+
+# ---------------------------------------------------------------------------
+# Packaging.  The engine is under `src/`; every DATA stratum is a top-level
+# directory beside it, never inside the package.  That is BOUNDARIES §1's
+# "these boundaries make a later split mechanical" made literal, and it is
+# also the licence boundary: `corpus/` is CC BY-SA 4.0 with the output
+# exception, everything else Apache-2.0 (LICENSING.md).  A top-level data
+# directory cannot be ordinary package data, so each is INSTALLED beside the
+# package under a namespaced name, and `loader._stratum_root` resolves the
+# checkout first and that installed sibling second.  The namespacing matters:
+# a wheel must not be able to squat a generic import name like `corpus` or
+# `observations`.
+#
+#   stratum 1, the corpus -- `corpus/**.yaml` (the 101 characters plus
+#   params.yaml, identity.yaml, covariation.yaml), installed as
+#   `phene_type_corpus`.  It left the package for the same reason the ledger
+#   did: §1 calls it the crown jewel and licences it separately, so it is
+#   stored separably rather than buried in an Apache-2.0 tree.
+#
+#   stratum 2, the observation ledger -- `observations/observed.yaml`,
+#   installed as `phene_type_observations`.  BOUNDARIES §2.3 (ratified
+#   2026-09-02) put it OUTSIDE the package on purpose: it "sits beside the
+#   package, not inside it", separable and swappable.
+#
+#   stratum 3, the genomes -- `genomes/shipped/*.yaml`, installed as
+#   `phene_type_genomes`.  The sibling `genomes/draft/` is NOT returned by
+#   `api.shipped_genomes()`: the serif round's two genomes live there because
+#   SERIF-ROUND §0 records them as short of the 0.75 bar that round set
+#   itself, and neither has met it yet.  ONE of them, `serif-slab`, is a
+#   PREVIEW: installed as `phene_type_preview_genomes` (that one file, named
+#   explicitly) and reached only through its own door,
+#   `api.load_genome("serif-slab", preview=True)` / `phene-type build
+#   --preview serif-slab`, listed by `api.preview_genomes()` -- never by its
+#   bare name, never in the sign-off set or the tier gates' record.
+#   `genomes/base.yaml`, the floor every genome inherits and which every
+#   corpus load reads, installs as its own `phene_type_genome_base` (that one
+#   file): inside `phene_type_genomes` it would be listed as a shipped genome.
+#   `serif-transitional` is not installed: it is a draft in the source tree,
+#   loaded by explicit path, the same door a third party's genome comes
+#   through.  Promoting either is a file move plus a charstring-proof row.
+#
+#   Because a `package-dir` mapping is in play, the package list is explicit
+#   rather than discovered.  `.github/workflows/ci.yml` re-derives the
+#   `phene_type*` half with setuptools' own finder and fails if this list has
+#   drifted, which is the guard that keeps an explicit list honest.
+#
+#   stratum 5, the evidence base -- shipped in ONE narrow slice.  BOUNDARIES
+#   §3 publishes "aggregates + provenance, never per-font-per-feature
+#   values", and exactly three files in `refdata/` are that aggregate or
+#   provenance half AND read by the engine at runtime:
+#   `refdata/wide/verdicts.json` (the bound verdict artifact),
+#   `refdata/wide/domains.json` (its domain sidecar) and
+#   `refdata/fonts.yaml` (the POPULATION MANIFEST).
+#   `schema/ledger_check.check_ledger` loads the first two unguarded, so
+#   without them `phene-type validate` raises FileNotFoundError on a fresh
+#   install -- verified before this rule existed.  The manifest joined them on
+#   2026-09-07 (REPRODUCIBILITY §3 steps B and C): it is the ONE tracked file
+#   that names a face, it names them all alike, and the ledger's
+#   `ledger-names-a-face` gate reads its alphabet from it, so a wheel without
+#   it would carry a weaker gate than the checkout.  It is provenance, which
+#   BOUNDARIES §3's first line calls right to publish.  It sits at
+#   `refdata/`'s top level rather than inside `refdata/wide/` -- it describes
+#   the drop-in faces outside that directory too -- so it installs as its own
+#   namespaced package, `phene_type_fonts`, beside `phene_type_refdata`.
+#   NOTHING ELSE from `refdata/` ships: no font binary, no per-face raw
+#   table -- `style-space.json` (the embedding), `subsets.json` (the selection
+#   rule's cache) and `wide/faces.json` (the manifest's generated tag-table
+#   cache) are gitignored and none is installed -- and no debug render.  The
+#   file lists below are explicit, never a glob, so a new artifact in either
+#   directory cannot be swept into a wheel.
+# ---------------------------------------------------------------------------
+[tool.setuptools]
+packages = [
+    "phene_type",
+    "phene_type.build",
+    "phene_type.evaluate",
+    "phene_type.hygiene",
+    "phene_type.model",
+    "phene_type.render",
+    "phene_type.resolver",
+    "phene_type.schema",
+    "phene_type.spacing",
+    "phene_type_corpus",
+    "phene_type_genomes",
+    "phene_type_genome_base",
+    "phene_type_preview_genomes",
+    "phene_type_observations",
+    "phene_type_refdata",
+    "phene_type_fonts",
+]
+
+[tool.setuptools.package-dir]
+"" = "src"
+phene_type_corpus = "corpus"
+phene_type_genomes = "genomes/shipped"
+phene_type_genome_base = "genomes"
+phene_type_preview_genomes = "genomes/draft"
+phene_type_observations = "observations"
+phene_type_refdata = "refdata/wide"
+phene_type_fonts = "refdata"
+
+[tool.setuptools.package-data]
+phene_type_corpus = ["*.yaml", "*/*.yaml"]
+phene_type_genomes = ["*.yaml"]
+# The base genome -- the floor every genome inherits, read by every load --
+# and nothing else from `genomes/` (the note above).
+phene_type_genome_base = ["base.yaml"]
+# Explicit, never a glob: only the preview is installed (the note above).
+phene_type_preview_genomes = ["serif-slab.yaml"]
+phene_type_observations = ["*.yaml", "*.md"]
+# Explicit filenames, deliberately -- see the note above.
+phene_type_refdata = ["verdicts.json", "domains.json"]
+phene_type_fonts = ["fonts.yaml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# THREE SELECTIONS, one suite (docs/TEST-PLAN.md "Running the suite").
+#
+#   the default -- everything unmarked: the resolver, the renderers, spacing,
+#   the build, the population bands, and the publication guards.  This is what
+#   a change to a letter or a renderer runs, and it needs no font binary.
+#   `release` -- doc consistency, provenance-filled checks and the runner's
+#   identity: things that matter before publishing, not per change.
+#   `slow` -- needs a reference font binary on disk, or takes minutes.
+#
+# The default run excludes both, so `-m ""` is how you ask for everything.
+markers = [
+    "release: doc consistency, provenance and runner identity -- before a release, not per change",
+    "slow: needs reference font binaries on disk, or takes minutes",
+]
+# The suite is parallel-safe: `-n auto` (pytest-xdist).
+addopts = "-n auto -m \"not release and not slow\""
+pythonpath = ["src", "."]

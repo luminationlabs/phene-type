@@ -1,0 +1,1421 @@
+# The observation ledger -- the observation tier, outside corpus/ and outside the corpus
+# freeze hash.  Every magnitude a description would otherwise inline lives
+# here, typed and keyed by the measure it cites.  Five kinds:
+#
+#   universal  a numeric fact every observed face draws (verdict INVARIANT)
+#   norm       a class-indexed fact (verdict BANDED); genome-indexed (§1.4)
+#   control    the AUTHORED value that renders a measured fact (B1); it names
+#              its target with aims_at: and is never value-checked against it
+#   neutral    a declared DOF's neutral default; never value-checked (B5)
+#   seed       an honest unmeasured value, on the 0.05 grid, with settles:
+#
+# There is no kind for a reading over a few named faces, and no row of any
+# kind may name a reference face: ledger-names-a-face is a load-time error.
+#
+# Rows are grouped by kind and sorted by key within each group.
+#
+# WHERE A NUMBER COMES FROM (BOUNDARIES §2 rule 7).  A ledger value is read
+# from a population row, computed by a stated expression over rows, or it does
+# not exist -- so most rows below carry no number at all:
+#
+#   no value:   a `neutral` whose number IS its population row's mean, read
+#               from refdata/wide/verdicts.json at load and rounded to the
+#               ledger's precision rule of THREE DECIMALS (LEDGER_PRECISION).
+#   derive:     an expression over rows -- row(<key>), row(<key>).class(<c>),
+#               + - * /, parentheses, literals -- evaluated at load.  A row
+#               with BOTH derive: and value: is a discrepancy: the typed
+#               number ships and `phene-type ledger` reports it.
+#   pending:    a row that still states a number, naming the probe that would
+#               make it computable.  A queue entry; lint counts them down.
+#   reason:     the residue no probe can close -- the difference is a genome
+#               dial, a frame limit or a construction this family has not
+#               fixed.  Decision 3 puts an override in a GENOME, so each of
+#               these rows carries the MEASUREMENT that blocked reading it.
+#               "A family choice" is not a reason a row may give.
+#
+# WHY A NUMBER IS STILL AUTHORED.  A row whose value
+# an AGENT chose -- every `seed`, and every `control` with no `derive:` -- says
+# what refused it, in one structured line and never in prose:
+#
+#   refused:    {row: <measure>, read: <value>, gate|reason: <what refused it>}
+#
+#               `row:` names a measure of the bound artifact, or the literal
+#               `none` where nothing landed; `read:` is what the population
+#               read, or `none`; and exactly one of `gate:` (a bar the tree
+#               re-runs -- a tier bar with before and after, a probe's own
+#               control, a hygiene error on a build) or `reason:` (a ground no
+#               bar states -- a false derivation, a form no face draws, "not
+#               yet tried") says what stopped it.  `row: none` takes `reason:`,
+#               because a gate with no row to run against is not re-checkable.
+#
+#               It is a LOAD ERROR anywhere else: a universal, a norm, a
+#               neutral and a derived control all take their number from the
+#               population, and a row the population supplies is its own
+#               provenance.  `provenance:`, the prose field this replaces, is
+#               retired and is itself a load error.
+observations:
+
+  # -------------------------------------------------------------------------
+  # universal -- the claim-values (§4, §7.2).  Every one is a numeric fact
+  # every observed face draws; violating one makes an unprecedented letter,
+  # never a non-letter.  Strongest steering, never binding (§3.2).
+  # -------------------------------------------------------------------------
+  B_upper_over_lower:
+    kind: universal
+    value: 0.94
+  S_base_over_crown:
+    kind: universal
+    value: 1.0
+  eight_upper_over_lower:
+    kind: universal
+    value: 0.95
+  three_upper_over_lower:
+    kind: universal
+    value: 0.94
+  seven_bar_reach_over_ink_width:
+    kind: universal
+    value: 1.000
+
+  # -------------------------------------------------------------------------
+  # norm -- class-indexed facts (verdict BANDED).  A norm row is
+  # GENOME-INDEXED: one resolves through the CLASS the genome's two axes
+  # derive (`serif:` + `style:` -> `sans/grotesque`, `serif`) to that column,
+  # and a genome whose class has no column is a load error.
+  # -------------------------------------------------------------------------
+  R_bowl_right_over_ink_width:
+    kind: norm
+    columns:
+      sans/geometric: 0.874
+      sans/grotesque: 0.868
+      sans/humanist: 0.811
+      serif: 0.757
+  a_bowl_bottom_centre_over_ink_width:
+    kind: norm
+    columns:
+      sans/geometric: 0.448
+      sans/grotesque: 0.378
+      sans/humanist: 0.376
+      serif: 0.298
+  a_stem_inset_over_ink_width:
+    kind: norm
+    columns:
+      sans/geometric: 0.005
+      sans/grotesque: 0.055
+      sans/humanist: 0.045
+      serif: 0.185
+  b_crown_offset_over_ink_width:
+    kind: norm
+    columns:
+      sans/geometric: 0.02
+      sans/grotesque: 0.05
+      sans/humanist: 0.05
+      serif: 0.11
+  f_stem_centre_over_ink_width:
+    kind: norm
+    columns:
+      sans/geometric: 0.380
+      sans/grotesque: 0.437
+      sans/humanist: 0.373
+      serif: 0.328
+
+  # -------------------------------------------------------------------------
+  # neutral -- declared DOFs' neutral defaults, keyed by their admission
+  # citation.  NEVER value-checked (B5): a FREE quantity's neutral is a family
+  # choice, and tolerance-checking it would make observation gate style.
+  # -------------------------------------------------------------------------
+  A_bar_centre_over_cap_height:
+    kind: neutral
+  B_lower_widest_v_over_ink_height:
+    kind: neutral
+  B_upper_widest_v_over_ink_height:
+    kind: neutral
+  B_waist_over_cap_height:
+    kind: neutral
+  K_joint_height_over_body_height:
+    kind: neutral
+  M_vertex_over_cap_height:
+    kind: neutral
+  P_bowl_foot_over_ink_height:
+    kind: neutral
+  P_bowl_widest_v_over_ink_height:
+    kind: neutral
+  Y_crotch_over_cap_height:
+    kind: neutral
+  a_hook_terminal_swell_over_lc_stem:
+    kind: neutral
+  bar_foot_over_cap_height:
+    kind: neutral
+  bar_top_over_cap_height:
+    kind: neutral
+  c_upper_terminal_swell_over_lc_stem:
+    kind: neutral
+  e_aperture_over_x_height:
+    kind: neutral
+  apostrophe_top_over_cap_height:
+    kind: neutral
+  colon_upper_dot_foot_over_x_height:
+    kind: neutral
+  colon_upper_dot_top_over_x_height:
+    kind: neutral
+  comma_ink_top_over_x_height:
+    kind: neutral
+  eight_waist_over_cap_height:
+    kind: neutral
+  exclam_bar_foot_over_x_height:
+    kind: neutral
+  exclam_bar_taper_ratio:
+    kind: neutral
+  exclam_dot_top_over_x_height:
+    kind: neutral
+  exclam_height_over_cap_height:
+    kind: neutral
+  f_hook_terminal_swell_over_lc_stem:
+    kind: neutral
+  five_lower_terminal_shear_h_over_ink_width:
+    kind: neutral
+  five_lower_terminal_swell_over_lc_stem:
+    kind: neutral
+  four_apex_h_over_ink_width:
+    kind: neutral
+    pending: "four_apex_h_over_frame -- the open four's apex in the glyph's
+      own BODY frame, which is where the tunable places it, rather than over
+      its ink width"
+    value: 0.60
+    as: "the tunable places an h in four's own FRAME (the body box); the keyed
+      measure is over the glyph's own INK width.  The two differ by the body
+      map four.yaml's header already records for four_stem_axis -- the key is
+      the ADMISSION CITATION linking the DOF to its FREE row, not an equation
+      between two quantities"
+  four_stem_free_top_over_ink_height:
+    kind: neutral
+  g_counter_bottom_over_x_height:
+    kind: neutral
+  g_counter_left_over_ink_width:
+    kind: neutral
+  g_counter_right_over_ink_width:
+    kind: neutral
+  g_tail_terminal_over_descender:
+    kind: neutral
+    derive: "-row(g_tail_terminal_over_descender)"
+    as: "times-of-descender multiplier (positive; the descender is negative in
+      the frame).  The keyed measure is the terminal position, signed downward
+      (mean -0.322): the key is the ADMISSION CITATION linking the DOF to its
+      FREE row, not an equation between two quantities"
+  grave_foot_over_cap_height:
+    kind: neutral
+  grave_top_over_cap_height:
+    kind: neutral
+  hyphen_centre_over_x_height:
+    kind: neutral
+  i_tittle_gap_over_x_height:
+    kind: neutral
+  i_tittle_ink_height_over_x_height:
+    kind: neutral
+  j_stem_axis_over_ink_width:
+    kind: neutral
+  j_tail_terminal_over_descender:
+    kind: neutral
+    derive: "-row(j_tail_terminal_over_descender)"
+    as: "times-of-descender multiplier (positive; the descender is negative in
+      the frame).  The keyed measure is signed downward (mean -0.575) -- the
+      key is the admission citation, not an equation"
+  j_tail_bottom_h_over_ink_width:
+    kind: neutral
+  j_tail_terminal_swell_over_lc_stem:
+    kind: neutral
+  j_turn_over_descender:
+    kind: neutral
+    pending: "j_turn_skeleton_over_descender -- where the stem's CENTRELINE
+      turns, not where its left ink edge leaves its plumb plateau; with the
+      node at 0.35 our grotesque build reads 0.6554 by the probe's own ink
+      rule against a population mean of 0.4832, so the step is about 0.17 of a
+      descender and is unmeasured over the population"
+    value: 0.35
+    as: "times-of-descender multiplier, positive downward: the tunable places
+      the `turn` node's v on the CENTRELINE, at {ref: descender, times: this},
+      while the keyed measure is where the stem's LEFT INK EDGE leaves its
+      plumb plateau -- the key is the admission citation linking the DOF to
+      its FREE row, not an equation between two quantities.  An ink
+      tangent point sits BELOW the centreline node that produces it, exactly
+      as l_turn_v_over_x_height's own `as:` note records for the same device
+      on the tailed l, and the offset is measured rather than assumed: with
+      the node at 0.35 our grotesque build reads 0.6554 by the
+      probe's own rule and our humanist one 0.6403, against a population mean
+      of 0.4832 -- so the node sits about 0.17 of a descender ABOVE the ink
+      tangent it draws"
+  k_arm_angle_deg:
+    kind: neutral
+  k_joint_height_over_body_height:
+    kind: neutral
+  l_tail_terminal_over_x_height:
+    kind: neutral
+    pending: "l_tail_terminal_skeleton_over_x_height -- tail.end's v as a
+      CENTRELINE height, which is what the tunable places, against the ink
+      height the tail climbs back to"
+    value: 0.20
+    as: "the tunable places tail.end's v in the tailed l's FRAME; the keyed
+      measure is the ink height the tail climbs back to, over x-height.
+      0.20 is inside the row's observed range [0.043, 0.319]"
+  l_tail_waypoint_h_over_ink_width:
+    kind: neutral
+    pending: "l_tail_waypoint_skeleton_h_over_ink_width -- the arc waypoint's h in
+      the tailed l's own frame, against the tail's ink centre at the baseline"
+    value: 0.60
+    as: "the tunable places the arc waypoint's h in the tailed l's FRAME; the
+      keyed measure is the tail's ink centre AT THE BASELINE over the glyph's
+      own ink width -- t.yaml's own construction for the same device"
+  l_tail_waypoint_v_over_x_height:
+    kind: neutral
+    pending: "l_tail_waypoint_skeleton_v_over_x_height -- MEASURED, and the
+      row EXISTS: the population's tailed-l waypoint stands at +0.0412 x-heights on the centreline against an ink
+      bottom of -0.0147, a step of 0.0559 -- one stroke's own weight, exactly
+      what this queue entry predicted, and t.yaml's own pair (a waypoint at
+      0.05 holding an ink bottom at -0.020) is the same step in our
+      construction.  The row is NOT read, and the reason is a GATE: closing it
+      moved the neutral 0.05 -> 0.041 and took `humanist/grotesque`'s tier-2
+      median inside-envelope from 0.7593 to 0.7562.  The population gate
+      governs, always, so the closure is wrong and not the bar.  What is
+      missing is not this row but the l/tailed TAIL CONSTRUCTION that renders
+      it: humanist is the only shipped family that draws a tailed l, and it is
+      the only family whose bar moved"
+    value: 0.05
+    as: "the tunable places the arc
+      keyed measure is the tail INK's lowest reach right of the stem, signed
+      and negative below the baseline.  A waypoint above the baseline
+      and an ink bottom below it are the same fact seen from the two sides of
+      the stroke's own weight -- t.yaml records the pair explicitly, its
+      waypoint v 0.05 holding the ink bottom at -0.020 x-heights against the
+      references' -0.012 / -0.014 / -0.010"
+  l_turn_v_over_x_height:
+    kind: neutral
+    pending: "l_turn_skeleton_v_over_x_height -- the turn node on the
+      CENTRELINE, against where the stem's left INK edge leaves its plumb
+      plateau; t's own construction measures the step at about 0.05 x-height
+      and no population row carries it"
+    value: 0.25
+    as: "the tunable places the turn node's v in the tailed l's FRAME; the
+      keyed measure is where the stem's LEFT INK EDGE leaves its plumb
+      plateau -- t.yaml's own construction for the same device, and
+      an ink tangent point sits below the centreline node that produces it"
+  nine_tail_end_h_over_ink_width:
+    kind: neutral
+  nine_tail_end_v_over_cap_height:
+    kind: neutral
+  one_arm_over_cap_height:
+    kind: neutral
+  one_arm_taper_ratio:
+    kind: neutral
+  parenleft_foot_over_cap_height:
+    kind: neutral
+  parenleft_terminal_over_waist_thickness_ratio:
+    kind: neutral
+  parenleft_top_over_cap_height:
+    kind: neutral
+  period_dot_ink_height_over_x_height:
+    kind: neutral
+  question_arch_left_terminal_v_over_cap_height:
+    kind: neutral
+  question_dot_top_over_x_height:
+    kind: neutral
+  question_height_over_cap_height:
+    kind: neutral
+  question_hook_foot_over_cap_height:
+    kind: neutral
+  question_tail_lower_h_over_ink_width:
+    kind: neutral
+  question_tail_lower_v_over_cap_height:
+    kind: neutral
+  question_tail_steepest_direction_deg:
+    kind: neutral
+  question_tail_waist_h_over_ink_width:
+    kind: neutral
+  question_tail_waist_v_over_cap_height:
+    kind: neutral
+  question_stem_foot_h_over_ink_width:
+    kind: neutral
+  question_stem_foot_width_over_lc_stem:
+    kind: neutral
+  quotedbl_foot_over_cap_height:
+    kind: neutral
+  quotedbl_top_over_cap_height:
+    kind: neutral
+  r_arm_terminal_swell_over_lc_stem:
+    kind: neutral
+  semicolon_upper_dot_foot_over_x_height:
+    kind: neutral
+  semicolon_upper_dot_top_over_x_height:
+    kind: neutral
+  seven_bow_over_chord:
+    kind: neutral
+  slash_foot_over_cap_height:
+    kind: neutral
+  slash_top_over_cap_height:
+    kind: neutral
+  t_ascender_over_x_height:
+    kind: neutral
+  three_lower_terminal_shear_h_over_ink_width:
+    kind: neutral
+
+  E_mid_arm_reach_over_ink_width:
+    kind: neutral
+  F_mid_arm_reach_over_ink_width:
+    kind: neutral
+  G_bar_centre_over_cap_height:
+    kind: neutral
+  G_bar_inner_end_over_ink_width:
+    kind: neutral
+  G_bowl_right_tangency_over_cap_height:
+    kind: neutral
+  G_jaw_top_over_cap_height:
+    kind: neutral
+  J_depth_over_cap_height:
+    kind: neutral
+  J_tail_return_over_cap_height:
+    kind: neutral
+  S_upper_bowl_inboard_over_ink_width:
+    kind: neutral
+  S_upper_terminal_bottom_over_cap_height:
+    kind: neutral
+  a_aperture_floor_over_x_height:
+    kind: neutral
+  a_attach_lo_over_x_height:
+    kind: neutral
+  a_bowl_left_extreme_v_over_x_height:
+    kind: neutral
+  a_hook_tip_inset_over_ink_width:
+    kind: neutral
+  a_plateau_top_over_x_height:
+    kind: neutral
+  a_spur_apex_v_over_ink_height:
+    kind: neutral
+  eight_upper_ink_over_lower:
+    kind: neutral
+  f_hook_ink_top_over_x_height:
+    kind: neutral
+  f_hook_terminal_ink_bottom_over_x_height:
+    kind: neutral
+  five_flag_reach_over_x_height:
+    kind: neutral
+  five_bowl_right_extreme_v_over_ink_height:
+    kind: neutral
+  five_drop_slope_h_over_v:
+    kind: neutral
+  five_shoulder_centre_v_over_ink_height:
+    kind: neutral
+  g_tail_terminal_centre_over_ink_width:
+    kind: neutral
+  s_reach_delta_over_ink_width:
+    kind: neutral
+  s_terminal_face_centre_over_x_height:
+    kind: neutral
+  s_upper_bowl_inboard_over_ink_width:
+    kind: neutral
+  seven_foot_centre_over_ink_width:
+    kind: neutral
+  six_head_end_h_over_ink_width:
+    kind: neutral
+  six_head_end_v_over_cap_height:
+    kind: neutral
+  t_stem_centre_over_ink_width:
+    kind: neutral
+  t_stem_plateau_bottom_over_x_height:
+    kind: neutral
+  t_tail_foot_centre_over_ink_width:
+    kind: neutral
+  t_tail_ink_bottom_over_x_height:
+    kind: neutral
+  three_lower_terminal_ink_top_over_cap_height:
+    kind: neutral
+  three_lower_terminal_swell_over_lc_stem:
+    kind: neutral
+  three_lower_widest_v_over_ink_height:
+    kind: neutral
+  three_upper_terminal_ink_bottom_over_cap_height:
+    kind: neutral
+  three_upper_terminal_swell_over_lc_stem:
+    kind: neutral
+  three_upper_widest_v_over_ink_height:
+    kind: neutral
+  three_waist_reach_over_ink_width:
+    kind: neutral
+  two_head_right_extreme_v_over_ink_height:
+    kind: neutral
+  two_upper_terminal_end_over_ink_height:
+    kind: neutral
+  two_upper_terminal_swell_over_lc_stem:
+    kind: neutral
+  underscore_centre_over_cap_height:
+    kind: neutral
+  y_tail_terminal_swell_over_lc_stem:
+    kind: neutral
+  y_tail_terminal_tip_over_ink_width:
+    kind: neutral
+
+  # Phase 8 batch 3 -- the maths operators and the two wave marks.  Eleven
+  # rows the population reads straight; the four the equals sign and the
+  # less-than sign compute -- the SHARED MATHS AXIS plus that mark's own
+  # measured half-span -- are derived CONTROLS below.
+  # `operator_axis_over_cap_height` is the row the plus sign, the less-than
+  # sign and the tilde all cite as `dof(math_axis)`.
+  asciicircum_apex_over_cap_height:
+    kind: neutral
+  ampersand_top_over_cap_height:
+    kind: neutral
+  ampersand_foot_over_cap_height:
+    kind: neutral
+  ampersand_lower_v_over_cap_height:
+    kind: neutral
+  ampersand_lower_keel_h_over_ink_width:
+    kind: neutral
+  ampersand_upper_left_h_over_ink_width:
+    kind: neutral
+  ampersand_upper_right_h_over_ink_width:
+    kind: neutral
+  ampersand_upper_v_over_cap_height:
+    kind: neutral
+  ampersand_upper_crown_h_over_ink_width:
+    kind: neutral
+  ampersand_upper_bottom_v_over_cap_height:
+    kind: neutral
+  ampersand_pinch_h_over_ink_width:
+    kind: neutral
+  ampersand_arm_v_over_cap_height:
+    kind: neutral
+  ampersand_leg_h_over_ink_width:
+    kind: neutral
+  at_stem_h_over_ink_width:
+    kind: neutral
+  at_stem_top_over_cap_height:
+    kind: neutral
+  at_attach_top_skeleton_v_over_cap_height:
+    kind: neutral
+  at_attach_foot_skeleton_v_over_cap_height:
+    kind: neutral
+  at_bowl_top_v_over_cap_height:
+    kind: neutral
+  at_bowl_left_extreme_h_over_ink_width:
+    kind: neutral
+  at_bowl_floor_h_over_ink_width:
+    kind: neutral
+  at_bowl_left_extreme_v_over_cap_height:
+    kind: neutral
+  at_bowl_floor_v_over_cap_height:
+    kind: neutral
+  at_bowl_crown_h_over_ink_width:
+    kind: neutral
+  at_sweep_bottom_h_over_ink_width:
+    kind: neutral
+  at_sweep_left_v_over_cap_height:
+    kind: neutral
+  at_sweep_top_h_over_ink_width:
+    kind: neutral
+  at_sweep_right_v_over_cap_height:
+    kind: neutral
+  at_top_over_cap_height:
+    kind: neutral
+  at_foot_over_cap_height:
+    kind: neutral
+  at_sweep_turn_h_over_ink_width:
+    kind: neutral
+  at_sweep_turn_v_over_cap_height:
+    kind: neutral
+  at_mouth_gap_over_cap_height:
+    kind: neutral
+  dollar_bar_top_over_cap_height:
+    kind: neutral
+  dollar_bar_foot_over_cap_height:
+    kind: neutral
+  dollar_body_top_over_cap_height:
+    kind: neutral
+  dollar_body_foot_over_cap_height:
+    kind: neutral
+  asterisk_five_centre_v_over_cap_height:
+    kind: neutral
+  asterisk_five_top_over_cap_height:
+    kind: neutral
+  asterisk_five_upper_tip_h_over_ink_width:
+    kind: neutral
+  asterisk_five_upper_tip_v_over_cap_height:
+    kind: neutral
+  asterisk_five_lower_tip_h_over_ink_width:
+    kind: neutral
+  asterisk_five_lower_tip_v_over_cap_height:
+    kind: neutral
+  asterisk_six_centre_v_over_cap_height:
+    kind: neutral
+  asterisk_six_top_over_cap_height:
+    kind: neutral
+  asterisk_six_foot_over_cap_height:
+    kind: neutral
+  asterisk_six_upper_tip_h_over_ink_width:
+    kind: neutral
+  asterisk_six_upper_tip_v_over_cap_height:
+    kind: neutral
+  asterisk_six_lower_tip_h_over_ink_width:
+    kind: neutral
+  asterisk_six_lower_tip_v_over_cap_height:
+    kind: neutral
+  asciicircum_foot_over_cap_height:
+    kind: neutral
+  asciitilde_crest_h_over_ink_width:
+    kind: neutral
+  asciitilde_crest_v_over_cap_height:
+    kind: neutral
+  asciitilde_end_v_over_cap_height:
+    kind: neutral
+  asciitilde_tip_v_over_cap_height:
+    kind: neutral
+  asciitilde_trough_h_over_ink_width:
+    kind: neutral
+  asciitilde_trough_v_over_cap_height:
+    kind: neutral
+  operator_axis_over_cap_height:
+    kind: neutral
+  plus_foot_over_cap_height:
+    kind: neutral
+  plus_top_over_cap_height:
+    kind: neutral
+  bracketleft_top_over_cap_height:
+    kind: neutral
+  bracketleft_foot_over_cap_height:
+    kind: neutral
+  braceleft_top_over_cap_height:
+    kind: neutral
+  braceleft_cusp_v_over_cap_height:
+    kind: neutral
+  braceleft_run_h_over_ink_width:
+    kind: neutral
+  braceleft_run_upper_v_over_cap_height:
+    kind: neutral
+  braceleft_run_lower_v_over_cap_height:
+    kind: neutral
+  braceleft_foot_over_cap_height:
+    kind: neutral
+  numbersign_top_over_cap_height:
+    kind: neutral
+  numbersign_upright_top_h_over_ink_width:
+    kind: neutral
+  numbersign_upright_foot_h_over_ink_width:
+    kind: neutral
+  numbersign_upper_bar_v_over_cap_height:
+    kind: neutral
+  percent_diagonal_top_v_over_cap_height:
+    kind: neutral
+  percent_diagonal_foot_v_over_cap_height:
+    kind: neutral
+  percent_diagonal_top_h_over_ink_width:
+    kind: neutral
+  percent_diagonal_foot_h_over_ink_width:
+    kind: neutral
+  percent_upper_ring_right_h_over_ink_width:
+    kind: neutral
+  percent_upper_ring_bottom_v_over_cap_height:
+    kind: neutral
+  percent_lower_ring_left_h_over_ink_width:
+    kind: neutral
+  percent_lower_ring_top_v_over_cap_height:
+    kind: neutral
+
+  # -------------------------------------------------------------------------
+  # control -- the AUTHORED value that renders a measured fact (B1).  Its
+  # value is system-calibration and is deliberately NEVER checked against the
+  # row aims_at: names: an arc peaks below its control.
+  # -------------------------------------------------------------------------
+  equal_lower_bar_control:
+    kind: control
+    derive: "row(operator_axis_over_cap_height)
+      - row(equal_bar_gap_over_cap_height) / 2"
+    aims_at: equal_bar_gap_over_cap_height
+    as: "DERIVED.  The lower bar's centreline sits half the measured gap
+      (0.275 of cap) below the shared maths axis (0.4285): the description
+      states the axis and the gap once each and the two bar heights follow,
+      which is what keeps the equals sign ON the axis the other operators
+      are drawn about"
+  equal_upper_bar_control:
+    kind: control
+    derive: "row(operator_axis_over_cap_height)
+      + row(equal_bar_gap_over_cap_height) / 2"
+    aims_at: equal_bar_gap_over_cap_height
+    as: "DERIVED.  The upper bar, half the measured gap above the axis"
+  less_arm_foot_control:
+    kind: control
+    derive: "row(operator_axis_over_cap_height)
+      - row(less_arm_reach_over_cap_height)"
+    aims_at: less_arm_reach_over_cap_height
+    as: "DERIVED.  The lower arm's free end reaches one measured arm-reach
+      (0.344 of cap) below the maths axis its vertex sits on.  The angle is
+      not stated anywhere: it is what the body width and this reach leave it"
+  less_arm_top_control:
+    kind: control
+    derive: "row(operator_axis_over_cap_height)
+      + row(less_arm_reach_over_cap_height)"
+    aims_at: less_arm_reach_over_cap_height
+    as: "DERIVED.  The upper arm's free end, one arm-reach above the axis"
+  apostrophe_foot_control:
+    kind: control
+    derive: "row(apostrophe_top_over_cap_height) - row(apostrophe_height_over_cap_height)"
+    aims_at: apostrophe_height_over_cap_height
+  apostrophe_taper_control:
+    kind: control
+    derive: "1 / row(apostrophe_taper_ratio)"
+    aims_at: apostrophe_taper_ratio
+  f_hook_ink_top:
+    kind: control
+    derive: row(f_hook_ink_top_over_x_height)
+    aims_at: f_hook_ink_top_over_x_height
+    as: "DERIVED.  The row states the population's
+      1.503; §7.3's frame obligation caps the ink at THIS FAMILY's ascender
+      plus overshoot, which is a genome dial, so the cap is the binding's
+      `correction:` -- `(genome(metrics.ascender) + genome(metrics.overshoot))
+      / genome(metrics.x_height)` -- and the generator states the difference
+      as this feature's tunables delta (R6).  The cap follows the family:
+      this family's metrics make it 1.4773"
+  G_bar_control:
+    kind: control
+    pending: "G_bar_inner_end_skeleton_over_ink_width -- the bar's CENTRELINE
+      inner end, which is what h places, against the ink end the row reads"
+    value: 0.55
+    aims_at: G_bar_inner_end_over_ink_width
+    refused: {row: G_bar_inner_end_skeleton_over_ink_width, read: 0.6285,
+              reason: "the move the skeleton row implies, +0.079 on the
+                placement, is larger than the row's own tolerance: a
+                re-drawing, taken one at a time against the gates"}
+  G_spur_control:
+    kind: control
+    derive: row(G_bar_centre_over_cap_height)
+    aims_at: G_bar_centre_over_cap_height
+    as: "DERIVED.  The row IS this control's own
+      quantity (the bar's centre over cap height, 0.448) and the ledger now
+      reads it.  What §3.E measured stands and is not a number: reading 0.448
+      takes G's bowl waypoint at the frame's right limit out of §5.2's cut
+      rule -- the ink maximum lands at 647.0 against the body_right less a
+      stem half of 599.5 -- so the family holds 0.45, and it holds it in the
+      GENOME, as a counted R5 override naming this row and that measurement.
+      What closes the cut rule is the cut-plane fix."
+  R_bowl_widest_control:
+    kind: control
+    derive: row(R_bowl_skeleton_widest_v_over_ink_height)
+    aims_at: R_bowl_widest_v_over_ink_height
+    as: "CLOSED.  The skeleton row is BANDED, n 72, sd 0.0188 -- inside its
+      own tolerance of 0.030 -- and it reads 0.7223, a move of 0.028 that the
+      row's tolerance already contains.  The population's centreline peak and
+      its ink peak COINCIDE
+      (0.7223 against 0.7244, a step of 0.002): the 'an arc peaks below its
+      control' step is a property of OUR arc construction and not of the
+      population, and no population row can state it"
+  a_attach_band_control:
+    kind: control
+    reason: "the band is set by a GATE and not by a measurement: a longer span
+      matches the counter better and thins both bowl branches below TEST-PLAN
+      section b's 0.95 floor. A gate that reads the genome's own weight, so
+      decision 3's home for it is the genome."
+    value: 0.45
+    aims_at: a_attach_lo_over_x_height
+    refused: {row: a_attach_lo_over_x_height, read: 0.2588,
+              reason: "false derivation: the row says where the attachment
+                band STARTS and the control sets its LENGTH, so there is no
+                neutral for a correction to stand against"}
+  a_bowl_bottom_control:
+    kind: control
+    pending: "a_bowl_bottom_skeleton_centre_over_ink_width -- the bottom waypoint
+      on the centreline against the ink extreme's centre"
+    value: 0.40
+    aims_at: a_bowl_bottom_centre_over_ink_width
+    refused: {row: a_bowl_bottom_skeleton_centre_over_ink_width, read: 0.3842,
+              reason: "the skeleton row is BANDED, so what the control
+                wants from it is a norm with one column per style class and
+                not a grand mean; the re-drawing is taken one at a time
+                against the gates"}
+  a_plateau_control:
+    kind: control
+    pending: "a_plateau_skeleton_top_over_x_height -- the stem top as a
+      centreline node against the ink plateau's departure"
+    value: 0.75
+    aims_at: a_plateau_top_over_x_height
+    refused: {row: a_plateau_skeleton_top_over_x_height, read: 0.763,
+              reason: "the population does not isolate it: the move is
+                inside the tolerance but the row's spread is not (sd 0.0795
+                over 51 faces), which fails the first half of the closure
+                rule"}
+  a_spur_control:
+    kind: control
+    pending: "a_spur_apex_skeleton_v_over_ink_height -- the spur node against the
+      ink peak the stroke's overhang produces"
+    value: 0.05
+    aims_at: a_spur_apex_v_over_ink_height
+    refused: {row: a_spur_apex_skeleton_v_over_ink_height, read: 0.0883,
+              reason: "the move the skeleton row implies, +0.038 on the
+                placement, is larger than the row's own tolerance: a
+                re-drawing, taken one at a time against the gates"}
+  c_lower_terminal_control:
+    kind: control
+    pending: "c_lower_terminal_skeleton_v_over_x_height -- the lower
+      terminal's own node as a CENTRELINE height, class-indexed: the ink row
+      is BANDED, so what this control wants is a `norm` with one column per
+      style class, not a grand mean.  The name
+      pre-registered here was aperture_c_skeleton_over_x_height, which was
+      split before the run: an aperture is a GAP between two terminals
+      and this control places ONE node, so the row it reads landed under the
+      name above (FREE, n 72, 0.2029) -- the same row the refused: line names"
+    value: 0.35
+    aims_at: c_aperture_over_x_height
+    refused: {row: c_lower_terminal_skeleton_v_over_x_height, read: 0.2029,
+              reason: "the move the skeleton row implies, -0.147 on the
+                placement, is larger than the row's own tolerance: a
+                re-drawing, taken one at a time against the gates"}
+  f_hook_end_control:
+    kind: control
+    pending: "f_hook_terminal_skeleton_bottom_over_x_height -- the hook's
+      endpoint on the centreline against the ink bottom"
+    value: 1.25
+    aims_at: f_hook_terminal_ink_bottom_over_x_height
+    refused: {row: f_hook_terminal_skeleton_bottom_over_x_height, read: 1.4107,
+              reason: "the move the skeleton row implies, +0.161 on the
+                placement, is larger than the row's own tolerance: a
+                re-drawing, taken one at a time against the gates"}
+  five_flag_reach_control:
+    kind: control
+    pending: "five_bar_skeleton_reach_over_x_height -- the bar's centreline
+      right end against the ink reach the corner miter carries it to"
+    value: 0.90
+    aims_at: five_flag_reach_over_x_height
+    refused: {row: five_bar_skeleton_reach_over_x_height, read: 0.7824,
+              reason: "the move the skeleton row implies, -0.118 on the
+                placement, is larger than the row's own tolerance: a
+                re-drawing, taken one at a time against the gates"}
+  grave_tip_h_control:
+    kind: control
+    derive: "row(grave_axis_foot_h_over_ink_width)"
+    aims_at: grave_axis_foot_h_over_ink_width
+    as: "DERIVED.  The thin end's own place across the body, read the same
+      way at the foot of the mark: top over foot is the lean, and the grave
+      leans the opposite way to the straight apostrophe"
+  grave_top_h_control:
+    kind: control
+    derive: "row(grave_axis_top_h_over_ink_width)"
+    aims_at: grave_axis_top_h_over_ink_width
+    as: "DERIVED.  Where the mark's thick end sits across its own body.  THE
+      DOMAIN STEP IS THE DERIVE'S: the row is the ink centre at the top of the
+      mark over its own INK width, and the control is a fraction of the
+      mark's own BODY -- the two coincide because the body dial is that same
+      ink width"
+  parenleft_bow_control:
+    kind: control
+    reason: "a centreline deviation where the row is an INK reach, and the
+      correction is exactly one stroke width -- the GENOME's own weight. The
+      prose's arithmetic on this family's numbers gives 0.1638 against the
+      0.161 that ships. Decision 3's home for a genome-dial correction is the
+      genome."
+    value: 0.161
+    aims_at: parenleft_bow_over_span_ratio
+    refused: {row: parenleft_bow_over_span_ratio, read: 0.2554,
+              reason: "false derivation: the row is an INK reach and
+                camber: deviates a CENTRELINE from its chord, half a stroke
+                in from it on each side, so the row is not this control's
+                quantity"}
+  parenleft_ink_width_control:
+    kind: control
+    reason: "the node is moved one stroke's HALF-WIDTH inboard so §5.2's
+      one-limit cut rule picks the plane a real parenthesis is cut on
+      (measured: a vertical plane on a 31-degree stroke is a 137-unit spike).
+      Half a stroke is the genome's weight."
+    value: 0.78
+    aims_at: parenleft_ink_width_over_cap_height
+    refused: {row: parenleft_ink_width_over_cap_height, read: 0.3422,
+              reason: "false derivation: the control is a fraction of the
+                mark's own BODY and the row is over cap height, so the row
+                is not this control's quantity"}
+  # The straight double quote is the straight apostrophe's mark, twice, and the
+  # population states where the two marks sit: `quotedbl_over_single_width_ratio`
+  # (2.798) is the double's ink width in single-mark ink widths and
+  # `quotedbl_gap_over_lc_stem` (0.847) the white between them.  In units of the
+  # single's own ink width A, the double's body is R x A, the white is
+  # (G / A) x A, and each mark is therefore (R - G / A) / 2 wide -- so the left
+  # mark's centre sits at half that over R, and the right mark's at its mirror.
+  # THE DOMAIN STEP IS THE DERIVE'S: two ink lengths in, a BODY FRACTION out.
+  quotedbl_left_control:
+    kind: control
+    derive: "(row(quotedbl_over_single_width_ratio)
+      - row(quotedbl_gap_over_lc_stem) / row(apostrophe_width_over_lc_stem))
+      / (4 * row(quotedbl_over_single_width_ratio))"
+    aims_at: quotedbl_gap_over_lc_stem
+    as: "DERIVED.  The LEFT mark's axis across the double's own body:
+      (R - G / A) / (4 R) = 0.181 at the population's own readings"
+  quotedbl_right_control:
+    kind: control
+    derive: "1 - (row(quotedbl_over_single_width_ratio)
+      - row(quotedbl_gap_over_lc_stem) / row(apostrophe_width_over_lc_stem))
+      / (4 * row(quotedbl_over_single_width_ratio))"
+    aims_at: quotedbl_gap_over_lc_stem
+    as: "DERIVED.  The RIGHT mark's axis, the left one's mirror in the same
+      body: 1 - (R - G / A) / (4 R) = 0.819"
+  # The four `quotedblright_*_control` rows each state one mark's end in the
+  # DOUBLE's own body, and the double is the single twice: the position is the
+  # single mark's own control mapped through the window w = the single's body
+  # over the double's.
+  #
+  #   near  = w x tip        start = (1 - w) + w x tip
+  #   reach = w x top        far   = (1 - w) + w x top
+  #
+  # THE POPULATION states the window and nothing else -- `derive:` reads
+  # `quotedblright_over_single_width_ratio` (2.3047, so w = 1/2.3047 =
+  # 0.4339) -- and THE FAMILY states its own, because a genome's width table
+  # sets both bodies and the ratio between them is load-bearing.  So the
+  # correction is R6's, and it reads TWO genome dials and ONE OTHER LEDGER
+  # ROW's family value through `ledger(<row>)`, evaluated in the generator in
+  # dependency order.
+  #
+  # THE ONE LITERAL, STATED RATHER THAN HIDDEN.  `tip` 0.318 and `top` 0.682
+  # are `quoteright_tip_h_control` and `quoteright_top_h_control`, and the
+  # population states NO row for where the single mark's two ends sit across
+  # its own body.  The CORRECTION reaches them live through `ledger()`; the
+  # `derive:` may not -- that head is confined to the generator -- so the
+  # neutral carries each as a literal and says so here.  The consequence is
+  # named and not hidden: change `quoteright_tip_h_control` and every family
+  # value follows live while these four neutrals lag until this block is
+  # edited with it.
+  quotedblright_far_control:
+    kind: control
+    derive: "1 - (1 - 0.682) / row(quotedblright_over_single_width_ratio)"
+    aims_at: quotedblright_over_single_width_ratio
+    as: "DERIVED.  The RIGHT mark's thick end in the double's own
+      body, (1 - w) + w x top with w the population's own window: 1 - 0.318 x
+      0.4339 = 0.862.  The FAMILY moves it to 0.8450 under R6, because its
+      proportion table sets a window of 0.4875 rather than the population's
+      0.4339 -- and that is the whole of the old `reason:`, now arithmetic the
+      generator does rather than a dial a hand types"
+  quotedblright_near_control:
+    kind: control
+    derive: "0.318 / row(quotedblright_over_single_width_ratio)"
+    aims_at: quotedblright_over_single_width_ratio
+    as: "DERIVED.  The LEFT mark's tip in the double's own body, w x
+      tip at the population's window: 0.318 x 0.4339 = 0.138.  The family moves
+      it to 0.1550 under R6"
+  quotedblright_reach_control:
+    kind: control
+    derive: "0.682 / row(quotedblright_over_single_width_ratio)"
+    aims_at: quotedblright_over_single_width_ratio
+    as: "DERIVED.  The left mark's ink-right in the double's own body,
+      w x top at the population's window: 0.682 x 0.4339 = 0.296.  The family
+      moves it to 0.3325 under R6.  THE DOMAIN STEP IS THE DERIVE'S: the row
+      is a width RATIO (2.3047) and this is a BODY FRACTION, which is why the
+      §13.1 envelope is pushed through the expression rather than read off the
+      row's raw band"
+  quotedblright_start_control:
+    kind: control
+    derive: "1 - (1 - 0.318) / row(quotedblright_over_single_width_ratio)"
+    aims_at: quotedblright_over_single_width_ratio
+    as: "DERIVED.  The right mark's ink-left in the double's own body,
+      (1 - w) + w x tip at the population's window: 1 - 0.682 x 0.4339 =
+      0.704.  The family moves it to 0.6675 under R6"
+  quoteright_bend_control:
+    kind: control
+    pending: "quoteright_axis_bow_over_chord_signed -- the axis's deviation
+      over its own CHORD, signed -- the shipped row is an unsigned residual
+      over the mark's ink WIDTH, which is neither the denominator `camber:` uses
+      nor a direction"
+    value: -0.100
+    aims_at: quoteright_axis_bend_over_ink_width
+    refused: {row: quoteright_axis_bow_over_chord_signed, read: -0.1505,
+              reason: "the move the signed row implies, -0.051 on the
+                placement, is larger than the row's own tolerance: a
+                re-drawing, taken one at a time against the gates"}
+  quoteright_foot_control:
+    kind: control
+    derive: "row(quoteright_foot_over_cap_height)"
+    aims_at: quoteright_foot_over_cap_height
+  quoteright_top_control:
+    kind: control
+    derive: "row(quoteright_top_over_cap_height)"
+    aims_at: quoteright_top_over_cap_height
+  quoteright_taper_control:
+    kind: control
+    derive: "1 / row(quoteright_taper_ratio)"
+    aims_at: quoteright_taper_ratio
+  quoteright_tip_h_control:
+    kind: control
+    reason: "where the mark's thin end sits across its own BODY, a
+      complementary pair with quoteright_top_h_control chosen so the turned
+      mark reflects into its own body. The band's width is the genome's weight
+      and the body is the genome's proportion table."
+    value: 0.318
+    aims_at: quoteright_width_over_lc_stem
+    refused: {row: quoteright_width_over_lc_stem, read: 1.6203,
+              reason: "false derivation: the control is a fraction of the
+                mark's own body and the row is a width in lowercase stems,
+                so writing derive: row(...) for a value of 0.318 against a
+                row reading 1.6203 would be a false derivation"}
+  quoteright_top_h_control:
+    kind: control
+    reason: "the thick end's h, moved inboard so the cut plane is horizontal
+      rather than the body edge's vertical (measured: a 67-unit spike
+      otherwise). Genome weight and genome proportion again."
+    value: 0.682
+    aims_at: quoteright_width_over_lc_stem
+    refused: {row: quoteright_width_over_lc_stem, read: 1.6203,
+              reason: "false derivation: the same row and the same mismatch
+                as quoteright_tip_h_control -- a body fraction against a
+                width in lowercase stems"}
+  s_side_control:
+    kind: control
+    derive: row(s_upper_bowl_skeleton_inboard_over_ink_width)
+    aims_at: s_upper_bowl_inboard_over_ink_width
+    as: "CLOSED.  The skeleton row is the bowl's
+      centreline stop -- this control's own quantity -- n 72, sd 0.0219,
+      inside its tolerance of 0.030, reading 0.1447 against the 0.15 this row
+      typed: a move of 0.005.  The old queue entry is answered as it asked:
+      the ink INSET (0.0326) and the centreline stop (0.1447) are different
+      quantities by half a stroke, which is why the range rule failed on it"
+  seven_bar_reach_control:
+    kind: control
+    pending: "seven_bar_skeleton_reach_over_ink_width -- the bar's centreline
+      reach against the ink reach the top-right miter carries out to 1.000"
+    value: 0.90
+    aims_at: seven_bar_reach_over_ink_width
+    refused: {row: seven_bar_skeleton_reach_over_ink_width, read: 0.9386,
+              reason: "the move the skeleton row implies, +0.039 on the
+                placement, is larger than the row's own tolerance: a
+                re-drawing, taken one at a time against the gates"}
+  seven_foot_control:
+    kind: control
+    derive: "row(seven_foot_centre_over_ink_width)"
+    aims_at: seven_foot_centre_over_ink_width
+  t_tail_depth_control:
+    kind: control
+    derive: row(t_tail_skeleton_bottom_over_x_height)
+    aims_at: t_tail_ink_bottom_over_x_height
+    as: "CLOSED.  The population's tail centreline stands at
+      +0.0491 x-heights while its tail INK bottoms at -0.0166: a step of
+      0.0657, one stroke half-width, in the direction the retired
+      provenance predicted.  OUR construction's step is 0.070 (a waypoint
+      at 0.05 holding an ink bottom at -0.020), so the two constructions agree and
+      the node may read the population's centreline directly.  n 65,
+      sd 0.0125, move 0.0009"
+  t_tail_foot_control:
+    kind: control
+    derive: row(t_tail_foot_skeleton_centre_over_ink_width)
+    aims_at: t_tail_foot_centre_over_ink_width
+    as: "LANDED with the t's `tangent: onward` end (2026-10-22).  The
+      hand value 0.80 put the tail's bottom a quarter stem short of its end,
+      and the end -- the arc's own right extreme -- curled up to vertical
+      over that quarter stem, folding the inner rail; the seed (0.7005) was
+      refused then as a re-drawing larger than the row's tolerance.  With
+      the end cut from a curve that runs on, the bottom where the
+      population's skeleton puts it is what gives the tail room to rise:
+      read alone it made the horizontal cut step into the stem, which is
+      why it waited for the end it belongs to."
+  t_turn_control:
+    kind: control
+    derive: row(t_stem_plateau_skeleton_bottom_over_x_height)
+    aims_at: t_stem_plateau_bottom_over_x_height
+    as: "CLOSED.  The population's stem CENTRELINE
+      leaves its plumb run at 0.1877 while its left INK EDGE leaves at
+      0.1509 -- the step the retired provenance measured on our build
+      (v 0.20 renders an ink tangent at 0.147, a step of 0.053, against the
+      population's 0.037).  n 66, sd 0.0290, inside the tolerance of 0.030;
+      move 0.012"
+  three_upper_widest_control:
+    kind: control
+    pending: "three_upper_skeleton_widest_v_over_ink_height -- the upper bowl's centreline
+      widest-at; the arc peaks below its control"
+    value: 0.70
+    aims_at: three_upper_widest_v_over_ink_height
+    refused: {row: three_upper_skeleton_widest_v_over_ink_height, read: 0.7727,
+              reason: "false derivation: this control is a Bezier HANDLE
+                and the population has no such point -- the centreline peak
+                sits where the ink peak sits, offset -0.0115 -- so what
+                would close it is a reading of our own arc's handle-to-peak
+                step"}
+  two_head_extreme_control:
+    kind: control
+    derive: row(two_head_right_skeleton_v_over_ink_height)
+    aims_at: two_head_right_extreme_v_over_ink_height
+    as: "CLOSED.  n 72, sd 0.0171, inside the
+      tolerance of 0.030, reading 0.7243 against the 0.70 this row typed: a
+      move of 0.024.  As with R's bowl, the
+      population's centreline extreme and its ink extreme very nearly coincide
+      (0.7243 against 0.7297), so the 'the arc bulges past its handle' step
+      the retired provenance records is OUR construction's and not the
+      population's"
+
+  G_bowl_tangency_control:
+    kind: control
+    derive: row(G_bowl_right_tangency_over_cap_height)
+    aims_at: G_bowl_right_tangency_over_cap_height
+    as: "DERIVED, with G_spur_control and for the
+      same reason: the row IS this control's own quantity (0.1512), the ledger
+      reads it, and the family's 0.15 is held in the GENOME by the §5.2
+      cut-plane measurement §3.E recorded -- a counted R5 override, not a
+      ledger number"
+  five_bowl_right_control:
+    kind: control
+    pending: "five_bowl_right_skeleton_v_over_ink_height -- the arc control's
+      height against the ink extreme's; the control rides above what it
+      renders and the population can say by how much"
+    value: 0.45
+    aims_at: five_bowl_right_extreme_v_over_ink_height
+    refused: {row: five_bowl_right_skeleton_v_over_ink_height, read: 0.3275,
+              reason: "false derivation: this control is a Bezier HANDLE
+                and the population has no such point -- the centreline peak
+                sits where the ink peak sits, offset -0.0072 -- so what
+                would close it is a reading of our own arc's handle-to-peak
+                step"}
+  five_corner_control:
+    kind: control
+    pending: "five_drop_skeleton_slope_h_over_v -- the drop's slope taken on
+      the centreline, which is what this control and five_shoulder_control set
+      between them"
+    value: 0.25
+    aims_at: five_drop_slope_h_over_v
+    refused: {row: five_drop_slope_h_over_v, read: 0.0967,
+              reason: "two nodes render ONE slope between them, and one row
+                cannot settle both: the row the queue entry wanted exists
+                already and is the drop's own centreline dx/dy"}
+  five_shoulder_control:
+    kind: control
+    pending: "five_drop_skeleton_slope_h_over_v -- the same row as
+      five_corner_control: the pair renders one slope and one skeleton row
+      settles both"
+    value: 0.15
+    aims_at: five_drop_slope_h_over_v
+    refused: {row: five_drop_slope_h_over_v, read: 0.0967,
+              reason: "the same row as five_corner_control: two nodes
+                render ONE slope between them and one row cannot settle both"}
+  three_lower_widest_control:
+    kind: control
+    derive: "row(three_lower_widest_v_over_ink_height)"
+    aims_at: three_lower_widest_v_over_ink_height
+  three_terminal_control:
+    kind: control
+    pending: "three_lower_terminal_skeleton_top_over_cap_height -- the terminal's
+      centreline end against its ink top"
+    value: 0.30
+    aims_at: three_lower_terminal_ink_top_over_cap_height
+    refused: {row: three_lower_terminal_skeleton_top_over_cap_height, read: 0.1412,
+              reason: "the move the skeleton row implies, -0.159 on the
+                placement, is larger than the row's own tolerance: a
+                re-drawing, taken one at a time against the gates"}
+  three_upper_terminal_control:
+    kind: control
+    pending: "three_upper_terminal_skeleton_bottom_over_cap_height -- the start node
+      on the centreline against the ink bottom"
+    value: 0.65
+    aims_at: three_upper_terminal_ink_bottom_over_cap_height
+    refused: {row: three_upper_terminal_skeleton_bottom_over_cap_height, read: 0.8043,
+              reason: "the move the skeleton row implies, +0.154 on the
+                placement, is larger than the row's own tolerance: a
+                re-drawing, taken one at a time against the gates"}
+  three_waist_control:
+    kind: control
+    pending: "three_waist_skeleton_reach_over_ink_width -- the waist waypoint on
+      the centreline against the ink reach"
+    value: 0.40
+    aims_at: three_waist_reach_over_ink_width
+    refused: {row: three_waist_skeleton_reach_over_ink_width, read: 0.4979,
+              reason: "the move the skeleton row implies, +0.098 on the
+                placement, is larger than the row's own tolerance: a
+                re-drawing, taken one at a time against the gates"}
+  two_shoulder_control:
+    kind: control
+    derive: row(two_shoulder_skeleton_v_over_ink_height)
+    aims_at: two_shoulder_skeleton_v_over_ink_height
+    as: "DERIVED, with two_shoulder_reach_control.  The shoulder is where the
+      head has turned into the diagonal (tools/measure_two_shoulder.py: 90 %
+      of the turn from the right extreme, on the centreline), n 70, mean
+      0.4998.  It had been a handle at 0.65 ON the right limit below the
+      extreme, which is also on the limit, so the declared tangent could not
+      be executed inside the body box and the shoulder was a corner"
+  two_shoulder_reach_control:
+    kind: control
+    derive: row(two_shoulder_skeleton_h_over_ink_width)
+    aims_at: two_shoulder_skeleton_h_over_ink_width
+    as: "DERIVED, with two_shoulder_control: the same point's distance from
+      the ink's left, n 70, mean 0.7051 -- inside the right limit, where the
+      arc can arrive in the diagonal's own direction"
+
+  eight_upper_scale_control:
+    kind: control
+    derive: "row(eight_upper_ink_over_lower)"
+    aims_at: eight_upper_ink_over_lower
+  s_terminal_face_control:
+    kind: control
+    pending: "s_terminal_face_skeleton_centre_over_x_height -- the spine's end
+      on the centreline against the ink face centre. The value move is
+      separately blocked: authored at the row's own 0.8369 the spine's ink
+      leaves the body box under the humanist genome, which is
+      terminal-construction work and not a number"
+    value: 0.75
+    aims_at: s_terminal_face_centre_over_x_height
+    refused: {row: s_terminal_face_centre_over_x_height, read: 0.8369,
+              gate: "hygiene: authored at the row's own 0.8369 the spine's
+                ink leaves the body box under the humanist genome
+                ('ink-outside-body-box' at s/edges/spine, an ERROR
+                diagnostic no shipped build carries), the upper terminal's
+                cut plane misses the perpendicular+14 rule by 87 deg and the
+                curvature step goes 16.44 -> 18.66 "}
+
+  four_stem_centre_over_ink_width:
+    kind: neutral
+  g_bowl_bottom_h_over_ink_width:
+    kind: neutral
+  g_bowl_crown_h_over_ink_width:
+    kind: neutral
+  t_tail_terminal_skeleton_over_x_height:
+    kind: neutral
+    as: "the tunable places tail.end's v on the AXIS; the keyed measure is the
+      MIDPOINT of the same ink column the bound t_tail_terminal_over_x_height
+      reports the TOP of -- measure_settling's own _tail locator, read in the
+      other domain.  The pair IS the offset: ink 0.1357, centreline
+      0.0774, a step of 0.058, which is half of t's own tail stroke"
+
+  comma_stroke_h_over_ink_width:
+    kind: neutral
+  comma_tip_h_over_ink_width:
+    kind: neutral
+  comma_tip_v_over_x_height:
+    kind: neutral
+    as: "the CENTRELINE depth of the comma's tip -- the vertical run's midpoint
+      at the column of the mark's lowest ink.  domains.json already recorded
+      that the bound comma_ink_depth_over_x_height cannot state it: 'the
+      authored tip node sits about half a stroke width inside the ink bottom'"
+  f_hook_crown_h_over_ink_width:
+    kind: neutral
+    as: "the COLUMN of f's own ink top, which is the hook's crest, by
+      SEED-QUEUE §2.2's crest rule: at a v-extremum the tangent is horizontal,
+      so the ink extreme and the centreline extreme stand at the same h.  The
+      ink twin of the v is the landed f_hook_ink_top_over_x_height"
+  f_turn_v_over_x_height:
+    kind: neutral
+  five_tail_end_v_over_cap_height:
+    kind: neutral
+    as: "the CENTRELINE end of 5's free lower-left terminal -- the middle of
+      the face that cuts it (measure_terminal_end), read on lining figures
+      only, the frame the node stands in"
+  four_bar_v_over_cap_height:
+    kind: neutral
+    as: "the midpoint of the crossbar's own vertical run, cut at 55 per cent of
+      the ink width -- measure_wide._bar_at_centre's recipe, the one
+      A_bar_centre_over_cap_height and H_bar_centre_over_cap_height stand on"
+  nine_loop_floor_over_cap_height:
+    kind: neutral
+    as: "at the loop counter's own mid-column, the midpoint of the vertical ink
+      run immediately BELOW the counter -- nine.yaml spells this box side
+      axis(dof(loop_floor)) and the reading is in the same domain.  Skipped
+      where that run reaches the glyph's ink bottom: there the loop has merged
+      into the tail and the reading is not the loop's"
+  r_shoulder_crown_over_ink_width:
+    kind: neutral
+    as: "the COLUMN of r's own ink top, plateau-midpoint, by SEED-QUEUE §2.2's
+      crest rule.  The arm ends below the shoulder, so the crest is unmasked"
+  nine_outer_extreme_v_over_ink_height:
+    kind: neutral
+    as: "the HEIGHT of 9's right outer edge's own extreme over v 0.30..0.85
+      (tools/measure_shape_quality.py), and nine.yaml stands its arc's side
+      waypoint there: at an extreme the edge's normal is horizontal, so the
+      ink's extreme and the centreline's lie at one height"
+  nine_arc_bottom_over_ink_width:
+    kind: neutral
+    as: "the COLUMN of 9's own ink bottom, plateau-midpoint, by SEED-QUEUE §2.2's
+      crest rule (tools/measure_hook_shape.py).  A lining 9's tail is unmasked
+      below"
+  six_arc_crown_over_ink_width:
+    kind: neutral
+    as: "the COLUMN of 6's own ink top, plateau-midpoint, by SEED-QUEUE §2.2's
+      crest rule.  A 6's arc crest is unmasked"
+  six_outer_extreme_v_over_ink_height:
+    kind: neutral
+    as: "the HEIGHT of 6's left outer edge's own extreme over v 0.15..0.70
+      (tools/measure_shape_quality.py), and six.yaml stands its arc's side
+      waypoint there: at an extreme the edge's normal is horizontal, so the
+      ink's extreme and the centreline's lie at one height"
+  g_loop_ink_top_over_x_height:
+    kind: neutral
+    as: "an INK extreme, and the corpus agrees: g.yaml spells the double-storey
+      loop's box top ink(dof(g@loop_ink_top)).  At the loop counter's own
+      mid-column, the TOP of the vertical ink run immediately above the
+      counter (tools/measure_g_link.py); skipped where that run reaches the
+      eye's counter floor, because there the link has come down on the loop's
+      middle and the run's top is not the loop's"
+  six_loop_ink_top_over_cap_height:
+    kind: neutral
+    as: "an INK extreme, and the corpus agrees: six.yaml spells this box side
+      ink(dof(loop_ink_top)) and its own header says 'a box side is an INK
+      extreme'.  At the loop counter's own mid-column, the TOP of the vertical
+      ink run immediately above the counter; skipped where that run reaches
+      the glyph's ink top, because there the loop has merged into the arc"
+  three_upper_terminal_h_over_ink_width:
+    kind: neutral
+    as: "the TIP COLUMN of 3's free upper-left terminal, less the glyph's ink
+      left, over its ink width.  A terminal's tip h is where its cut stands,
+      and that is the h the `start` node holds"
+  two_start_h_over_ink_width:
+    kind: neutral
+    as: "the TIP COLUMN of 2's free upper-left terminal, the same recipe as
+      three_upper_terminal_h_over_ink_width's"
+
+  s_side_v_over_x_height:
+    kind: neutral
+    as: "the v the `side` waypoint of s's spine stands at, over the x-height.
+      s is POINT-SYMMETRIC and the waypoint is `mirrored`, so the generated
+      image now carries `Tunable.reflected` and resolves at 2c - v about the
+      symmetry's own declared centre"
+  z_corner_inboard_over_ink_width:
+    kind: neutral
+    as: "where z's top-right corner's CENTRELINE stops inboard of the glyph's
+      ink right, over the ink width -- an arm whose ink the top-right miter
+      carries to the glyph's edge while its centreline stops short.  z.yaml's
+      symmetry generates `bot.left` from it, and that image now carries
+      `Tunable.reflected`"
+
+  # -------------------------------------------------------------------------
+  # seed -- honest unmeasured values, on the 0.05 grid, each pre-registering
+  # the probe that would settle it (§1.5).
+  # -------------------------------------------------------------------------
+  y_tail_terminal_depth:
+    kind: seed
+    value: -0.35
+    settles: y_tail_terminal_over_descender
+    refused: {row: y_tail_terminal_over_descender, read: -0.5674,
+              gate: "tier 2 humanist/grotesque median inside-envelope
+                0.7593 -> 0.7577: the row puts humanist's tail terminal 33
+                units shallower than the seed"}
+
+  # The six ring angles carry `projection: true`, §1.1's one narrow exemption
+  # from the grid rule: a ring angle is a coordinate ON another edge's CURVE,
+  # its precision is that curve's rather than the author's, and the grid step
+  # that would round it is 0.05 of a DEGREE of arc.  (The exemption was Q's
+  # `near:` pair's before the pair became one angle.)
+  Q_tail_joint_angle:
+    kind: seed
+    value: 301.1358
+    projection: true
+    settles: Q_tail_joint_skeleton_ring_angle_deg
+    refused: {row: Q_tail_joint_ink_merge_ring_angle_deg, read: 286.2448,
+              gate: "the junction-angle probe's own control: the ink-merge
+                reading misses the declared node by 13.6 deg on humanist and
+                16.2 on the other three families, against a tolerance of 2.0
+                fixed before the run.  The centreline-locator probe refused it
+                again at the same control: the medial axis's fork misses by
+                4.8 to 5.5 deg over the four families and the branch axis's
+                crossing of the ring's centreline by 2.6 to 5.7"}
+  a_bowl_crown_reach:
+    kind: seed
+    value: 0.45
+    settles: a_bowl_crown_h_over_ink_width
+    refused: {row: none, read: 0.6156,
+              reason: "false derivation: on a double-storey a the bowl's
+                crest is not separable from the arch, and the counter
+                ceiling's apex is the WAIST against the stem (0.6156 +/-
+                0.0723 over 66 faces); no row entered the artifact
+                (re-refused since)"}
+  g_ear_root_angle:
+    kind: seed
+    value: 48.1975
+    projection: true
+    settles: g_ear_root_skeleton_ring_angle_deg
+    refused: {row: none, read: none,
+              reason: "no row landed: the probe read 32 of 72 faces -- 26
+                draw a single-storey g and have no ear, 9 show no branch in
+                the ear's sector, 5 read a merged interval wider than one
+                branch -- and the bar was not moved to land it.  The
+                centreline-locator probe did not reach the population: its
+                own control missed the declared node by 10.4 to 10.7 deg at
+                the medial axis's fork and 3.1 to 5.5 at the branch axis's
+                crossing, against 2.0"}
+  g_link_foot_angle:
+    kind: seed
+    value: 132.4495
+    projection: true
+    settles: g_link_foot_skeleton_ring_angle_deg
+    refused: {row: g_link_foot_ink_merge_ring_angle_deg, read: 112.1834,
+              gate: "the junction-angle probe's own control: the ink-merge
+                reading misses the declared node by 25.6 deg on humanist and
+                26.0 on test-double-storey, against 2.0 -- a link meets a
+                loop almost tangentially.  The centreline-locator probe
+                refused it again at the same control: 5.8 to 5.9 deg at the
+                medial axis's fork, 3.5 to 5.7 at the branch axis's
+                crossing"}
+  g_link_top_angle:
+    kind: seed
+    value: 241.8777
+    projection: true
+    settles: g_link_top_skeleton_ring_angle_deg
+    refused: {row: g_link_top_ink_merge_ring_angle_deg, read: 236.8941,
+              gate: "the junction-angle probe's own control: the ink-merge
+                reading misses the declared node by 12.7 deg on humanist and
+                3.3 on test-double-storey, against 2.0.  The centreline-
+                locator probe refused it again at the same control: 3.7 to
+                4.9 deg at the medial axis's fork, and 16.4 to 18.6 at the
+                branch axis's crossing -- the one site where extending the
+                branch is worse than its fork"}
+  nine_joint_angle:
+    kind: seed
+    value: 2.4400
+    projection: true
+    settles: nine_joint_skeleton_ring_angle_deg
+    refused: {row: nine_joint_ink_merge_ring_angle_deg, read: 327.6981,
+              gate: "the junction-angle probe's own control: the ink-merge
+                reading misses the declared node by 23.7 deg on humanist and
+                13.2 on the other three families, against 2.0.  The
+                centreline-locator probe refused it again at the same
+                control: 37.2 to 38.6 deg at the medial axis's fork, and the
+                branch axis states NO crossing of the ring's centreline on
+                any family -- a tangential join has none to state"}
+  r_arm_height:
+    kind: seed
+    value: 0.85
+    settles: r_arm_v_over_x_height
+    refused: {row: r_arm_v_over_x_height, read: 0.9278,
+              gate: "tier 2 humanist/grotesque median inside-envelope
+                0.7593 -> 0.7553 alone, 0.7562 as half of the pair"}
+  six_joint_angle:
+    kind: seed
+    value: 180.36
+    projection: true
+    settles: six_joint_skeleton_ring_angle_deg
+    refused: {row: six_joint_ink_merge_ring_angle_deg, read: 147.9133,
+              gate: "the junction-angle probe's own control: the ink-merge
+                reading misses the declared node by 32.0 deg on humanist and
+                12.5 on the other three families, against 2.0 -- the worst of
+                the six sites, because the arc joins the loop tangentially.
+                The centreline-locator probe refused it again at the same
+                control: 34.2 to 34.7 deg at the medial axis's fork, and the
+                branch axis states NO crossing of the ring's centreline on
+                any family"}
+  w_vertex_spread_over_ink_width:
+    kind: neutral
+    as: "the tunable places ONE of w's two foot vertices in the glyph's own
+      frame and the symmetry generates the other; the keyed measure is the
+      HALF-SPREAD FROM THE DETECTED SYMMETRY AXIS over the glyph's ink
+      width.  The two are the same quantity one-to-one, which is why no unit
+      mismatch exists here for F5/F11 to miss.  The shipped 0.25 sits 0.043
+      above the row's observed mean 0.2071 and 0.008 above its max 0.242: the
+      neutral is a FAMILY CHOICE on the 0.05 grid, and a neutral is never
+      value-checked (B5).  The consequence is stated rather than hidden --
+      any genome delta is judged against [0.050, 0.242], so the neutral's own
+      excursion is visible to §13.1 the moment a genome moves the dial"
+
+  four_prong_top_over_cap_height:
+    kind: seed
+    value: 0.85
+    settles: four_prong_top_v_over_cap_height
+    refused: {row: none, read: none,
+              reason: "no face draws this form: the pronged four is drawn
+                by 0 of 68 measured faces, so it has no population at
+                all"}
+  seven_crossbar_height:
+    kind: seed
+    value: 0.45
+    settles: seven_crossbar_v_over_cap_height
+    refused: {row: none, read: none,
+              reason: "no face draws this form: the continental crossed
+                seven is drawn by 0 of 68 measured faces, exactly as for
+                the pronged four"}
+  seven_crossbar_reach:
+    kind: seed
+    value: 0.25
+    settles: seven_crossbar_h_over_ink_width
+    refused: {row: none, read: none,
+              reason: "no face draws this form: the same form, the same
+                count of 0 of 68; the bar is symmetric
+                about its crossing by construction"}

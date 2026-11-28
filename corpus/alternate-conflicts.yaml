@@ -1,0 +1,12 @@
+# Alternate co-selection constraints (DESCRIPTION-SPEC §8), keyed by TAG
+# rather than by glyph: a genome names no glyph, here least of all.
+constraints:
+  # The tailed l and the straight-tail y are opposite finishing-stroke
+  # markers -- one swings the stem out of the baseline, the other continues
+  # the limb and cuts it -- so a face that asserts both is mixing idioms.
+  # That is a taste failure and not a topology failure: WEAK, so it warns and
+  # still builds.
+  - id: tail-coherence-l-y
+    when:          [tailed]
+    warns-against: [straight_tail]
+    strength: weak

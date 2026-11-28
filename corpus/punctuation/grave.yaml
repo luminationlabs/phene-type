@@ -1,0 +1,24 @@
+# The grave: the straight apostrophe's mark, leaning the other way, hung from
+# the cap line.
+letter: grave
+codepoint: 0x60
+frame: {vertical: cap}
+width: dof(grave@width)
+default: plain
+alternates:
+  plain:
+    nodes: {}
+    edges: {}
+    use:
+      - device: apostrophe/quote
+        weld: {top: mark}
+        share: full
+        strength: like
+        overrides:
+          mark.top:
+            h: 'axis(dof(grave@top_h_control))'
+            v: 'axis(dof(grave@top))'
+          mark.tip:
+            h: 'axis(dof(grave@tip_h_control))'
+            v: 'axis(dof(grave@foot))'
+    counters: {}

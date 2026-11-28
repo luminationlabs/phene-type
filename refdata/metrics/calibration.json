@@ -1,0 +1,5317 @@
+{
+  "generated_by": "phene_type.evaluate.calibration",
+  "settings": {
+    "x_height_px": 512.0,
+    "supersample": 4,
+    "samples_per_contour": 400,
+    "hausdorff_percentile": 95.0,
+    "alignment": "baselines aligned; ink bbox left edge at x = 0; scale per-font, x-height-matched",
+    "glyphs": "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+  },
+  "fonts": {
+    "grotesque-representative": {
+      "label": "grotesque-representative",
+      "face_index": 0,
+      "upem": 2048,
+      "x_height": 1118.0,
+      "x_height_per_em": 0.545898
+    },
+    "humanist-representative": {
+      "label": "humanist-representative",
+      "face_index": 0,
+      "upem": 2000,
+      "x_height": 1013.0,
+      "x_height_per_em": 0.5065
+    },
+    "geometric-representative": {
+      "label": "geometric-representative",
+      "face_index": 0,
+      "upem": 1000,
+      "x_height": 500.0,
+      "x_height_per_em": 0.5
+    },
+    "serif-representative": {
+      "label": "serif-representative",
+      "face_index": 0,
+      "upem": 1000,
+      "x_height": 492.0,
+      "x_height_per_em": 0.492
+    }
+  },
+  "self_check": {
+    "grotesque-representative": {
+      "glyph": "n",
+      "iou": 1.0,
+      "hd95": 0.0,
+      "hd_max": 0.0
+    },
+    "humanist-representative": {
+      "glyph": "n",
+      "iou": 1.0,
+      "hd95": 0.0,
+      "hd_max": 0.0
+    },
+    "geometric-representative": {
+      "glyph": "n",
+      "iou": 1.0,
+      "hd95": 0.0,
+      "hd_max": 0.0
+    },
+    "serif-representative": {
+      "glyph": "n",
+      "iou": 1.0,
+      "hd95": 0.0,
+      "hd_max": 0.0
+    }
+  },
+  "pairs": [
+    {
+      "key": "grotesque-representative-vs-humanist-representative",
+      "a": "grotesque-representative",
+      "b": "humanist-representative",
+      "role": "calibration band",
+      "calibration_band": true,
+      "glyphs": {
+        "a": {
+          "iou": 0.784869,
+          "iou_width_normalized": 0.829338,
+          "hd95": 0.039933,
+          "hd_max": 0.056968,
+          "ink_width_ratio": 0.977626
+        },
+        "b": {
+          "iou": 0.860801,
+          "iou_width_normalized": 0.864494,
+          "hd95": 0.028402,
+          "hd_max": 0.122056,
+          "ink_width_ratio": 0.994622
+        },
+        "c": {
+          "iou": 0.826766,
+          "iou_width_normalized": 0.759098,
+          "hd95": 0.07779,
+          "hd_max": 0.137717,
+          "ink_width_ratio": 0.93799
+        },
+        "d": {
+          "iou": 0.854823,
+          "iou_width_normalized": 0.871211,
+          "hd95": 0.031503,
+          "hd_max": 0.123238,
+          "ink_width_ratio": 0.99351
+        },
+        "e": {
+          "iou": 0.783301,
+          "iou_width_normalized": 0.781896,
+          "hd95": 0.054195,
+          "hd_max": 0.0871,
+          "ink_width_ratio": 0.998861
+        },
+        "f": {
+          "iou": 0.697594,
+          "iou_width_normalized": 0.710862,
+          "hd95": 0.05392,
+          "hd_max": 0.08875,
+          "ink_width_ratio": 0.989535
+        },
+        "g": {
+          "iou": 0.497245,
+          "iou_width_normalized": 0.47112,
+          "hd95": 0.163989,
+          "hd_max": 0.282357,
+          "ink_width_ratio": 1.037034
+        },
+        "h": {
+          "iou": 0.811232,
+          "iou_width_normalized": 0.908418,
+          "hd95": 0.034664,
+          "hd_max": 0.123366,
+          "ink_width_ratio": 1.040763
+        },
+        "i": {
+          "iou": 0.781164,
+          "iou_width_normalized": 0.889506,
+          "hd95": 0.061828,
+          "hd_max": 0.064761,
+          "ink_width_ratio": 1.116844
+        },
+        "j": {
+          "iou": 0.487869,
+          "iou_width_normalized": 0.830074,
+          "hd95": 0.085527,
+          "hd_max": 0.089324,
+          "ink_width_ratio": 1.20574
+        },
+        "k": {
+          "iou": 0.823433,
+          "iou_width_normalized": 0.859928,
+          "hd95": 0.052505,
+          "hd_max": 0.122371,
+          "ink_width_ratio": 1.016584
+        },
+        "l": {
+          "iou": 0.840021,
+          "iou_width_normalized": 0.916387,
+          "hd95": 0.067102,
+          "hd_max": 0.122248,
+          "ink_width_ratio": 1.09139
+        },
+        "m": {
+          "iou": 0.852605,
+          "iou_width_normalized": 0.938872,
+          "hd95": 0.034619,
+          "hd_max": 0.053658,
+          "ink_width_ratio": 1.025994
+        },
+        "n": {
+          "iou": 0.838202,
+          "iou_width_normalized": 0.949153,
+          "hd95": 0.033819,
+          "hd_max": 0.061706,
+          "ink_width_ratio": 1.041927
+        },
+        "o": {
+          "iou": 0.830621,
+          "iou_width_normalized": 0.950284,
+          "hd95": 0.040292,
+          "hd_max": 0.041751,
+          "ink_width_ratio": 1.045224
+        },
+        "p": {
+          "iou": 0.884518,
+          "iou_width_normalized": 0.889131,
+          "hd95": 0.025447,
+          "hd_max": 0.054693,
+          "ink_width_ratio": 0.994622
+        },
+        "q": {
+          "iou": 0.878169,
+          "iou_width_normalized": 0.895352,
+          "hd95": 0.027702,
+          "hd_max": 0.052156,
+          "ink_width_ratio": 0.99351
+        },
+        "r": {
+          "iou": 0.85615,
+          "iou_width_normalized": 0.942164,
+          "hd95": 0.033864,
+          "hd_max": 0.056815,
+          "ink_width_ratio": 1.113385
+        },
+        "s": {
+          "iou": 0.734809,
+          "iou_width_normalized": 0.81948,
+          "hd95": 0.068787,
+          "hd_max": 0.122375,
+          "ink_width_ratio": 0.913586
+        },
+        "t": {
+          "iou": 0.745048,
+          "iou_width_normalized": 0.741762,
+          "hd95": 0.075197,
+          "hd_max": 0.113898,
+          "ink_width_ratio": 1.185203
+        },
+        "u": {
+          "iou": 0.831575,
+          "iou_width_normalized": 0.950852,
+          "hd95": 0.032172,
+          "hd_max": 0.045701,
+          "ink_width_ratio": 1.03953
+        },
+        "v": {
+          "iou": 0.780983,
+          "iou_width_normalized": 0.940392,
+          "hd95": 0.036578,
+          "hd_max": 0.088571,
+          "ink_width_ratio": 1.043338
+        },
+        "w": {
+          "iou": 0.506595,
+          "iou_width_normalized": 0.93029,
+          "hd95": 0.097896,
+          "hd_max": 0.115143,
+          "ink_width_ratio": 1.081378
+        },
+        "x": {
+          "iou": 0.751066,
+          "iou_width_normalized": 0.887038,
+          "hd95": 0.054302,
+          "hd_max": 0.089404,
+          "ink_width_ratio": 1.061204
+        },
+        "y": {
+          "iou": 0.704411,
+          "iou_width_normalized": 0.782518,
+          "hd95": 0.069417,
+          "hd_max": 0.156905,
+          "ink_width_ratio": 1.051803
+        },
+        "z": {
+          "iou": 0.924566,
+          "iou_width_normalized": 0.923859,
+          "hd95": 0.013469,
+          "hd_max": 0.033792,
+          "ink_width_ratio": 0.981862
+        },
+        "A": {
+          "iou": 0.471256,
+          "iou_width_normalized": 0.866787,
+          "hd95": 0.122186,
+          "hd_max": 0.154986,
+          "ink_width_ratio": 1.131476
+        },
+        "B": {
+          "iou": 0.668926,
+          "iou_width_normalized": 0.74489,
+          "hd95": 0.081139,
+          "hd_max": 0.09846,
+          "ink_width_ratio": 1.06771
+        },
+        "C": {
+          "iou": 0.522357,
+          "iou_width_normalized": 0.568535,
+          "hd95": 0.147688,
+          "hd_max": 0.242291,
+          "ink_width_ratio": 1.048557
+        },
+        "D": {
+          "iou": 0.443088,
+          "iou_width_normalized": 0.781014,
+          "hd95": 0.147064,
+          "hd_max": 0.176717,
+          "ink_width_ratio": 1.165592
+        },
+        "E": {
+          "iou": 0.682835,
+          "iou_width_normalized": 0.703387,
+          "hd95": 0.081898,
+          "hd_max": 0.10106,
+          "ink_width_ratio": 1.063935
+        },
+        "F": {
+          "iou": 0.645925,
+          "iou_width_normalized": 0.674089,
+          "hd95": 0.081937,
+          "hd_max": 0.105601,
+          "ink_width_ratio": 1.081604
+        },
+        "G": {
+          "iou": 0.464313,
+          "iou_width_normalized": 0.584583,
+          "hd95": 0.172471,
+          "hd_max": 0.25489,
+          "ink_width_ratio": 1.082063
+        },
+        "H": {
+          "iou": 0.556958,
+          "iou_width_normalized": 0.867824,
+          "hd95": 0.106849,
+          "hd_max": 0.138636,
+          "ink_width_ratio": 1.102703
+        },
+        "I": {
+          "iou": 0.836273,
+          "iou_width_normalized": 0.942009,
+          "hd95": 0.058026,
+          "hd_max": 0.083482,
+          "ink_width_ratio": 1.126887
+        },
+        "J": {
+          "iou": 0.119208,
+          "iou_width_normalized": 0.559212,
+          "hd95": 0.183781,
+          "hd_max": 0.300736,
+          "ink_width_ratio": 0.810669
+        },
+        "K": {
+          "iou": 0.73406,
+          "iou_width_normalized": 0.769536,
+          "hd95": 0.074726,
+          "hd_max": 0.110344,
+          "ink_width_ratio": 1.108497
+        },
+        "L": {
+          "iou": 0.867427,
+          "iou_width_normalized": 0.884791,
+          "hd95": 0.028935,
+          "hd_max": 0.084521,
+          "ink_width_ratio": 1.019624
+        },
+        "M": {
+          "iou": 0.422889,
+          "iou_width_normalized": 0.709325,
+          "hd95": 0.139475,
+          "hd_max": 0.230813,
+          "ink_width_ratio": 1.104393
+        },
+        "N": {
+          "iou": 0.555744,
+          "iou_width_normalized": 0.823295,
+          "hd95": 0.090276,
+          "hd_max": 0.12118,
+          "ink_width_ratio": 1.083128
+        },
+        "O": {
+          "iou": 0.366808,
+          "iou_width_normalized": 0.751596,
+          "hd95": 0.185169,
+          "hd_max": 0.214916,
+          "ink_width_ratio": 1.179623
+        },
+        "P": {
+          "iou": 0.659038,
+          "iou_width_normalized": 0.676252,
+          "hd95": 0.080211,
+          "hd_max": 0.096129,
+          "ink_width_ratio": 1.03752
+        },
+        "Q": {
+          "iou": 0.33664,
+          "iou_width_normalized": 0.618332,
+          "hd95": 0.21419,
+          "hd_max": 0.377334,
+          "ink_width_ratio": 1.234722
+        },
+        "R": {
+          "iou": 0.65686,
+          "iou_width_normalized": 0.627248,
+          "hd95": 0.078187,
+          "hd_max": 0.100578,
+          "ink_width_ratio": 1.086216
+        },
+        "S": {
+          "iou": 0.561962,
+          "iou_width_normalized": 0.576248,
+          "hd95": 0.079612,
+          "hd_max": 0.215102,
+          "ink_width_ratio": 0.947591
+        },
+        "T": {
+          "iou": 0.473355,
+          "iou_width_normalized": 0.667557,
+          "hd95": 0.08202,
+          "hd_max": 0.127778,
+          "ink_width_ratio": 1.099732
+        },
+        "U": {
+          "iou": 0.633515,
+          "iou_width_normalized": 0.851347,
+          "hd95": 0.085432,
+          "hd_max": 0.117201,
+          "ink_width_ratio": 1.081845
+        },
+        "V": {
+          "iou": 0.411998,
+          "iou_width_normalized": 0.700364,
+          "hd95": 0.097427,
+          "hd_max": 0.178436,
+          "ink_width_ratio": 1.131476
+        },
+        "W": {
+          "iou": 0.229528,
+          "iou_width_normalized": 0.761007,
+          "hd95": 0.20901,
+          "hd_max": 0.293225,
+          "ink_width_ratio": 1.158432
+        },
+        "X": {
+          "iou": 0.592728,
+          "iou_width_normalized": 0.739048,
+          "hd95": 0.085982,
+          "hd_max": 0.13231,
+          "ink_width_ratio": 1.080427
+        },
+        "Y": {
+          "iou": 0.627144,
+          "iou_width_normalized": 0.75524,
+          "hd95": 0.076058,
+          "hd_max": 0.111164,
+          "ink_width_ratio": 1.067608
+        },
+        "Z": {
+          "iou": 0.582269,
+          "iou_width_normalized": 0.664183,
+          "hd95": 0.092239,
+          "hd_max": 0.1666,
+          "ink_width_ratio": 1.148052
+        },
+        "0": {
+          "iou": 0.560402,
+          "iou_width_normalized": 0.781378,
+          "hd95": 0.093453,
+          "hd_max": 0.101169,
+          "ink_width_ratio": 1.095228
+        },
+        "1": {
+          "iou": 0.436067,
+          "iou_width_normalized": 0.17153,
+          "hd95": 0.231736,
+          "hd_max": 0.344854,
+          "ink_width_ratio": 1.692135
+        },
+        "2": {
+          "iou": 0.569897,
+          "iou_width_normalized": 0.752268,
+          "hd95": 0.095224,
+          "hd_max": 0.117325,
+          "ink_width_ratio": 1.111793
+        },
+        "3": {
+          "iou": 0.595874,
+          "iou_width_normalized": 0.666291,
+          "hd95": 0.085781,
+          "hd_max": 0.101493,
+          "ink_width_ratio": 1.042941
+        },
+        "4": {
+          "iou": 0.485359,
+          "iou_width_normalized": 0.586517,
+          "hd95": 0.09422,
+          "hd_max": 0.131431,
+          "ink_width_ratio": 1.098567
+        },
+        "5": {
+          "iou": 0.553807,
+          "iou_width_normalized": 0.590377,
+          "hd95": 0.082154,
+          "hd_max": 0.131497,
+          "ink_width_ratio": 1.045325
+        },
+        "6": {
+          "iou": 0.536976,
+          "iou_width_normalized": 0.567194,
+          "hd95": 0.137582,
+          "hd_max": 0.293489,
+          "ink_width_ratio": 1.038036
+        },
+        "7": {
+          "iou": 0.489942,
+          "iou_width_normalized": 0.617242,
+          "hd95": 0.082014,
+          "hd_max": 0.132283,
+          "ink_width_ratio": 1.115113
+        },
+        "8": {
+          "iou": 0.653443,
+          "iou_width_normalized": 0.70925,
+          "hd95": 0.077052,
+          "hd_max": 0.092984,
+          "ink_width_ratio": 1.042159
+        },
+        "9": {
+          "iou": 0.352363,
+          "iou_width_normalized": 0.352429,
+          "hd95": 0.14762,
+          "hd_max": 0.319326,
+          "ink_width_ratio": 1.000387
+        }
+      },
+      "summary": {
+        "all": {
+          "count": 62,
+          "iou_median": 0.649684,
+          "iou_min": 0.119208,
+          "iou_max": 0.924566,
+          "iou_width_normalized_median": 0.765272,
+          "iou_width_normalized_min": 0.17153,
+          "hd95_median": 0.080675,
+          "hd95_max": 0.231736,
+          "hd_max_max": 0.377334,
+          "worst_iou_glyph": "J",
+          "worst_hd95_glyph": "1"
+        },
+        "lowercase": {
+          "count": 26,
+          "iou_median": 0.817333,
+          "iou_min": 0.487869,
+          "iou_max": 0.924566,
+          "iou_width_normalized_median": 0.888084,
+          "iou_width_normalized_min": 0.47112,
+          "hd95_median": 0.046399,
+          "hd95_max": 0.163989,
+          "hd_max_max": 0.282357,
+          "worst_iou_glyph": "j",
+          "worst_hd95_glyph": "g"
+        },
+        "uppercase": {
+          "count": 26,
+          "iou_median": 0.55946,
+          "iou_min": 0.119208,
+          "iou_max": 0.867427,
+          "iou_width_normalized_median": 0.724186,
+          "iou_width_normalized_min": 0.559212,
+          "hd95_median": 0.088129,
+          "hd95_max": 0.21419,
+          "hd_max_max": 0.377334,
+          "worst_iou_glyph": "J",
+          "worst_hd95_glyph": "Q"
+        },
+        "digits": {
+          "count": 10,
+          "iou_median": 0.545391,
+          "iou_min": 0.352363,
+          "iou_max": 0.653443,
+          "iou_width_normalized_median": 0.603809,
+          "iou_width_normalized_min": 0.17153,
+          "hd95_median": 0.093837,
+          "hd95_max": 0.231736,
+          "hd_max_max": 0.344854,
+          "worst_iou_glyph": "9",
+          "worst_hd95_glyph": "1"
+        }
+      }
+    },
+    {
+      "key": "grotesque-representative-vs-geometric-representative",
+      "a": "grotesque-representative",
+      "b": "geometric-representative",
+      "role": "calibration band",
+      "calibration_band": true,
+      "glyphs": {
+        "a": {
+          "iou": 0.295175,
+          "iou_width_normalized": 0.601698,
+          "hd95": 0.244535,
+          "hd_max": 0.338525,
+          "ink_width_ratio": 1.229552
+        },
+        "b": {
+          "iou": 0.670094,
+          "iou_width_normalized": 0.847087,
+          "hd95": 0.101111,
+          "hd_max": 0.118376,
+          "ink_width_ratio": 1.118
+        },
+        "c": {
+          "iou": 0.741358,
+          "iou_width_normalized": 0.866498,
+          "hd95": 0.069482,
+          "hd_max": 0.111206,
+          "ink_width_ratio": 1.115685
+        },
+        "d": {
+          "iou": 0.49865,
+          "iou_width_normalized": 0.847856,
+          "hd95": 0.109574,
+          "hd_max": 0.123201,
+          "ink_width_ratio": 1.118
+        },
+        "e": {
+          "iou": 0.743676,
+          "iou_width_normalized": 0.891203,
+          "hd95": 0.07437,
+          "hd_max": 0.106697,
+          "ink_width_ratio": 1.120259
+        },
+        "f": {
+          "iou": 0.733299,
+          "iou_width_normalized": 0.905358,
+          "hd95": 0.049197,
+          "hd_max": 0.076448,
+          "ink_width_ratio": 0.877297
+        },
+        "g": {
+          "iou": 0.553459,
+          "iou_width_normalized": 0.835167,
+          "hd95": 0.103049,
+          "hd_max": 0.120103,
+          "ink_width_ratio": 1.115751
+        },
+        "h": {
+          "iou": 0.659265,
+          "iou_width_normalized": 0.833664,
+          "hd95": 0.091415,
+          "hd_max": 0.093576,
+          "ink_width_ratio": 1.101761
+        },
+        "i": {
+          "iou": 0.676105,
+          "iou_width_normalized": 0.781182,
+          "hd95": 0.054024,
+          "hd_max": 0.062501,
+          "ink_width_ratio": 0.721578
+        },
+        "j": {
+          "iou": 0.055379,
+          "iou_width_normalized": 0.502879,
+          "hd95": 0.173213,
+          "hd_max": 0.195772,
+          "ink_width_ratio": 0.45279
+        },
+        "k": {
+          "iou": 0.758942,
+          "iou_width_normalized": 0.823269,
+          "hd95": 0.066695,
+          "hd_max": 0.084549,
+          "ink_width_ratio": 1.039335
+        },
+        "l": {
+          "iou": 0.888507,
+          "iou_width_normalized": 0.951866,
+          "hd95": 0.031657,
+          "hd_max": 0.067362,
+          "ink_width_ratio": 0.931667
+        },
+        "m": {
+          "iou": 0.426857,
+          "iou_width_normalized": 0.849891,
+          "hd95": 0.164214,
+          "hd_max": 0.17528,
+          "ink_width_ratio": 1.124051
+        },
+        "n": {
+          "iou": 0.64144,
+          "iou_width_normalized": 0.853445,
+          "hd95": 0.093379,
+          "hd_max": 0.093597,
+          "ink_width_ratio": 1.102993
+        },
+        "o": {
+          "iou": 0.677079,
+          "iou_width_normalized": 0.892873,
+          "hd95": 0.07958,
+          "hd_max": 0.092583,
+          "ink_width_ratio": 1.08731
+        },
+        "p": {
+          "iou": 0.680219,
+          "iou_width_normalized": 0.856606,
+          "hd95": 0.101316,
+          "hd_max": 0.118376,
+          "ink_width_ratio": 1.118
+        },
+        "q": {
+          "iou": 0.498275,
+          "iou_width_normalized": 0.857454,
+          "hd95": 0.10864,
+          "hd_max": 0.121911,
+          "ink_width_ratio": 1.118
+        },
+        "r": {
+          "iou": 0.849986,
+          "iou_width_normalized": 0.862021,
+          "hd95": 0.043893,
+          "hd_max": 0.057191,
+          "ink_width_ratio": 1.041101
+        },
+        "s": {
+          "iou": 0.706897,
+          "iou_width_normalized": 0.843824,
+          "hd95": 0.062924,
+          "hd_max": 0.080527,
+          "ink_width_ratio": 1.080776
+        },
+        "t": {
+          "iou": 0.55992,
+          "iou_width_normalized": 0.641461,
+          "hd95": 0.096488,
+          "hd_max": 0.189836,
+          "ink_width_ratio": 1.072105
+        },
+        "u": {
+          "iou": 0.575489,
+          "iou_width_normalized": 0.852619,
+          "hd95": 0.09336,
+          "hd_max": 0.093632,
+          "ink_width_ratio": 1.101761
+        },
+        "v": {
+          "iou": 0.832625,
+          "iou_width_normalized": 0.929371,
+          "hd95": 0.033624,
+          "hd_max": 0.080383,
+          "ink_width_ratio": 1.026888
+        },
+        "w": {
+          "iou": 0.5473,
+          "iou_width_normalized": 0.887496,
+          "hd95": 0.09071,
+          "hd_max": 0.104456,
+          "ink_width_ratio": 1.071417
+        },
+        "x": {
+          "iou": 0.724458,
+          "iou_width_normalized": 0.933726,
+          "hd95": 0.049788,
+          "hd_max": 0.084645,
+          "ink_width_ratio": 1.072737
+        },
+        "y": {
+          "iou": 0.72206,
+          "iou_width_normalized": 0.817617,
+          "hd95": 0.06103,
+          "hd_max": 0.168972,
+          "ink_width_ratio": 1.05047
+        },
+        "z": {
+          "iou": 0.91361,
+          "iou_width_normalized": 0.916361,
+          "hd95": 0.019552,
+          "hd_max": 0.038722,
+          "ink_width_ratio": 1.002257
+        },
+        "A": {
+          "iou": 0.493005,
+          "iou_width_normalized": 0.869324,
+          "hd95": 0.102649,
+          "hd_max": 0.141736,
+          "ink_width_ratio": 1.120562
+        },
+        "B": {
+          "iou": 0.576208,
+          "iou_width_normalized": 0.848034,
+          "hd95": 0.126965,
+          "hd_max": 0.15991,
+          "ink_width_ratio": 1.156552
+        },
+        "C": {
+          "iou": 0.702073,
+          "iou_width_normalized": 0.861637,
+          "hd95": 0.086814,
+          "hd_max": 0.121304,
+          "ink_width_ratio": 1.09851
+        },
+        "D": {
+          "iou": 0.608053,
+          "iou_width_normalized": 0.864096,
+          "hd95": 0.104913,
+          "hd_max": 0.128744,
+          "ink_width_ratio": 1.108493
+        },
+        "E": {
+          "iou": 0.819334,
+          "iou_width_normalized": 0.870491,
+          "hd95": 0.087243,
+          "hd_max": 0.162026,
+          "ink_width_ratio": 1.187494
+        },
+        "F": {
+          "iou": 0.837727,
+          "iou_width_normalized": 0.854569,
+          "hd95": 0.065008,
+          "hd_max": 0.150226,
+          "ink_width_ratio": 1.186246
+        },
+        "G": {
+          "iou": 0.585168,
+          "iou_width_normalized": 0.760654,
+          "hd95": 0.12493,
+          "hd_max": 0.288592,
+          "ink_width_ratio": 1.107502
+        },
+        "H": {
+          "iou": 0.750631,
+          "iou_width_normalized": 0.848735,
+          "hd95": 0.051224,
+          "hd_max": 0.056485,
+          "ink_width_ratio": 1.029484
+        },
+        "I": {
+          "iou": 0.876688,
+          "iou_width_normalized": 0.993771,
+          "hd95": 0.02021,
+          "hd_max": 0.021776,
+          "ink_width_ratio": 0.882632
+        },
+        "J": {
+          "iou": 0.450821,
+          "iou_width_normalized": 0.802989,
+          "hd95": 0.098806,
+          "hd_max": 0.099869,
+          "ink_width_ratio": 1.099136
+        },
+        "K": {
+          "iou": 0.628047,
+          "iou_width_normalized": 0.805792,
+          "hd95": 0.089865,
+          "hd_max": 0.107757,
+          "ink_width_ratio": 1.109166
+        },
+        "L": {
+          "iou": 0.875731,
+          "iou_width_normalized": 0.854704,
+          "hd95": 0.020635,
+          "hd_max": 0.084938,
+          "ink_width_ratio": 1.107836
+        },
+        "M": {
+          "iou": 0.479131,
+          "iou_width_normalized": 0.555379,
+          "hd95": 0.242465,
+          "hd_max": 0.47239,
+          "ink_width_ratio": 0.966432
+        },
+        "N": {
+          "iou": 0.576016,
+          "iou_width_normalized": 0.825904,
+          "hd95": 0.089267,
+          "hd_max": 0.105455,
+          "ink_width_ratio": 1.079253
+        },
+        "O": {
+          "iou": 0.483203,
+          "iou_width_normalized": 0.852607,
+          "hd95": 0.155842,
+          "hd_max": 0.177039,
+          "ink_width_ratio": 1.136605
+        },
+        "P": {
+          "iou": 0.601631,
+          "iou_width_normalized": 0.817464,
+          "hd95": 0.127674,
+          "hd_max": 0.160866,
+          "ink_width_ratio": 1.15534
+        },
+        "Q": {
+          "iou": 0.40266,
+          "iou_width_normalized": 0.548154,
+          "hd95": 0.218915,
+          "hd_max": 0.325269,
+          "ink_width_ratio": 1.2161
+        },
+        "R": {
+          "iou": 0.509191,
+          "iou_width_normalized": 0.77629,
+          "hd95": 0.133194,
+          "hd_max": 0.188839,
+          "ink_width_ratio": 1.151249
+        },
+        "S": {
+          "iou": 0.616744,
+          "iou_width_normalized": 0.850927,
+          "hd95": 0.102788,
+          "hd_max": 0.143868,
+          "ink_width_ratio": 1.132466
+        },
+        "T": {
+          "iou": 0.755305,
+          "iou_width_normalized": 0.876779,
+          "hd95": 0.042833,
+          "hd_max": 0.067033,
+          "ink_width_ratio": 1.066369
+        },
+        "U": {
+          "iou": 0.589393,
+          "iou_width_normalized": 0.822941,
+          "hd95": 0.104805,
+          "hd_max": 0.104815,
+          "ink_width_ratio": 1.081502
+        },
+        "V": {
+          "iou": 0.642153,
+          "iou_width_normalized": 0.866726,
+          "hd95": 0.074338,
+          "hd_max": 0.086373,
+          "ink_width_ratio": 1.062484
+        },
+        "W": {
+          "iou": 0.355394,
+          "iou_width_normalized": 0.845639,
+          "hd95": 0.150694,
+          "hd_max": 0.179646,
+          "ink_width_ratio": 1.09814
+        },
+        "X": {
+          "iou": 0.637389,
+          "iou_width_normalized": 0.892488,
+          "hd95": 0.069185,
+          "hd_max": 0.087976,
+          "ink_width_ratio": 1.078787
+        },
+        "Y": {
+          "iou": 0.532705,
+          "iou_width_normalized": 0.84585,
+          "hd95": 0.088888,
+          "hd_max": 0.109008,
+          "ink_width_ratio": 1.095397
+        },
+        "Z": {
+          "iou": 0.679303,
+          "iou_width_normalized": 0.879273,
+          "hd95": 0.090589,
+          "hd_max": 0.123864,
+          "ink_width_ratio": 1.122284
+        },
+        "0": {
+          "iou": 0.912039,
+          "iou_width_normalized": 0.914231,
+          "hd95": 0.01662,
+          "hd_max": 0.02034,
+          "ink_width_ratio": 0.989985
+        },
+        "1": {
+          "iou": 0.418368,
+          "iou_width_normalized": 0.768677,
+          "hd95": 0.135175,
+          "hd_max": 0.240597,
+          "ink_width_ratio": 0.863088
+        },
+        "2": {
+          "iou": 0.676029,
+          "iou_width_normalized": 0.787195,
+          "hd95": 0.075939,
+          "hd_max": 0.099171,
+          "ink_width_ratio": 1.074411
+        },
+        "3": {
+          "iou": 0.847466,
+          "iou_width_normalized": 0.881395,
+          "hd95": 0.029618,
+          "hd_max": 0.044273,
+          "ink_width_ratio": 1.01257
+        },
+        "4": {
+          "iou": 0.689549,
+          "iou_width_normalized": 0.701484,
+          "hd95": 0.067012,
+          "hd_max": 0.091569,
+          "ink_width_ratio": 0.989198
+        },
+        "5": {
+          "iou": 0.679794,
+          "iou_width_normalized": 0.819911,
+          "hd95": 0.063889,
+          "hd_max": 0.073562,
+          "ink_width_ratio": 1.065865
+        },
+        "6": {
+          "iou": 0.867857,
+          "iou_width_normalized": 0.885912,
+          "hd95": 0.040635,
+          "hd_max": 0.044535,
+          "ink_width_ratio": 1.030827
+        },
+        "7": {
+          "iou": 0.510019,
+          "iou_width_normalized": 0.671821,
+          "hd95": 0.084507,
+          "hd_max": 0.100766,
+          "ink_width_ratio": 1.065757
+        },
+        "8": {
+          "iou": 0.783254,
+          "iou_width_normalized": 0.850425,
+          "hd95": 0.052045,
+          "hd_max": 0.05847,
+          "ink_width_ratio": 1.036035
+        },
+        "9": {
+          "iou": 0.822809,
+          "iou_width_normalized": 0.894874,
+          "hd95": 0.032469,
+          "hd_max": 0.043384,
+          "ink_width_ratio": 1.030827
+        }
+      },
+      "summary": {
+        "all": {
+          "count": 62,
+          "iou_median": 0.66468,
+          "iou_min": 0.055379,
+          "iou_max": 0.91361,
+          "iou_width_normalized_median": 0.850676,
+          "iou_width_normalized_min": 0.502879,
+          "hd95_median": 0.088065,
+          "hd95_max": 0.244535,
+          "hd_max_max": 0.47239,
+          "worst_iou_glyph": "j",
+          "worst_hd95_glyph": "a"
+        },
+        "lowercase": {
+          "count": 26,
+          "iou_median": 0.676592,
+          "iou_min": 0.055379,
+          "iou_max": 0.91361,
+          "iou_width_normalized_median": 0.853032,
+          "iou_width_normalized_min": 0.502879,
+          "hd95_median": 0.085145,
+          "hd95_max": 0.244535,
+          "hd_max_max": 0.338525,
+          "worst_iou_glyph": "j",
+          "worst_hd95_glyph": "a"
+        },
+        "uppercase": {
+          "count": 26,
+          "iou_median": 0.604842,
+          "iou_min": 0.355394,
+          "iou_max": 0.876688,
+          "iou_width_normalized_median": 0.849831,
+          "iou_width_normalized_min": 0.548154,
+          "hd95_median": 0.094698,
+          "hd95_max": 0.242465,
+          "hd_max_max": 0.47239,
+          "worst_iou_glyph": "W",
+          "worst_hd95_glyph": "M"
+        },
+        "digits": {
+          "count": 10,
+          "iou_median": 0.736401,
+          "iou_min": 0.418368,
+          "iou_max": 0.912039,
+          "iou_width_normalized_median": 0.835168,
+          "iou_width_normalized_min": 0.671821,
+          "hd95_median": 0.057967,
+          "hd95_max": 0.135175,
+          "hd_max_max": 0.240597,
+          "worst_iou_glyph": "1",
+          "worst_hd95_glyph": "1"
+        }
+      }
+    },
+    {
+      "key": "grotesque-representative-vs-serif-representative",
+      "a": "grotesque-representative",
+      "b": "serif-representative",
+      "role": "calibration band",
+      "calibration_band": true,
+      "glyphs": {
+        "a": {
+          "iou": 0.713801,
+          "iou_width_normalized": 0.423487,
+          "hd95": 0.060275,
+          "hd_max": 0.178791,
+          "ink_width_ratio": 1.221833
+        },
+        "b": {
+          "iou": 0.130011,
+          "iou_width_normalized": 0.398973,
+          "hd95": 0.197894,
+          "hd_max": 0.248875,
+          "ink_width_ratio": 1.234678
+        },
+        "c": {
+          "iou": 0.752557,
+          "iou_width_normalized": 0.790088,
+          "hd95": 0.061437,
+          "hd_max": 0.109146,
+          "ink_width_ratio": 1.025619
+        },
+        "d": {
+          "iou": 0.710163,
+          "iou_width_normalized": 0.415687,
+          "hd95": 0.123477,
+          "hd_max": 0.200175,
+          "ink_width_ratio": 1.225516
+        },
+        "e": {
+          "iou": 0.764462,
+          "iou_width_normalized": 0.781818,
+          "hd95": 0.053665,
+          "hd_max": 0.096012,
+          "ink_width_ratio": 1.016823
+        },
+        "f": {
+          "iou": 0.616686,
+          "iou_width_normalized": 0.375101,
+          "hd95": 0.17491,
+          "hd_max": 0.208648,
+          "ink_width_ratio": 1.32286
+        },
+        "g": {
+          "iou": 0.349922,
+          "iou_width_normalized": 0.348064,
+          "hd95": 0.151754,
+          "hd_max": 0.274904,
+          "ink_width_ratio": 1.129321
+        },
+        "h": {
+          "iou": 0.084644,
+          "iou_width_normalized": 0.292842,
+          "hd95": 0.278604,
+          "hd_max": 0.38042,
+          "ink_width_ratio": 1.475128
+        },
+        "i": {
+          "iou": 0.142979,
+          "iou_width_normalized": 0.503195,
+          "hd95": 0.22003,
+          "hd_max": 0.322827,
+          "ink_width_ratio": 2.290464
+        },
+        "j": {
+          "iou": 0.041597,
+          "iou_width_normalized": 0.494491,
+          "hd95": 0.253275,
+          "hd_max": 0.270675,
+          "ink_width_ratio": 1.71563
+        },
+        "k": {
+          "iou": 0.096313,
+          "iou_width_normalized": 0.311938,
+          "hd95": 0.216129,
+          "hd_max": 0.295439,
+          "ink_width_ratio": 1.334828
+        },
+        "l": {
+          "iou": 0.032682,
+          "iou_width_normalized": 0.374528,
+          "hd95": 0.32343,
+          "hd_max": 0.367472,
+          "ink_width_ratio": 3.282294
+        },
+        "m": {
+          "iou": 0.105991,
+          "iou_width_normalized": 0.422819,
+          "hd95": 0.329536,
+          "hd_max": 0.485018,
+          "ink_width_ratio": 1.366797
+        },
+        "n": {
+          "iou": 0.125006,
+          "iou_width_normalized": 0.353771,
+          "hd95": 0.271378,
+          "hd_max": 0.373175,
+          "ink_width_ratio": 1.466611
+        },
+        "o": {
+          "iou": 0.681332,
+          "iou_width_normalized": 0.867417,
+          "hd95": 0.070561,
+          "hd_max": 0.07379,
+          "ink_width_ratio": 1.080484
+        },
+        "p": {
+          "iou": 0.135646,
+          "iou_width_normalized": 0.402381,
+          "hd95": 0.28106,
+          "hd_max": 0.395575,
+          "ink_width_ratio": 1.225516
+        },
+        "q": {
+          "iou": 0.699989,
+          "iou_width_normalized": 0.388071,
+          "hd95": 0.174006,
+          "hd_max": 0.225744,
+          "ink_width_ratio": 1.230097
+        },
+        "r": {
+          "iou": 0.135558,
+          "iou_width_normalized": 0.391158,
+          "hd95": 0.315069,
+          "hd_max": 0.395927,
+          "ink_width_ratio": 1.615097
+        },
+        "s": {
+          "iou": 0.712508,
+          "iou_width_normalized": 0.741259,
+          "hd95": 0.056236,
+          "hd_max": 0.077707,
+          "ink_width_ratio": 0.970513
+        },
+        "t": {
+          "iou": 0.62687,
+          "iou_width_normalized": 0.809617,
+          "hd95": 0.104868,
+          "hd_max": 0.134814,
+          "ink_width_ratio": 1.227596
+        },
+        "u": {
+          "iou": 0.133052,
+          "iou_width_normalized": 0.346866,
+          "hd95": 0.205262,
+          "hd_max": 0.362238,
+          "ink_width_ratio": 1.452278
+        },
+        "v": {
+          "iou": 0.269933,
+          "iou_width_normalized": 0.563487,
+          "hd95": 0.205512,
+          "hd_max": 0.271879,
+          "ink_width_ratio": 1.198271
+        },
+        "w": {
+          "iou": 0.195042,
+          "iou_width_normalized": 0.562429,
+          "hd95": 0.20583,
+          "hd_max": 0.283187,
+          "ink_width_ratio": 1.193875
+        },
+        "x": {
+          "iou": 0.358884,
+          "iou_width_normalized": 0.635157,
+          "hd95": 0.181553,
+          "hd_max": 0.225941,
+          "ink_width_ratio": 1.230477
+        },
+        "y": {
+          "iou": 0.167795,
+          "iou_width_normalized": 0.488819,
+          "hd95": 0.219181,
+          "hd_max": 0.272683,
+          "ink_width_ratio": 1.241845
+        },
+        "z": {
+          "iou": 0.656178,
+          "iou_width_normalized": 0.7203,
+          "hd95": 0.088112,
+          "hd_max": 0.209728,
+          "ink_width_ratio": 1.103864
+        },
+        "A": {
+          "iou": 0.36125,
+          "iou_width_normalized": 0.509455,
+          "hd95": 0.212842,
+          "hd_max": 0.289895,
+          "ink_width_ratio": 1.187389
+        },
+        "B": {
+          "iou": 0.218399,
+          "iou_width_normalized": 0.47432,
+          "hd95": 0.183813,
+          "hd_max": 0.227737,
+          "ink_width_ratio": 1.242832
+        },
+        "C": {
+          "iou": 0.495956,
+          "iou_width_normalized": 0.545901,
+          "hd95": 0.123474,
+          "hd_max": 0.175948,
+          "ink_width_ratio": 1.029943
+        },
+        "D": {
+          "iou": 0.140618,
+          "iou_width_normalized": 0.448833,
+          "hd95": 0.238592,
+          "hd_max": 0.278212,
+          "ink_width_ratio": 1.263709
+        },
+        "E": {
+          "iou": 0.281545,
+          "iou_width_normalized": 0.375834,
+          "hd95": 0.264528,
+          "hd_max": 0.386367,
+          "ink_width_ratio": 1.380265
+        },
+        "F": {
+          "iou": 0.202742,
+          "iou_width_normalized": 0.28636,
+          "hd95": 0.29808,
+          "hd_max": 0.456117,
+          "ink_width_ratio": 1.354335
+        },
+        "G": {
+          "iou": 0.500486,
+          "iou_width_normalized": 0.634061,
+          "hd95": 0.156771,
+          "hd_max": 0.192216,
+          "ink_width_ratio": 1.159294
+        },
+        "H": {
+          "iou": 0.134149,
+          "iou_width_normalized": 0.246706,
+          "hd95": 0.370969,
+          "hd_max": 0.462483,
+          "ink_width_ratio": 1.443201
+        },
+        "I": {
+          "iou": 0.058051,
+          "iou_width_normalized": 0.428013,
+          "hd95": 0.421556,
+          "hd_max": 0.440737,
+          "ink_width_ratio": 3.587933
+        },
+        "J": {
+          "iou": 0.057355,
+          "iou_width_normalized": 0.063779,
+          "hd95": 0.438191,
+          "hd_max": 0.497966,
+          "ink_width_ratio": 0.958531
+        },
+        "K": {
+          "iou": 0.114899,
+          "iou_width_normalized": 0.317116,
+          "hd95": 0.248854,
+          "hd_max": 0.338485,
+          "ink_width_ratio": 1.314736
+        },
+        "L": {
+          "iou": 0.163894,
+          "iou_width_normalized": 0.272315,
+          "hd95": 0.361083,
+          "hd_max": 0.457122,
+          "ink_width_ratio": 1.394401
+        },
+        "M": {
+          "iou": 0.116747,
+          "iou_width_normalized": 0.290836,
+          "hd95": 0.369291,
+          "hd_max": 0.418844,
+          "ink_width_ratio": 1.313087
+        },
+        "N": {
+          "iou": 0.111813,
+          "iou_width_normalized": 0.321599,
+          "hd95": 0.28317,
+          "hd_max": 0.35767,
+          "ink_width_ratio": 1.336907
+        },
+        "O": {
+          "iou": 0.531364,
+          "iou_width_normalized": 0.759599,
+          "hd95": 0.104696,
+          "hd_max": 0.123784,
+          "ink_width_ratio": 1.10352
+        },
+        "P": {
+          "iou": 0.189772,
+          "iou_width_normalized": 0.353461,
+          "hd95": 0.325807,
+          "hd_max": 0.456143,
+          "ink_width_ratio": 1.232163
+        },
+        "Q": {
+          "iou": 0.436801,
+          "iou_width_normalized": 0.595743,
+          "hd95": 0.306596,
+          "hd_max": 0.338728,
+          "ink_width_ratio": 1.10352
+        },
+        "R": {
+          "iou": 0.145827,
+          "iou_width_normalized": 0.348549,
+          "hd95": 0.225507,
+          "hd_max": 0.342866,
+          "ink_width_ratio": 1.341029
+        },
+        "S": {
+          "iou": 0.628752,
+          "iou_width_normalized": 0.670591,
+          "hd95": 0.075285,
+          "hd_max": 0.099854,
+          "ink_width_ratio": 0.957666
+        },
+        "T": {
+          "iou": 0.348398,
+          "iou_width_normalized": 0.667059,
+          "hd95": 0.253731,
+          "hd_max": 0.339465,
+          "ink_width_ratio": 1.194703
+        },
+        "U": {
+          "iou": 0.08737,
+          "iou_width_normalized": 0.236054,
+          "hd95": 0.334145,
+          "hd_max": 0.377784,
+          "ink_width_ratio": 1.360682
+        },
+        "V": {
+          "iou": 0.170075,
+          "iou_width_normalized": 0.411597,
+          "hd95": 0.303527,
+          "hd_max": 0.391443,
+          "ink_width_ratio": 1.189125
+        },
+        "W": {
+          "iou": 0.128024,
+          "iou_width_normalized": 0.436742,
+          "hd95": 0.259721,
+          "hd_max": 0.292354,
+          "ink_width_ratio": 1.164672
+        },
+        "X": {
+          "iou": 0.383153,
+          "iou_width_normalized": 0.528247,
+          "hd95": 0.197257,
+          "hd_max": 0.306097,
+          "ink_width_ratio": 1.153005
+        },
+        "Y": {
+          "iou": 0.371849,
+          "iou_width_normalized": 0.57053,
+          "hd95": 0.261924,
+          "hd_max": 0.338064,
+          "ink_width_ratio": 1.125577
+        },
+        "Z": {
+          "iou": 0.549035,
+          "iou_width_normalized": 0.625807,
+          "hd95": 0.127723,
+          "hd_max": 0.274115,
+          "ink_width_ratio": 1.171004
+        },
+        "0": {
+          "iou": 0.774363,
+          "iou_width_normalized": 0.825705,
+          "hd95": 0.059092,
+          "hd_max": 0.062364,
+          "ink_width_ratio": 0.977894
+        },
+        "1": {
+          "iou": 0.562492,
+          "iou_width_normalized": 0.115747,
+          "hd95": 0.255899,
+          "hd_max": 0.330997,
+          "ink_width_ratio": 1.513545
+        },
+        "2": {
+          "iou": 0.793933,
+          "iou_width_normalized": 0.789921,
+          "hd95": 0.048174,
+          "hd_max": 0.077256,
+          "ink_width_ratio": 1.051175
+        },
+        "3": {
+          "iou": 0.757379,
+          "iou_width_normalized": 0.781803,
+          "hd95": 0.059139,
+          "hd_max": 0.084618,
+          "ink_width_ratio": 0.984391
+        },
+        "4": {
+          "iou": 0.708411,
+          "iou_width_normalized": 0.660332,
+          "hd95": 0.04747,
+          "hd_max": 0.090625,
+          "ink_width_ratio": 1.024132
+        },
+        "5": {
+          "iou": 0.627358,
+          "iou_width_normalized": 0.669605,
+          "hd95": 0.072569,
+          "hd_max": 0.090153,
+          "ink_width_ratio": 1.05023
+        },
+        "6": {
+          "iou": 0.54898,
+          "iou_width_normalized": 0.550399,
+          "hd95": 0.12275,
+          "hd_max": 0.271023,
+          "ink_width_ratio": 0.992219
+        },
+        "7": {
+          "iou": 0.495247,
+          "iou_width_normalized": 0.576513,
+          "hd95": 0.090282,
+          "hd_max": 0.104776,
+          "ink_width_ratio": 1.038253
+        },
+        "8": {
+          "iou": 0.73634,
+          "iou_width_normalized": 0.750295,
+          "hd95": 0.060613,
+          "hd_max": 0.079414,
+          "ink_width_ratio": 0.981801
+        },
+        "9": {
+          "iou": 0.585841,
+          "iou_width_normalized": 0.586568,
+          "hd95": 0.113732,
+          "hd_max": 0.286935,
+          "ink_width_ratio": 0.998863
+        }
+      },
+      "summary": {
+        "all": {
+          "count": 62,
+          "iou_median": 0.34916,
+          "iou_min": 0.032682,
+          "iou_max": 0.793933,
+          "iou_width_normalized_median": 0.48157,
+          "iou_width_normalized_min": 0.063779,
+          "hd95_median": 0.205671,
+          "hd95_max": 0.438191,
+          "hd_max_max": 0.497966,
+          "worst_iou_glyph": "l",
+          "worst_hd95_glyph": "J"
+        },
+        "lowercase": {
+          "count": 26,
+          "iou_median": 0.232488,
+          "iou_min": 0.032682,
+          "iou_max": 0.764462,
+          "iou_width_normalized_median": 0.423153,
+          "iou_width_normalized_min": 0.292842,
+          "hd95_median": 0.201578,
+          "hd95_max": 0.329536,
+          "hd_max_max": 0.485018,
+          "worst_iou_glyph": "l",
+          "worst_hd95_glyph": "m"
+        },
+        "uppercase": {
+          "count": 26,
+          "iou_median": 0.196257,
+          "iou_min": 0.057355,
+          "iou_max": 0.628752,
+          "iou_width_normalized_median": 0.432378,
+          "iou_width_normalized_min": 0.063779,
+          "hd95_median": 0.260822,
+          "hd95_max": 0.438191,
+          "hd_max_max": 0.497966,
+          "worst_iou_glyph": "J",
+          "worst_hd95_glyph": "J"
+        },
+        "digits": {
+          "count": 10,
+          "iou_median": 0.667884,
+          "iou_min": 0.495247,
+          "iou_max": 0.793933,
+          "iou_width_normalized_median": 0.664968,
+          "iou_width_normalized_min": 0.115747,
+          "hd95_median": 0.066591,
+          "hd95_max": 0.255899,
+          "hd_max_max": 0.330997,
+          "worst_iou_glyph": "7",
+          "worst_hd95_glyph": "1"
+        }
+      }
+    },
+    {
+      "key": "humanist-representative-vs-geometric-representative",
+      "a": "humanist-representative",
+      "b": "geometric-representative",
+      "role": "calibration band",
+      "calibration_band": true,
+      "glyphs": {
+        "a": {
+          "iou": 0.250203,
+          "iou_width_normalized": 0.573046,
+          "hd95": 0.255053,
+          "hd_max": 0.324233,
+          "ink_width_ratio": 1.257692
+        },
+        "b": {
+          "iou": 0.636605,
+          "iou_width_normalized": 0.815226,
+          "hd95": 0.108914,
+          "hd_max": 0.141406,
+          "ink_width_ratio": 1.124045
+        },
+        "c": {
+          "iou": 0.733989,
+          "iou_width_normalized": 0.688154,
+          "hd95": 0.137986,
+          "hd_max": 0.247209,
+          "ink_width_ratio": 1.189442
+        },
+        "d": {
+          "iou": 0.470642,
+          "iou_width_normalized": 0.815367,
+          "hd95": 0.120258,
+          "hd_max": 0.146278,
+          "ink_width_ratio": 1.125303
+        },
+        "e": {
+          "iou": 0.683171,
+          "iou_width_normalized": 0.736894,
+          "hd95": 0.072148,
+          "hd_max": 0.15919,
+          "ink_width_ratio": 1.121536
+        },
+        "f": {
+          "iou": 0.795589,
+          "iou_width_normalized": 0.703913,
+          "hd95": 0.041536,
+          "hd_max": 0.070791,
+          "ink_width_ratio": 0.886575
+        },
+        "g": {
+          "iou": 0.354623,
+          "iou_width_normalized": 0.423167,
+          "hd95": 0.229895,
+          "hd_max": 0.349114,
+          "ink_width_ratio": 1.075906
+        },
+        "h": {
+          "iou": 0.724896,
+          "iou_width_normalized": 0.808889,
+          "hd95": 0.075685,
+          "hd_max": 0.075919,
+          "ink_width_ratio": 1.058609
+        },
+        "i": {
+          "iou": 0.541463,
+          "iou_width_normalized": 0.72105,
+          "hd95": 0.078495,
+          "hd_max": 0.08874,
+          "ink_width_ratio": 0.646087
+        },
+        "j": {
+          "iou": 0.037207,
+          "iou_width_normalized": 0.443003,
+          "hd95": 0.245177,
+          "hd_max": 0.269392,
+          "ink_width_ratio": 0.375529
+        },
+        "k": {
+          "iou": 0.778121,
+          "iou_width_normalized": 0.782607,
+          "hd95": 0.054098,
+          "hd_max": 0.06909,
+          "ink_width_ratio": 1.02238
+        },
+        "l": {
+          "iou": 0.820992,
+          "iou_width_normalized": 0.962727,
+          "hd95": 0.03459,
+          "hd_max": 0.059898,
+          "ink_width_ratio": 0.853652
+        },
+        "m": {
+          "iou": 0.483451,
+          "iou_width_normalized": 0.823659,
+          "hd95": 0.129971,
+          "hd_max": 0.156673,
+          "ink_width_ratio": 1.095574
+        },
+        "n": {
+          "iou": 0.724387,
+          "iou_width_normalized": 0.833589,
+          "hd95": 0.075602,
+          "hd_max": 0.075823,
+          "ink_width_ratio": 1.058609
+        },
+        "o": {
+          "iou": 0.794152,
+          "iou_width_normalized": 0.891451,
+          "hd95": 0.064122,
+          "hd_max": 0.070076,
+          "ink_width_ratio": 1.040265
+        },
+        "p": {
+          "iou": 0.632981,
+          "iou_width_normalized": 0.821406,
+          "hd95": 0.108373,
+          "hd_max": 0.141158,
+          "ink_width_ratio": 1.124045
+        },
+        "q": {
+          "iou": 0.480416,
+          "iou_width_normalized": 0.820432,
+          "hd95": 0.115392,
+          "hd_max": 0.144135,
+          "ink_width_ratio": 1.125303
+        },
+        "r": {
+          "iou": 0.862703,
+          "iou_width_normalized": 0.875469,
+          "hd95": 0.028121,
+          "hd_max": 0.046696,
+          "ink_width_ratio": 0.935077
+        },
+        "s": {
+          "iou": 0.555108,
+          "iou_width_normalized": 0.742174,
+          "hd95": 0.120805,
+          "hd_max": 0.182639,
+          "ink_width_ratio": 1.183004
+        },
+        "t": {
+          "iou": 0.63578,
+          "iou_width_normalized": 0.535477,
+          "hd95": 0.119721,
+          "hd_max": 0.290533,
+          "ink_width_ratio": 0.904575
+        },
+        "u": {
+          "iou": 0.660516,
+          "iou_width_normalized": 0.836431,
+          "hd95": 0.075597,
+          "hd_max": 0.075779,
+          "ink_width_ratio": 1.059865
+        },
+        "v": {
+          "iou": 0.880146,
+          "iou_width_normalized": 0.883971,
+          "hd95": 0.026698,
+          "hd_max": 0.029637,
+          "ink_width_ratio": 0.984233
+        },
+        "w": {
+          "iou": 0.898088,
+          "iou_width_normalized": 0.926868,
+          "hd95": 0.022882,
+          "hd_max": 0.02337,
+          "ink_width_ratio": 0.990788
+        },
+        "x": {
+          "iou": 0.876374,
+          "iou_width_normalized": 0.868878,
+          "hd95": 0.024553,
+          "hd_max": 0.037905,
+          "ink_width_ratio": 1.010867
+        },
+        "y": {
+          "iou": 0.820753,
+          "iou_width_normalized": 0.818177,
+          "hd95": 0.041773,
+          "hd_max": 0.070845,
+          "ink_width_ratio": 0.998732
+        },
+        "z": {
+          "iou": 0.904298,
+          "iou_width_normalized": 0.928395,
+          "hd95": 0.024776,
+          "hd_max": 0.035655,
+          "ink_width_ratio": 1.020772
+        },
+        "A": {
+          "iou": 0.819269,
+          "iou_width_normalized": 0.83363,
+          "hd95": 0.038919,
+          "hd_max": 0.090801,
+          "ink_width_ratio": 0.990355
+        },
+        "B": {
+          "iou": 0.562514,
+          "iou_width_normalized": 0.638855,
+          "hd95": 0.090778,
+          "hd_max": 0.127458,
+          "ink_width_ratio": 1.083208
+        },
+        "C": {
+          "iou": 0.562438,
+          "iou_width_normalized": 0.519643,
+          "hd95": 0.110297,
+          "hd_max": 0.265442,
+          "ink_width_ratio": 1.04764
+        },
+        "D": {
+          "iou": 0.636756,
+          "iou_width_normalized": 0.697836,
+          "hd95": 0.088941,
+          "hd_max": 0.090798,
+          "ink_width_ratio": 0.951013
+        },
+        "E": {
+          "iou": 0.592679,
+          "iou_width_normalized": 0.610023,
+          "hd95": 0.091026,
+          "hd_max": 0.154441,
+          "ink_width_ratio": 1.116133
+        },
+        "F": {
+          "iou": 0.565303,
+          "iou_width_normalized": 0.564371,
+          "hd95": 0.090718,
+          "hd_max": 0.116677,
+          "ink_width_ratio": 1.096747
+        },
+        "G": {
+          "iou": 0.537385,
+          "iou_width_normalized": 0.541342,
+          "hd95": 0.121245,
+          "hd_max": 0.207501,
+          "ink_width_ratio": 1.02351
+        },
+        "H": {
+          "iou": 0.589111,
+          "iou_width_normalized": 0.731973,
+          "hd95": 0.076604,
+          "hd_max": 0.119866,
+          "ink_width_ratio": 0.9336
+        },
+        "I": {
+          "iou": 0.733151,
+          "iou_width_normalized": 0.936141,
+          "hd95": 0.064506,
+          "hd_max": 0.098554,
+          "ink_width_ratio": 0.783247
+        },
+        "J": {
+          "iou": 0.075186,
+          "iou_width_normalized": 0.496291,
+          "hd95": 0.270922,
+          "hd_max": 0.286919,
+          "ink_width_ratio": 1.355838
+        },
+        "K": {
+          "iou": 0.665157,
+          "iou_width_normalized": 0.666473,
+          "hd95": 0.077172,
+          "hd_max": 0.099297,
+          "ink_width_ratio": 1.000603
+        },
+        "L": {
+          "iou": 0.773868,
+          "iou_width_normalized": 0.756287,
+          "hd95": 0.069433,
+          "hd_max": 0.097399,
+          "ink_width_ratio": 1.086514
+        },
+        "M": {
+          "iou": 0.320496,
+          "iou_width_normalized": 0.636936,
+          "hd95": 0.184043,
+          "hd_max": 0.293649,
+          "ink_width_ratio": 0.87508
+        },
+        "N": {
+          "iou": 0.793465,
+          "iou_width_normalized": 0.801645,
+          "hd95": 0.054747,
+          "hd_max": 0.11002,
+          "ink_width_ratio": 0.996422
+        },
+        "O": {
+          "iou": 0.627006,
+          "iou_width_normalized": 0.677793,
+          "hd95": 0.086177,
+          "hd_max": 0.096102,
+          "ink_width_ratio": 0.963533
+        },
+        "P": {
+          "iou": 0.472103,
+          "iou_width_normalized": 0.5481,
+          "hd95": 0.127711,
+          "hd_max": 0.169265,
+          "ink_width_ratio": 1.113559
+        },
+        "Q": {
+          "iou": 0.545331,
+          "iou_width_normalized": 0.566691,
+          "hd95": 0.094199,
+          "hd_max": 0.238951,
+          "ink_width_ratio": 0.984918
+        },
+        "R": {
+          "iou": 0.417985,
+          "iou_width_normalized": 0.477781,
+          "hd95": 0.158869,
+          "hd_max": 0.220043,
+          "ink_width_ratio": 1.059872
+        },
+        "S": {
+          "iou": 0.425853,
+          "iou_width_normalized": 0.514327,
+          "hd95": 0.172429,
+          "hd_max": 0.317957,
+          "ink_width_ratio": 1.1951
+        },
+        "T": {
+          "iou": 0.554872,
+          "iou_width_normalized": 0.568514,
+          "hd95": 0.090675,
+          "hd_max": 0.097853,
+          "ink_width_ratio": 0.969663
+        },
+        "U": {
+          "iou": 0.765229,
+          "iou_width_normalized": 0.765351,
+          "hd95": 0.05829,
+          "hd_max": 0.100951,
+          "ink_width_ratio": 0.999683
+        },
+        "V": {
+          "iou": 0.599755,
+          "iou_width_normalized": 0.656558,
+          "hd95": 0.071587,
+          "hd_max": 0.125177,
+          "ink_width_ratio": 0.939025
+        },
+        "W": {
+          "iou": 0.524447,
+          "iou_width_normalized": 0.747135,
+          "hd95": 0.085073,
+          "hd_max": 0.145203,
+          "ink_width_ratio": 0.947954
+        },
+        "X": {
+          "iou": 0.708875,
+          "iou_width_normalized": 0.708482,
+          "hd95": 0.063371,
+          "hd_max": 0.092161,
+          "ink_width_ratio": 0.998482
+        },
+        "Y": {
+          "iou": 0.599562,
+          "iou_width_normalized": 0.632029,
+          "hd95": 0.088064,
+          "hd_max": 0.097544,
+          "ink_width_ratio": 1.026029
+        },
+        "Z": {
+          "iou": 0.61882,
+          "iou_width_normalized": 0.598661,
+          "hd95": 0.090635,
+          "hd_max": 0.094619,
+          "ink_width_ratio": 0.977554
+        },
+        "0": {
+          "iou": 0.525601,
+          "iou_width_normalized": 0.73897,
+          "hd95": 0.100953,
+          "hd_max": 0.107822,
+          "ink_width_ratio": 0.903908
+        },
+        "1": {
+          "iou": 0.181022,
+          "iou_width_normalized": 0.137532,
+          "hd95": 0.21968,
+          "hd_max": 0.413062,
+          "ink_width_ratio": 0.510059
+        },
+        "2": {
+          "iou": 0.620479,
+          "iou_width_normalized": 0.62142,
+          "hd95": 0.080218,
+          "hd_max": 0.092648,
+          "ink_width_ratio": 0.966377
+        },
+        "3": {
+          "iou": 0.643214,
+          "iou_width_normalized": 0.67463,
+          "hd95": 0.083899,
+          "hd_max": 0.096493,
+          "ink_width_ratio": 0.970879
+        },
+        "4": {
+          "iou": 0.529433,
+          "iou_width_normalized": 0.796437,
+          "hd95": 0.070099,
+          "hd_max": 0.11501,
+          "ink_width_ratio": 0.900444
+        },
+        "5": {
+          "iou": 0.58732,
+          "iou_width_normalized": 0.601265,
+          "hd95": 0.090678,
+          "hd_max": 0.126556,
+          "ink_width_ratio": 1.01965
+        },
+        "6": {
+          "iou": 0.527277,
+          "iou_width_normalized": 0.524844,
+          "hd95": 0.137415,
+          "hd_max": 0.293832,
+          "ink_width_ratio": 0.993055
+        },
+        "7": {
+          "iou": 0.496742,
+          "iou_width_normalized": 0.415587,
+          "hd95": 0.090664,
+          "hd_max": 0.103383,
+          "ink_width_ratio": 0.955739
+        },
+        "8": {
+          "iou": 0.750272,
+          "iou_width_normalized": 0.750599,
+          "hd95": 0.073529,
+          "hd_max": 0.098206,
+          "ink_width_ratio": 0.994124
+        },
+        "9": {
+          "iou": 0.340903,
+          "iou_width_normalized": 0.336401,
+          "hd95": 0.148342,
+          "hd_max": 0.277623,
+          "ink_width_ratio": 1.030428
+        }
+      },
+      "summary": {
+        "all": {
+          "count": 62,
+          "iou_median": 0.609287,
+          "iou_min": 0.037207,
+          "iou_max": 0.904298,
+          "iou_width_normalized_median": 0.706197,
+          "iou_width_normalized_min": 0.137532,
+          "hd95_median": 0.088503,
+          "hd95_max": 0.270922,
+          "hd_max_max": 0.413062,
+          "worst_iou_glyph": "j",
+          "worst_hd95_glyph": "J"
+        },
+        "lowercase": {
+          "count": 26,
+          "iou_median": 0.703779,
+          "iou_min": 0.037207,
+          "iou_max": 0.904298,
+          "iou_width_normalized_median": 0.816772,
+          "iou_width_normalized_min": 0.423167,
+          "hd95_median": 0.075643,
+          "hd95_max": 0.255053,
+          "hd_max_max": 0.349114,
+          "worst_iou_glyph": "j",
+          "worst_hd95_glyph": "a"
+        },
+        "uppercase": {
+          "count": 26,
+          "iou_median": 0.590895,
+          "iou_min": 0.075186,
+          "iou_max": 0.819269,
+          "iou_width_normalized_median": 0.637895,
+          "iou_width_normalized_min": 0.477781,
+          "hd95_median": 0.089788,
+          "hd95_max": 0.270922,
+          "hd_max_max": 0.317957,
+          "worst_iou_glyph": "J",
+          "worst_hd95_glyph": "J"
+        },
+        "digits": {
+          "count": 10,
+          "iou_median": 0.528355,
+          "iou_min": 0.181022,
+          "iou_max": 0.750272,
+          "iou_width_normalized_median": 0.611342,
+          "iou_width_normalized_min": 0.137532,
+          "hd95_median": 0.090671,
+          "hd95_max": 0.21968,
+          "hd_max_max": 0.413062,
+          "worst_iou_glyph": "1",
+          "worst_hd95_glyph": "1"
+        }
+      }
+    },
+    {
+      "key": "humanist-representative-vs-serif-representative",
+      "a": "humanist-representative",
+      "b": "serif-representative",
+      "role": "calibration band",
+      "calibration_band": true,
+      "glyphs": {
+        "a": {
+          "iou": 0.734694,
+          "iou_width_normalized": 0.394674,
+          "hd95": 0.066872,
+          "hd_max": 0.196818,
+          "ink_width_ratio": 1.249796
+        },
+        "b": {
+          "iou": 0.140251,
+          "iou_width_normalized": 0.434181,
+          "hd95": 0.197126,
+          "hd_max": 0.21387,
+          "ink_width_ratio": 1.241354
+        },
+        "c": {
+          "iou": 0.751326,
+          "iou_width_normalized": 0.816196,
+          "hd95": 0.06684,
+          "hd_max": 0.150395,
+          "ink_width_ratio": 1.093422
+        },
+        "d": {
+          "iou": 0.72886,
+          "iou_width_normalized": 0.4206,
+          "hd95": 0.083337,
+          "hd_max": 0.205933,
+          "ink_width_ratio": 1.233521
+        },
+        "e": {
+          "iou": 0.824842,
+          "iou_width_normalized": 0.834211,
+          "hd95": 0.033108,
+          "hd_max": 0.085883,
+          "ink_width_ratio": 1.017982
+        },
+        "f": {
+          "iou": 0.602799,
+          "iou_width_normalized": 0.517219,
+          "hd95": 0.16489,
+          "hd_max": 0.218397,
+          "ink_width_ratio": 1.336849
+        },
+        "g": {
+          "iou": 0.479993,
+          "iou_width_normalized": 0.501741,
+          "hd95": 0.119617,
+          "hd_max": 0.144781,
+          "ink_width_ratio": 1.088991
+        },
+        "h": {
+          "iou": 0.11301,
+          "iou_width_normalized": 0.341704,
+          "hd95": 0.246085,
+          "hd_max": 0.347819,
+          "ink_width_ratio": 1.417353
+        },
+        "i": {
+          "iou": 0.212421,
+          "iou_width_normalized": 0.541033,
+          "hd95": 0.198213,
+          "hd_max": 0.301014,
+          "ink_width_ratio": 2.050837
+        },
+        "j": {
+          "iou": 0.084567,
+          "iou_width_normalized": 0.565056,
+          "hd95": 0.17606,
+          "hd_max": 0.186927,
+          "ink_width_ratio": 1.422885
+        },
+        "k": {
+          "iou": 0.111751,
+          "iou_width_normalized": 0.361573,
+          "hd95": 0.211168,
+          "hd_max": 0.283752,
+          "ink_width_ratio": 1.313053
+        },
+        "l": {
+          "iou": 0.070703,
+          "iou_width_normalized": 0.41804,
+          "hd95": 0.308715,
+          "hd_max": 0.352763,
+          "ink_width_ratio": 3.007445
+        },
+        "m": {
+          "iou": 0.113343,
+          "iou_width_normalized": 0.43936,
+          "hd95": 0.295719,
+          "hd_max": 0.450819,
+          "ink_width_ratio": 1.332169
+        },
+        "n": {
+          "iou": 0.140806,
+          "iou_width_normalized": 0.369982,
+          "hd95": 0.239666,
+          "hd_max": 0.339658,
+          "ink_width_ratio": 1.407595
+        },
+        "o": {
+          "iou": 0.814396,
+          "iou_width_normalized": 0.891808,
+          "hd95": 0.03993,
+          "hd_max": 0.04317,
+          "ink_width_ratio": 1.033734
+        },
+        "p": {
+          "iou": 0.129869,
+          "iou_width_normalized": 0.411749,
+          "hd95": 0.276267,
+          "hd_max": 0.393096,
+          "ink_width_ratio": 1.232142
+        },
+        "q": {
+          "iou": 0.677146,
+          "iou_width_normalized": 0.393745,
+          "hd95": 0.17724,
+          "hd_max": 0.249336,
+          "ink_width_ratio": 1.238133
+        },
+        "r": {
+          "iou": 0.162808,
+          "iou_width_normalized": 0.389331,
+          "hd95": 0.299359,
+          "hd_max": 0.380255,
+          "ink_width_ratio": 1.450619
+        },
+        "s": {
+          "iou": 0.700696,
+          "iou_width_normalized": 0.748583,
+          "hd95": 0.055846,
+          "hd_max": 0.116708,
+          "ink_width_ratio": 1.062312
+        },
+        "t": {
+          "iou": 0.731449,
+          "iou_width_normalized": 0.793841,
+          "hd95": 0.060575,
+          "hd_max": 0.089145,
+          "ink_width_ratio": 1.035768
+        },
+        "u": {
+          "iou": 0.159517,
+          "iou_width_normalized": 0.359151,
+          "hd95": 0.17373,
+          "hd_max": 0.330597,
+          "ink_width_ratio": 1.397053
+        },
+        "v": {
+          "iou": 0.359273,
+          "iou_width_normalized": 0.58513,
+          "hd95": 0.222511,
+          "hd_max": 0.285207,
+          "ink_width_ratio": 1.148498
+        },
+        "w": {
+          "iou": 0.329931,
+          "iou_width_normalized": 0.530544,
+          "hd95": 0.187386,
+          "hd_max": 0.23299,
+          "ink_width_ratio": 1.104031
+        },
+        "x": {
+          "iou": 0.460809,
+          "iou_width_normalized": 0.595809,
+          "hd95": 0.155967,
+          "hd_max": 0.216934,
+          "ink_width_ratio": 1.15951
+        },
+        "y": {
+          "iou": 0.209068,
+          "iou_width_normalized": 0.501243,
+          "hd95": 0.212803,
+          "hd_max": 0.282019,
+          "ink_width_ratio": 1.180682
+        },
+        "z": {
+          "iou": 0.648596,
+          "iou_width_normalized": 0.719067,
+          "hd95": 0.103866,
+          "hd_max": 0.234515,
+          "ink_width_ratio": 1.124257
+        },
+        "A": {
+          "iou": 0.54439,
+          "iou_width_normalized": 0.476606,
+          "hd95": 0.230141,
+          "hd_max": 0.309955,
+          "ink_width_ratio": 1.049417
+        },
+        "B": {
+          "iou": 0.294167,
+          "iou_width_normalized": 0.495543,
+          "hd95": 0.1479,
+          "hd_max": 0.21825,
+          "ink_width_ratio": 1.164016
+        },
+        "C": {
+          "iou": 0.710302,
+          "iou_width_normalized": 0.69381,
+          "hd95": 0.072309,
+          "hd_max": 0.156047,
+          "ink_width_ratio": 0.982248
+        },
+        "D": {
+          "iou": 0.327914,
+          "iou_width_normalized": 0.464418,
+          "hd95": 0.201239,
+          "hd_max": 0.217271,
+          "ink_width_ratio": 1.084178
+        },
+        "E": {
+          "iou": 0.282406,
+          "iou_width_normalized": 0.386194,
+          "hd95": 0.217146,
+          "hd_max": 0.343868,
+          "ink_width_ratio": 1.29732
+        },
+        "F": {
+          "iou": 0.222772,
+          "iou_width_normalized": 0.302414,
+          "hd95": 0.286004,
+          "hd_max": 0.434645,
+          "ink_width_ratio": 1.252155
+        },
+        "G": {
+          "iou": 0.697791,
+          "iou_width_normalized": 0.617153,
+          "hd95": 0.080589,
+          "hd_max": 0.15403,
+          "ink_width_ratio": 1.071373
+        },
+        "H": {
+          "iou": 0.20632,
+          "iou_width_normalized": 0.260388,
+          "hd95": 0.346932,
+          "hd_max": 0.38137,
+          "ink_width_ratio": 1.308786
+        },
+        "I": {
+          "iou": 0.071367,
+          "iou_width_normalized": 0.432768,
+          "hd95": 0.400008,
+          "hd_max": 0.418265,
+          "ink_width_ratio": 3.183933
+        },
+        "J": {
+          "iou": 0.308492,
+          "iou_width_normalized": 0.137624,
+          "hd95": 0.266025,
+          "hd_max": 0.325096,
+          "ink_width_ratio": 1.182395
+        },
+        "K": {
+          "iou": 0.130855,
+          "iou_width_normalized": 0.287722,
+          "hd95": 0.229107,
+          "hd_max": 0.309612,
+          "ink_width_ratio": 1.186052
+        },
+        "L": {
+          "iou": 0.171265,
+          "iou_width_normalized": 0.318283,
+          "hd95": 0.339917,
+          "hd_max": 0.435528,
+          "ink_width_ratio": 1.367564
+        },
+        "M": {
+          "iou": 0.285636,
+          "iou_width_normalized": 0.263769,
+          "hd95": 0.2564,
+          "hd_max": 0.30214,
+          "ink_width_ratio": 1.188967
+        },
+        "N": {
+          "iou": 0.210554,
+          "iou_width_normalized": 0.285449,
+          "hd95": 0.268667,
+          "hd_max": 0.362817,
+          "ink_width_ratio": 1.234302
+        },
+        "O": {
+          "iou": 0.61271,
+          "iou_width_normalized": 0.777681,
+          "hd95": 0.106144,
+          "hd_max": 0.120106,
+          "ink_width_ratio": 0.935486
+        },
+        "P": {
+          "iou": 0.216684,
+          "iou_width_normalized": 0.394877,
+          "hd95": 0.268442,
+          "hd_max": 0.435517,
+          "ink_width_ratio": 1.187604
+        },
+        "Q": {
+          "iou": 0.494417,
+          "iou_width_normalized": 0.578325,
+          "hd95": 0.248373,
+          "hd_max": 0.400743,
+          "ink_width_ratio": 0.89374
+        },
+        "R": {
+          "iou": 0.1642,
+          "iou_width_normalized": 0.402191,
+          "hd95": 0.218154,
+          "hd_max": 0.283748,
+          "ink_width_ratio": 1.234588
+        },
+        "S": {
+          "iou": 0.656604,
+          "iou_width_normalized": 0.652213,
+          "hd95": 0.076302,
+          "hd_max": 0.162486,
+          "ink_width_ratio": 1.010633
+        },
+        "T": {
+          "iou": 0.498379,
+          "iou_width_normalized": 0.656753,
+          "hd95": 0.245233,
+          "hd_max": 0.281596,
+          "ink_width_ratio": 1.086359
+        },
+        "U": {
+          "iou": 0.143321,
+          "iou_width_normalized": 0.281079,
+          "hd95": 0.319988,
+          "hd_max": 0.371782,
+          "ink_width_ratio": 1.257742
+        },
+        "V": {
+          "iou": 0.470862,
+          "iou_width_normalized": 0.521197,
+          "hd95": 0.247173,
+          "hd_max": 0.348657,
+          "ink_width_ratio": 1.050951
+        },
+        "W": {
+          "iou": 0.46833,
+          "iou_width_normalized": 0.456915,
+          "hd95": 0.231316,
+          "hd_max": 0.321949,
+          "ink_width_ratio": 1.005387
+        },
+        "X": {
+          "iou": 0.533082,
+          "iou_width_normalized": 0.518549,
+          "hd95": 0.194724,
+          "hd_max": 0.277913,
+          "ink_width_ratio": 1.067175
+        },
+        "Y": {
+          "iou": 0.529293,
+          "iou_width_normalized": 0.609666,
+          "hd95": 0.213755,
+          "hd_max": 0.298279,
+          "ink_width_ratio": 1.054298
+        },
+        "Z": {
+          "iou": 0.719008,
+          "iou_width_normalized": 0.710634,
+          "hd95": 0.085289,
+          "hd_max": 0.270925,
+          "ink_width_ratio": 1.019992
+        },
+        "0": {
+          "iou": 0.476712,
+          "iou_width_normalized": 0.690534,
+          "hd95": 0.120527,
+          "hd_max": 0.134018,
+          "ink_width_ratio": 0.892869
+        },
+        "1": {
+          "iou": 0.417588,
+          "iou_width_normalized": 0.597847,
+          "hd95": 0.105515,
+          "hd_max": 0.162615,
+          "ink_width_ratio": 0.894459
+        },
+        "2": {
+          "iou": 0.610651,
+          "iou_width_normalized": 0.715018,
+          "hd95": 0.092462,
+          "hd_max": 0.103642,
+          "ink_width_ratio": 0.945477
+        },
+        "3": {
+          "iou": 0.509882,
+          "iou_width_normalized": 0.617532,
+          "hd95": 0.087261,
+          "hd_max": 0.136485,
+          "ink_width_ratio": 0.943861
+        },
+        "4": {
+          "iou": 0.443764,
+          "iou_width_normalized": 0.572934,
+          "hd95": 0.085676,
+          "hd_max": 0.115945,
+          "ink_width_ratio": 0.932244
+        },
+        "5": {
+          "iou": 0.490104,
+          "iou_width_normalized": 0.489974,
+          "hd95": 0.097776,
+          "hd_max": 0.126706,
+          "ink_width_ratio": 1.004692
+        },
+        "6": {
+          "iou": 0.590892,
+          "iou_width_normalized": 0.629785,
+          "hd95": 0.076827,
+          "hd_max": 0.14269,
+          "ink_width_ratio": 0.955862
+        },
+        "7": {
+          "iou": 0.455852,
+          "iou_width_normalized": 0.356001,
+          "hd95": 0.107439,
+          "hd_max": 0.119348,
+          "ink_width_ratio": 0.931074
+        },
+        "8": {
+          "iou": 0.54323,
+          "iou_width_normalized": 0.618622,
+          "hd95": 0.084947,
+          "hd_max": 0.123281,
+          "ink_width_ratio": 0.942084
+        },
+        "9": {
+          "iou": 0.456797,
+          "iou_width_normalized": 0.456325,
+          "hd95": 0.090807,
+          "hd_max": 0.131199,
+          "ink_width_ratio": 0.998477
+        }
+      },
+      "summary": {
+        "all": {
+          "count": 62,
+          "iou_median": 0.456325,
+          "iou_min": 0.070703,
+          "iou_max": 0.824842,
+          "iou_width_normalized_median": 0.498393,
+          "iou_width_normalized_min": 0.137624,
+          "hd95_median": 0.191055,
+          "hd95_max": 0.400008,
+          "hd_max_max": 0.450819,
+          "worst_iou_glyph": "l",
+          "worst_hd95_glyph": "I"
+        },
+        "lowercase": {
+          "count": 26,
+          "iou_median": 0.344602,
+          "iou_min": 0.070703,
+          "iou_max": 0.824842,
+          "iou_width_normalized_median": 0.501492,
+          "iou_width_normalized_min": 0.341704,
+          "hd95_median": 0.17665,
+          "hd95_max": 0.308715,
+          "hd_max_max": 0.450819,
+          "worst_iou_glyph": "l",
+          "worst_hd95_glyph": "l"
+        },
+        "uppercase": {
+          "count": 26,
+          "iou_median": 0.318203,
+          "iou_min": 0.071367,
+          "iou_max": 0.719008,
+          "iou_width_normalized_median": 0.460667,
+          "iou_width_normalized_min": 0.137624,
+          "hd95_median": 0.230729,
+          "hd95_max": 0.400008,
+          "hd_max_max": 0.435528,
+          "worst_iou_glyph": "I",
+          "worst_hd95_glyph": "I"
+        },
+        "digits": {
+          "count": 10,
+          "iou_median": 0.483408,
+          "iou_min": 0.417588,
+          "iou_max": 0.610651,
+          "iou_width_normalized_median": 0.607689,
+          "iou_width_normalized_min": 0.356001,
+          "hd95_median": 0.091635,
+          "hd95_max": 0.120527,
+          "hd_max_max": 0.162615,
+          "worst_iou_glyph": "1",
+          "worst_hd95_glyph": "0"
+        }
+      }
+    },
+    {
+      "key": "geometric-representative-vs-serif-representative",
+      "a": "geometric-representative",
+      "b": "serif-representative",
+      "role": "calibration band",
+      "calibration_band": true,
+      "glyphs": {
+        "a": {
+          "iou": 0.288238,
+          "iou_width_normalized": 0.292456,
+          "hd95": 0.237071,
+          "hd_max": 0.347496,
+          "ink_width_ratio": 0.993722
+        },
+        "b": {
+          "iou": 0.247069,
+          "iou_width_normalized": 0.370613,
+          "hd95": 0.176869,
+          "hd_max": 0.226154,
+          "ink_width_ratio": 1.104363
+        },
+        "c": {
+          "iou": 0.766215,
+          "iou_width_normalized": 0.718038,
+          "hd95": 0.064031,
+          "hd_max": 0.138391,
+          "ink_width_ratio": 0.919273
+        },
+        "d": {
+          "iou": 0.543148,
+          "iou_width_normalized": 0.360331,
+          "hd95": 0.100918,
+          "hd_max": 0.284475,
+          "ink_width_ratio": 1.096168
+        },
+        "e": {
+          "iou": 0.696986,
+          "iou_width_normalized": 0.713134,
+          "hd95": 0.076642,
+          "hd_max": 0.129812,
+          "ink_width_ratio": 0.907668
+        },
+        "f": {
+          "iou": 0.577481,
+          "iou_width_normalized": 0.371991,
+          "hd95": 0.190336,
+          "hd_max": 0.281357,
+          "ink_width_ratio": 1.507881
+        },
+        "g": {
+          "iou": 0.356466,
+          "iou_width_normalized": 0.353978,
+          "hd95": 0.206937,
+          "hd_max": 0.317235,
+          "ink_width_ratio": 1.012162
+        },
+        "h": {
+          "iou": 0.143026,
+          "iou_width_normalized": 0.228884,
+          "hd95": 0.259903,
+          "hd_max": 0.299041,
+          "ink_width_ratio": 1.338882
+        },
+        "i": {
+          "iou": 0.082296,
+          "iou_width_normalized": 0.437308,
+          "hd95": 0.255448,
+          "hd_max": 0.358242,
+          "ink_width_ratio": 3.174245
+        },
+        "j": {
+          "iou": 0.02406,
+          "iou_width_normalized": 0.328777,
+          "hd95": 0.428585,
+          "hd_max": 0.451791,
+          "ink_width_ratio": 3.789019
+        },
+        "k": {
+          "iou": 0.118701,
+          "iou_width_normalized": 0.323533,
+          "hd95": 0.215371,
+          "hd_max": 0.264949,
+          "ink_width_ratio": 1.28431
+        },
+        "l": {
+          "iou": 0.050086,
+          "iou_width_normalized": 0.400737,
+          "hd95": 0.334448,
+          "hd_max": 0.378474,
+          "ink_width_ratio": 3.523035
+        },
+        "m": {
+          "iou": 0.153968,
+          "iou_width_normalized": 0.362899,
+          "hd95": 0.239402,
+          "hd_max": 0.321074,
+          "ink_width_ratio": 1.215956
+        },
+        "n": {
+          "iou": 0.190786,
+          "iou_width_normalized": 0.276968,
+          "hd95": 0.257649,
+          "hd_max": 0.290972,
+          "ink_width_ratio": 1.329665
+        },
+        "o": {
+          "iou": 0.814764,
+          "iou_width_normalized": 0.820041,
+          "hd95": 0.051128,
+          "hd_max": 0.057504,
+          "ink_width_ratio": 0.993722
+        },
+        "p": {
+          "iou": 0.250964,
+          "iou_width_normalized": 0.360428,
+          "hd95": 0.288873,
+          "hd_max": 0.402746,
+          "ink_width_ratio": 1.096168
+        },
+        "q": {
+          "iou": 0.545906,
+          "iou_width_normalized": 0.338117,
+          "hd95": 0.187914,
+          "hd_max": 0.300827,
+          "ink_width_ratio": 1.100266
+        },
+        "r": {
+          "iou": 0.142518,
+          "iou_width_normalized": 0.37197,
+          "hd95": 0.326052,
+          "hd_max": 0.40693,
+          "ink_width_ratio": 1.551337
+        },
+        "s": {
+          "iou": 0.586259,
+          "iou_width_normalized": 0.725127,
+          "hd95": 0.083911,
+          "hd_max": 0.121288,
+          "ink_width_ratio": 0.897978
+        },
+        "t": {
+          "iou": 0.689601,
+          "iou_width_normalized": 0.61147,
+          "hd95": 0.090787,
+          "hd_max": 0.313467,
+          "ink_width_ratio": 1.145033
+        },
+        "u": {
+          "iou": 0.231511,
+          "iou_width_normalized": 0.26797,
+          "hd95": 0.195686,
+          "hd_max": 0.280795,
+          "ink_width_ratio": 1.318142
+        },
+        "v": {
+          "iou": 0.302277,
+          "iou_width_normalized": 0.532999,
+          "hd95": 0.228948,
+          "hd_max": 0.293863,
+          "ink_width_ratio": 1.166896
+        },
+        "w": {
+          "iou": 0.288847,
+          "iou_width_normalized": 0.492893,
+          "hd95": 0.189742,
+          "hd_max": 0.236015,
+          "ink_width_ratio": 1.114296
+        },
+        "x": {
+          "iou": 0.46339,
+          "iou_width_normalized": 0.632853,
+          "hd95": 0.151935,
+          "hd_max": 0.212152,
+          "ink_width_ratio": 1.147045
+        },
+        "y": {
+          "iou": 0.174844,
+          "iou_width_normalized": 0.470042,
+          "hd95": 0.225092,
+          "hd_max": 0.302072,
+          "ink_width_ratio": 1.18218
+        },
+        "z": {
+          "iou": 0.674826,
+          "iou_width_normalized": 0.689608,
+          "hd95": 0.090147,
+          "hd_max": 0.218031,
+          "ink_width_ratio": 1.101378
+        },
+        "A": {
+          "iou": 0.541712,
+          "iou_width_normalized": 0.485636,
+          "hd95": 0.247473,
+          "hd_max": 0.321828,
+          "ink_width_ratio": 1.059637
+        },
+        "B": {
+          "iou": 0.398488,
+          "iou_width_normalized": 0.435785,
+          "hd95": 0.110679,
+          "hd_max": 0.22531,
+          "ink_width_ratio": 1.074601
+        },
+        "C": {
+          "iou": 0.581944,
+          "iou_width_normalized": 0.49841,
+          "hd95": 0.085556,
+          "hd_max": 0.12761,
+          "ink_width_ratio": 0.937582
+        },
+        "D": {
+          "iou": 0.234878,
+          "iou_width_normalized": 0.42476,
+          "hd95": 0.201226,
+          "hd_max": 0.258598,
+          "ink_width_ratio": 1.140024
+        },
+        "E": {
+          "iou": 0.319927,
+          "iou_width_normalized": 0.340171,
+          "hd95": 0.190261,
+          "hd_max": 0.280403,
+          "ink_width_ratio": 1.162335
+        },
+        "F": {
+          "iou": 0.229551,
+          "iou_width_normalized": 0.243077,
+          "hd95": 0.2723,
+          "hd_max": 0.476119,
+          "ink_width_ratio": 1.141698
+        },
+        "G": {
+          "iou": 0.52987,
+          "iou_width_normalized": 0.513344,
+          "hd95": 0.081035,
+          "hd_max": 0.132879,
+          "ink_width_ratio": 1.046764
+        },
+        "H": {
+          "iou": 0.127813,
+          "iou_width_normalized": 0.169123,
+          "hd95": 0.371126,
+          "hd_max": 0.431792,
+          "ink_width_ratio": 1.401869
+        },
+        "I": {
+          "iou": 0.050748,
+          "iou_width_normalized": 0.421918,
+          "hd95": 0.441503,
+          "hd_max": 0.461267,
+          "ink_width_ratio": 4.065041
+        },
+        "J": {
+          "iou": 0.04395,
+          "iou_width_normalized": 0.060238,
+          "hd95": 0.537006,
+          "hd_max": 0.597376,
+          "ink_width_ratio": 0.872077
+        },
+        "K": {
+          "iou": 0.140996,
+          "iou_width_normalized": 0.285884,
+          "hd95": 0.256464,
+          "hd_max": 0.351965,
+          "ink_width_ratio": 1.185337
+        },
+        "L": {
+          "iou": 0.17784,
+          "iou_width_normalized": 0.211855,
+          "hd95": 0.347176,
+          "hd_max": 0.478197,
+          "ink_width_ratio": 1.258671
+        },
+        "M": {
+          "iou": 0.132175,
+          "iou_width_normalized": 0.183451,
+          "hd95": 0.414452,
+          "hd_max": 0.464059,
+          "ink_width_ratio": 1.358696
+        },
+        "N": {
+          "iou": 0.143136,
+          "iou_width_normalized": 0.219799,
+          "hd95": 0.275247,
+          "hd_max": 0.364453,
+          "ink_width_ratio": 1.238734
+        },
+        "O": {
+          "iou": 0.623754,
+          "iou_width_normalized": 0.667086,
+          "hd95": 0.1037,
+          "hd_max": 0.11516,
+          "ink_width_ratio": 0.970891
+        },
+        "P": {
+          "iou": 0.297484,
+          "iou_width_normalized": 0.307254,
+          "hd95": 0.308932,
+          "hd_max": 0.472342,
+          "ink_width_ratio": 1.066494
+        },
+        "Q": {
+          "iou": 0.498418,
+          "iou_width_normalized": 0.488694,
+          "hd95": 0.159311,
+          "hd_max": 0.241831,
+          "ink_width_ratio": 0.907426
+        },
+        "R": {
+          "iou": 0.254159,
+          "iou_width_normalized": 0.270112,
+          "hd95": 0.260018,
+          "hd_max": 0.35616,
+          "ink_width_ratio": 1.164847
+        },
+        "S": {
+          "iou": 0.420227,
+          "iou_width_normalized": 0.611108,
+          "hd95": 0.14799,
+          "hd_max": 0.218874,
+          "ink_width_ratio": 0.845647
+        },
+        "T": {
+          "iou": 0.409107,
+          "iou_width_normalized": 0.576132,
+          "hd95": 0.225437,
+          "hd_max": 0.316918,
+          "ink_width_ratio": 1.120346
+        },
+        "U": {
+          "iou": 0.119023,
+          "iou_width_normalized": 0.162125,
+          "hd95": 0.360164,
+          "hd_max": 0.414454,
+          "ink_width_ratio": 1.258141
+        },
+        "V": {
+          "iou": 0.268173,
+          "iou_width_normalized": 0.365301,
+          "hd95": 0.314587,
+          "hd_max": 0.416037,
+          "ink_width_ratio": 1.119193
+        },
+        "W": {
+          "iou": 0.34877,
+          "iou_width_normalized": 0.359135,
+          "hd95": 0.277018,
+          "hd_max": 0.343425,
+          "ink_width_ratio": 1.060586
+        },
+        "X": {
+          "iou": 0.497428,
+          "iou_width_normalized": 0.50277,
+          "hd95": 0.211671,
+          "hd_max": 0.327287,
+          "ink_width_ratio": 1.068797
+        },
+        "Y": {
+          "iou": 0.48242,
+          "iou_width_normalized": 0.487837,
+          "hd95": 0.249084,
+          "hd_max": 0.352392,
+          "ink_width_ratio": 1.027552
+        },
+        "Z": {
+          "iou": 0.605218,
+          "iou_width_normalized": 0.571061,
+          "hd95": 0.076042,
+          "hd_max": 0.242331,
+          "ink_width_ratio": 1.043412
+        },
+        "0": {
+          "iou": 0.757544,
+          "iou_width_normalized": 0.785932,
+          "hd95": 0.064124,
+          "hd_max": 0.066715,
+          "ink_width_ratio": 0.987787
+        },
+        "1": {
+          "iou": 0.55512,
+          "iou_width_normalized": 0.104982,
+          "hd95": 0.280005,
+          "hd_max": 0.324094,
+          "ink_width_ratio": 1.75364
+        },
+        "2": {
+          "iou": 0.659207,
+          "iou_width_normalized": 0.690417,
+          "hd95": 0.076372,
+          "hd_max": 0.118901,
+          "ink_width_ratio": 0.978373
+        },
+        "3": {
+          "iou": 0.670832,
+          "iou_width_normalized": 0.724217,
+          "hd95": 0.064946,
+          "hd_max": 0.080793,
+          "ink_width_ratio": 0.972171
+        },
+        "4": {
+          "iou": 0.71065,
+          "iou_width_normalized": 0.647675,
+          "hd95": 0.052203,
+          "hd_max": 0.077936,
+          "ink_width_ratio": 1.035315
+        },
+        "5": {
+          "iou": 0.6995,
+          "iou_width_normalized": 0.711057,
+          "hd95": 0.064742,
+          "hd_max": 0.079934,
+          "ink_width_ratio": 0.985331
+        },
+        "6": {
+          "iou": 0.529997,
+          "iou_width_normalized": 0.558382,
+          "hd95": 0.116936,
+          "hd_max": 0.252975,
+          "ink_width_ratio": 0.962547
+        },
+        "7": {
+          "iou": 0.791378,
+          "iou_width_normalized": 0.80003,
+          "hd95": 0.036145,
+          "hd_max": 0.056741,
+          "ink_width_ratio": 0.974193
+        },
+        "8": {
+          "iou": 0.606972,
+          "iou_width_normalized": 0.681709,
+          "hd95": 0.073697,
+          "hd_max": 0.121992,
+          "ink_width_ratio": 0.947652
+        },
+        "9": {
+          "iou": 0.538143,
+          "iou_width_normalized": 0.572613,
+          "hd95": 0.131063,
+          "hd_max": 0.256376,
+          "ink_width_ratio": 0.968992
+        }
+      },
+      "summary": {
+        "all": {
+          "count": 62,
+          "iou_median": 0.377477,
+          "iou_min": 0.02406,
+          "iou_max": 0.814764,
+          "iou_width_normalized_median": 0.430273,
+          "iou_width_normalized_min": 0.060238,
+          "hd95_median": 0.204081,
+          "hd95_max": 0.537006,
+          "hd_max_max": 0.597376,
+          "worst_iou_glyph": "j",
+          "worst_hd95_glyph": "J"
+        },
+        "lowercase": {
+          "count": 26,
+          "iou_median": 0.288543,
+          "iou_min": 0.02406,
+          "iou_max": 0.814764,
+          "iou_width_normalized_median": 0.371981,
+          "iou_width_normalized_min": 0.228884,
+          "hd95_median": 0.201312,
+          "hd95_max": 0.428585,
+          "hd_max_max": 0.451791,
+          "worst_iou_glyph": "j",
+          "worst_hd95_glyph": "j"
+        },
+        "uppercase": {
+          "count": 26,
+          "iou_median": 0.308706,
+          "iou_min": 0.04395,
+          "iou_max": 0.623754,
+          "iou_width_normalized_median": 0.393609,
+          "iou_width_normalized_min": 0.060238,
+          "hd95_median": 0.252774,
+          "hd95_max": 0.537006,
+          "hd_max_max": 0.597376,
+          "worst_iou_glyph": "J",
+          "worst_hd95_glyph": "J"
+        },
+        "digits": {
+          "count": 10,
+          "iou_median": 0.66502,
+          "iou_min": 0.529997,
+          "iou_max": 0.791378,
+          "iou_width_normalized_median": 0.686063,
+          "iou_width_normalized_min": 0.104982,
+          "hd95_median": 0.069322,
+          "hd95_max": 0.280005,
+          "hd_max_max": 0.324094,
+          "worst_iou_glyph": "6",
+          "worst_hd95_glyph": "1"
+        }
+      }
+    },
+    {
+      "key": "combined-band",
+      "a": "geometric-representative|grotesque-representative|humanist-representative",
+      "b": "geometric-representative|humanist-representative|serif-representative",
+      "role": "combined calibration band: per-glyph stricter bound over grotesque-representative-vs-humanist-representative and grotesque-representative-vs-geometric-representative and grotesque-representative-vs-serif-representative and humanist-representative-vs-geometric-representative and humanist-representative-vs-serif-representative and geometric-representative-vs-serif-representative",
+      "calibration_band": true,
+      "glyphs": {
+        "a": {
+          "iou": 0.784869,
+          "iou_width_normalized": 0.829338,
+          "hd95": 0.039933,
+          "hd_max": 0.056968,
+          "ink_width_ratio": 0.977626
+        },
+        "b": {
+          "iou": 0.860801,
+          "iou_width_normalized": 0.864494,
+          "hd95": 0.028402,
+          "hd_max": 0.118376,
+          "ink_width_ratio": 0.994622
+        },
+        "c": {
+          "iou": 0.826766,
+          "iou_width_normalized": 0.866498,
+          "hd95": 0.061437,
+          "hd_max": 0.109146,
+          "ink_width_ratio": 0.93799
+        },
+        "d": {
+          "iou": 0.854823,
+          "iou_width_normalized": 0.871211,
+          "hd95": 0.031503,
+          "hd_max": 0.123201,
+          "ink_width_ratio": 0.99351
+        },
+        "e": {
+          "iou": 0.824842,
+          "iou_width_normalized": 0.891203,
+          "hd95": 0.033108,
+          "hd_max": 0.085883,
+          "ink_width_ratio": 1.017982
+        },
+        "f": {
+          "iou": 0.795589,
+          "iou_width_normalized": 0.905358,
+          "hd95": 0.041536,
+          "hd_max": 0.070791,
+          "ink_width_ratio": 0.886575
+        },
+        "g": {
+          "iou": 0.553459,
+          "iou_width_normalized": 0.835167,
+          "hd95": 0.103049,
+          "hd_max": 0.120103,
+          "ink_width_ratio": 1.115751
+        },
+        "h": {
+          "iou": 0.811232,
+          "iou_width_normalized": 0.908418,
+          "hd95": 0.034664,
+          "hd_max": 0.075919,
+          "ink_width_ratio": 1.040763
+        },
+        "i": {
+          "iou": 0.781164,
+          "iou_width_normalized": 0.889506,
+          "hd95": 0.054024,
+          "hd_max": 0.062501,
+          "ink_width_ratio": 1.116844
+        },
+        "j": {
+          "iou": 0.487869,
+          "iou_width_normalized": 0.830074,
+          "hd95": 0.085527,
+          "hd_max": 0.089324,
+          "ink_width_ratio": 1.20574
+        },
+        "k": {
+          "iou": 0.823433,
+          "iou_width_normalized": 0.859928,
+          "hd95": 0.052505,
+          "hd_max": 0.06909,
+          "ink_width_ratio": 1.016584
+        },
+        "l": {
+          "iou": 0.888507,
+          "iou_width_normalized": 0.962727,
+          "hd95": 0.031657,
+          "hd_max": 0.059898,
+          "ink_width_ratio": 0.931667
+        },
+        "m": {
+          "iou": 0.852605,
+          "iou_width_normalized": 0.938872,
+          "hd95": 0.034619,
+          "hd_max": 0.053658,
+          "ink_width_ratio": 1.025994
+        },
+        "n": {
+          "iou": 0.838202,
+          "iou_width_normalized": 0.949153,
+          "hd95": 0.033819,
+          "hd_max": 0.061706,
+          "ink_width_ratio": 1.041927
+        },
+        "o": {
+          "iou": 0.830621,
+          "iou_width_normalized": 0.950284,
+          "hd95": 0.03993,
+          "hd_max": 0.041751,
+          "ink_width_ratio": 1.045224
+        },
+        "p": {
+          "iou": 0.884518,
+          "iou_width_normalized": 0.889131,
+          "hd95": 0.025447,
+          "hd_max": 0.054693,
+          "ink_width_ratio": 0.994622
+        },
+        "q": {
+          "iou": 0.878169,
+          "iou_width_normalized": 0.895352,
+          "hd95": 0.027702,
+          "hd_max": 0.052156,
+          "ink_width_ratio": 0.99351
+        },
+        "r": {
+          "iou": 0.862703,
+          "iou_width_normalized": 0.942164,
+          "hd95": 0.028121,
+          "hd_max": 0.046696,
+          "ink_width_ratio": 0.935077
+        },
+        "s": {
+          "iou": 0.734809,
+          "iou_width_normalized": 0.843824,
+          "hd95": 0.055846,
+          "hd_max": 0.077707,
+          "ink_width_ratio": 0.913586
+        },
+        "t": {
+          "iou": 0.745048,
+          "iou_width_normalized": 0.809617,
+          "hd95": 0.060575,
+          "hd_max": 0.089145,
+          "ink_width_ratio": 1.185203
+        },
+        "u": {
+          "iou": 0.831575,
+          "iou_width_normalized": 0.950852,
+          "hd95": 0.032172,
+          "hd_max": 0.045701,
+          "ink_width_ratio": 1.03953
+        },
+        "v": {
+          "iou": 0.880146,
+          "iou_width_normalized": 0.940392,
+          "hd95": 0.026698,
+          "hd_max": 0.029637,
+          "ink_width_ratio": 0.984233
+        },
+        "w": {
+          "iou": 0.898088,
+          "iou_width_normalized": 0.93029,
+          "hd95": 0.022882,
+          "hd_max": 0.02337,
+          "ink_width_ratio": 0.990788
+        },
+        "x": {
+          "iou": 0.876374,
+          "iou_width_normalized": 0.933726,
+          "hd95": 0.024553,
+          "hd_max": 0.037905,
+          "ink_width_ratio": 1.010867
+        },
+        "y": {
+          "iou": 0.820753,
+          "iou_width_normalized": 0.818177,
+          "hd95": 0.041773,
+          "hd_max": 0.070845,
+          "ink_width_ratio": 0.998732
+        },
+        "z": {
+          "iou": 0.924566,
+          "iou_width_normalized": 0.928395,
+          "hd95": 0.013469,
+          "hd_max": 0.033792,
+          "ink_width_ratio": 0.981862
+        },
+        "A": {
+          "iou": 0.819269,
+          "iou_width_normalized": 0.869324,
+          "hd95": 0.038919,
+          "hd_max": 0.090801,
+          "ink_width_ratio": 0.990355
+        },
+        "B": {
+          "iou": 0.668926,
+          "iou_width_normalized": 0.848034,
+          "hd95": 0.081139,
+          "hd_max": 0.09846,
+          "ink_width_ratio": 1.06771
+        },
+        "C": {
+          "iou": 0.710302,
+          "iou_width_normalized": 0.861637,
+          "hd95": 0.072309,
+          "hd_max": 0.121304,
+          "ink_width_ratio": 0.982248
+        },
+        "D": {
+          "iou": 0.636756,
+          "iou_width_normalized": 0.864096,
+          "hd95": 0.088941,
+          "hd_max": 0.090798,
+          "ink_width_ratio": 0.951013
+        },
+        "E": {
+          "iou": 0.819334,
+          "iou_width_normalized": 0.870491,
+          "hd95": 0.081898,
+          "hd_max": 0.10106,
+          "ink_width_ratio": 1.187494
+        },
+        "F": {
+          "iou": 0.837727,
+          "iou_width_normalized": 0.854569,
+          "hd95": 0.065008,
+          "hd_max": 0.105601,
+          "ink_width_ratio": 1.186246
+        },
+        "G": {
+          "iou": 0.697791,
+          "iou_width_normalized": 0.760654,
+          "hd95": 0.080589,
+          "hd_max": 0.132879,
+          "ink_width_ratio": 1.071373
+        },
+        "H": {
+          "iou": 0.750631,
+          "iou_width_normalized": 0.867824,
+          "hd95": 0.051224,
+          "hd_max": 0.056485,
+          "ink_width_ratio": 1.029484
+        },
+        "I": {
+          "iou": 0.876688,
+          "iou_width_normalized": 0.993771,
+          "hd95": 0.02021,
+          "hd_max": 0.021776,
+          "ink_width_ratio": 0.882632
+        },
+        "J": {
+          "iou": 0.450821,
+          "iou_width_normalized": 0.802989,
+          "hd95": 0.098806,
+          "hd_max": 0.099869,
+          "ink_width_ratio": 1.099136
+        },
+        "K": {
+          "iou": 0.73406,
+          "iou_width_normalized": 0.805792,
+          "hd95": 0.074726,
+          "hd_max": 0.099297,
+          "ink_width_ratio": 1.108497
+        },
+        "L": {
+          "iou": 0.875731,
+          "iou_width_normalized": 0.884791,
+          "hd95": 0.020635,
+          "hd_max": 0.084521,
+          "ink_width_ratio": 1.107836
+        },
+        "M": {
+          "iou": 0.479131,
+          "iou_width_normalized": 0.709325,
+          "hd95": 0.139475,
+          "hd_max": 0.230813,
+          "ink_width_ratio": 0.966432
+        },
+        "N": {
+          "iou": 0.793465,
+          "iou_width_normalized": 0.825904,
+          "hd95": 0.054747,
+          "hd_max": 0.105455,
+          "ink_width_ratio": 0.996422
+        },
+        "O": {
+          "iou": 0.627006,
+          "iou_width_normalized": 0.852607,
+          "hd95": 0.086177,
+          "hd_max": 0.096102,
+          "ink_width_ratio": 0.963533
+        },
+        "P": {
+          "iou": 0.659038,
+          "iou_width_normalized": 0.817464,
+          "hd95": 0.080211,
+          "hd_max": 0.096129,
+          "ink_width_ratio": 1.03752
+        },
+        "Q": {
+          "iou": 0.545331,
+          "iou_width_normalized": 0.618332,
+          "hd95": 0.094199,
+          "hd_max": 0.238951,
+          "ink_width_ratio": 0.984918
+        },
+        "R": {
+          "iou": 0.65686,
+          "iou_width_normalized": 0.77629,
+          "hd95": 0.078187,
+          "hd_max": 0.100578,
+          "ink_width_ratio": 1.086216
+        },
+        "S": {
+          "iou": 0.656604,
+          "iou_width_normalized": 0.850927,
+          "hd95": 0.075285,
+          "hd_max": 0.099854,
+          "ink_width_ratio": 1.010633
+        },
+        "T": {
+          "iou": 0.755305,
+          "iou_width_normalized": 0.876779,
+          "hd95": 0.042833,
+          "hd_max": 0.067033,
+          "ink_width_ratio": 1.066369
+        },
+        "U": {
+          "iou": 0.765229,
+          "iou_width_normalized": 0.851347,
+          "hd95": 0.05829,
+          "hd_max": 0.100951,
+          "ink_width_ratio": 0.999683
+        },
+        "V": {
+          "iou": 0.642153,
+          "iou_width_normalized": 0.866726,
+          "hd95": 0.071587,
+          "hd_max": 0.086373,
+          "ink_width_ratio": 1.062484
+        },
+        "W": {
+          "iou": 0.524447,
+          "iou_width_normalized": 0.845639,
+          "hd95": 0.085073,
+          "hd_max": 0.145203,
+          "ink_width_ratio": 0.947954
+        },
+        "X": {
+          "iou": 0.708875,
+          "iou_width_normalized": 0.892488,
+          "hd95": 0.063371,
+          "hd_max": 0.087976,
+          "ink_width_ratio": 0.998482
+        },
+        "Y": {
+          "iou": 0.627144,
+          "iou_width_normalized": 0.84585,
+          "hd95": 0.076058,
+          "hd_max": 0.097544,
+          "ink_width_ratio": 1.067608
+        },
+        "Z": {
+          "iou": 0.719008,
+          "iou_width_normalized": 0.879273,
+          "hd95": 0.076042,
+          "hd_max": 0.094619,
+          "ink_width_ratio": 1.019992
+        },
+        "0": {
+          "iou": 0.912039,
+          "iou_width_normalized": 0.914231,
+          "hd95": 0.01662,
+          "hd_max": 0.02034,
+          "ink_width_ratio": 0.989985
+        },
+        "1": {
+          "iou": 0.562492,
+          "iou_width_normalized": 0.768677,
+          "hd95": 0.105515,
+          "hd_max": 0.162615,
+          "ink_width_ratio": 1.513545
+        },
+        "2": {
+          "iou": 0.793933,
+          "iou_width_normalized": 0.789921,
+          "hd95": 0.048174,
+          "hd_max": 0.077256,
+          "ink_width_ratio": 1.051175
+        },
+        "3": {
+          "iou": 0.847466,
+          "iou_width_normalized": 0.881395,
+          "hd95": 0.029618,
+          "hd_max": 0.044273,
+          "ink_width_ratio": 1.01257
+        },
+        "4": {
+          "iou": 0.71065,
+          "iou_width_normalized": 0.796437,
+          "hd95": 0.04747,
+          "hd_max": 0.077936,
+          "ink_width_ratio": 1.035315
+        },
+        "5": {
+          "iou": 0.6995,
+          "iou_width_normalized": 0.819911,
+          "hd95": 0.063889,
+          "hd_max": 0.073562,
+          "ink_width_ratio": 0.985331
+        },
+        "6": {
+          "iou": 0.867857,
+          "iou_width_normalized": 0.885912,
+          "hd95": 0.040635,
+          "hd_max": 0.044535,
+          "ink_width_ratio": 1.030827
+        },
+        "7": {
+          "iou": 0.791378,
+          "iou_width_normalized": 0.80003,
+          "hd95": 0.036145,
+          "hd_max": 0.056741,
+          "ink_width_ratio": 0.974193
+        },
+        "8": {
+          "iou": 0.783254,
+          "iou_width_normalized": 0.850425,
+          "hd95": 0.052045,
+          "hd_max": 0.05847,
+          "ink_width_ratio": 1.036035
+        },
+        "9": {
+          "iou": 0.822809,
+          "iou_width_normalized": 0.894874,
+          "hd95": 0.032469,
+          "hd_max": 0.043384,
+          "ink_width_ratio": 1.030827
+        }
+      },
+      "summary": {
+        "all": {
+          "count": 62,
+          "iou_median": 0.792422,
+          "iou_min": 0.450821,
+          "iou_max": 0.924566,
+          "iou_width_normalized_median": 0.865496,
+          "iou_width_normalized_min": 0.618332,
+          "hd95_median": 0.051635,
+          "hd95_max": 0.139475,
+          "hd_max_max": 0.238951,
+          "worst_iou_glyph": "J",
+          "worst_hd95_glyph": "M"
+        },
+        "lowercase": {
+          "count": 26,
+          "iou_median": 0.831098,
+          "iou_min": 0.487869,
+          "iou_max": 0.924566,
+          "iou_width_normalized_median": 0.893277,
+          "iou_width_normalized_min": 0.809617,
+          "hd95_median": 0.034219,
+          "hd95_max": 0.103049,
+          "hd_max_max": 0.123201,
+          "worst_iou_glyph": "j",
+          "worst_hd95_glyph": "g"
+        },
+        "uppercase": {
+          "count": 26,
+          "iou_median": 0.703333,
+          "iou_min": 0.450821,
+          "iou_max": 0.876688,
+          "iou_width_normalized_median": 0.851977,
+          "iou_width_normalized_min": 0.618332,
+          "hd95_median": 0.075664,
+          "hd95_max": 0.139475,
+          "hd_max_max": 0.238951,
+          "worst_iou_glyph": "J",
+          "worst_hd95_glyph": "M"
+        },
+        "digits": {
+          "count": 10,
+          "iou_median": 0.792656,
+          "iou_min": 0.562492,
+          "iou_max": 0.912039,
+          "iou_width_normalized_median": 0.835168,
+          "iou_width_normalized_min": 0.768677,
+          "hd95_median": 0.044052,
+          "hd95_max": 0.105515,
+          "hd_max_max": 0.162615,
+          "worst_iou_glyph": "1",
+          "worst_hd95_glyph": "1"
+        }
+      }
+    }
+  ],
+  "debug_renders": [
+    {
+      "pair": "grotesque-representative-vs-humanist-representative",
+      "glyph": "f",
+      "iou": 0.697594,
+      "file": "debug/grotesque-representative-vs-humanist-representative-lower-f.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-humanist-representative",
+      "glyph": "g",
+      "iou": 0.497245,
+      "file": "debug/grotesque-representative-vs-humanist-representative-lower-g.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-humanist-representative",
+      "glyph": "j",
+      "iou": 0.487869,
+      "file": "debug/grotesque-representative-vs-humanist-representative-lower-j.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-humanist-representative",
+      "glyph": "w",
+      "iou": 0.506595,
+      "file": "debug/grotesque-representative-vs-humanist-representative-lower-w.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-humanist-representative",
+      "glyph": "A",
+      "iou": 0.471256,
+      "file": "debug/grotesque-representative-vs-humanist-representative-upper-A.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-humanist-representative",
+      "glyph": "B",
+      "iou": 0.668926,
+      "file": "debug/grotesque-representative-vs-humanist-representative-upper-B.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-humanist-representative",
+      "glyph": "C",
+      "iou": 0.522357,
+      "file": "debug/grotesque-representative-vs-humanist-representative-upper-C.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-humanist-representative",
+      "glyph": "D",
+      "iou": 0.443088,
+      "file": "debug/grotesque-representative-vs-humanist-representative-upper-D.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-humanist-representative",
+      "glyph": "E",
+      "iou": 0.682835,
+      "file": "debug/grotesque-representative-vs-humanist-representative-upper-E.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-humanist-representative",
+      "glyph": "F",
+      "iou": 0.645925,
+      "file": "debug/grotesque-representative-vs-humanist-representative-upper-F.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-humanist-representative",
+      "glyph": "G",
+      "iou": 0.464313,
+      "file": "debug/grotesque-representative-vs-humanist-representative-upper-G.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-humanist-representative",
+      "glyph": "H",
+      "iou": 0.556958,
+      "file": "debug/grotesque-representative-vs-humanist-representative-upper-H.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-humanist-representative",
+      "glyph": "J",
+      "iou": 0.119208,
+      "file": "debug/grotesque-representative-vs-humanist-representative-upper-J.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-humanist-representative",
+      "glyph": "M",
+      "iou": 0.422889,
+      "file": "debug/grotesque-representative-vs-humanist-representative-upper-M.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-humanist-representative",
+      "glyph": "N",
+      "iou": 0.555744,
+      "file": "debug/grotesque-representative-vs-humanist-representative-upper-N.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-humanist-representative",
+      "glyph": "O",
+      "iou": 0.366808,
+      "file": "debug/grotesque-representative-vs-humanist-representative-upper-O.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-humanist-representative",
+      "glyph": "P",
+      "iou": 0.659038,
+      "file": "debug/grotesque-representative-vs-humanist-representative-upper-P.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-humanist-representative",
+      "glyph": "Q",
+      "iou": 0.33664,
+      "file": "debug/grotesque-representative-vs-humanist-representative-upper-Q.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-humanist-representative",
+      "glyph": "R",
+      "iou": 0.65686,
+      "file": "debug/grotesque-representative-vs-humanist-representative-upper-R.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-humanist-representative",
+      "glyph": "S",
+      "iou": 0.561962,
+      "file": "debug/grotesque-representative-vs-humanist-representative-upper-S.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-humanist-representative",
+      "glyph": "T",
+      "iou": 0.473355,
+      "file": "debug/grotesque-representative-vs-humanist-representative-upper-T.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-humanist-representative",
+      "glyph": "U",
+      "iou": 0.633515,
+      "file": "debug/grotesque-representative-vs-humanist-representative-upper-U.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-humanist-representative",
+      "glyph": "V",
+      "iou": 0.411998,
+      "file": "debug/grotesque-representative-vs-humanist-representative-upper-V.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-humanist-representative",
+      "glyph": "W",
+      "iou": 0.229528,
+      "file": "debug/grotesque-representative-vs-humanist-representative-upper-W.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-humanist-representative",
+      "glyph": "X",
+      "iou": 0.592728,
+      "file": "debug/grotesque-representative-vs-humanist-representative-upper-X.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-humanist-representative",
+      "glyph": "Y",
+      "iou": 0.627144,
+      "file": "debug/grotesque-representative-vs-humanist-representative-upper-Y.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-humanist-representative",
+      "glyph": "Z",
+      "iou": 0.582269,
+      "file": "debug/grotesque-representative-vs-humanist-representative-upper-Z.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-humanist-representative",
+      "glyph": "0",
+      "iou": 0.560402,
+      "file": "debug/grotesque-representative-vs-humanist-representative-digit-0.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-humanist-representative",
+      "glyph": "1",
+      "iou": 0.436067,
+      "file": "debug/grotesque-representative-vs-humanist-representative-digit-1.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-humanist-representative",
+      "glyph": "2",
+      "iou": 0.569897,
+      "file": "debug/grotesque-representative-vs-humanist-representative-digit-2.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-humanist-representative",
+      "glyph": "3",
+      "iou": 0.595874,
+      "file": "debug/grotesque-representative-vs-humanist-representative-digit-3.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-humanist-representative",
+      "glyph": "4",
+      "iou": 0.485359,
+      "file": "debug/grotesque-representative-vs-humanist-representative-digit-4.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-humanist-representative",
+      "glyph": "5",
+      "iou": 0.553807,
+      "file": "debug/grotesque-representative-vs-humanist-representative-digit-5.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-humanist-representative",
+      "glyph": "6",
+      "iou": 0.536976,
+      "file": "debug/grotesque-representative-vs-humanist-representative-digit-6.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-humanist-representative",
+      "glyph": "7",
+      "iou": 0.489942,
+      "file": "debug/grotesque-representative-vs-humanist-representative-digit-7.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-humanist-representative",
+      "glyph": "8",
+      "iou": 0.653443,
+      "file": "debug/grotesque-representative-vs-humanist-representative-digit-8.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-humanist-representative",
+      "glyph": "9",
+      "iou": 0.352363,
+      "file": "debug/grotesque-representative-vs-humanist-representative-digit-9.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-geometric-representative",
+      "glyph": "a",
+      "iou": 0.295175,
+      "file": "debug/grotesque-representative-vs-geometric-representative-lower-a.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-geometric-representative",
+      "glyph": "b",
+      "iou": 0.670094,
+      "file": "debug/grotesque-representative-vs-geometric-representative-lower-b.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-geometric-representative",
+      "glyph": "d",
+      "iou": 0.49865,
+      "file": "debug/grotesque-representative-vs-geometric-representative-lower-d.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-geometric-representative",
+      "glyph": "g",
+      "iou": 0.553459,
+      "file": "debug/grotesque-representative-vs-geometric-representative-lower-g.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-geometric-representative",
+      "glyph": "h",
+      "iou": 0.659265,
+      "file": "debug/grotesque-representative-vs-geometric-representative-lower-h.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-geometric-representative",
+      "glyph": "i",
+      "iou": 0.676105,
+      "file": "debug/grotesque-representative-vs-geometric-representative-lower-i.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-geometric-representative",
+      "glyph": "j",
+      "iou": 0.055379,
+      "file": "debug/grotesque-representative-vs-geometric-representative-lower-j.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-geometric-representative",
+      "glyph": "m",
+      "iou": 0.426857,
+      "file": "debug/grotesque-representative-vs-geometric-representative-lower-m.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-geometric-representative",
+      "glyph": "n",
+      "iou": 0.64144,
+      "file": "debug/grotesque-representative-vs-geometric-representative-lower-n.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-geometric-representative",
+      "glyph": "o",
+      "iou": 0.677079,
+      "file": "debug/grotesque-representative-vs-geometric-representative-lower-o.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-geometric-representative",
+      "glyph": "p",
+      "iou": 0.680219,
+      "file": "debug/grotesque-representative-vs-geometric-representative-lower-p.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-geometric-representative",
+      "glyph": "q",
+      "iou": 0.498275,
+      "file": "debug/grotesque-representative-vs-geometric-representative-lower-q.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-geometric-representative",
+      "glyph": "t",
+      "iou": 0.55992,
+      "file": "debug/grotesque-representative-vs-geometric-representative-lower-t.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-geometric-representative",
+      "glyph": "u",
+      "iou": 0.575489,
+      "file": "debug/grotesque-representative-vs-geometric-representative-lower-u.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-geometric-representative",
+      "glyph": "w",
+      "iou": 0.5473,
+      "file": "debug/grotesque-representative-vs-geometric-representative-lower-w.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-geometric-representative",
+      "glyph": "A",
+      "iou": 0.493005,
+      "file": "debug/grotesque-representative-vs-geometric-representative-upper-A.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-geometric-representative",
+      "glyph": "B",
+      "iou": 0.576208,
+      "file": "debug/grotesque-representative-vs-geometric-representative-upper-B.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-geometric-representative",
+      "glyph": "D",
+      "iou": 0.608053,
+      "file": "debug/grotesque-representative-vs-geometric-representative-upper-D.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-geometric-representative",
+      "glyph": "G",
+      "iou": 0.585168,
+      "file": "debug/grotesque-representative-vs-geometric-representative-upper-G.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-geometric-representative",
+      "glyph": "J",
+      "iou": 0.450821,
+      "file": "debug/grotesque-representative-vs-geometric-representative-upper-J.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-geometric-representative",
+      "glyph": "K",
+      "iou": 0.628047,
+      "file": "debug/grotesque-representative-vs-geometric-representative-upper-K.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-geometric-representative",
+      "glyph": "M",
+      "iou": 0.479131,
+      "file": "debug/grotesque-representative-vs-geometric-representative-upper-M.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-geometric-representative",
+      "glyph": "N",
+      "iou": 0.576016,
+      "file": "debug/grotesque-representative-vs-geometric-representative-upper-N.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-geometric-representative",
+      "glyph": "O",
+      "iou": 0.483203,
+      "file": "debug/grotesque-representative-vs-geometric-representative-upper-O.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-geometric-representative",
+      "glyph": "P",
+      "iou": 0.601631,
+      "file": "debug/grotesque-representative-vs-geometric-representative-upper-P.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-geometric-representative",
+      "glyph": "Q",
+      "iou": 0.40266,
+      "file": "debug/grotesque-representative-vs-geometric-representative-upper-Q.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-geometric-representative",
+      "glyph": "R",
+      "iou": 0.509191,
+      "file": "debug/grotesque-representative-vs-geometric-representative-upper-R.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-geometric-representative",
+      "glyph": "S",
+      "iou": 0.616744,
+      "file": "debug/grotesque-representative-vs-geometric-representative-upper-S.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-geometric-representative",
+      "glyph": "U",
+      "iou": 0.589393,
+      "file": "debug/grotesque-representative-vs-geometric-representative-upper-U.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-geometric-representative",
+      "glyph": "V",
+      "iou": 0.642153,
+      "file": "debug/grotesque-representative-vs-geometric-representative-upper-V.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-geometric-representative",
+      "glyph": "W",
+      "iou": 0.355394,
+      "file": "debug/grotesque-representative-vs-geometric-representative-upper-W.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-geometric-representative",
+      "glyph": "X",
+      "iou": 0.637389,
+      "file": "debug/grotesque-representative-vs-geometric-representative-upper-X.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-geometric-representative",
+      "glyph": "Y",
+      "iou": 0.532705,
+      "file": "debug/grotesque-representative-vs-geometric-representative-upper-Y.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-geometric-representative",
+      "glyph": "Z",
+      "iou": 0.679303,
+      "file": "debug/grotesque-representative-vs-geometric-representative-upper-Z.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-geometric-representative",
+      "glyph": "1",
+      "iou": 0.418368,
+      "file": "debug/grotesque-representative-vs-geometric-representative-digit-1.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-geometric-representative",
+      "glyph": "2",
+      "iou": 0.676029,
+      "file": "debug/grotesque-representative-vs-geometric-representative-digit-2.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-geometric-representative",
+      "glyph": "4",
+      "iou": 0.689549,
+      "file": "debug/grotesque-representative-vs-geometric-representative-digit-4.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-geometric-representative",
+      "glyph": "5",
+      "iou": 0.679794,
+      "file": "debug/grotesque-representative-vs-geometric-representative-digit-5.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-geometric-representative",
+      "glyph": "7",
+      "iou": 0.510019,
+      "file": "debug/grotesque-representative-vs-geometric-representative-digit-7.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-serif-representative",
+      "glyph": "b",
+      "iou": 0.130011,
+      "file": "debug/grotesque-representative-vs-serif-representative-lower-b.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-serif-representative",
+      "glyph": "f",
+      "iou": 0.616686,
+      "file": "debug/grotesque-representative-vs-serif-representative-lower-f.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-serif-representative",
+      "glyph": "g",
+      "iou": 0.349922,
+      "file": "debug/grotesque-representative-vs-serif-representative-lower-g.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-serif-representative",
+      "glyph": "h",
+      "iou": 0.084644,
+      "file": "debug/grotesque-representative-vs-serif-representative-lower-h.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-serif-representative",
+      "glyph": "i",
+      "iou": 0.142979,
+      "file": "debug/grotesque-representative-vs-serif-representative-lower-i.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-serif-representative",
+      "glyph": "j",
+      "iou": 0.041597,
+      "file": "debug/grotesque-representative-vs-serif-representative-lower-j.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-serif-representative",
+      "glyph": "k",
+      "iou": 0.096313,
+      "file": "debug/grotesque-representative-vs-serif-representative-lower-k.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-serif-representative",
+      "glyph": "l",
+      "iou": 0.032682,
+      "file": "debug/grotesque-representative-vs-serif-representative-lower-l.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-serif-representative",
+      "glyph": "m",
+      "iou": 0.105991,
+      "file": "debug/grotesque-representative-vs-serif-representative-lower-m.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-serif-representative",
+      "glyph": "n",
+      "iou": 0.125006,
+      "file": "debug/grotesque-representative-vs-serif-representative-lower-n.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-serif-representative",
+      "glyph": "o",
+      "iou": 0.681332,
+      "file": "debug/grotesque-representative-vs-serif-representative-lower-o.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-serif-representative",
+      "glyph": "p",
+      "iou": 0.135646,
+      "file": "debug/grotesque-representative-vs-serif-representative-lower-p.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-serif-representative",
+      "glyph": "q",
+      "iou": 0.699989,
+      "file": "debug/grotesque-representative-vs-serif-representative-lower-q.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-serif-representative",
+      "glyph": "r",
+      "iou": 0.135558,
+      "file": "debug/grotesque-representative-vs-serif-representative-lower-r.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-serif-representative",
+      "glyph": "t",
+      "iou": 0.62687,
+      "file": "debug/grotesque-representative-vs-serif-representative-lower-t.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-serif-representative",
+      "glyph": "u",
+      "iou": 0.133052,
+      "file": "debug/grotesque-representative-vs-serif-representative-lower-u.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-serif-representative",
+      "glyph": "v",
+      "iou": 0.269933,
+      "file": "debug/grotesque-representative-vs-serif-representative-lower-v.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-serif-representative",
+      "glyph": "w",
+      "iou": 0.195042,
+      "file": "debug/grotesque-representative-vs-serif-representative-lower-w.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-serif-representative",
+      "glyph": "x",
+      "iou": 0.358884,
+      "file": "debug/grotesque-representative-vs-serif-representative-lower-x.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-serif-representative",
+      "glyph": "y",
+      "iou": 0.167795,
+      "file": "debug/grotesque-representative-vs-serif-representative-lower-y.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-serif-representative",
+      "glyph": "z",
+      "iou": 0.656178,
+      "file": "debug/grotesque-representative-vs-serif-representative-lower-z.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-serif-representative",
+      "glyph": "A",
+      "iou": 0.36125,
+      "file": "debug/grotesque-representative-vs-serif-representative-upper-A.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-serif-representative",
+      "glyph": "B",
+      "iou": 0.218399,
+      "file": "debug/grotesque-representative-vs-serif-representative-upper-B.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-serif-representative",
+      "glyph": "C",
+      "iou": 0.495956,
+      "file": "debug/grotesque-representative-vs-serif-representative-upper-C.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-serif-representative",
+      "glyph": "D",
+      "iou": 0.140618,
+      "file": "debug/grotesque-representative-vs-serif-representative-upper-D.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-serif-representative",
+      "glyph": "E",
+      "iou": 0.281545,
+      "file": "debug/grotesque-representative-vs-serif-representative-upper-E.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-serif-representative",
+      "glyph": "F",
+      "iou": 0.202742,
+      "file": "debug/grotesque-representative-vs-serif-representative-upper-F.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-serif-representative",
+      "glyph": "G",
+      "iou": 0.500486,
+      "file": "debug/grotesque-representative-vs-serif-representative-upper-G.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-serif-representative",
+      "glyph": "H",
+      "iou": 0.134149,
+      "file": "debug/grotesque-representative-vs-serif-representative-upper-H.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-serif-representative",
+      "glyph": "I",
+      "iou": 0.058051,
+      "file": "debug/grotesque-representative-vs-serif-representative-upper-I.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-serif-representative",
+      "glyph": "J",
+      "iou": 0.057355,
+      "file": "debug/grotesque-representative-vs-serif-representative-upper-J.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-serif-representative",
+      "glyph": "K",
+      "iou": 0.114899,
+      "file": "debug/grotesque-representative-vs-serif-representative-upper-K.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-serif-representative",
+      "glyph": "L",
+      "iou": 0.163894,
+      "file": "debug/grotesque-representative-vs-serif-representative-upper-L.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-serif-representative",
+      "glyph": "M",
+      "iou": 0.116747,
+      "file": "debug/grotesque-representative-vs-serif-representative-upper-M.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-serif-representative",
+      "glyph": "N",
+      "iou": 0.111813,
+      "file": "debug/grotesque-representative-vs-serif-representative-upper-N.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-serif-representative",
+      "glyph": "O",
+      "iou": 0.531364,
+      "file": "debug/grotesque-representative-vs-serif-representative-upper-O.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-serif-representative",
+      "glyph": "P",
+      "iou": 0.189772,
+      "file": "debug/grotesque-representative-vs-serif-representative-upper-P.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-serif-representative",
+      "glyph": "Q",
+      "iou": 0.436801,
+      "file": "debug/grotesque-representative-vs-serif-representative-upper-Q.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-serif-representative",
+      "glyph": "R",
+      "iou": 0.145827,
+      "file": "debug/grotesque-representative-vs-serif-representative-upper-R.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-serif-representative",
+      "glyph": "S",
+      "iou": 0.628752,
+      "file": "debug/grotesque-representative-vs-serif-representative-upper-S.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-serif-representative",
+      "glyph": "T",
+      "iou": 0.348398,
+      "file": "debug/grotesque-representative-vs-serif-representative-upper-T.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-serif-representative",
+      "glyph": "U",
+      "iou": 0.08737,
+      "file": "debug/grotesque-representative-vs-serif-representative-upper-U.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-serif-representative",
+      "glyph": "V",
+      "iou": 0.170075,
+      "file": "debug/grotesque-representative-vs-serif-representative-upper-V.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-serif-representative",
+      "glyph": "W",
+      "iou": 0.128024,
+      "file": "debug/grotesque-representative-vs-serif-representative-upper-W.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-serif-representative",
+      "glyph": "X",
+      "iou": 0.383153,
+      "file": "debug/grotesque-representative-vs-serif-representative-upper-X.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-serif-representative",
+      "glyph": "Y",
+      "iou": 0.371849,
+      "file": "debug/grotesque-representative-vs-serif-representative-upper-Y.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-serif-representative",
+      "glyph": "Z",
+      "iou": 0.549035,
+      "file": "debug/grotesque-representative-vs-serif-representative-upper-Z.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-serif-representative",
+      "glyph": "1",
+      "iou": 0.562492,
+      "file": "debug/grotesque-representative-vs-serif-representative-digit-1.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-serif-representative",
+      "glyph": "5",
+      "iou": 0.627358,
+      "file": "debug/grotesque-representative-vs-serif-representative-digit-5.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-serif-representative",
+      "glyph": "6",
+      "iou": 0.54898,
+      "file": "debug/grotesque-representative-vs-serif-representative-digit-6.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-serif-representative",
+      "glyph": "7",
+      "iou": 0.495247,
+      "file": "debug/grotesque-representative-vs-serif-representative-digit-7.png"
+    },
+    {
+      "pair": "grotesque-representative-vs-serif-representative",
+      "glyph": "9",
+      "iou": 0.585841,
+      "file": "debug/grotesque-representative-vs-serif-representative-digit-9.png"
+    },
+    {
+      "pair": "humanist-representative-vs-geometric-representative",
+      "glyph": "a",
+      "iou": 0.250203,
+      "file": "debug/humanist-representative-vs-geometric-representative-lower-a.png"
+    },
+    {
+      "pair": "humanist-representative-vs-geometric-representative",
+      "glyph": "b",
+      "iou": 0.636605,
+      "file": "debug/humanist-representative-vs-geometric-representative-lower-b.png"
+    },
+    {
+      "pair": "humanist-representative-vs-geometric-representative",
+      "glyph": "d",
+      "iou": 0.470642,
+      "file": "debug/humanist-representative-vs-geometric-representative-lower-d.png"
+    },
+    {
+      "pair": "humanist-representative-vs-geometric-representative",
+      "glyph": "e",
+      "iou": 0.683171,
+      "file": "debug/humanist-representative-vs-geometric-representative-lower-e.png"
+    },
+    {
+      "pair": "humanist-representative-vs-geometric-representative",
+      "glyph": "g",
+      "iou": 0.354623,
+      "file": "debug/humanist-representative-vs-geometric-representative-lower-g.png"
+    },
+    {
+      "pair": "humanist-representative-vs-geometric-representative",
+      "glyph": "i",
+      "iou": 0.541463,
+      "file": "debug/humanist-representative-vs-geometric-representative-lower-i.png"
+    },
+    {
+      "pair": "humanist-representative-vs-geometric-representative",
+      "glyph": "j",
+      "iou": 0.037207,
+      "file": "debug/humanist-representative-vs-geometric-representative-lower-j.png"
+    },
+    {
+      "pair": "humanist-representative-vs-geometric-representative",
+      "glyph": "m",
+      "iou": 0.483451,
+      "file": "debug/humanist-representative-vs-geometric-representative-lower-m.png"
+    },
+    {
+      "pair": "humanist-representative-vs-geometric-representative",
+      "glyph": "p",
+      "iou": 0.632981,
+      "file": "debug/humanist-representative-vs-geometric-representative-lower-p.png"
+    },
+    {
+      "pair": "humanist-representative-vs-geometric-representative",
+      "glyph": "q",
+      "iou": 0.480416,
+      "file": "debug/humanist-representative-vs-geometric-representative-lower-q.png"
+    },
+    {
+      "pair": "humanist-representative-vs-geometric-representative",
+      "glyph": "s",
+      "iou": 0.555108,
+      "file": "debug/humanist-representative-vs-geometric-representative-lower-s.png"
+    },
+    {
+      "pair": "humanist-representative-vs-geometric-representative",
+      "glyph": "t",
+      "iou": 0.63578,
+      "file": "debug/humanist-representative-vs-geometric-representative-lower-t.png"
+    },
+    {
+      "pair": "humanist-representative-vs-geometric-representative",
+      "glyph": "u",
+      "iou": 0.660516,
+      "file": "debug/humanist-representative-vs-geometric-representative-lower-u.png"
+    },
+    {
+      "pair": "humanist-representative-vs-geometric-representative",
+      "glyph": "B",
+      "iou": 0.562514,
+      "file": "debug/humanist-representative-vs-geometric-representative-upper-B.png"
+    },
+    {
+      "pair": "humanist-representative-vs-geometric-representative",
+      "glyph": "C",
+      "iou": 0.562438,
+      "file": "debug/humanist-representative-vs-geometric-representative-upper-C.png"
+    },
+    {
+      "pair": "humanist-representative-vs-geometric-representative",
+      "glyph": "D",
+      "iou": 0.636756,
+      "file": "debug/humanist-representative-vs-geometric-representative-upper-D.png"
+    },
+    {
+      "pair": "humanist-representative-vs-geometric-representative",
+      "glyph": "E",
+      "iou": 0.592679,
+      "file": "debug/humanist-representative-vs-geometric-representative-upper-E.png"
+    },
+    {
+      "pair": "humanist-representative-vs-geometric-representative",
+      "glyph": "F",
+      "iou": 0.565303,
+      "file": "debug/humanist-representative-vs-geometric-representative-upper-F.png"
+    },
+    {
+      "pair": "humanist-representative-vs-geometric-representative",
+      "glyph": "G",
+      "iou": 0.537385,
+      "file": "debug/humanist-representative-vs-geometric-representative-upper-G.png"
+    },
+    {
+      "pair": "humanist-representative-vs-geometric-representative",
+      "glyph": "H",
+      "iou": 0.589111,
+      "file": "debug/humanist-representative-vs-geometric-representative-upper-H.png"
+    },
+    {
+      "pair": "humanist-representative-vs-geometric-representative",
+      "glyph": "J",
+      "iou": 0.075186,
+      "file": "debug/humanist-representative-vs-geometric-representative-upper-J.png"
+    },
+    {
+      "pair": "humanist-representative-vs-geometric-representative",
+      "glyph": "K",
+      "iou": 0.665157,
+      "file": "debug/humanist-representative-vs-geometric-representative-upper-K.png"
+    },
+    {
+      "pair": "humanist-representative-vs-geometric-representative",
+      "glyph": "M",
+      "iou": 0.320496,
+      "file": "debug/humanist-representative-vs-geometric-representative-upper-M.png"
+    },
+    {
+      "pair": "humanist-representative-vs-geometric-representative",
+      "glyph": "O",
+      "iou": 0.627006,
+      "file": "debug/humanist-representative-vs-geometric-representative-upper-O.png"
+    },
+    {
+      "pair": "humanist-representative-vs-geometric-representative",
+      "glyph": "P",
+      "iou": 0.472103,
+      "file": "debug/humanist-representative-vs-geometric-representative-upper-P.png"
+    },
+    {
+      "pair": "humanist-representative-vs-geometric-representative",
+      "glyph": "Q",
+      "iou": 0.545331,
+      "file": "debug/humanist-representative-vs-geometric-representative-upper-Q.png"
+    },
+    {
+      "pair": "humanist-representative-vs-geometric-representative",
+      "glyph": "R",
+      "iou": 0.417985,
+      "file": "debug/humanist-representative-vs-geometric-representative-upper-R.png"
+    },
+    {
+      "pair": "humanist-representative-vs-geometric-representative",
+      "glyph": "S",
+      "iou": 0.425853,
+      "file": "debug/humanist-representative-vs-geometric-representative-upper-S.png"
+    },
+    {
+      "pair": "humanist-representative-vs-geometric-representative",
+      "glyph": "T",
+      "iou": 0.554872,
+      "file": "debug/humanist-representative-vs-geometric-representative-upper-T.png"
+    },
+    {
+      "pair": "humanist-representative-vs-geometric-representative",
+      "glyph": "V",
+      "iou": 0.599755,
+      "file": "debug/humanist-representative-vs-geometric-representative-upper-V.png"
+    },
+    {
+      "pair": "humanist-representative-vs-geometric-representative",
+      "glyph": "W",
+      "iou": 0.524447,
+      "file": "debug/humanist-representative-vs-geometric-representative-upper-W.png"
+    },
+    {
+      "pair": "humanist-representative-vs-geometric-representative",
+      "glyph": "Y",
+      "iou": 0.599562,
+      "file": "debug/humanist-representative-vs-geometric-representative-upper-Y.png"
+    },
+    {
+      "pair": "humanist-representative-vs-geometric-representative",
+      "glyph": "Z",
+      "iou": 0.61882,
+      "file": "debug/humanist-representative-vs-geometric-representative-upper-Z.png"
+    },
+    {
+      "pair": "humanist-representative-vs-geometric-representative",
+      "glyph": "0",
+      "iou": 0.525601,
+      "file": "debug/humanist-representative-vs-geometric-representative-digit-0.png"
+    },
+    {
+      "pair": "humanist-representative-vs-geometric-representative",
+      "glyph": "1",
+      "iou": 0.181022,
+      "file": "debug/humanist-representative-vs-geometric-representative-digit-1.png"
+    },
+    {
+      "pair": "humanist-representative-vs-geometric-representative",
+      "glyph": "2",
+      "iou": 0.620479,
+      "file": "debug/humanist-representative-vs-geometric-representative-digit-2.png"
+    },
+    {
+      "pair": "humanist-representative-vs-geometric-representative",
+      "glyph": "3",
+      "iou": 0.643214,
+      "file": "debug/humanist-representative-vs-geometric-representative-digit-3.png"
+    },
+    {
+      "pair": "humanist-representative-vs-geometric-representative",
+      "glyph": "4",
+      "iou": 0.529433,
+      "file": "debug/humanist-representative-vs-geometric-representative-digit-4.png"
+    },
+    {
+      "pair": "humanist-representative-vs-geometric-representative",
+      "glyph": "5",
+      "iou": 0.58732,
+      "file": "debug/humanist-representative-vs-geometric-representative-digit-5.png"
+    },
+    {
+      "pair": "humanist-representative-vs-geometric-representative",
+      "glyph": "6",
+      "iou": 0.527277,
+      "file": "debug/humanist-representative-vs-geometric-representative-digit-6.png"
+    },
+    {
+      "pair": "humanist-representative-vs-geometric-representative",
+      "glyph": "7",
+      "iou": 0.496742,
+      "file": "debug/humanist-representative-vs-geometric-representative-digit-7.png"
+    },
+    {
+      "pair": "humanist-representative-vs-geometric-representative",
+      "glyph": "9",
+      "iou": 0.340903,
+      "file": "debug/humanist-representative-vs-geometric-representative-digit-9.png"
+    },
+    {
+      "pair": "humanist-representative-vs-serif-representative",
+      "glyph": "b",
+      "iou": 0.140251,
+      "file": "debug/humanist-representative-vs-serif-representative-lower-b.png"
+    },
+    {
+      "pair": "humanist-representative-vs-serif-representative",
+      "glyph": "f",
+      "iou": 0.602799,
+      "file": "debug/humanist-representative-vs-serif-representative-lower-f.png"
+    },
+    {
+      "pair": "humanist-representative-vs-serif-representative",
+      "glyph": "g",
+      "iou": 0.479993,
+      "file": "debug/humanist-representative-vs-serif-representative-lower-g.png"
+    },
+    {
+      "pair": "humanist-representative-vs-serif-representative",
+      "glyph": "h",
+      "iou": 0.11301,
+      "file": "debug/humanist-representative-vs-serif-representative-lower-h.png"
+    },
+    {
+      "pair": "humanist-representative-vs-serif-representative",
+      "glyph": "i",
+      "iou": 0.212421,
+      "file": "debug/humanist-representative-vs-serif-representative-lower-i.png"
+    },
+    {
+      "pair": "humanist-representative-vs-serif-representative",
+      "glyph": "j",
+      "iou": 0.084567,
+      "file": "debug/humanist-representative-vs-serif-representative-lower-j.png"
+    },
+    {
+      "pair": "humanist-representative-vs-serif-representative",
+      "glyph": "k",
+      "iou": 0.111751,
+      "file": "debug/humanist-representative-vs-serif-representative-lower-k.png"
+    },
+    {
+      "pair": "humanist-representative-vs-serif-representative",
+      "glyph": "l",
+      "iou": 0.070703,
+      "file": "debug/humanist-representative-vs-serif-representative-lower-l.png"
+    },
+    {
+      "pair": "humanist-representative-vs-serif-representative",
+      "glyph": "m",
+      "iou": 0.113343,
+      "file": "debug/humanist-representative-vs-serif-representative-lower-m.png"
+    },
+    {
+      "pair": "humanist-representative-vs-serif-representative",
+      "glyph": "n",
+      "iou": 0.140806,
+      "file": "debug/humanist-representative-vs-serif-representative-lower-n.png"
+    },
+    {
+      "pair": "humanist-representative-vs-serif-representative",
+      "glyph": "p",
+      "iou": 0.129869,
+      "file": "debug/humanist-representative-vs-serif-representative-lower-p.png"
+    },
+    {
+      "pair": "humanist-representative-vs-serif-representative",
+      "glyph": "q",
+      "iou": 0.677146,
+      "file": "debug/humanist-representative-vs-serif-representative-lower-q.png"
+    },
+    {
+      "pair": "humanist-representative-vs-serif-representative",
+      "glyph": "r",
+      "iou": 0.162808,
+      "file": "debug/humanist-representative-vs-serif-representative-lower-r.png"
+    },
+    {
+      "pair": "humanist-representative-vs-serif-representative",
+      "glyph": "u",
+      "iou": 0.159517,
+      "file": "debug/humanist-representative-vs-serif-representative-lower-u.png"
+    },
+    {
+      "pair": "humanist-representative-vs-serif-representative",
+      "glyph": "v",
+      "iou": 0.359273,
+      "file": "debug/humanist-representative-vs-serif-representative-lower-v.png"
+    },
+    {
+      "pair": "humanist-representative-vs-serif-representative",
+      "glyph": "w",
+      "iou": 0.329931,
+      "file": "debug/humanist-representative-vs-serif-representative-lower-w.png"
+    },
+    {
+      "pair": "humanist-representative-vs-serif-representative",
+      "glyph": "x",
+      "iou": 0.460809,
+      "file": "debug/humanist-representative-vs-serif-representative-lower-x.png"
+    },
+    {
+      "pair": "humanist-representative-vs-serif-representative",
+      "glyph": "y",
+      "iou": 0.209068,
+      "file": "debug/humanist-representative-vs-serif-representative-lower-y.png"
+    },
+    {
+      "pair": "humanist-representative-vs-serif-representative",
+      "glyph": "z",
+      "iou": 0.648596,
+      "file": "debug/humanist-representative-vs-serif-representative-lower-z.png"
+    },
+    {
+      "pair": "humanist-representative-vs-serif-representative",
+      "glyph": "A",
+      "iou": 0.54439,
+      "file": "debug/humanist-representative-vs-serif-representative-upper-A.png"
+    },
+    {
+      "pair": "humanist-representative-vs-serif-representative",
+      "glyph": "B",
+      "iou": 0.294167,
+      "file": "debug/humanist-representative-vs-serif-representative-upper-B.png"
+    },
+    {
+      "pair": "humanist-representative-vs-serif-representative",
+      "glyph": "D",
+      "iou": 0.327914,
+      "file": "debug/humanist-representative-vs-serif-representative-upper-D.png"
+    },
+    {
+      "pair": "humanist-representative-vs-serif-representative",
+      "glyph": "E",
+      "iou": 0.282406,
+      "file": "debug/humanist-representative-vs-serif-representative-upper-E.png"
+    },
+    {
+      "pair": "humanist-representative-vs-serif-representative",
+      "glyph": "F",
+      "iou": 0.222772,
+      "file": "debug/humanist-representative-vs-serif-representative-upper-F.png"
+    },
+    {
+      "pair": "humanist-representative-vs-serif-representative",
+      "glyph": "G",
+      "iou": 0.697791,
+      "file": "debug/humanist-representative-vs-serif-representative-upper-G.png"
+    },
+    {
+      "pair": "humanist-representative-vs-serif-representative",
+      "glyph": "H",
+      "iou": 0.20632,
+      "file": "debug/humanist-representative-vs-serif-representative-upper-H.png"
+    },
+    {
+      "pair": "humanist-representative-vs-serif-representative",
+      "glyph": "I",
+      "iou": 0.071367,
+      "file": "debug/humanist-representative-vs-serif-representative-upper-I.png"
+    },
+    {
+      "pair": "humanist-representative-vs-serif-representative",
+      "glyph": "J",
+      "iou": 0.308492,
+      "file": "debug/humanist-representative-vs-serif-representative-upper-J.png"
+    },
+    {
+      "pair": "humanist-representative-vs-serif-representative",
+      "glyph": "K",
+      "iou": 0.130855,
+      "file": "debug/humanist-representative-vs-serif-representative-upper-K.png"
+    },
+    {
+      "pair": "humanist-representative-vs-serif-representative",
+      "glyph": "L",
+      "iou": 0.171265,
+      "file": "debug/humanist-representative-vs-serif-representative-upper-L.png"
+    },
+    {
+      "pair": "humanist-representative-vs-serif-representative",
+      "glyph": "M",
+      "iou": 0.285636,
+      "file": "debug/humanist-representative-vs-serif-representative-upper-M.png"
+    },
+    {
+      "pair": "humanist-representative-vs-serif-representative",
+      "glyph": "N",
+      "iou": 0.210554,
+      "file": "debug/humanist-representative-vs-serif-representative-upper-N.png"
+    },
+    {
+      "pair": "humanist-representative-vs-serif-representative",
+      "glyph": "O",
+      "iou": 0.61271,
+      "file": "debug/humanist-representative-vs-serif-representative-upper-O.png"
+    },
+    {
+      "pair": "humanist-representative-vs-serif-representative",
+      "glyph": "P",
+      "iou": 0.216684,
+      "file": "debug/humanist-representative-vs-serif-representative-upper-P.png"
+    },
+    {
+      "pair": "humanist-representative-vs-serif-representative",
+      "glyph": "Q",
+      "iou": 0.494417,
+      "file": "debug/humanist-representative-vs-serif-representative-upper-Q.png"
+    },
+    {
+      "pair": "humanist-representative-vs-serif-representative",
+      "glyph": "R",
+      "iou": 0.1642,
+      "file": "debug/humanist-representative-vs-serif-representative-upper-R.png"
+    },
+    {
+      "pair": "humanist-representative-vs-serif-representative",
+      "glyph": "S",
+      "iou": 0.656604,
+      "file": "debug/humanist-representative-vs-serif-representative-upper-S.png"
+    },
+    {
+      "pair": "humanist-representative-vs-serif-representative",
+      "glyph": "T",
+      "iou": 0.498379,
+      "file": "debug/humanist-representative-vs-serif-representative-upper-T.png"
+    },
+    {
+      "pair": "humanist-representative-vs-serif-representative",
+      "glyph": "U",
+      "iou": 0.143321,
+      "file": "debug/humanist-representative-vs-serif-representative-upper-U.png"
+    },
+    {
+      "pair": "humanist-representative-vs-serif-representative",
+      "glyph": "V",
+      "iou": 0.470862,
+      "file": "debug/humanist-representative-vs-serif-representative-upper-V.png"
+    },
+    {
+      "pair": "humanist-representative-vs-serif-representative",
+      "glyph": "W",
+      "iou": 0.46833,
+      "file": "debug/humanist-representative-vs-serif-representative-upper-W.png"
+    },
+    {
+      "pair": "humanist-representative-vs-serif-representative",
+      "glyph": "X",
+      "iou": 0.533082,
+      "file": "debug/humanist-representative-vs-serif-representative-upper-X.png"
+    },
+    {
+      "pair": "humanist-representative-vs-serif-representative",
+      "glyph": "Y",
+      "iou": 0.529293,
+      "file": "debug/humanist-representative-vs-serif-representative-upper-Y.png"
+    },
+    {
+      "pair": "humanist-representative-vs-serif-representative",
+      "glyph": "0",
+      "iou": 0.476712,
+      "file": "debug/humanist-representative-vs-serif-representative-digit-0.png"
+    },
+    {
+      "pair": "humanist-representative-vs-serif-representative",
+      "glyph": "1",
+      "iou": 0.417588,
+      "file": "debug/humanist-representative-vs-serif-representative-digit-1.png"
+    },
+    {
+      "pair": "humanist-representative-vs-serif-representative",
+      "glyph": "2",
+      "iou": 0.610651,
+      "file": "debug/humanist-representative-vs-serif-representative-digit-2.png"
+    },
+    {
+      "pair": "humanist-representative-vs-serif-representative",
+      "glyph": "3",
+      "iou": 0.509882,
+      "file": "debug/humanist-representative-vs-serif-representative-digit-3.png"
+    },
+    {
+      "pair": "humanist-representative-vs-serif-representative",
+      "glyph": "4",
+      "iou": 0.443764,
+      "file": "debug/humanist-representative-vs-serif-representative-digit-4.png"
+    },
+    {
+      "pair": "humanist-representative-vs-serif-representative",
+      "glyph": "5",
+      "iou": 0.490104,
+      "file": "debug/humanist-representative-vs-serif-representative-digit-5.png"
+    },
+    {
+      "pair": "humanist-representative-vs-serif-representative",
+      "glyph": "6",
+      "iou": 0.590892,
+      "file": "debug/humanist-representative-vs-serif-representative-digit-6.png"
+    },
+    {
+      "pair": "humanist-representative-vs-serif-representative",
+      "glyph": "7",
+      "iou": 0.455852,
+      "file": "debug/humanist-representative-vs-serif-representative-digit-7.png"
+    },
+    {
+      "pair": "humanist-representative-vs-serif-representative",
+      "glyph": "8",
+      "iou": 0.54323,
+      "file": "debug/humanist-representative-vs-serif-representative-digit-8.png"
+    },
+    {
+      "pair": "humanist-representative-vs-serif-representative",
+      "glyph": "9",
+      "iou": 0.456797,
+      "file": "debug/humanist-representative-vs-serif-representative-digit-9.png"
+    },
+    {
+      "pair": "geometric-representative-vs-serif-representative",
+      "glyph": "a",
+      "iou": 0.288238,
+      "file": "debug/geometric-representative-vs-serif-representative-lower-a.png"
+    },
+    {
+      "pair": "geometric-representative-vs-serif-representative",
+      "glyph": "b",
+      "iou": 0.247069,
+      "file": "debug/geometric-representative-vs-serif-representative-lower-b.png"
+    },
+    {
+      "pair": "geometric-representative-vs-serif-representative",
+      "glyph": "d",
+      "iou": 0.543148,
+      "file": "debug/geometric-representative-vs-serif-representative-lower-d.png"
+    },
+    {
+      "pair": "geometric-representative-vs-serif-representative",
+      "glyph": "e",
+      "iou": 0.696986,
+      "file": "debug/geometric-representative-vs-serif-representative-lower-e.png"
+    },
+    {
+      "pair": "geometric-representative-vs-serif-representative",
+      "glyph": "f",
+      "iou": 0.577481,
+      "file": "debug/geometric-representative-vs-serif-representative-lower-f.png"
+    },
+    {
+      "pair": "geometric-representative-vs-serif-representative",
+      "glyph": "g",
+      "iou": 0.356466,
+      "file": "debug/geometric-representative-vs-serif-representative-lower-g.png"
+    },
+    {
+      "pair": "geometric-representative-vs-serif-representative",
+      "glyph": "h",
+      "iou": 0.143026,
+      "file": "debug/geometric-representative-vs-serif-representative-lower-h.png"
+    },
+    {
+      "pair": "geometric-representative-vs-serif-representative",
+      "glyph": "i",
+      "iou": 0.082296,
+      "file": "debug/geometric-representative-vs-serif-representative-lower-i.png"
+    },
+    {
+      "pair": "geometric-representative-vs-serif-representative",
+      "glyph": "j",
+      "iou": 0.02406,
+      "file": "debug/geometric-representative-vs-serif-representative-lower-j.png"
+    },
+    {
+      "pair": "geometric-representative-vs-serif-representative",
+      "glyph": "k",
+      "iou": 0.118701,
+      "file": "debug/geometric-representative-vs-serif-representative-lower-k.png"
+    },
+    {
+      "pair": "geometric-representative-vs-serif-representative",
+      "glyph": "l",
+      "iou": 0.050086,
+      "file": "debug/geometric-representative-vs-serif-representative-lower-l.png"
+    },
+    {
+      "pair": "geometric-representative-vs-serif-representative",
+      "glyph": "m",
+      "iou": 0.153968,
+      "file": "debug/geometric-representative-vs-serif-representative-lower-m.png"
+    },
+    {
+      "pair": "geometric-representative-vs-serif-representative",
+      "glyph": "n",
+      "iou": 0.190786,
+      "file": "debug/geometric-representative-vs-serif-representative-lower-n.png"
+    },
+    {
+      "pair": "geometric-representative-vs-serif-representative",
+      "glyph": "p",
+      "iou": 0.250964,
+      "file": "debug/geometric-representative-vs-serif-representative-lower-p.png"
+    },
+    {
+      "pair": "geometric-representative-vs-serif-representative",
+      "glyph": "q",
+      "iou": 0.545906,
+      "file": "debug/geometric-representative-vs-serif-representative-lower-q.png"
+    },
+    {
+      "pair": "geometric-representative-vs-serif-representative",
+      "glyph": "r",
+      "iou": 0.142518,
+      "file": "debug/geometric-representative-vs-serif-representative-lower-r.png"
+    },
+    {
+      "pair": "geometric-representative-vs-serif-representative",
+      "glyph": "s",
+      "iou": 0.586259,
+      "file": "debug/geometric-representative-vs-serif-representative-lower-s.png"
+    },
+    {
+      "pair": "geometric-representative-vs-serif-representative",
+      "glyph": "t",
+      "iou": 0.689601,
+      "file": "debug/geometric-representative-vs-serif-representative-lower-t.png"
+    },
+    {
+      "pair": "geometric-representative-vs-serif-representative",
+      "glyph": "u",
+      "iou": 0.231511,
+      "file": "debug/geometric-representative-vs-serif-representative-lower-u.png"
+    },
+    {
+      "pair": "geometric-representative-vs-serif-representative",
+      "glyph": "v",
+      "iou": 0.302277,
+      "file": "debug/geometric-representative-vs-serif-representative-lower-v.png"
+    },
+    {
+      "pair": "geometric-representative-vs-serif-representative",
+      "glyph": "w",
+      "iou": 0.288847,
+      "file": "debug/geometric-representative-vs-serif-representative-lower-w.png"
+    },
+    {
+      "pair": "geometric-representative-vs-serif-representative",
+      "glyph": "x",
+      "iou": 0.46339,
+      "file": "debug/geometric-representative-vs-serif-representative-lower-x.png"
+    },
+    {
+      "pair": "geometric-representative-vs-serif-representative",
+      "glyph": "y",
+      "iou": 0.174844,
+      "file": "debug/geometric-representative-vs-serif-representative-lower-y.png"
+    },
+    {
+      "pair": "geometric-representative-vs-serif-representative",
+      "glyph": "z",
+      "iou": 0.674826,
+      "file": "debug/geometric-representative-vs-serif-representative-lower-z.png"
+    },
+    {
+      "pair": "geometric-representative-vs-serif-representative",
+      "glyph": "A",
+      "iou": 0.541712,
+      "file": "debug/geometric-representative-vs-serif-representative-upper-A.png"
+    },
+    {
+      "pair": "geometric-representative-vs-serif-representative",
+      "glyph": "B",
+      "iou": 0.398488,
+      "file": "debug/geometric-representative-vs-serif-representative-upper-B.png"
+    },
+    {
+      "pair": "geometric-representative-vs-serif-representative",
+      "glyph": "C",
+      "iou": 0.581944,
+      "file": "debug/geometric-representative-vs-serif-representative-upper-C.png"
+    },
+    {
+      "pair": "geometric-representative-vs-serif-representative",
+      "glyph": "D",
+      "iou": 0.234878,
+      "file": "debug/geometric-representative-vs-serif-representative-upper-D.png"
+    },
+    {
+      "pair": "geometric-representative-vs-serif-representative",
+      "glyph": "E",
+      "iou": 0.319927,
+      "file": "debug/geometric-representative-vs-serif-representative-upper-E.png"
+    },
+    {
+      "pair": "geometric-representative-vs-serif-representative",
+      "glyph": "F",
+      "iou": 0.229551,
+      "file": "debug/geometric-representative-vs-serif-representative-upper-F.png"
+    },
+    {
+      "pair": "geometric-representative-vs-serif-representative",
+      "glyph": "G",
+      "iou": 0.52987,
+      "file": "debug/geometric-representative-vs-serif-representative-upper-G.png"
+    },
+    {
+      "pair": "geometric-representative-vs-serif-representative",
+      "glyph": "H",
+      "iou": 0.127813,
+      "file": "debug/geometric-representative-vs-serif-representative-upper-H.png"
+    },
+    {
+      "pair": "geometric-representative-vs-serif-representative",
+      "glyph": "I",
+      "iou": 0.050748,
+      "file": "debug/geometric-representative-vs-serif-representative-upper-I.png"
+    },
+    {
+      "pair": "geometric-representative-vs-serif-representative",
+      "glyph": "J",
+      "iou": 0.04395,
+      "file": "debug/geometric-representative-vs-serif-representative-upper-J.png"
+    },
+    {
+      "pair": "geometric-representative-vs-serif-representative",
+      "glyph": "K",
+      "iou": 0.140996,
+      "file": "debug/geometric-representative-vs-serif-representative-upper-K.png"
+    },
+    {
+      "pair": "geometric-representative-vs-serif-representative",
+      "glyph": "L",
+      "iou": 0.17784,
+      "file": "debug/geometric-representative-vs-serif-representative-upper-L.png"
+    },
+    {
+      "pair": "geometric-representative-vs-serif-representative",
+      "glyph": "M",
+      "iou": 0.132175,
+      "file": "debug/geometric-representative-vs-serif-representative-upper-M.png"
+    },
+    {
+      "pair": "geometric-representative-vs-serif-representative",
+      "glyph": "N",
+      "iou": 0.143136,
+      "file": "debug/geometric-representative-vs-serif-representative-upper-N.png"
+    },
+    {
+      "pair": "geometric-representative-vs-serif-representative",
+      "glyph": "O",
+      "iou": 0.623754,
+      "file": "debug/geometric-representative-vs-serif-representative-upper-O.png"
+    },
+    {
+      "pair": "geometric-representative-vs-serif-representative",
+      "glyph": "P",
+      "iou": 0.297484,
+      "file": "debug/geometric-representative-vs-serif-representative-upper-P.png"
+    },
+    {
+      "pair": "geometric-representative-vs-serif-representative",
+      "glyph": "Q",
+      "iou": 0.498418,
+      "file": "debug/geometric-representative-vs-serif-representative-upper-Q.png"
+    },
+    {
+      "pair": "geometric-representative-vs-serif-representative",
+      "glyph": "R",
+      "iou": 0.254159,
+      "file": "debug/geometric-representative-vs-serif-representative-upper-R.png"
+    },
+    {
+      "pair": "geometric-representative-vs-serif-representative",
+      "glyph": "S",
+      "iou": 0.420227,
+      "file": "debug/geometric-representative-vs-serif-representative-upper-S.png"
+    },
+    {
+      "pair": "geometric-representative-vs-serif-representative",
+      "glyph": "T",
+      "iou": 0.409107,
+      "file": "debug/geometric-representative-vs-serif-representative-upper-T.png"
+    },
+    {
+      "pair": "geometric-representative-vs-serif-representative",
+      "glyph": "U",
+      "iou": 0.119023,
+      "file": "debug/geometric-representative-vs-serif-representative-upper-U.png"
+    },
+    {
+      "pair": "geometric-representative-vs-serif-representative",
+      "glyph": "V",
+      "iou": 0.268173,
+      "file": "debug/geometric-representative-vs-serif-representative-upper-V.png"
+    },
+    {
+      "pair": "geometric-representative-vs-serif-representative",
+      "glyph": "W",
+      "iou": 0.34877,
+      "file": "debug/geometric-representative-vs-serif-representative-upper-W.png"
+    },
+    {
+      "pair": "geometric-representative-vs-serif-representative",
+      "glyph": "X",
+      "iou": 0.497428,
+      "file": "debug/geometric-representative-vs-serif-representative-upper-X.png"
+    },
+    {
+      "pair": "geometric-representative-vs-serif-representative",
+      "glyph": "Y",
+      "iou": 0.48242,
+      "file": "debug/geometric-representative-vs-serif-representative-upper-Y.png"
+    },
+    {
+      "pair": "geometric-representative-vs-serif-representative",
+      "glyph": "Z",
+      "iou": 0.605218,
+      "file": "debug/geometric-representative-vs-serif-representative-upper-Z.png"
+    },
+    {
+      "pair": "geometric-representative-vs-serif-representative",
+      "glyph": "1",
+      "iou": 0.55512,
+      "file": "debug/geometric-representative-vs-serif-representative-digit-1.png"
+    },
+    {
+      "pair": "geometric-representative-vs-serif-representative",
+      "glyph": "2",
+      "iou": 0.659207,
+      "file": "debug/geometric-representative-vs-serif-representative-digit-2.png"
+    },
+    {
+      "pair": "geometric-representative-vs-serif-representative",
+      "glyph": "3",
+      "iou": 0.670832,
+      "file": "debug/geometric-representative-vs-serif-representative-digit-3.png"
+    },
+    {
+      "pair": "geometric-representative-vs-serif-representative",
+      "glyph": "5",
+      "iou": 0.6995,
+      "file": "debug/geometric-representative-vs-serif-representative-digit-5.png"
+    },
+    {
+      "pair": "geometric-representative-vs-serif-representative",
+      "glyph": "6",
+      "iou": 0.529997,
+      "file": "debug/geometric-representative-vs-serif-representative-digit-6.png"
+    },
+    {
+      "pair": "geometric-representative-vs-serif-representative",
+      "glyph": "8",
+      "iou": 0.606972,
+      "file": "debug/geometric-representative-vs-serif-representative-digit-8.png"
+    },
+    {
+      "pair": "geometric-representative-vs-serif-representative",
+      "glyph": "9",
+      "iou": 0.538143,
+      "file": "debug/geometric-representative-vs-serif-representative-digit-9.png"
+    }
+  ],
+  "gate_sanity": [
+    {
+      "metric": "median raw IoU",
+      "gate_pass": 0.86,
+      "gate_target": 0.9,
+      "tier": "M4; M2 hostile six >= 0.80",
+      "direction": "min",
+      "observed": {
+        "grotesque-representative-vs-humanist-representative": 0.649684,
+        "grotesque-representative-vs-geometric-representative": 0.66468,
+        "grotesque-representative-vs-serif-representative": 0.34916,
+        "humanist-representative-vs-geometric-representative": 0.609287,
+        "humanist-representative-vs-serif-representative": 0.456325,
+        "geometric-representative-vs-serif-representative": 0.377477,
+        "combined-band": 0.792422
+      },
+      "bands_meeting_pass_gate": []
+    },
+    {
+      "metric": "minimum raw IoU, any glyph",
+      "gate_pass": 0.78,
+      "gate_target": 0.84,
+      "tier": "M4; M2 hostile six >= 0.72",
+      "direction": "min",
+      "observed": {
+        "grotesque-representative-vs-humanist-representative": 0.119208,
+        "grotesque-representative-vs-geometric-representative": 0.055379,
+        "grotesque-representative-vs-serif-representative": 0.032682,
+        "humanist-representative-vs-geometric-representative": 0.037207,
+        "humanist-representative-vs-serif-representative": 0.070703,
+        "geometric-representative-vs-serif-representative": 0.02406,
+        "combined-band": 0.450821
+      },
+      "bands_meeting_pass_gate": []
+    },
+    {
+      "metric": "median width-normalized IoU",
+      "gate_pass": 0.88,
+      "gate_target": 0.92,
+      "tier": "M4",
+      "direction": "min",
+      "observed": {
+        "grotesque-representative-vs-humanist-representative": 0.765272,
+        "grotesque-representative-vs-geometric-representative": 0.850676,
+        "grotesque-representative-vs-serif-representative": 0.48157,
+        "humanist-representative-vs-geometric-representative": 0.706197,
+        "humanist-representative-vs-serif-representative": 0.498393,
+        "geometric-representative-vs-serif-representative": 0.430273,
+        "combined-band": 0.865496
+      },
+      "bands_meeting_pass_gate": []
+    },
+    {
+      "metric": "median HD95 (x-height)",
+      "gate_pass": 0.04,
+      "gate_target": 0.025,
+      "tier": "M4",
+      "direction": "max",
+      "observed": {
+        "grotesque-representative-vs-humanist-representative": 0.080675,
+        "grotesque-representative-vs-geometric-representative": 0.088065,
+        "grotesque-representative-vs-serif-representative": 0.205671,
+        "humanist-representative-vs-geometric-representative": 0.088503,
+        "humanist-representative-vs-serif-representative": 0.191055,
+        "geometric-representative-vs-serif-representative": 0.204081,
+        "combined-band": 0.051635
+      },
+      "bands_meeting_pass_gate": []
+    },
+    {
+      "metric": "max HD95, any glyph (x-height)",
+      "gate_pass": 0.08,
+      "gate_target": 0.05,
+      "tier": "",
+      "direction": "max",
+      "observed": {
+        "grotesque-representative-vs-humanist-representative": 0.231736,
+        "grotesque-representative-vs-geometric-representative": 0.244535,
+        "grotesque-representative-vs-serif-representative": 0.438191,
+        "humanist-representative-vs-geometric-representative": 0.270922,
+        "humanist-representative-vs-serif-representative": 0.400008,
+        "geometric-representative-vs-serif-representative": 0.537006,
+        "combined-band": 0.139475
+      },
+      "bands_meeting_pass_gate": []
+    }
+  ]
+}

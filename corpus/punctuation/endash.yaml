@@ -1,0 +1,16 @@
+# The dash device in a wider body.
+letter: endash
+codepoint: 0x2013
+frame: {vertical: x}
+width: dof(endash@width)
+default: plain
+alternates:
+  plain:
+    nodes: {}
+    edges: {}
+    use:
+      - device: hyphen/dash
+        weld: {left: dash}
+        share: full
+        strength: is
+    counters: {}

@@ -1,0 +1,34 @@
+# One wave: a spine that rises to a crest, crosses the maths axis at the middle
+# of its own width, and falls to a trough.  The crest and the trough are the
+# wave's extremes, so their tangents are horizontal by definition and are
+# stated: left to the chain's reflected end tangents the spine reverses two or
+# three times and the serif's inner offset pinches closed at the crest.
+letter: asciitilde
+codepoint: 0x7E
+frame: {vertical: cap}
+width: dof(asciitilde@width)
+default: plain
+alternates:
+  plain:
+    nodes:
+      start: {at: {h: left,
+                   v: 'axis({ref: cap_height, times: dof(asciitilde@end)})'}}
+      end:   {at: {h: right,
+                   v: 'axis({ref: cap_height, times: dof(asciitilde@tip)})'}}
+    edges:
+      spine:
+        role: spine
+        form: s_curve
+        from: start
+        to: end
+        through:
+          - {h: 'axis(dof(asciitilde@crest))',
+             v: 'axis({ref: cap_height, times: dof(asciitilde@crest_height)})',
+             tangent: horizontal}
+          - {h: centre,
+             v: 'axis({ref: cap_height, times: dof(math_axis)})',
+             tangent: $spine.slope}
+          - {h: 'axis(dof(asciitilde@trough))',
+             v: 'axis({ref: cap_height, times: dof(asciitilde@trough_height)})',
+             tangent: horizontal}
+    counters: {}

@@ -1,0 +1,43 @@
+# Two bowed halves meeting at a cusp that points left.  Each half is one
+# S-curve: a hook from its tip that turns into a vertical run, and the run's
+# outward flare to the cusp.  The population draws the lower half as the
+# upper half reflected in the horizontal line through the cusp (the ledger's
+# `braceleft_v_mirror_defect` is that reading), but a generated half may
+# reflect only about a structural centre and the cusp's height is measured,
+# so the lower half is written out and reads its own station.
+letter: braceleft
+codepoint: 0x7B
+frame: {vertical: cap}
+width: dof(braceleft@width)
+default: plain
+alternates:
+  plain:
+    nodes:
+      tip:  {at: {h: right,
+                  v: 'ink({ref: cap_height, times: dof(braceleft@top)})'}}
+      cusp: {junction: vertex, at: {h: left,
+                  v: 'axis({ref: cap_height, times: dof(braceleft@cusp)})'}}
+      foot: {at: {h: right,
+                  v: 'ink({ref: cap_height, times: dof(braceleft@foot)})'}}
+    edges:
+      upper:
+        role: spine
+        form: s_curve
+        from: tip
+        to: cusp
+        through:
+          - {h: 'axis(dof(braceleft@run))',
+             v: 'axis({ref: cap_height, times: dof(braceleft@run_upper)})',
+             tangent: vertical}
+      lower:
+        role: spine
+        form: s_curve
+        from: cusp
+        to: foot
+        through:
+          - {h: 'axis(dof(braceleft@run))',
+             v: 'axis({ref: cap_height, times: dof(braceleft@run_lower)})',
+             tangent: vertical}
+    counters:
+      inner: {type: open, bounds: [upper, lower], opening: [tip, foot],
+              faces: right}

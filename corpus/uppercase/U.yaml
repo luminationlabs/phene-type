@@ -1,0 +1,49 @@
+# The u device in the cap frame: stem plus arch via down.  Alternate `spurred`:
+# the right stem carried on down to the baseline.
+letter: U
+codepoint: 0x55
+frame: {vertical: cap}
+width: {cluster: cap_upright}
+default: plain
+alternates:
+  plain:
+    symmetry:
+      kind: mirror
+      axis: {h: centre}
+      maps: {stem.r: stem.l}
+      # authored with `mirror(spring.r)` as its PLACEMENT rather than generated
+      # whole: the spur makes spring.r a degree-3 fork and this a degree-2 turn,
+      # and a generated node inherits its source's junction.
+      generates: {top.l: top.r, spring.l: spring.r}
+    nodes:
+      top.r:    {at: {h: right, v: top}}
+      spring.r: {junction: tangent, at: {h: right, v: axis($shoulder.spring)}}
+    edges:
+      stem.r: {role: stem, form: line, from: top.r, to: spring.r}
+      arch:   {role: shoulder, form: arch, from: spring.r, to: spring.l,
+               via: down}
+      stem.l: {role: stem, form: line, from: spring.l, to: top.l}
+    counters:
+      inner: {type: open, bounds: [stem.r, arch, stem.l],
+              opening: [top.r, top.l], faces: up}
+  spurred:
+    tags: [spurred]
+    symmetry:
+      kind: mirror
+      axis: {h: centre}
+      maps: {stem.r: stem.l}
+      generates: {top.l: top.r}
+    nodes:
+      top.r:     {at: {h: right, v: top}}
+      spring.r:  {junction: branch, at: {h: right, v: axis($shoulder.spring)}}
+      spring.l:  {junction: tangent, at: mirror(spring.r)}
+      spur.foot: {at: {h: right, v: bottom}}
+    edges:
+      stem.r: {role: stem, form: line, from: top.r, to: spring.r}
+      arch:   {role: shoulder, form: arch, from: spring.r, to: spring.l,
+               via: down}
+      stem.l: {role: stem, form: line, from: spring.l, to: top.l}
+      spur:   {role: spur, form: line, from: spring.r, to: spur.foot}
+    counters:
+      inner: {type: open, bounds: [stem.r, arch, stem.l],
+              opening: [top.r, top.l], faces: up}

@@ -1,0 +1,40 @@
+# Bowl plus a crossbar closing the eye; the bar tees onto the bowl and the
+# bowl's returning terminal leaves the throat.
+letter: e
+codepoint: 0x65
+frame: {vertical: x}
+width: like(a)
+default: plain
+alternates:
+  plain:
+    nodes:
+      bar.left:  {junction: tee,    at: {h: left, v: axis($crossbar.height)}}
+      bar.right: {junction: joint, at: {h: right, v: axis($crossbar.height)}}
+      end:       {at: {derive: aperture}}
+    edges:
+      bowl:
+        role: bowl
+        form: arc
+        from: bar.right
+        to: end
+        through:
+          - {h: centre, v: top}
+          - {node: bar.left}  # the tee sits ON the bowl
+          - {h: centre, v: bottom}
+      bar:
+        role: crossbar
+        form: line
+        from: bar.left
+        to: bar.right
+    counters:
+      eye:      {type: closed, bounds: [bowl, bar]}
+      aperture:
+        type: aperture
+        bounds: [bowl, bar]
+        opening: [end]
+        faces: down-right
+        throat: under-eye
+        # the throat is a FEATURE -- the gap under the eye, between the bar and
+        # the bowl's returning terminal -- so anything bearing the same throat
+        # is the same anatomy.
+        neutral: 'dof(throat_gap)'

@@ -1,0 +1,22 @@
+# Three lines, two corners: horizontal arms joined by a diagonal.
+letter: z
+codepoint: 0x7A
+frame: {vertical: x}
+width: like(b)
+default: plain
+alternates:
+  plain:
+    symmetry:
+      kind: point
+      about: {h: centre, v: centre}
+      maps: {top: bottom}
+      generates: {bot.left: top.right, bot.right: top.left}
+    nodes:
+      top.left:  {at: {h: left, v: top}}
+      top.right: {junction: joint,
+                  at: {h: axis(dof(top_corner_inboard)), v: top}}
+    edges:
+      top:      {role: arm, form: line, from: top.left, to: top.right}
+      diagonal: {role: leg, form: line, from: top.right, to: bot.left}
+      bottom:   {role: arm, form: line, from: bot.left, to: bot.right}
+    counters: {}

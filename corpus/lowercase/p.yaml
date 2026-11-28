@@ -1,0 +1,9 @@
+# p is b, mirrored top-for-bottom (construction).
+letter: p
+codepoint: 0x70
+frame: {vertical: x}
+width: like(b)
+construction:
+  from: b/plain
+  transform: mirror-v
+  strength: like

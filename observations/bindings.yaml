@@ -1,0 +1,433 @@
+# The BINDING TABLE -- the observation tier, beside the ledger it routes into.
+#
+# WHAT THIS FILE IS.  docs/BOUNDARIES.md §2.2's goal is that a third party
+# keeping the corpus tier and replacing the observation tier wholesale gets a different,
+# equally valid font.  At a placement the corpus says `dof(<feature>)` and
+# nothing else, and this file says, per feature, WHERE THE NUMBER COMES FROM
+# and HOW IT BINDS.  Replace the ledger, replace this file with it, and the
+# corpus does not change by one character.
+#
+# ---------------------------------------------------------------------------
+# bindings:  one entry per feature the corpus declares.  Exactly one form.
+# ---------------------------------------------------------------------------
+#
+#   from:     row(<measure>)   the feature is a DECLARED DOF.  Its neutral is
+#                              that ledger row's value and a genome moves it
+#                              by `tunables: {<feature>: ±delta}`.
+#   seed:     row(<measure>)   an honest unmeasured value on the 0.05 grid,
+#                              pre-registering the probe that settles it on
+#                              its own row.  No genome dial.
+#   control:  row(<measure>)   the AUTHORED value that renders a measured
+#                              fact, never value-checked against it.  No
+#                              genome dial.
+#   measured: row(<measure>)   a population fact read straight.  No genome
+#                              dial.
+#
+# and the modifiers:
+#
+#   by: class                  the row is class-indexed (`kind: norm`); the
+#                              value is the column the genome's own class
+#                              names.  Only on `measured:`.
+#   claim: free|provisional    the ADMISSION the citation carries.
+#   domain: / note:            the claim about the USE.
+#   shared_by: [<glyph>, ...]  the LINT of the expected sharers.
+#
+# SHARED FREEDOMS.  Two glyphs citing the same `dof(name)` IS the statement
+# that they share a freedom -- a structural relation between characters, and so
+# corpus.  The binding binds the name once, and where the sharers read
+# different rows it carries a row PER SHARER:
+#
+#   mid_arm_reach: {shared_by: [E, F], from: {E: row(...), F: row(...)}}
+#
+# One dial stays one dial: the genome key is the feature name, unchanged, and
+# its delta reaches every sharer off that sharer's own neutral.  `shared_by:`
+# never CREATES the sharing -- the citations do -- it is the list the loader
+# checks the citing glyphs against.
+#
+# ---------------------------------------------------------------------------
+# claims:  the audit-only warrants, which steer no geometry.
+# ---------------------------------------------------------------------------
+#
+# Keyed by corpus file, then by the YAML path the `evidence:` key sat at, with
+# its value verbatim.  The loader puts each one back before the file parses,
+# so F5 checks precisely those tags and the corpus holds no measure name at
+# all.  `asserts:` is the one block-level claim that stays in the corpus (S).
+#
+# THE VALUES ARE NOT HERE.  Every number stays on its `observed.yaml` row with
+# its kind, its refusal and its queue entry (`pending:`, `settles:`,
+# `aims_at:`).  This file routes; the ledger observes.
+
+bindings:
+  B@upper_over_lower: {measured: row(B_upper_over_lower), domain: right-reach-ratio, note: 'right-reach is width for B: both bowls share ink-left on the stem'}
+  G@spur_control: {control: row(G_spur_control), correction: genome, claim: free}
+  G@jaw_top: {from: row(G_jaw_top_over_cap_height), claim: free}
+  Q@tail_joint_angle: {seed: row(Q_tail_joint_angle)}
+  a@bowl_crown_reach: {seed: row(a_bowl_crown_reach)}
+  a@hook_swell: {from: row(a_hook_terminal_swell_over_lc_stem), claim: free}
+  a@spur_control: {control: row(a_spur_control)}
+  aperture_floor: {from: row(a_aperture_floor_over_x_height), claim: free}
+  apex_reach: {from: row(four_apex_h_over_ink_width), claim: free}
+  apostrophe@foot_control: {control: row(apostrophe_foot_control)}
+  apostrophe@taper_control: {control: row(apostrophe_taper_control)}
+  arc_crown: {from: row(six_arc_crown_over_ink_width), claim: free}
+  arc_bottom: {from: row(nine_arc_bottom_over_ink_width), claim: free}
+  nine@arc_widest: {from: row(nine_outer_extreme_v_over_ink_height), claim: free}
+  arc_widest: {from: row(six_outer_extreme_v_over_ink_height), claim: free}
+  arch_end: {from: row(question_arch_left_terminal_v_over_cap_height), claim: free}
+  arm_angle: {from: row(k_arm_angle_deg), claim: free}
+  arm_height: {seed: row(r_arm_height)}
+  ascender_height: {from: row(t_ascender_over_x_height), claim: free}
+  asciicircum@apex: {from: row(asciicircum_apex_over_cap_height), claim: free}
+  ampersand@top: {from: row(ampersand_top_over_cap_height), claim: free}
+  ampersand@foot: {from: row(ampersand_foot_over_cap_height), claim: free}
+  ampersand@lower_height: {from: row(ampersand_lower_v_over_cap_height), claim: free}
+  ampersand@keel: {from: row(ampersand_lower_keel_h_over_ink_width), claim: free}
+  ampersand@upper_left: {from: row(ampersand_upper_left_h_over_ink_width), claim: free}
+  ampersand@upper_right: {from: row(ampersand_upper_right_h_over_ink_width), claim: free}
+  ampersand@upper_height: {from: row(ampersand_upper_v_over_cap_height), claim: free}
+  ampersand@crown: {from: row(ampersand_upper_crown_h_over_ink_width), claim: free}
+  ampersand@pinch_height: {from: row(ampersand_upper_bottom_v_over_cap_height), claim: free}
+  ampersand@pinch: {from: row(ampersand_pinch_h_over_ink_width), claim: free}
+  ampersand@arm_height: {from: row(ampersand_arm_v_over_cap_height), claim: free}
+  ampersand@leg: {from: row(ampersand_leg_h_over_ink_width), claim: free}
+  at@stem: {from: row(at_stem_h_over_ink_width), claim: free}
+  at@stem_top: {from: row(at_stem_top_over_cap_height), claim: free}
+  at@attach_top: {from: row(at_attach_top_skeleton_v_over_cap_height), claim: free}
+  at@attach_foot: {from: row(at_attach_foot_skeleton_v_over_cap_height), claim: free}
+  at@bowl_top: {from: row(at_bowl_top_v_over_cap_height), claim: free}
+  at@bowl_left: {from: row(at_bowl_left_extreme_h_over_ink_width), claim: free}
+  at@bowl_left_height: {from: row(at_bowl_left_extreme_v_over_cap_height), claim: free}
+  at@bowl_floor: {from: row(at_bowl_floor_h_over_ink_width), claim: free}
+  at@bowl_floor_height: {from: row(at_bowl_floor_v_over_cap_height), claim: free}
+  at@bowl_crown: {from: row(at_bowl_crown_h_over_ink_width), claim: free}
+  at@sweep_bottom: {from: row(at_sweep_bottom_h_over_ink_width), claim: free}
+  at@sweep_left: {from: row(at_sweep_left_v_over_cap_height), claim: free}
+  at@sweep_top: {from: row(at_sweep_top_h_over_ink_width), claim: free}
+  at@sweep_right: {from: row(at_sweep_right_v_over_cap_height), claim: free}
+  at@top: {from: row(at_top_over_cap_height), claim: free}
+  at@foot: {from: row(at_foot_over_cap_height), claim: free}
+  at@sweep_turn: {from: row(at_sweep_turn_h_over_ink_width), claim: free}
+  at@sweep_turn_height: {from: row(at_sweep_turn_v_over_cap_height), claim: free}
+  at@mouth_gap: {from: row(at_mouth_gap_over_cap_height), claim: free}
+  asterisk@centre: {from: row(asterisk_five_centre_v_over_cap_height), claim: free}
+  asterisk@top: {from: row(asterisk_five_top_over_cap_height), claim: free}
+  asterisk@upper_tip: {from: row(asterisk_five_upper_tip_h_over_ink_width), claim: free}
+  asterisk@upper_tip_height: {from: row(asterisk_five_upper_tip_v_over_cap_height), claim: free}
+  asterisk@lower_tip: {from: row(asterisk_five_lower_tip_h_over_ink_width), claim: free}
+  asterisk@lower_tip_height: {from: row(asterisk_five_lower_tip_v_over_cap_height), claim: free}
+  asterisk@six_centre: {from: row(asterisk_six_centre_v_over_cap_height), claim: free}
+  asterisk@six_top: {from: row(asterisk_six_top_over_cap_height), claim: free}
+  asterisk@six_foot: {from: row(asterisk_six_foot_over_cap_height), claim: free}
+  asterisk@six_upper_tip: {from: row(asterisk_six_upper_tip_h_over_ink_width), claim: free}
+  asterisk@six_upper_tip_height: {from: row(asterisk_six_upper_tip_v_over_cap_height), claim: free}
+  asterisk@six_lower_tip: {from: row(asterisk_six_lower_tip_h_over_ink_width), claim: free}
+  asterisk@six_lower_tip_height: {from: row(asterisk_six_lower_tip_v_over_cap_height), claim: free}
+  asciicircum@foot: {from: row(asciicircum_foot_over_cap_height), claim: free}
+  asciitilde@crest: {from: row(asciitilde_crest_h_over_ink_width), claim: free}
+  asciitilde@crest_height: {from: row(asciitilde_crest_v_over_cap_height), claim: free}
+  asciitilde@end: {from: row(asciitilde_end_v_over_cap_height), claim: free}
+  asciitilde@tip: {from: row(asciitilde_tip_v_over_cap_height), claim: free}
+  asciitilde@trough: {from: row(asciitilde_trough_h_over_ink_width), claim: free}
+  asciitilde@trough_height: {from: row(asciitilde_trough_v_over_cap_height), claim: free}
+  attach_band_control: {control: row(a_attach_band_control)}
+  bar@foot: {from: row(bar_foot_over_cap_height), claim: free}
+  bar@top: {from: row(bar_top_over_cap_height), claim: free}
+  bracketleft@top: {from: row(bracketleft_top_over_cap_height), claim: free}
+  bracketleft@foot: {from: row(bracketleft_foot_over_cap_height), claim: free}
+  braceleft@top: {from: row(braceleft_top_over_cap_height), claim: free}
+  braceleft@cusp: {from: row(braceleft_cusp_v_over_cap_height), claim: free}
+  braceleft@run: {from: row(braceleft_run_h_over_ink_width), claim: free}
+  braceleft@run_upper: {from: row(braceleft_run_upper_v_over_cap_height), claim: free}
+  braceleft@run_lower: {from: row(braceleft_run_lower_v_over_cap_height), claim: free}
+  braceleft@foot: {from: row(braceleft_foot_over_cap_height), claim: free}
+  bar_control: {control: row(G_bar_control)}
+  bar_foot: {from: row(exclam_bar_foot_over_x_height), claim: free}
+  bar_height: {from: row(A_bar_centre_over_cap_height), claim: free}
+  bar_reach_control: {control: row(seven_bar_reach_control)}
+  bar_taper: {from: row(exclam_bar_taper_ratio), claim: free}
+  bar_top: {from: row(exclam_height_over_cap_height), claim: free}
+  bend_control: {control: row(quoteright_bend_control)}
+  bow: {from: row(seven_bow_over_chord), claim: free}
+  bow_control: {control: row(parenleft_bow_control)}
+  bowl_bottom_centre: {from: row(g_bowl_bottom_h_over_ink_width), claim: free}
+  bowl_bottom_control: {control: row(a_bowl_bottom_control)}
+  bowl_foot: {from: row(P_bowl_foot_over_ink_height), claim: free}
+  bowl_left_height: {from: row(a_bowl_left_extreme_v_over_x_height), claim: free}
+  bowl_right_control: {control: row(five_bowl_right_control)}
+  bowl_right_reach: {measured: row(R_bowl_right_over_ink_width), by: class}
+  bowl_tangency_control: {control: row(G_bowl_tangency_control), correction: genome, claim: free}
+  bowl_widest: {from: row(P_bowl_widest_v_over_ink_height), claim: free}
+  bowl_widest_control: {control: row(R_bowl_widest_control)}
+  c@upper_swell: {from: row(c_upper_terminal_swell_over_lc_stem), claim: free}
+  cap_joint_height: {from: row(K_joint_height_over_body_height), claim: free}
+  corner_control: {control: row(five_corner_control)}
+  crossbar_height: {seed: row(seven_crossbar_height)}
+  crossbar_reach: {seed: row(seven_crossbar_reach)}
+  crotch_height: {from: row(Y_crotch_over_cap_height), claim: free}
+  crown_step: {measured: row(b_crown_offset_over_ink_width), by: class}
+  dash_height: {from: row(hyphen_centre_over_x_height), claim: free}
+  dollar@bar_top: {from: row(dollar_bar_top_over_cap_height), claim: free}
+  dollar@bar_foot: {from: row(dollar_bar_foot_over_cap_height), claim: free}
+  dollar@body_top: {from: row(dollar_body_top_over_cap_height), claim: free}
+  dollar@body_foot: {from: row(dollar_body_foot_over_cap_height), claim: free}
+  dot_stack_gap: {shared_by: [colon, semicolon], from: {colon: row(colon_upper_dot_foot_over_x_height), semicolon: row(semicolon_upper_dot_foot_over_x_height)}, claim: free}
+  dot_stack_top: {shared_by: [colon, semicolon], from: {colon: row(colon_upper_dot_top_over_x_height), semicolon: row(semicolon_upper_dot_top_over_x_height)}, claim: free}
+  dot_top: {shared_by: [exclam, question], from: {exclam: row(exclam_dot_top_over_x_height), question: row(question_dot_top_over_x_height)}, claim: free}
+  equal@lower_control: {control: row(equal_lower_bar_control)}
+  equal@upper_control: {control: row(equal_upper_bar_control)}
+  eye_floor: {from: row(g_counter_bottom_over_x_height), claim: free}
+  eye_left: {from: row(g_counter_left_over_ink_width), claim: free}
+  eye_right: {from: row(g_counter_right_over_ink_width), claim: free}
+  f@hook_swell: {from: row(f_hook_terminal_swell_over_lc_stem), claim: free}
+  f@turn_height: {from: row(f_turn_v_over_x_height), claim: free}
+  far_control: {control: row(quotedblright_far_control), correction: '1 - genome(widths.quoteright@width) / genome(widths.quotedblright@width) * (1 - ledger(quoteright_top_h_control))', claim: free}
+  five@lower_swell: {from: row(five_lower_terminal_swell_over_lc_stem), claim: free}
+  five@shoulder_control: {control: row(five_shoulder_control)}
+  five@terminal_height: {from: row(five_tail_end_v_over_cap_height), claim: free}
+  flag_height: {from: row(one_arm_over_cap_height), claim: free}
+  flag_reach_control: {control: row(five_flag_reach_control)}
+  flag_taper: {from: row(one_arm_taper_ratio), claim: free}
+  four@bar_height: {from: row(four_bar_v_over_cap_height), claim: free}
+  four@stem_axis: {from: row(four_stem_centre_over_ink_width), claim: free}
+  fullness: {from: row(comma_stroke_h_over_ink_width), claim: free}
+  g@bowl_crown_reach: {from: row(g_bowl_crown_h_over_ink_width), claim: free}
+  g@ear_root_angle: {seed: row(g_ear_root_angle)}
+  g@link_foot_angle: {seed: row(g_link_foot_angle)}
+  g@link_top_angle: {seed: row(g_link_top_angle)}
+  g@loop_ink_top: {from: row(g_loop_ink_top_over_x_height), claim: free}
+  grave@foot: {from: row(grave_foot_over_cap_height), claim: free}
+  grave@tip_h_control: {control: row(grave_tip_h_control)}
+  grave@top: {from: row(grave_top_over_cap_height), claim: free}
+  grave@top_h_control: {control: row(grave_top_h_control)}
+  head_extreme_control: {control: row(two_head_extreme_control), correction: genome, claim: free}
+  head_size: {from: row(comma_ink_top_over_x_height), claim: free}
+  hook_crown_reach: {from: row(f_hook_crown_h_over_ink_width), claim: free}
+  hook_depth: {from: row(J_depth_over_cap_height), claim: free}
+  hook_end_control: {control: row(f_hook_end_control)}
+  hook_ink_top: {control: row(f_hook_ink_top), correction: 'min(row(f_hook_ink_top_over_x_height), (genome(metrics.ascender) + genome(metrics.overshoot)) / genome(metrics.x_height))', claim: free}
+  hook_tip_inset: {from: row(a_hook_tip_inset_over_ink_width), claim: free}
+  hook_top: {from: row(question_height_over_cap_height), claim: free}
+  ink_width_control: {control: row(parenleft_ink_width_control)}
+  j@tail_swell: {from: row(j_tail_terminal_swell_over_lc_stem), claim: free}
+  joint_height: {from: row(k_joint_height_over_body_height), claim: free}
+  less@foot_control: {control: row(less_arm_foot_control)}
+  less@top_control: {control: row(less_arm_top_control)}
+  loop_floor: {from: row(nine_loop_floor_over_cap_height), claim: free}
+  loop_ink_top: {from: row(six_loop_ink_top_over_cap_height), claim: free}
+  lower_cut_reach: {from: row(five_lower_terminal_shear_h_over_ink_width), claim: free}
+  lower_terminal_control: {control: row(c_lower_terminal_control)}
+  lower_terminal_cut: {from: row(three_lower_terminal_shear_h_over_ink_width), claim: free}
+  lower_widest: {from: row(B_lower_widest_v_over_ink_height), claim: free}
+  lower_widest_control: {control: row(three_lower_widest_control)}
+  math_axis: {shared_by: [plus, less, asciitilde], from: row(operator_axis_over_cap_height), claim: free, domain: v-position, note: 'the one maths axis: the population draws +, =, < and > about a single horizontal line, and the tilde crosses it'}
+  mid_arm_reach: {shared_by: [E, F], from: {E: row(E_mid_arm_reach_over_ink_width), F: row(F_mid_arm_reach_over_ink_width)}, claim: free}
+  near_control: {control: row(quotedblright_near_control), correction: 'genome(widths.quoteright@width) / genome(widths.quotedblright@width) * ledger(quoteright_tip_h_control)', claim: free}
+  nine@joint_angle: {seed: row(nine_joint_angle)}
+  numbersign@top: {from: row(numbersign_top_over_cap_height), claim: free}
+  numbersign@upright_top: {from: row(numbersign_upright_top_h_over_ink_width), claim: free}
+  numbersign@upright_foot: {from: row(numbersign_upright_foot_h_over_ink_width), claim: free}
+  numbersign@upper_bar: {from: row(numbersign_upper_bar_v_over_cap_height), claim: free}
+  nine@end_h: {from: row(nine_tail_end_h_over_ink_width), claim: free}
+  nine@end_v: {from: row(nine_tail_end_v_over_cap_height), claim: free}
+  paren_foot: {from: row(parenleft_foot_over_cap_height), claim: free}
+  paren_taper: {from: row(parenleft_terminal_over_waist_thickness_ratio), claim: free}
+  percent@top: {from: row(percent_diagonal_top_v_over_cap_height), claim: free}
+  percent@foot: {from: row(percent_diagonal_foot_v_over_cap_height), claim: free}
+  percent@diagonal_top: {from: row(percent_diagonal_top_h_over_ink_width), claim: free}
+  percent@diagonal_foot: {from: row(percent_diagonal_foot_h_over_ink_width), claim: free}
+  percent@upper_right: {from: row(percent_upper_ring_right_h_over_ink_width), claim: free}
+  percent@upper_bottom: {from: row(percent_upper_ring_bottom_v_over_cap_height), claim: free}
+  percent@lower_left: {from: row(percent_lower_ring_left_h_over_ink_width), claim: free}
+  percent@lower_top: {from: row(percent_lower_ring_top_v_over_cap_height), claim: free}
+  paren_top: {from: row(parenleft_top_over_cap_height), claim: free}
+  plateau_control: {control: row(a_plateau_control)}
+  plus@foot: {from: row(plus_foot_over_cap_height), claim: free}
+  plus@top: {from: row(plus_top_over_cap_height), claim: free}
+  point_size: {from: row(period_dot_ink_height_over_x_height), claim: free}
+  prong_top_over_cap_height: {seed: row(four_prong_top_over_cap_height)}
+  quotedbl@foot: {from: row(quotedbl_foot_over_cap_height), claim: free}
+  quotedbl@left_control: {control: row(quotedbl_left_control)}
+  quotedbl@right_control: {control: row(quotedbl_right_control)}
+  quotedbl@top: {from: row(quotedbl_top_over_cap_height), claim: free}
+  quoteright@foot_control: {control: row(quoteright_foot_control)}
+  quoteright@taper_control: {control: row(quoteright_taper_control)}
+  r@arm_swell: {from: row(r_arm_terminal_swell_over_lc_stem), claim: free}
+  reach_control: {control: row(quotedblright_reach_control), correction: 'genome(widths.quoteright@width) / genome(widths.quotedblright@width) * ledger(quoteright_top_h_control)', claim: free}
+  seven@foot_control: {control: row(seven_foot_control)}
+  shoulder_crown: {from: row(r_shoulder_crown_over_ink_width), claim: free}
+  shoulder_spring: {from: row(five_shoulder_centre_v_over_ink_height), claim: free}
+  side_control: {control: row(s_side_control)}
+  side_height: {from: row(s_side_v_over_x_height), claim: free}
+  six@end_h: {from: row(six_head_end_h_over_ink_width), claim: free}
+  six@end_v: {from: row(six_head_end_v_over_cap_height), claim: free}
+  six@joint_angle: {seed: row(six_joint_angle)}
+  slash@foot: {from: row(slash_foot_over_cap_height), claim: free}
+  slash@top: {from: row(slash_top_over_cap_height), claim: free}
+  spur_reach: {measured: row(a_stem_inset_over_ink_width), by: class}
+  start_control: {control: row(quotedblright_start_control), correction: '1 - genome(widths.quoteright@width) / genome(widths.quotedblright@width) * (1 - ledger(quoteright_tip_h_control))', claim: free}
+  start_reach: {from: row(two_start_h_over_ink_width), claim: free}
+  stem_axis: {from: row(j_stem_axis_over_ink_width), claim: free}
+  stem_centre: {from: row(t_stem_centre_over_ink_width), claim: free}
+  stem_centre_over_ink_width: {measured: row(f_stem_centre_over_ink_width), by: class}
+  stem_free_top: {from: row(four_stem_free_top_over_ink_height), claim: free}
+  stem_waist: {from: row(B_waist_over_cap_height), claim: free}
+  straight_top: {from: row(apostrophe_top_over_cap_height), claim: free}
+  t@tail_terminal_height: {from: row(t_tail_terminal_skeleton_over_x_height), claim: free}
+  tail_belly_depth: {from: row(l_tail_waypoint_v_over_x_height), claim: free}
+  tail_belly_reach: {from: row(l_tail_waypoint_h_over_ink_width), claim: free}
+  tail_bottom_centre: {from: row(j_tail_bottom_h_over_ink_width), claim: free}
+  tail_depth: {from: row(g_tail_terminal_over_descender), claim: free}
+  tail_depth_control: {control: row(t_tail_depth_control)}
+  tail_descent: {from: row(j_tail_terminal_over_descender), claim: free}
+  tail_foot: {from: row(question_hook_foot_over_cap_height), claim: free}
+  tail_foot_control: {control: row(t_tail_foot_control)}
+  tail_lower_height: {from: row(question_tail_lower_v_over_cap_height), claim: free}
+  tail_lower_reach: {from: row(question_tail_lower_h_over_ink_width), claim: free}
+  tail_reach: {from: row(question_stem_foot_h_over_ink_width), claim: free}
+  tail_taper: {from: row(question_stem_foot_width_over_lc_stem), claim: free}
+  tail_terminal_centre: {from: row(g_tail_terminal_centre_over_ink_width), claim: free}
+  tail_terminal_depth: {seed: row(y_tail_terminal_depth)}
+  tail_terminal_height: {from: row(l_tail_terminal_over_x_height), claim: free}
+  tail_terminal_tip: {from: row(y_tail_terminal_tip_over_ink_width), claim: free}
+  tail_turn_height: {from: row(l_turn_v_over_x_height), claim: free}
+  tail_waist_height: {from: row(question_tail_waist_v_over_cap_height), claim: free}
+  tail_waist_lean: {from: row(question_tail_steepest_direction_deg), claim: free}
+  tail_waist_reach: {from: row(question_tail_waist_h_over_ink_width), claim: free}
+  terminal_control: {control: row(three_terminal_control)}
+  terminal_face_control: {control: row(s_terminal_face_control)}
+  three@lower_swell: {from: row(three_lower_terminal_swell_over_lc_stem), claim: free}
+  three@upper_over_lower: {measured: row(three_upper_over_lower), domain: right-reach-ratio, note: 'the two bowls share ink-left at the waist, so the reach ratio is the width ratio'}
+  three@upper_swell: {from: row(three_upper_terminal_swell_over_lc_stem), claim: free}
+  throat_gap: {from: row(e_aperture_over_x_height), claim: free}
+  tip_depth: {from: row(comma_tip_v_over_x_height), claim: free}
+  tip_h_control: {control: row(quoteright_tip_h_control)}
+  tip_reach: {from: row(comma_tip_h_over_ink_width), claim: free}
+  tittle_gap: {from: row(i_tittle_gap_over_x_height), claim: free}
+  tittle_size: {from: row(i_tittle_ink_height_over_x_height), claim: free}
+  top_control: {control: row(quoteright_top_control)}
+  top_corner_inboard: {from: row(z_corner_inboard_over_ink_width), claim: free}
+  top_h_control: {control: row(quoteright_top_h_control)}
+  turn_control: {control: row(t_turn_control)}
+  turn_depth: {from: row(j_turn_over_descender), claim: free}
+  turn_height: {from: row(J_tail_return_over_cap_height), claim: free}
+  two@shoulder_control: {control: row(two_shoulder_control)}
+  two@shoulder_reach: {control: row(two_shoulder_reach_control)}
+  two@upper_swell: {from: row(two_upper_terminal_swell_over_lc_stem), claim: free}
+  underscore@depth: {from: row(underscore_centre_over_cap_height), claim: free}
+  upper_scale_control: {control: row(eight_upper_scale_control)}
+  upper_terminal_control: {control: row(three_upper_terminal_control)}
+  upper_terminal_end: {from: row(two_upper_terminal_end_over_ink_height), claim: free}
+  upper_terminal_reach: {from: row(three_upper_terminal_h_over_ink_width), claim: free}
+  upper_widest: {from: row(B_upper_widest_v_over_ink_height), claim: free}
+  upper_widest_control: {control: row(three_upper_widest_control)}
+  vertex_depth: {from: row(M_vertex_over_cap_height), claim: free}
+  vertex_spread: {from: row(w_vertex_spread_over_ink_width), claim: free}
+  waist: {from: row(eight_waist_over_cap_height), claim: free}
+  waist_control: {control: row(three_waist_control)}
+  y@tail_swell: {from: row(y_tail_terminal_swell_over_lc_stem), claim: free}
+
+claims:
+  digits/eight.yaml:
+    alternates/plain/edges/upper/same/ratio/evidence:
+    - 'universal(eight_upper_over_lower, domain: right-reach-ratio, note: "implied
+      by the ink width the same: ratio states, plus centring")'
+  lowercase/a.yaml:
+    alternates/single_storey/construction/evidence: free(a@single_storey_vs_b_bowl_left_delta)
+    alternates/single_storey/construction/overrides/stem.top/evidence: 'sample("a
+      is an x-height letter: the stem stops at the frame top where b''s continues
+      to the ascender -- the one structural difference the congruence probe works
+      around")'
+  lowercase/b.yaml:
+    alternates/plain/edges/bowl/meets/evidence: default
+  lowercase/d.yaml:
+    construction/evidence: free(b_vs_d_skeleton_rms_over_lc_stem)
+  lowercase/f.yaml:
+    alternates/plain/edges/hook/through/0/evidence:
+      h: default
+  lowercase/g.yaml:
+    alternates/double_storey/nodes/ear.end/at/evidence:
+      v: free(g_ear_end_v_over_x_height)
+    alternates/single_storey/edges/bowl/meets/evidence: default
+  lowercase/h.yaml:
+    construction/evidence: free(n_vs_h_skeleton_rms_over_lc_stem)
+  lowercase/j.yaml:
+    alternates/plain/use/0/evidence: default
+  lowercase/l.yaml:
+    alternates/tailed/use/0/evidence: free(l_vs_t_tail_reach_delta)
+  lowercase/p.yaml:
+    construction/evidence: free(b_vs_p_skeleton_rms_over_lc_stem)
+  lowercase/q.yaml:
+    construction/evidence: free(b_vs_q_skeleton_rms_over_lc_stem)
+  lowercase/s.yaml:
+    alternates/plain/symmetry/evidence: free(s_skeleton_point_rms_over_ink_width)
+    alternates/plain/symmetry/overrides/mirror(side)/evidence: free(s_reach_delta_over_ink_width)
+  params.yaml:
+    bowl/attach_inset/evidence: free(b_bowl_entry_v_over_x_height)
+    positions/bowl_terminal_top/evidence: 'sample("c 0.696/0.665/0.712; c.yaml: ''C
+      and G measure 0.70 on the same face''")'
+    positions/optical_centre/evidence:
+    - universal(H_bar_centre_over_cap_height)
+    - universal(E_midarm_centre_over_cap_height)
+  punctuation/colon.yaml:
+    alternates/plain/use/0/evidence: free(colon_lower_over_period_ink_defect)
+    alternates/plain/use/1/evidence: free(colon_upper_over_period_shape_defect)
+  punctuation/emdash.yaml:
+    alternates/plain/use/0/evidence: free(emdash_over_endash_ink_width_ratio)
+  punctuation/endash.yaml:
+    alternates/plain/use/0/evidence: free(endash_over_hyphen_ink_width_ratio)
+  punctuation/exclam.yaml:
+    alternates/plain/use/0/evidence: free(exclam_dot_over_period_shape_defect)
+  punctuation/parenright.yaml:
+    construction/evidence: free(parenright_over_parenleft_mirror_defect)
+  punctuation/question.yaml:
+    alternates/plain/use/0/evidence: free(question_dot_over_period_shape_defect)
+  punctuation/grave.yaml:
+    alternates/plain/use/0/evidence: free(grave_width_over_lc_stem)
+    alternates/plain/use/0/overrides/mark.top/evidence: free(grave_axis_top_h_over_ink_width)
+    alternates/plain/use/0/overrides/mark.tip/evidence: free(grave_axis_foot_h_over_ink_width)
+  punctuation/quotedbl.yaml:
+    alternates/plain/use/0/evidence: free(quotedbl_over_single_width_ratio)
+    alternates/plain/use/0/overrides/left.top/evidence: free(quotedbl_gap_over_lc_stem)
+    alternates/plain/use/0/overrides/left.tip/evidence: free(quotedbl_gap_over_lc_stem)
+    alternates/plain/use/1/evidence: free(quotedbl_over_single_width_ratio)
+    alternates/plain/use/1/overrides/right.top/evidence: free(quotedbl_gap_over_lc_stem)
+    alternates/plain/use/1/overrides/right.tip/evidence: free(quotedbl_gap_over_lc_stem)
+  punctuation/quotedblleft.yaml:
+    construction/evidence: provisional(quoteleft_over_quoteright_turn_defect, "the
+      probe measured the SINGLE quotes turn and landed no row for the DOUBLES; the
+      settling measurement is a quotedblleft_over_quotedblright_turn_defect over the
+      same 72 faces, cut the same way")
+  punctuation/quotedblright.yaml:
+    alternates/plain/use/0/evidence: free(quotedblright_over_single_width_ratio)
+    alternates/plain/use/0/overrides/left.tip/evidence: free(quotedblright_gap_over_lc_stem)
+    alternates/plain/use/0/overrides/left.top/evidence: free(quotedblright_gap_over_lc_stem)
+    alternates/plain/use/1/evidence: free(quotedblright_over_single_width_ratio)
+    alternates/plain/use/1/overrides/right.tip/evidence: free(quotedblright_gap_over_lc_stem)
+    alternates/plain/use/1/overrides/right.top/evidence: free(quotedblright_gap_over_lc_stem)
+  punctuation/quoteleft.yaml:
+    construction/evidence: free(quoteleft_over_quoteright_turn_defect)
+  punctuation/semicolon.yaml:
+    alternates/plain/use/0/evidence: free(semicolon_lower_over_comma_ink_defect)
+    alternates/plain/use/1/evidence: free(semicolon_upper_over_period_shape_defect)
+  uppercase/S.yaml:
+    construction/evidence: free(S_skeleton_point_rms_over_ink_width)
+    construction/overrides/side/evidence: free(S_upper_bowl_inboard_over_ink_width)
+    construction/overrides/start/evidence: free(S_upper_terminal_bottom_over_cap_height)
+  symbols/backslash.yaml:
+    construction/evidence: free(backslash_over_slash_mirror_defect)
+  symbols/greater.yaml:
+    construction/evidence: free(greater_over_less_mirror_defect)
+  symbols/bracketright.yaml:
+    construction/evidence: free(bracketright_over_bracketleft_mirror_defect)
+  symbols/braceright.yaml:
+    construction/evidence: free(braceright_over_braceleft_mirror_defect)
+  symbols/numbersign.yaml:
+    alternates/plain/symmetry/evidence: free(numbersign_point_symmetry_defect)
+  symbols/asterisk.yaml:
+    alternates/five/symmetry/evidence: universal(asterisk_five_centre_h_over_ink_width)
+    alternates/six/symmetry/evidence: universal(asterisk_six_centre_h_over_ink_width)
+  symbols/equal.yaml:
+    alternates/plain/use/0/overrides/lower.left/evidence: free(equal_bar_gap_over_cap_height)
+    alternates/plain/use/0/overrides/lower.right/evidence: free(equal_bar_gap_over_cap_height)
+    alternates/plain/use/1/overrides/upper.left/evidence: free(equal_bar_gap_over_cap_height)
+    alternates/plain/use/1/overrides/upper.right/evidence: free(equal_bar_gap_over_cap_height)
