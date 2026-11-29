@@ -514,24 +514,84 @@ def rasterize_contours(contours: Iterable[CubicContour], *, width: int,
     return _fill_supersampled(polygons, width, height, supersample)
 
 
-def _flood(mask: np.ndarray, seeds: Iterable[tuple[int, int]]) -> np.ndarray:
-    """8-connected flood fill of ``mask`` from ``seeds``; iterative, so deep
-    counters cannot blow the recursion limit."""
+def label_components(mask: np.ndarray) -> tuple[np.ndarray, int]:
+    """Label the 8-connected components of ``mask``'s True cells.
+
+    Returns ``(labels, count)``: ``labels`` has ``mask``'s shape, 0 where
+    ``mask`` is False and ``1..count`` elsewhere, the components numbered in
+    row-major order of their first cell.
+
+    The work is done on horizontal runs rather than on cells: a row's True
+    cells are found as runs with one ``numpy`` pass, runs in neighbouring rows
+    that touch (diagonals included) are joined with a union-find, and the
+    labels are painted back with a cumulative sum.  The result is the one a
+    cell-by-cell flood fill gives, and a glyph raster has a few runs per row
+    where it has hundreds of cells.
+    """
+    mask = np.asarray(mask, dtype=bool)
     height, width = mask.shape
-    filled = np.zeros_like(mask, dtype=bool)
-    stack = [seed for seed in seeds if mask[seed]]
-    for seed in stack:
-        filled[seed] = True
-    while stack:
-        row, col = stack.pop()
-        for drow in (-1, 0, 1):
-            for dcol in (-1, 0, 1):
-                r, c = row + drow, col + dcol
-                if 0 <= r < height and 0 <= c < width \
-                        and mask[r, c] and not filled[r, c]:
-                    filled[r, c] = True
-                    stack.append((r, c))
-    return filled
+    # one False column on each side, so every run has a start and an end and
+    # no run crosses from one row into the next once the array is flattened
+    padded = np.zeros((height, width + 2), dtype=np.int8)
+    padded[:, 1:-1] = mask
+    edges = np.diff(padded, axis=1)              # +1 at a start, -1 past an end
+    run_rows, starts = np.nonzero(edges == 1)    # row-major, so ordered
+    _rows, ends = np.nonzero(edges == -1)        # exclusive end column
+    total = len(starts)
+    if total == 0:
+        return np.zeros((height, width), dtype=np.int32), 0
+    parent = list(range(total))
+
+    def find(index: int) -> int:
+        root = index
+        while parent[root] != root:
+            root = parent[root]
+        while parent[index] != root:
+            parent[index], index = root, parent[index]
+        return root
+
+    first = np.searchsorted(run_rows, np.arange(height + 1)).tolist()
+    lo, hi = starts.tolist(), ends.tolist()
+    for row in range(1, height):
+        above, above_end = first[row - 1], first[row]
+        here, here_end = above_end, first[row + 1]
+        while above < above_end and here < here_end:
+            # 8-connected: the two runs overlap or meet corner to corner
+            if lo[above] <= hi[here] and lo[here] <= hi[above]:
+                a, b = find(above), find(here)
+                if a != b:
+                    # the earlier run stays the root, so a component's root is
+                    # its first run and roots are met in row-major order
+                    parent[max(a, b)] = min(a, b)
+            if hi[above] < hi[here]:
+                above += 1
+            else:
+                here += 1
+    number: dict[int, int] = {}
+    run_labels = np.empty(total, dtype=np.int32)
+    for index in range(total):
+        root = find(index)
+        run_labels[index] = number.setdefault(root, len(number) + 1)
+    # paint: +label at each run's start, -label just past its end, then sum
+    stride = width + 1
+    paint = np.zeros(height * stride + 1, dtype=np.int32)
+    np.add.at(paint, run_rows * stride + starts, run_labels)
+    np.add.at(paint, run_rows * stride + ends, -run_labels)
+    labels = np.cumsum(paint[:-1]).reshape(height, stride)[:, :width]
+    return np.ascontiguousarray(labels, dtype=np.int32), len(number)
+
+
+def enclosed_labels(background: np.ndarray) -> tuple[np.ndarray, list[int]]:
+    """The components of ``background`` that do not reach the canvas border.
+
+    Returns ``(labels, enclosed)``: :func:`label_components`' labelling of
+    ``background`` and the labels of the components no border cell belongs
+    to, ascending -- which is row-major order of their first cell.
+    """
+    labels, count = label_components(background)
+    border = np.concatenate((labels[0], labels[-1], labels[:, 0], labels[:, -1]))
+    sea = set(np.unique(border).tolist())
+    return labels, [label for label in range(1, count + 1) if label not in sea]
 
 
 def enclosed_components(coverage: np.ndarray, *, threshold: float = 0.5,
@@ -539,25 +599,19 @@ def enclosed_components(coverage: np.ndarray, *, threshold: float = 0.5,
     """Boolean masks of the enclosed background regions, largest first.
 
     The counters of a rasterized glyph, found the way TEST-PLAN §f0 counts
-    them: threshold the coverage, flood the background in from the border with
-    8-connectivity, and label what the flood did not reach.  Components smaller
-    than ``min_fraction`` of the glyph's ink are antialiasing noise (a hairline
-    gap where two strokes just touch) and are dropped.
+    them: threshold the coverage, take the 8-connected components of the
+    background, and keep those the canvas border does not reach.  Components
+    smaller than ``min_fraction`` of the glyph's ink are antialiasing noise (a
+    hairline gap where two strokes just touch) and are dropped.
     """
     ink = coverage >= threshold
-    background = ~ink
-    height, width = background.shape
-    border = [(0, c) for c in range(width)] + [(height - 1, c) for c in range(width)]
-    border += [(r, 0) for r in range(height)] + [(r, width - 1) for r in range(height)]
-    remaining = background & ~_flood(background, border)
+    labels, enclosed = enclosed_labels(~ink)
     limit = min_fraction * float(ink.sum())
     found: list[np.ndarray] = []
-    while remaining.any():
-        row, col = (int(index) for index in np.argwhere(remaining)[0])
-        component = _flood(remaining, [(row, col)])
+    for label in enclosed:
+        component = labels == label
         if component.sum() >= limit:
             found.append(component)
-        remaining = remaining & ~component
     found.sort(key=lambda mask: -int(mask.sum()))
     return found
 

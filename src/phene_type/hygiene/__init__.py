@@ -40,7 +40,11 @@ from typing import Iterable, Sequence
 import numpy as np
 import pathops
 
-from phene_type.evaluate.raster import flatten_contours, polygon_bounds
+from phene_type.evaluate.raster import (
+    enclosed_labels,
+    flatten_contours,
+    polygon_bounds,
+)
 from phene_type.model.errors import PheneTypeError
 from phene_type.model.resolved import ResolvedGlyph
 from phene_type.render.base import Contour, CubicSegment, Point
@@ -789,47 +793,19 @@ def _fill_mask(contours: Sequence[Contour], height_px: int) -> np.ndarray:
     return coverage > 0.5
 
 
-def _flood(mask: np.ndarray, seeds: Sequence[tuple[int, int]]) -> np.ndarray:
-    """8-connected flood fill of ``mask``'s True cells from ``seeds``."""
-    height, width = mask.shape
-    filled = np.zeros_like(mask)
-    stack = [seed for seed in seeds if mask[seed]]
-    for seed in stack:
-        filled[seed] = True
-    while stack:
-        row, col = stack.pop()
-        for dr in (-1, 0, 1):
-            for dc in (-1, 0, 1):
-                r, c = row + dr, col + dc
-                if 0 <= r < height and 0 <= c < width and mask[r, c] and not filled[r, c]:
-                    filled[r, c] = True
-                    stack.append((r, c))
-    return filled
-
-
 def count_enclosed_regions(contours: Sequence[Contour], *,
                            height_px: int = COUNTER_RASTER_HEIGHT) -> int:
     """Enclosed background components of the rasterized outline (TEST-PLAN §f0).
 
-    The outer sea is flood-filled away from the canvas border (which the
-    rasterizer keeps clear by a margin) with 8-connectivity; what is left are
-    the counters.
+    The background's 8-connected components are labelled; the ones the canvas
+    border reaches (the rasterizer keeps it clear by a margin) are the outer
+    sea, and what is left are the counters.
     """
     ink = _fill_mask(contours, height_px)
-    background = ~ink
-    height, width = background.shape
-    border = [(0, c) for c in range(width)] + [(height - 1, c) for c in range(width)]
-    border += [(r, 0) for r in range(height)] + [(r, width - 1) for r in range(height)]
-    sea = _flood(background, border)
-    remaining = background & ~sea
-    count = 0
-    while remaining.any():
-        row, col = (int(index) for index in np.argwhere(remaining)[0])
-        component = _flood(remaining, [(row, col)])
-        if int(component.sum()) >= _MIN_REGION_PIXELS:
-            count += 1
-        remaining = remaining & ~component
-    return count
+    labels, enclosed = enclosed_labels(~ink)
+    sizes = np.bincount(labels.ravel(), minlength=len(enclosed) + 1)
+    return sum(1 for label in enclosed
+               if int(sizes[label]) >= _MIN_REGION_PIXELS)
 
 
 def closed_counter_count(glyph: ResolvedGlyph) -> int:

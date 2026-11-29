@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Builds are about 40% faster, and no glyph moved.** The counter check that closes every build counted enclosed regions with a cell-by-cell flood fill in Python; it now labels connected components by horizontal runs (`evaluate.raster.label_components`), which gives the same answer. A full build of `neutral-grotesque` with the `grotesque` renderer went from 6.9 s to 4.0 s on one machine, and `tools/f7_report.py --drafts` reports no charstring moved.
+
 ## 0.1.0 — first public release
 
 PheneType builds real OpenType fonts from two separate inputs: descriptions of what each character is (its strokes, joins and named parts, with no numbers in them), and a **genome**, one style file holding every number a style chooses. Numbers that are facts about how type is drawn come from the **ledger**, a table of measurements taken over 72 professional fonts.

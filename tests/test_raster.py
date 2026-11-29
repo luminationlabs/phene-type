@@ -12,7 +12,9 @@ from conftest import requires_collection_face, requires_replication_set
 from phene_type.evaluate.raster import (
     GlyphShape,
     circle_contour,
+    enclosed_labels,
     flatten_contours,
+    label_components,
     load_font,
     polygon_contour,
     rasterize_contours,
@@ -196,3 +198,73 @@ def test_ttc_face_selection_by_name(collection_face) -> None:
     assert collection_face.upem == 2048
     assert collection_face.x_height == pytest.approx(1071.0)
     assert len(collection_face.contours("o")) == 2
+
+
+# ---------------------------------------------------------------------------
+# component labelling
+# ---------------------------------------------------------------------------
+
+def _flood_reference(mask: np.ndarray, seeds) -> np.ndarray:
+    """The cell-by-cell 8-connected flood fill ``label_components`` replaced;
+    kept here as the definition the labelling is held to."""
+    height, width = mask.shape
+    filled = np.zeros_like(mask, dtype=bool)
+    stack = [seed for seed in seeds if mask[seed]]
+    for seed in stack:
+        filled[seed] = True
+    while stack:
+        row, col = stack.pop()
+        for drow in (-1, 0, 1):
+            for dcol in (-1, 0, 1):
+                r, c = row + drow, col + dcol
+                if 0 <= r < height and 0 <= c < width \
+                        and mask[r, c] and not filled[r, c]:
+                    filled[r, c] = True
+                    stack.append((r, c))
+    return filled
+
+
+def _labels_reference(mask: np.ndarray) -> tuple[np.ndarray, int]:
+    labels = np.zeros(mask.shape, dtype=np.int32)
+    remaining = mask.copy()
+    count = 0
+    while remaining.any():
+        row, col = (int(index) for index in np.argwhere(remaining)[0])
+        component = _flood_reference(remaining, [(row, col)])
+        count += 1
+        labels[component] = count
+        remaining &= ~component
+    return labels, count
+
+
+@pytest.mark.parametrize("density", [0.05, 0.3, 0.5, 0.7, 0.95])
+def test_label_components_matches_a_flood_fill_cell_for_cell(
+        density: float) -> None:
+    rng = np.random.default_rng(7)
+    for height, width in [(1, 1), (1, 9), (9, 1), (7, 11), (24, 17), (40, 40)]:
+        mask = rng.random((height, width)) < density
+        labels, count = label_components(mask)
+        expected, expected_count = _labels_reference(mask)
+        assert count == expected_count
+        assert np.array_equal(labels, expected)
+
+
+def test_label_components_joins_diagonal_neighbours_only_when_they_touch() -> None:
+    mask = np.array([[1, 0, 0, 1],
+                     [0, 1, 0, 0],
+                     [0, 0, 0, 1]], dtype=bool)
+    labels, count = label_components(mask)
+    assert count == 3
+    assert labels.tolist() == [[1, 0, 0, 2], [0, 1, 0, 0], [0, 0, 0, 3]]
+    assert label_components(np.zeros((3, 4), dtype=bool))[1] == 0
+
+
+def test_enclosed_labels_drops_what_the_border_reaches() -> None:
+    background = np.ones((7, 7), dtype=bool)
+    background[1:6, 1:6] = False          # a ring of ink ...
+    background[2:5, 2:5] = True           # ... around one counter
+    labels, enclosed = enclosed_labels(background)
+    assert len(enclosed) == 1
+    assert int((labels == enclosed[0]).sum()) == 9
+    sea = _flood_reference(background, [(0, 0)])
+    assert np.array_equal(labels == enclosed[0], background & ~sea)
