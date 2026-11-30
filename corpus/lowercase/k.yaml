@@ -1,5 +1,9 @@
 # Stem, an arm branching off it at the joint, and a leg that roots ALONG the
-# arm, `$junction.limb_gap` away, rather than reaching the joint.
+# arm, `$junction.limb_gap` away, rather than reaching the joint. The arm
+# reaches one step short of the leg, as K's does: across the sans population
+# the arm's reach over the leg's holds within a few per cent at every width,
+# while its angle falls as the letter widens, so the reach is structure and
+# the angle is what the joint and the width make it.
 letter: k
 codepoint: 0x6B
 frame: {vertical: x}
@@ -13,7 +17,7 @@ alternates:
       joint:     {junction: branch,
                   at: {h: left,
                        v: 'axis(dof(joint_height))'}}
-      arm.end:   {at: {h: solve, v: top}}
+      arm.end:   {at: {h: inboard(right), v: top}}
       leg.end:   {at: {h: right, v: bottom}}
     edges:
       stem:
@@ -25,7 +29,6 @@ alternates:
       arm:
         role: arm
         form: line
-        angle: 'dof(arm_angle)'
         from: joint
         to: arm.end
       leg: {role: leg, form: line, from: joint, to: leg.end,

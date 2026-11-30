@@ -1680,7 +1680,10 @@ def test_a_declared_tunable_moves_nothing_until_a_genome_sets_it(corpus, resolve
     assert ("K", "cap_joint_height") in declared
     assert ("E", "mid_arm_reach") in declared
     assert ("F", "mid_arm_reach") in declared
-    assert ("k", "arm_angle") in declared          # §3.2's angle carries one too
+    # §3.2's angle could carry one; the k's arm did until it came to end
+    # one step inboard of the right limit (2026-11-30), and no line in the
+    # corpus declares its angle as a freedom now
+    assert ("k", "arm_angle") not in declared
     # four more, each one a quantity the bound population demoted
     assert ("B", "upper_widest") in declared and ("B", "lower_widest") in declared
     assert ("e", "throat_gap") in declared         # an aperture's neutral: too

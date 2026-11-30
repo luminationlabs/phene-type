@@ -929,7 +929,11 @@ def test_the_prose_finally_says_where_a_declared_line_points():
     describe._LEDGER = None
     assert "dead vertical" in describe.say_angle("vertical")
     describe._BINDINGS = None
-    spoken = describe.say_angle("dof(arm_angle)")
+    # No corpus line declares its angle as a freedom since the k's arm came
+    # to end inboard of the right limit (2026-11-30), so the declaration is
+    # spelled out with its citation rather than read through a binding.
+    spoken = describe.say_angle(
+        "tunable(arm_angle, evidence: free(k_arm_angle_deg))")
     # `k_arm_angle_deg` is ROW-READ; the prose speaks the row's own value.
     assert "arm angle" in spoken and "45.873 degrees" in spoken
 

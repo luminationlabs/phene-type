@@ -73,7 +73,6 @@ bindings:
   nine@arc_widest: {from: row(nine_outer_extreme_v_over_ink_height), claim: free}
   arc_widest: {from: row(six_outer_extreme_v_over_ink_height), claim: free}
   arch_end: {from: row(question_arch_left_terminal_v_over_cap_height), claim: free}
-  arm_angle: {from: row(k_arm_angle_deg), claim: free}
   arm_height: {seed: row(r_arm_height)}
   ascender_height: {from: row(t_ascender_over_x_height), claim: free}
   asciicircum@apex: {from: row(asciicircum_apex_over_cap_height), claim: free}
@@ -350,6 +349,9 @@ claims:
     construction/evidence: free(n_vs_h_skeleton_rms_over_lc_stem)
   lowercase/j.yaml:
     alternates/plain/use/0/evidence: default
+  lowercase/k.yaml:
+    alternates/plain/nodes/arm.end/at/evidence:
+      h: free(k_arm_angle_deg)
   lowercase/l.yaml:
     alternates/tailed/use/0/evidence: free(l_vs_t_tail_reach_delta)
   lowercase/p.yaml:

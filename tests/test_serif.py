@@ -607,17 +607,20 @@ def test_serif_is_registered_and_the_shipped_names_are_untouched():
 #: (2026-11-29).
 #: And the j on every build when its tail's end came to stand level with the
 #: tail's own bottom, on the left limit (2026-11-30).
+#: And the k on every build when its arm came to end one step inboard of the
+#: right limit, as the K's does, its angle what the joint and the width make
+#: it (2026-11-30).
 SHIPPED_CHARSTRINGS = {
     "demo-contrast":
-        "2e9b31dca03b780a506971a850d32022efa221513664338e30d9c7ad127fb37a",
+        "332f3c5dc4e97a4be0045a82ae6452bcf18fe5ee7f1b09821e69977b95f2f27c",
     "humanist":
-        "fd7b0e4fd27862b5a97dd4199e433f41447f1ae7a6b2639c7daecb8cf4fc487d",
+        "15bcad57460661c5f199feea705c4ba80ea76eca23148ebac77b2766a5c67de7",
     "neutral-grotesque":
-        "8e3ecb402ddafc8ee20408bf25e870f2d43b987760185d6b02ee7d1c695a36e9",
+        "c83e78bda8e34c6b32047f9cd73183f2fffe497f0c704f6b4291400877600f97",
     "test-double-storey":
-        "22576cb6c1e99addb4c580a261c94a10c095d096eb1c00af66fa397eea7ecf49",
+        "268a64cff3c240fa8d5ee38d5189aa4aff144f24838f5149127ca0ee2a86fb08",
     "test-single-storey":
-        "41b8a5f553e2db59b558588c83669e1490994460f6b816295c03c2f047a8b001",
+        "d4e6e9825f827b3723049abaea0bad2ea6cd533ac5e7d7701d2912728682dee4",
 }
 
 

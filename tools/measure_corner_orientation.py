@@ -576,12 +576,17 @@ EXPECTED: Dict[str, Dict[str, Optional[float]]] = {
               "humanist-representative": 1.87,
               "geometric-representative": 0.0,
               "serif-representative": None,
-              "ours/grotesque": 0.01, "ours/serif": 0.17},    # diagnosis: None
+              # was 0.01 / 0.17 until 2026-11-30, when the arm came to end
+              # one step inboard of the right limit as K's does; the serif
+              # build's k now reads as its K does
+              "ours/grotesque": 0.02, "ours/serif": None},    # diagnosis: None
     "k_leg": {"grotesque-representative": 0.0,
               "humanist-representative": 2.13,
               "geometric-representative": 0.0,
               "serif-representative": 0.0,
-              "ours/grotesque": 0.0, "ours/serif": 0.03},     # diagnosis: 0.03
+              # was 0.0 / 0.03 until 2026-11-30: the leg roots along the
+              # arm, and the arm came to end inboard of the right limit
+              "ours/grotesque": 0.01, "ours/serif": 0.0},     # diagnosis: 0.03
     "x_nw": {"grotesque-representative": 0.0,
              "humanist-representative": 1.68,
              "geometric-representative": 0.0,
