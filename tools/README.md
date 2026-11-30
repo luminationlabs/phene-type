@@ -189,6 +189,7 @@ Run by hand, when something has to be looked at.
 |---|---|
 | `eval_serif.py` | scores a serif build against serif references, through the public API's own reference seam |
 | `serif_specimen.py` | a specimen sheet from a compiled OTF, at a size a serif is visible at |
+| `build_site.py` | the web playground, assembled in `build/site/`: the files under `site/` plus the wheel the page installs, built from the tracked files. `python -m http.server -d build/site` serves it; `.github/workflows/pages.yml` publishes it |
 | `specimen_signoff.py` | the eye check that can fail: one sheet per shipped build (every glyph on its metric lines, and kerned text as a text engine sets it), and `--sign` to record a person's sign-off on that build's charstring digest; `tests/test_specimen_signoff.py` (release) fails for every build whose outlines are not the signed ones |
 | `debug_wide_overlay.py` | the measurement canvas: a glyph with its probe's geometry drawn on it |
 | `debug_settling_overlay.py` | the same canvas for the settling probes; `measure_settling.py --overlay` calls it |

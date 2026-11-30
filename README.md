@@ -8,6 +8,8 @@ PheneType builds real OTF fonts from two inputs that are kept strictly apart. A 
 
 **PheneType is not a machine-learning system.** No model is trained and nothing is sampled. Every outline is computed from the character descriptions, the genome and the ledger, and the same inputs always produce the same font, byte for byte. Some AI coding tools were used in developing the project's code, but none are involved in building a font.
 
+**Try it in a browser:** the [playground](https://luminationlabs.github.io/phene-type/) runs this engine on your own machine, with nothing installed — pick a style, move its dials, watch the letters redraw, and download the font.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/figures/pipeline-dark.svg">
   <img alt="The lowercase a and the capital R in five panels: the description&#x27;s YAML with no numbers in it, the resolved skeleton of centrelines and junctions on the metric lines, the stroke edges the genome&#x27;s weights give, the compiled outline&#x27;s on-curve points and handles, and the filled glyph" src="docs/figures/pipeline-light.svg">
@@ -151,6 +153,7 @@ The default run needs no font and no network: it re-resolves the ledger's derive
 - `observations/` — the ledger: population measurements, swappable
 - `src/phene_type/api.py` — the public API; everything else is internal
 - `src/phene_type/` — schema → resolver → renderers → hygiene → spacing → OTF
+- `site/` — the web playground: a static page that runs the engine in the browser (`python tools/build_site.py` assembles it in `build/site/`)
 - `tools/` — the measurement probes and the derivation runners (`tools/README.md` is the index)
 - `refdata/` — `fonts.yaml` and the derived population tables; no font binary
 - `tests/` — the falsification and acceptance suite
