@@ -49,9 +49,13 @@ refdata/wide/domains.json   its domain sidecar          } phene_type_refdata
 refdata/**                  the remaining tracked aggregates and analyses
 tools/**                    measurement probes and build tooling
 tests/**                    the suite
+site/**                     the web playground; see the note on
+                            site/py/pathops/ below
 docs/**                     all documentation
 axes.yaml, pyproject.toml, README.md, .github/**
 ```
+
+`site/py/pathops/` is this project's file under Apache-2.0, and it contains a Python translation of parts of skia-pathops, which is BSD 3-Clause; that licence's text and copyright notice are in the file's header, and `NOTICE` records it.
 
 Three of these are deliberately **not** share-alike, and the reasons are worth stating because they look like oversights:
 

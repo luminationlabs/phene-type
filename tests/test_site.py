@@ -1,0 +1,215 @@
+"""The web playground's Python side: the ``pathops`` port and ``playground``.
+
+``site/py/`` holds two files the browser runs under Pyodide.  Neither is part
+of the installed package, so they are loaded here by path, under names that
+cannot shadow the real ``pathops``.
+
+The port is checked the only way that means anything: the unmodified engine
+builds every glyph of two genomes through it, with the raw Skia operations
+supplied by real skia-pathops (``fix_winding`` and ``keep_starting_points``
+off, so everything skia-pathops layers on top is the port's), and the
+outlines must equal the build through real skia-pathops exactly.  In the
+browser the raw operations come from CanvasKit instead; that half is checked
+by running the page's worker under Node, not here.
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import io
+from functools import lru_cache
+from pathlib import Path
+
+import pathops as real_pathops
+import pytest
+from fontTools.ttLib import TTFont
+
+from phene_type import api, hygiene
+
+SITE_PY = Path(__file__).resolve().parents[1] / "site" / "py"
+
+#: The renderer and seeds the comparisons run at.  Each genome is built at its
+#: own seed; both shipped genomes named here state seed 0.
+RENDERER = "grotesque"
+GENOMES = ("neutral-grotesque", "humanist")
+SEEDS = {"neutral-grotesque": 0, "humanist": 0}
+
+
+def _load(name: str, path: Path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+shim = _load("site_pathops", SITE_PY / "pathops" / "__init__.py")
+playground = _load("site_playground", SITE_PY / "playground.py")
+
+
+class RealSkiaBackend:
+    """The port's four raw operations over real skia-pathops, and nothing more."""
+
+    def __init__(self):
+        self.calls = 0
+
+    def _path(self, verbs, points, fill):
+        path = real_pathops.Path()
+        index = 0
+        for verb in verbs:
+            if verb == shim.MOVE:
+                path.moveTo(*points[index])
+            elif verb == shim.LINE:
+                path.lineTo(*points[index])
+            elif verb == shim.QUAD:
+                path.quadTo(*points[index], *points[index + 1])
+            elif verb == shim.CUBIC:
+                path.cubicTo(*points[index], *points[index + 1], *points[index + 2])
+            elif verb == shim.CLOSE:
+                path.close()
+            index += shim._NPTS[verb]
+        path.fillType = fill
+        return path
+
+    @staticmethod
+    def _raw(path):
+        verbs, points = [], []
+        for verb, pts in path:
+            verbs.append(int(verb))
+            points += [tuple(map(float, p)) for p in pts]
+        return verbs, points, int(path.fillType)
+
+    def simplify(self, verbs, points, fill):
+        self.calls += 1
+        try:
+            return self._raw(real_pathops.simplify(
+                self._path(verbs, points, fill),
+                fix_winding=False, keep_starting_points=False))
+        except real_pathops.PathOpsError:
+            return None
+
+    def op(self, v1, p1, f1, v2, p2, f2, operator):
+        self.calls += 1
+        try:
+            return self._raw(real_pathops.op(
+                self._path(v1, p1, f1), self._path(v2, p2, f2),
+                real_pathops.PathOp(operator),
+                fix_winding=False, keep_starting_points=False))
+        except real_pathops.PathOpsError:
+            return None
+
+    def bounds(self, verbs, points):
+        return tuple(self._path(verbs, points, 0).bounds)
+
+    def contains_all(self, verbs, points, fill, pts):
+        path = self._path(verbs, points, fill)
+        return all(path.contains(tuple(p)) for p in pts)
+
+
+@lru_cache(maxsize=None)
+def corpus():
+    return api.load_corpus()
+
+
+@lru_cache(maxsize=None)
+def real_build(name: str):
+    """The full build through real skia-pathops, epoch 0."""
+    genome = api.load_genome(name)
+    assert (genome.renderer, genome.seed) == (RENDERER, SEEDS[name])
+    return api.build(corpus(), genome, renderer=RENDERER, seed=SEEDS[name],
+                     epoch=0)
+
+
+# ---------------------------------------------------------------------------
+# the pathops port
+# ---------------------------------------------------------------------------
+
+@pytest.mark.parametrize("name", GENOMES)
+def test_the_port_draws_every_glyph_as_skia_pathops_does(name, monkeypatch):
+    expected = real_build(name)
+    monkeypatch.setattr(hygiene, "pathops", shim)
+    backend = RealSkiaBackend()
+    shim._set_backend(backend)
+    try:
+        ported = api.build(corpus(), api.load_genome(name), renderer=RENDERER,
+                           seed=SEEDS[name], epoch=0)
+    finally:
+        shim._set_backend(None)
+    assert backend.calls > 100                       # the port did the work
+    assert sorted(ported.outlines) == sorted(expected.outlines)
+    moved = [glyph for glyph in expected.outlines
+             if ported.outlines[glyph] != expected.outlines[glyph]]
+    assert moved == []
+
+
+def test_the_port_says_when_it_has_no_backend():
+    with pytest.raises(ImportError):                 # no Pyodide here
+        shim._get_backend()
+
+
+# ---------------------------------------------------------------------------
+# playground
+# ---------------------------------------------------------------------------
+
+def test_styles_are_the_shipped_genomes():
+    assert playground.styles() == list(api.shipped_genomes())
+
+
+def test_describe_puts_the_shared_knobs_first_and_every_value_in_range():
+    plain = playground.describe("neutral-grotesque")
+    assert [k["path"] for k in plain["knobs"]][0] == "widths.scale"
+    geared = playground.describe("demo-contrast")
+    assert geared["knobs"][0]["path"] == "axes.contrast"
+    assert any(d["geared"] == "contrast"
+               for g in geared["groups"] for d in g["dials"])
+    dials = plain["knobs"] + [d for g in plain["groups"] for d in g["dials"]]
+    assert len({d["path"] for d in dials}) == len(dials)
+    for dial in dials:
+        assert dial["min"] <= dial["value"] <= dial["max"], dial
+        assert dial["step"] > 0
+    assert any(d["band"] for d in dials)             # the ledger's ranges
+    assert "metrics.upm" not in {d["path"] for d in dials}
+
+
+def test_a_drawn_glyph_is_the_full_builds_glyph():
+    expected = real_build("neutral-grotesque")
+    compiled = {g.name: g for g in expected.compiled}
+    drawn = playground.draw("neutral-grotesque", {}, "a€a ")
+    assert drawn["missing"] == ["€"]
+    assert [g["name"] for g in drawn["glyphs"]] == ["a", "space"]
+    assert drawn["metrics"]["x_height"] == 518.0
+    for glyph in drawn["glyphs"]:
+        name = glyph["name"]
+        shift = compiled[name].left_sidebearing
+        contours = [tuple(tuple((x + shift, y) for x, y in cubic)
+                          for cubic in contour)
+                    for contour in expected.outlines.get(name, ())]
+        assert glyph["d"] == api.to_svg_path(contours)
+        assert glyph["advance"] == compiled[name].advance
+        assert glyph["advance"] == expected.font["hmtx"][name][0]
+
+
+def test_turning_a_knob_moves_the_glyph():
+    before = playground.draw("neutral-grotesque", {}, "n")["glyphs"][0]
+    after = playground.draw("neutral-grotesque", {"weights.stem": 100.0},
+                            "n")["glyphs"][0]
+    assert "error" not in after
+    assert after["d"] != before["d"]
+
+
+@pytest.mark.parametrize("params", [{"weights.stem": 400.0},
+                                    {"tunables.hook_depth": 5.0},
+                                    {"no.such.dial": 1.0},
+                                    {"weights.stem": "heavy"}])
+def test_a_setting_the_engine_refuses_comes_back_as_an_error(params):
+    drawn = playground.draw("neutral-grotesque", params, "n")
+    assert [set(g) for g in drawn["glyphs"]] == [{"char", "name", "error"}]
+    assert drawn["glyphs"][0]["error"]
+
+
+def test_font_is_a_whole_otf_named_as_the_visitors_build():
+    data = playground.font("neutral-grotesque", {})
+    font = TTFont(io.BytesIO(data))
+    assert len(font.getGlyphOrder()) == 102
+    family = font["name"].getDebugName(1)
+    assert family == "PheneType neutral-grotesque Custom"
+    assert "GPOS" in font                            # the download is kerned

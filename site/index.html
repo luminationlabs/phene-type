@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PheneType playground</title>
+<meta name="description" content="Turn the dials of a PheneType style and watch real glyphs being computed in your browser.">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<header class="masthead">
+  <h1>PheneType <span class="sub">playground</span></h1>
+  <p>Real fonts computed from the structure of each character and measured
+  data about how typefaces are drawn, running entirely in your browser.
+  <a id="repo" href="https://github.com/luminationlabs/phene-type">Source on GitHub</a>.</p>
+</header>
+
+<main class="layout">
+  <section class="stage" aria-label="Specimen">
+    <label class="specimen-label" for="specimen">Specimen text</label>
+    <input id="specimen" class="specimen" type="text" value="Handgloves"
+           spellcheck="false" autocomplete="off" maxlength="60">
+    <figure class="preview" id="preview" aria-live="off">
+      <svg id="canvas" role="img" aria-label="Preview of the specimen text"></svg>
+    </figure>
+    <p class="status" id="status" role="status">Starting…</p>
+    <ul class="problems" id="problems" hidden></ul>
+    <p class="note">The preview sets each glyph on its own advance width, without
+    kerning. The downloaded font is kerned.</p>
+    <div class="download">
+      <button id="build" type="button" disabled>Build font and download (.otf)</button>
+      <span class="download-note" id="build-note">A full build takes about ten seconds or more.</span>
+    </div>
+  </section>
+
+  <aside class="controls" aria-label="Controls">
+    <div class="field">
+      <label for="style">Style</label>
+      <select id="style" disabled></select>
+      <p class="hint" id="style-hint"></p>
+    </div>
+    <div id="knobs" class="knobs"></div>
+    <div class="dial-head">
+      <h2>All dials</h2>
+      <button id="reset" type="button" class="link" disabled>Reset</button>
+    </div>
+    <p class="hint">A shaded band under a slider is the range measured across
+    the reference typefaces in the ledger; the tick is the style's own value.</p>
+    <div id="groups"></div>
+  </aside>
+</main>
+
+<footer class="foot">
+  <p>The first visit downloads about 15 MB (Python, numpy, fontTools,
+  CanvasKit and the engine). Fonts you build are yours.</p>
+</footer>
+</body>
+</html>

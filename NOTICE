@@ -14,3 +14,8 @@ builds them; see the output exception in LICENSE-CORPUS.
 Reference typefaces named in this project are named descriptively to
 record what was measured.  No affiliation or endorsement is claimed, and
 no proprietary font binary is distributed with this project in any form.
+
+The web playground (`site/py/pathops/`) contains a Python translation of
+parts of skia-pathops (https://github.com/fonttools/skia-pathops),
+Copyright (c) 2011 Google Inc., used under the BSD 3-Clause licence; the
+licence text is in that file's header.

@@ -1,0 +1,235 @@
+:root {
+  --bg: #fbfaf7;
+  --fg: #1c1b19;
+  --muted: #6b6860;
+  --rule: #dedbd3;
+  --panel: #f3f1ec;
+  --accent: #2f5d8a;
+  --band: #d6e2ee;
+  --problem: #9a3b1e;
+  --guide: #e6e2d9;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161614;
+    --fg: #ecebe6;
+    --muted: #9c998f;
+    --rule: #34332f;
+    --panel: #1e1e1b;
+    --accent: #8db6dd;
+    --band: #2d4256;
+    --problem: #e59572;
+    --guide: #2b2a27;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 15px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+a { color: var(--accent); }
+
+.masthead, .layout, .foot {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.masthead { padding-top: 28px; padding-bottom: 8px; }
+.masthead h1 { margin: 0 0 4px; font-size: 22px; font-weight: 600; letter-spacing: 0.01em; }
+.masthead .sub { color: var(--muted); font-weight: 400; }
+.masthead p { margin: 0; max-width: 46em; color: var(--muted); }
+
+.layout {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  grid-template-areas: "controls stage";
+  gap: 32px;
+  padding-top: 20px;
+  padding-bottom: 32px;
+}
+
+.stage { grid-area: stage; min-width: 0; }
+.controls { grid-area: controls; min-width: 0; }
+
+/* --- the specimen ------------------------------------------------------- */
+
+.specimen-label {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 4px;
+}
+
+.specimen {
+  width: 100%;
+  font: inherit;
+  font-size: 18px;
+  padding: 6px 0;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  background: transparent;
+  color: var(--fg);
+}
+.specimen:focus { outline: none; border-bottom-color: var(--accent); }
+
+.preview { margin: 24px 0 8px; }
+
+#canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 52vh;
+  min-height: 120px;
+}
+
+#canvas .glyph { fill: var(--fg); }
+#canvas .glyph.failed { fill: var(--problem); opacity: 0.45; }
+#canvas .absent { fill: none; stroke: var(--muted); stroke-width: 6; stroke-dasharray: 16 12; }
+#canvas .guides line { stroke: var(--guide); stroke-width: 2; vector-effect: non-scaling-stroke; }
+
+.status { margin: 0; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; min-height: 1.5em; }
+
+.problems { margin: 8px 0 0; padding-left: 18px; font-size: 13px; color: var(--problem); }
+
+.note { margin: 16px 0 0; font-size: 13px; color: var(--muted); max-width: 46em; }
+
+.download { margin-top: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.download-note { font-size: 13px; color: var(--muted); }
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+#build {
+  padding: 9px 16px;
+  border: 1px solid var(--fg);
+  border-radius: 4px;
+  background: var(--fg);
+  color: var(--bg);
+}
+#build:disabled { opacity: 0.45; cursor: default; }
+#build.busy { opacity: 0.7; cursor: progress; }
+
+button.link {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--accent);
+  text-decoration: underline;
+}
+button.link:disabled { color: var(--muted); text-decoration: none; cursor: default; }
+
+/* --- controls ----------------------------------------------------------- */
+
+.field label, .dial-head h2 {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.field select {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 6px 8px;
+  font: inherit;
+  color: var(--fg);
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+}
+
+.hint { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
+
+.knobs { margin: 20px 0 8px; }
+.knobs .dial { padding: 10px 0; }
+.knobs .dial-label label { font-size: 14px; }
+
+.dial-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+}
+.dial-head h2 { margin: 0; }
+
+.group { border-bottom: 1px solid var(--rule); }
+.group:first-of-type { margin-top: 12px; border-top: 1px solid var(--rule); }
+.group summary {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  cursor: pointer;
+  font-size: 14px;
+}
+.group summary .count { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.group[open] { padding-bottom: 10px; }
+
+.dial { padding: 6px 0; }
+.dial-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.dial-label label { font-size: 13px; overflow-wrap: anywhere; }
+.dial.moved .dial-label label::after { content: " •"; color: var(--accent); }
+
+.dial-value {
+  width: 6.5em;
+  flex: none;
+  font: inherit;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--fg);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  padding: 1px 3px;
+}
+.dial-value:hover, .dial-value:focus { border-color: var(--rule); outline: none; }
+
+input[type="range"] {
+  display: block;
+  width: 100%;
+  margin: 4px 0 0;
+  accent-color: var(--accent);
+}
+
+.band { position: relative; height: 4px; margin: 1px 0 0; }
+.band-range { position: absolute; top: 0; bottom: 0; background: var(--band); border-radius: 2px; }
+.band-tick { position: absolute; top: -1px; width: 1px; height: 6px; background: var(--muted); }
+
+.foot { padding-bottom: 32px; font-size: 12px; color: var(--muted); }
+.foot p { margin: 0; border-top: 1px solid var(--rule); padding-top: 12px; }
+
+/* --- narrow screens: the letters first ---------------------------------- */
+
+@media (max-width: 760px) {
+  .masthead, .layout, .foot { padding-left: 16px; padding-right: 16px; }
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "stage" "controls";
+    gap: 24px;
+  }
+  #canvas { max-height: 34vh; }
+}

@@ -3,6 +3,7 @@
 ## Unreleased
 
 - **Builds are about 40% faster, and no glyph moved.** The counter check that closes every build counted enclosed regions with a cell-by-cell flood fill in Python; it now labels connected components by horizontal runs (`evaluate.raster.label_components`), which gives the same answer. A full build of `neutral-grotesque` with the `grotesque` renderer went from 6.9 s to 4.0 s on one machine, and `tools/f7_report.py --drafts` reports no charstring moved.
+- **A web playground.** `site/` is a static page that runs the engine in the browser: pick a style, move its dials, watch the specimen redraw, and download the font. `python tools/build_site.py` assembles it in `build/site/`. The browser has no skia-pathops, so `site/py/pathops/` stands in for it: a Python translation of the parts the engine uses, with the path operations themselves done by Skia's WebAssembly build, and `tests/test_site.py` holds its outlines to real skia-pathops.
 
 ## 0.1.0 — first public release
 
