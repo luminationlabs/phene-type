@@ -13,7 +13,7 @@
 #     AGGREGATE artifacts (`refdata/wide/verdicts.json`, `domains.json`),
 #     every one of which is version-controlled. Measured outputs on the
 #     clone: 101 characters OK; lint 0 findings; evidence 1096 rows, 0 findings;
-#     ledger F11 302 rows / 9 unmeasured. So the gate job fetches NOTHING.
+#     ledger F11 300 rows / 9 unmeasured. So the gate job fetches NOTHING.
 #   * The pytest suite degrades gracefully. The tests that need a font
 #     binary skip through `tests/conftest.py` (`requires_proprietary_refs`,
 #     `requires_v1_fit_set` and the `slow` marker); the eleven that read an
