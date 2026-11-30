@@ -75,7 +75,7 @@
 #       name; where the name's own glyph leaves, it keeps the name and the rest
 #       each take their mean under their own key.  A held name splits nothing.
 #
-# overrides in this file: 84
+# overrides in this file: 83
 name: humanist
 version: 0
 seed: 0
@@ -246,15 +246,8 @@ widths:
                 # spread 0.0422 > tol 0.03) x upm 1000 = 454.48 units
   equal@width: 0.4536  # <- equal_ink_width_over_cap_height 0.6546 (72-face mean, class spread
                # 0.0291 <= tol 0.03) x cap_height 693 = 453.61 units
-  f@width: 0.2684  # OVERRIDE no row; x_height 507 x 0.5294; no row: the population measures
-           # no ink width for f or r. What a row would have to state is f's and r's
-           # ink bounding-box width over the x-height -- f_ink_width_over_x_height
-           # and r_ink_width_over_x_height, over the bound 72. The capital twin
-           # <X>_ink_width_over_cap_height is complete, all 26 of it, so the
-           # lowercase probe is a straight transposition of a method that has run and
-           # reproduced: the same ink bounding box over a different reference, with
-           # nothing left undecided in it. Both rows must land before this name
-           # derives -- R1 refuses a mean over one of two members
+  f@width: 0.3451  # <- f_ink_width_over_x_height 0.6806 (sans/humanist class mean, class
+           # spread 0.2318 > tol 0.03) x x_height 507 = 345.08 units
   grave@width: stems(2.3967)  # <- grave_width_over_lc_stem 2.3967 (sans/humanist class mean, class
                # spread 0.1728 > tol 0.1) x stem 85 = 203.72 units
   hyphen@width: 0.2649  # <- hyphen_ink_width_over_em 0.2649 (sans/humanist class mean, class
@@ -394,6 +387,10 @@ widths:
                     # cut faces, so the body has to hold the ink at BOTH offsets or one of
                     # them is clipped. Measured at the ink width exactly, the turn lost 14
                     # units off one tip
+  r@width: 0.2853  # <- r_ink_width_over_x_height 0.5627 (sans/humanist class mean, class
+           # spread 0.2494 > tol 0.03) x x_height 507 = 285.28 units; leaves f@width,
+           # whose mean 315.18 units reads +1.49 of this row's class sd 20.02 from it
+           # (R8)
   slash@width: 0.3408  # <- slash_ink_width_over_cap_height 0.4917 (sans/humanist class mean,
                # class spread 0.0962 > tol 0.03) x cap_height 693 = 340.75 units
   t@width: 0.3198  # <- t_width_over_x_height 0.6307 (sans/humanist class mean, class spread

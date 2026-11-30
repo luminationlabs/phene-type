@@ -48,7 +48,6 @@ overrides:
   widths.cap_wide: {value: 0.7650}
 
   # --- the lowercase body classes the population does not measure ----------
-  widths.f@width: {value: 0.5294}
   widths.n@width: {value: 0.44}   # em, not of: x_height -- see the base spec: both bars this class clears are about absolute ink
   widths.b@width: {value: 0.9216}
   widths.a@width: {value: 0.9804}

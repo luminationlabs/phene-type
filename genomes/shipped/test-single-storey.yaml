@@ -75,7 +75,7 @@
 #       name; where the name's own glyph leaves, it keeps the name and the rest
 #       each take their mean under their own key.  A held name splits nothing.
 #
-# overrides in this file: 56
+# overrides in this file: 55
 name: test-single-storey
 version: 0
 seed: 0
@@ -222,15 +222,10 @@ widths:
                 # spread 0.0422 > tol 0.03) x upm 1000 = 476.04 units
   equal@width: 0.4536  # <- equal_ink_width_over_cap_height 0.6546 (72-face mean, class spread
                # 0.0291 <= tol 0.03) x cap_height 693 = 453.61 units
-  f@width: 0.2762  # OVERRIDE no row; x_height 518 x 0.5333; no row: the population measures
-           # no ink width for f or r. What a row would have to state is f's and r's
-           # ink bounding-box width over the x-height -- f_ink_width_over_x_height
-           # and r_ink_width_over_x_height, over the bound 72. The capital twin
-           # <X>_ink_width_over_cap_height is complete, all 26 of it, so the
-           # lowercase probe is a straight transposition of a method that has run and
-           # reproduced: the same ink bounding box over a different reference, with
-           # nothing left undecided in it. Both rows must land before this name
-           # derives -- R1 refuses a mean over one of two members
+  f@width: 0.2802  # <- f_ink_width_over_x_height 0.5668 (sans/grotesque class mean, class
+           # spread 0.2318 > tol 0.03) x x_height 518; r_ink_width_over_x_height
+           # 0.5152 (sans/grotesque class mean, class spread 0.2494 > tol 0.03) x
+           # x_height 518; mean of 2 = 280.24 units
   grave@width: stems(2.2239)  # <- grave_width_over_lc_stem 2.2239 (sans/grotesque class mean, class
                # spread 0.1728 > tol 0.1) x stem 85 = 189.03 units
   hyphen@width: 0.268  # <- hyphen_ink_width_over_em 0.2680 (sans/grotesque class mean, class

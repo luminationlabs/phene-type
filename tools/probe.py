@@ -727,6 +727,8 @@ PROBES: Tuple[Spec, ...] = (
          "upright from their widest point before they turn"),
     Spec("measure_digit_width", ("digit-width",),
          "every digit's ink width over cap height"),
+    Spec("measure_lc_width", ("lc-width",),
+         "the f's and the r's ink width over x-height"),
     Spec("measure_g_link", ("g-link",),
          "where the double-storey g's loop starts and how long its link "
          "runs, how tall its loop and loop counter stand, and how evenly "

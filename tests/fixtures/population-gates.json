@@ -2,7 +2,7 @@
   "$schema_note": "The release gates' recorded bar (EVALUATION-POPULATION \u00a72.2/\u00a72.3, TEST-PLAN \u00a7'The two tier gates').  Written ONLY by tools/record_population_gates.py; read by tests/test_population_gates.py.  Every number here is a value the tree reached, never a threshold anyone chose.",
   "notes": [],
   "recorded": {
-    "commit": "0dcb8e6",
+    "commit": "2430b4a",
     "date": "2026-11-30",
     "tool": "tools/record_population_gates.py"
   },
@@ -92,17 +92,17 @@
         "glyphs_below_band": 0,
         "glyphs_in_band": 73,
         "median_inside_envelope": 0.7613,
-        "median_soft_iou": 0.413,
+        "median_soft_iou": 0.4138,
         "n_faces": 75,
         "n_glyphs": 100
       },
       "humanist/grotesque": {
         "below_band_glyphs": [],
-        "glyphs_above_band": 25,
+        "glyphs_above_band": 26,
         "glyphs_banded": 78,
         "glyphs_below_band": 0,
-        "glyphs_in_band": 53,
-        "median_inside_envelope": 0.7478,
+        "glyphs_in_band": 52,
+        "median_inside_envelope": 0.7483,
         "median_soft_iou": 0.4464,
         "n_faces": 75,
         "n_glyphs": 100

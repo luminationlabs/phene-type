@@ -73,7 +73,6 @@ overrides:
   # --- the held widths, in this family's own frame -------------------------
   widths.i@width: {value: 2.7444}
   widths.j@width: {value: 2.7522}
-  widths.f@width: {value: 0.6895}
   widths.n@width: {value: 0.379}   # em, not of: x_height -- see the base spec: both bars this class clears are about absolute ink
   widths.b@width: {value: 0.8508}
   widths.a@width: {value: 1.0081}

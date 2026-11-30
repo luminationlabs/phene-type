@@ -75,7 +75,7 @@
 #       name; where the name's own glyph leaves, it keeps the name and the rest
 #       each take their mean under their own key.  A held name splits nothing.
 #
-# overrides in this file: 68
+# overrides in this file: 67
 name: serif-transitional
 version: 0
 seed: 0
@@ -256,15 +256,8 @@ widths:
                 # 0.0422 > tol 0.03) x upm 1000 = 496.66 units
   equal@width: 0.4575  # <- equal_ink_width_over_cap_height 0.6546 (72-face mean, class spread
                # 0.0291 <= tol 0.03) x cap_height 699 = 457.54 units
-  f@width: 0.342  # OVERRIDE no row; x_height 496 x 0.6895; no row: the population measures
-           # no ink width for f or r. What a row would have to state is f's and r's
-           # ink bounding-box width over the x-height -- f_ink_width_over_x_height
-           # and r_ink_width_over_x_height, over the bound 72. The capital twin
-           # <X>_ink_width_over_cap_height is complete, all 26 of it, so the
-           # lowercase probe is a straight transposition of a method that has run and
-           # reproduced: the same ink bounding box over a different reference, with
-           # nothing left undecided in it. Both rows must land before this name
-           # derives -- R1 refuses a mean over one of two members
+  f@width: 0.3961  # <- f_ink_width_over_x_height 0.7986 (serif class mean, class spread
+           # 0.2318 > tol 0.03) x x_height 496 = 396.09 units
   four@width: 0.5  # <- four_ink_width_over_cap_height 0.7153 (serif class mean, class spread
               # 0.0381 > tol 0.03) x cap_height 699 = 499.99 units; leaves E@width,
               # whose mean 457.15 units reads -1.24 of this row's class sd 34.57 from it
@@ -408,6 +401,10 @@ widths:
                     # cut faces, so the body has to hold the ink at BOTH offsets or one of
                     # them is clipped. Measured at the ink width exactly, the turn lost 14
                     # units off one tip
+  r@width: 0.2973  # <- r_ink_width_over_x_height 0.7647 (serif class mean, class spread
+           # 0.2494 > tol 0.03) x x_height 496 less 82.0 units the serif renderer
+           # draws past the body (R7) = 297.28 units; leaves f@width, whose mean
+           # 346.68 units reads +1.77 of this row's class sd 27.86 from it (R8)
   slash@width: 0.3614  # <- slash_ink_width_over_cap_height 0.5170 (serif class mean, class
                # spread 0.0962 > tol 0.03) x cap_height 699 = 361.38 units
   t@width: 0.3288  # <- t_width_over_x_height 0.6630 (serif class mean, class spread 0.1170 >

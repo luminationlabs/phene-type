@@ -203,8 +203,9 @@ def test_the_resolver_reads_a_glyphs_own_width_before_its_group():
 
 @pytest.mark.parametrize("which, split", [
     ("neutral-grotesque", set()),
-    ("humanist", {"C", "S"}),
-    ("genomes/draft/serif-slab.yaml", {"C", "G", "R", "S", "T", "Y", "four"}),
+    ("humanist", {"C", "S", "r"}),
+    ("genomes/draft/serif-slab.yaml",
+     {"C", "G", "R", "S", "T", "Y", "four", "r"}),
 ])
 def test_which_members_leave_their_group(which, split):
     """The grotesque class draws every group alike and splits nothing."""

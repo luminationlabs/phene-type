@@ -4692,6 +4692,15 @@
    "space": "ink",
    "subject": "f"
   },
+  "f_ink_width_over_x_height": {
+   "axis": "h",
+   "cross_subject": false,
+   "domain": "ink-width",
+   "note": "f: the ink bounding box's width over the face's x-height (the x glyph's ink top); the lowercase twin of the capitals' *_ink_width_over_cap_height rows.  Against the INK box, not the advance: sidebearings are a spacing decision",
+   "reference": "x-height",
+   "space": "ink",
+   "subject": "f"
+  },
   "f_outline_curvature_step_ratio": {
    "axis": "none",
    "cross_subject": false,
@@ -8252,6 +8261,15 @@
    "note": "the midpoint of the ink run across the stroke, i.e. the stroke's own centreline (LEDGER-OFFSETS \u00a72.1).  r's arm's free right end, read at the glyph's rightmost column above the shoulder's spring.  r had no row of any kind in either population before this batch",
    "reference": "x-height",
    "space": "centreline",
+   "subject": "r"
+  },
+  "r_ink_width_over_x_height": {
+   "axis": "h",
+   "cross_subject": false,
+   "domain": "ink-width",
+   "note": "r: the ink bounding box's width over the face's x-height (the x glyph's ink top); the lowercase twin of the capitals' *_ink_width_over_cap_height rows.  Against the INK box, not the advance: sidebearings are a spacing decision",
+   "reference": "x-height",
+   "space": "ink",
    "subject": "r"
   },
   "r_shoulder_crown_over_ink_width": {

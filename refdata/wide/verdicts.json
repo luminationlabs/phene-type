@@ -30503,6 +30503,63 @@
   "corpus": "wide2"
  },
  {
+  "measure": "f_ink_width_over_x_height",
+  "unit": "frac",
+  "tol": 0.03,
+  "n": 72,
+  "min": 0.458015,
+  "max": 1.010526,
+  "mean": 0.7065915,
+  "sd": 0.12957631423219293,
+  "range": 0.552511,
+  "cv": 0.1833822148047251,
+  "eta2": 0.5347203470246173,
+  "max_class_dev": 0.19785533791448107,
+  "max_class_gap": 0.23177051764705892,
+  "within_sd": 0.08345553289089425,
+  "classes": {
+   "sans/grotesque": {
+    "n": 15,
+    "mean": 0.5667886,
+    "sd": 0.07049823926048487,
+    "min": 0.458015,
+    "max": 0.698
+   },
+   "sans/humanist": {
+    "n": 13,
+    "mean": 0.6806226153846155,
+    "sd": 0.052448847237949306,
+    "min": 0.606996,
+    "max": 0.798611
+   },
+   "sans/geometric": {
+    "n": 10,
+    "mean": 0.6373655,
+    "sd": 0.10844722733738592,
+    "min": 0.505474,
+    "max": 0.892632
+   },
+   "serif": {
+    "n": 34,
+    "mean": 0.7985591176470589,
+    "sd": 0.10242781772775691,
+    "min": 0.616451,
+    "max": 1.010526
+   }
+  },
+  "verdict": "FREE",
+  "flags": [],
+  "narrow": null,
+  "serif": {
+   "sans_range": 0.434617,
+   "sans_mean": 0.6243046842105263,
+   "serif_mean": 0.7985591176470589,
+   "gap": 0.17425443343653257
+  },
+  "batch": "lc-width",
+  "corpus": "wide2"
+ },
+ {
   "measure": "f_outline_curvature_step_ratio",
   "unit": "ratio",
   "tol": 0.1,
@@ -53701,6 +53758,66 @@
   "batch": "seed-queue",
   "corpus": "wide2",
   "settles": "r_arm_height"
+ },
+ {
+  "measure": "r_ink_width_over_x_height",
+  "unit": "frac",
+  "tol": 0.03,
+  "n": 72,
+  "min": 0.473198,
+  "max": 0.888412,
+  "mean": 0.6477565972222222,
+  "sd": 0.12311689260928031,
+  "range": 0.41521399999999997,
+  "cv": 0.19006659775792803,
+  "eta2": 0.8362168171448429,
+  "max_class_dev": 0.20459114497204306,
+  "max_class_gap": 0.24943969607843142,
+  "within_sd": 0.04838132879030527,
+  "classes": {
+   "sans/grotesque": {
+    "n": 15,
+    "mean": 0.5152313333333333,
+    "sd": 0.031875434019827564,
+    "min": 0.473198,
+    "max": 0.582
+   },
+   "sans/humanist": {
+    "n": 13,
+    "mean": 0.5626764615384616,
+    "sd": 0.03948260848064496,
+    "min": 0.506,
+    "max": 0.647273
+   },
+   "sans/geometric": {
+    "n": 10,
+    "mean": 0.5596395999999999,
+    "sd": 0.06599148984898649,
+    "min": 0.489051,
+    "max": 0.711579
+   },
+   "serif": {
+    "n": 34,
+    "mean": 0.7646710294117647,
+    "sd": 0.05617578281176205,
+    "min": 0.6417,
+    "max": 0.888412
+   }
+  },
+  "verdict": "BANDED",
+  "flags": [
+   "SERIF-OUTSIDE-SANS-RANGE"
+  ],
+  "narrow": null,
+  "serif": {
+   "sans_range": 0.23838099999999995,
+   "sans_mean": 0.543148947368421,
+   "serif_mean": 0.7646710294117647,
+   "gap": 0.22152208204334367,
+   "outside_sans_range": true
+  },
+  "batch": "lc-width",
+  "corpus": "wide2"
  },
  {
   "measure": "r_shoulder_crown_over_ink_width",

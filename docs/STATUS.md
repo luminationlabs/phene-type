@@ -7,14 +7,14 @@ Last updated: 2026-11-30. Every row below is a reading, not a target: run the co
 | corpus | 101 characters OK | `phene-type validate` |
 | magnitudes in descriptions | 0 authored, 0 in the registry | `phene-type ledger --gate` |
 | ledger | 299 rows, 9 unmeasured | `phene-type ledger --gate` |
-| population evidence | 1,096 rows, 0 findings | `phene-type evidence` |
+| population evidence | 1,098 rows, 0 findings | `phene-type evidence` |
 | shipped genomes | 5 | `python -c "from phene_type import api; print(api.shipped_genomes())"` |
 | preview genomes | 1 (`serif-slab`; installed, not shipped, not signed, not in the tier record) | `python -c "from phene_type import api; print(api.preview_genomes())"` |
 | renderers | 3 | `python -c "from phene_type import api; print(api.renderers())"` |
 | reference fonts in place | 78 of 78 | `phene-type fonts check` |
 | files naming a reference font outside `refdata/fonts.yaml` | 0 | `pytest tests/test_face_names.py` |
 | fast suite | 1,741 tests | `pytest --collect-only -q` |
-| specimen sign-off | 0 of 5 shipped builds signed on their current outlines; all five await the owner since the j's tail end came to stand level with its own bottom and the k's arm came to end inboard of the right limit (2026-11-30) | `python tools/specimen_signoff.py --check` |
+| specimen sign-off | 0 of 5 shipped builds signed on their current outlines; all five await the owner since the j's tail end came to stand level with its own bottom, the k's arm came to end inboard of the right limit and the f's and r's widths came to be read from their own rows (2026-11-30) | `python tools/specimen_signoff.py --check` |
 | regeneration runner | 5 default stages, 8 with `--full --suite` | `python tools/regenerate_all.py --list` |
 
 ## The documentation, in reading order

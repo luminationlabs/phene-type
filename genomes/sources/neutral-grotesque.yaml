@@ -97,19 +97,6 @@ overrides:
       arithmetic uses is the neutral j_stem_axis_over_ink_width held before it
       row-read 0.765, and at 0.765 the same arithmetic gives 2.5 stems.  A
       j_ink_width_over_lc_stem row closes both halves"
-  widths.f@width:
-    value: 0.5333
-    of: x_height
-    row: none
-    reason: "no row: the population measures no ink width for f or r.  What a row
-      would have to state is f's and r's ink bounding-box width over the
-      x-height -- f_ink_width_over_x_height and r_ink_width_over_x_height,
-      over the bound 72.  The capital twin <X>_ink_width_over_cap_height is
-      complete, all 26 of it, so the lowercase probe is a straight
-      transposition of a method that has run and reproduced: the same ink
-      bounding box over a different reference, with nothing left undecided in
-      it.  Both rows must land before this name derives -- R1 refuses a mean
-      over one of two members"
   widths.n@width:
     value: 0.425
     row: none

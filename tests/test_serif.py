@@ -610,17 +610,19 @@ def test_serif_is_registered_and_the_shipped_names_are_untouched():
 #: And the k on every build when its arm came to end one step inboard of the
 #: right limit, as the K's does, its angle what the joint and the width make
 #: it (2026-11-30).
+#: And the f and the r on every build when their widths came to be read
+#: from their own ink-width rows (2026-11-30).
 SHIPPED_CHARSTRINGS = {
     "demo-contrast":
-        "332f3c5dc4e97a4be0045a82ae6452bcf18fe5ee7f1b09821e69977b95f2f27c",
+        "502eec6cfd364e2641089125f9a7d524292145bb3988b3ea0aa45fb14cd3a058",
     "humanist":
-        "15bcad57460661c5f199feea705c4ba80ea76eca23148ebac77b2766a5c67de7",
+        "cc822ae6d4e545678d3491a9f7e9f906abd4468494a5d43fb7c34b4597cc3488",
     "neutral-grotesque":
-        "c83e78bda8e34c6b32047f9cd73183f2fffe497f0c704f6b4291400877600f97",
+        "575abc65b2b33f0a81684cffc3dec99e1134e2a40dad558da4076c8a756577f9",
     "test-double-storey":
-        "268a64cff3c240fa8d5ee38d5189aa4aff144f24838f5149127ca0ee2a86fb08",
+        "b58023f4d7142607521e40573e69892bd56b374f071524ee72b3359a579dfc26",
     "test-single-storey":
-        "d4e6e9825f827b3723049abaea0bad2ea6cd533ac5e7d7701d2912728682dee4",
+        "8b0665c312ef7c46270259013a0a904920e95aabde7aaf2f06b3538b070b20a3",
 }
 
 

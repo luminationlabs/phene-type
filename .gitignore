@@ -128,6 +128,7 @@ refdata/wide/waist_thickness.json
 refdata/wide/hook_shape.json
 refdata/wide/side_upright.json
 refdata/wide/digit_width.json
+refdata/wide/lc_width.json
 refdata/wide/g_link.json
 refdata/wide/join_nick.json
 refdata/wide/stem_past_bowl.json

@@ -12,7 +12,7 @@
 #     artifacts present. They read the corpus, the ledger and the two BOUND
 #     AGGREGATE artifacts (`refdata/wide/verdicts.json`, `domains.json`),
 #     every one of which is version-controlled. Measured outputs on the
-#     clone: 101 characters OK; lint 0 findings; evidence 1096 rows, 0 findings;
+#     clone: 101 characters OK; lint 0 findings; evidence 1098 rows, 0 findings;
 #     ledger F11 299 rows / 9 unmeasured. So the gate job fetches NOTHING.
 #   * The pytest suite degrades gracefully. The tests that need a font
 #     binary skip through `tests/conftest.py` (`requires_proprietary_refs`,

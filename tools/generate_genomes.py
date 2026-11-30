@@ -251,6 +251,8 @@ WIDTH_ROWS: dict[str, tuple[str, str]] = {
     "nine": ("nine_ink_width_over_cap_height", "cap_height"),
     # lowercase
     "e": ("e_width_over_x_height", "x_height"),
+    "f": ("f_ink_width_over_x_height", "x_height"),
+    "r": ("r_ink_width_over_x_height", "x_height"),
     "t": ("t_width_over_x_height", "x_height"),
     "y": ("y_width_over_x_height", "x_height"),
     # punctuation

@@ -1424,6 +1424,17 @@ OUT_OF_SCOPE: Mapping[str, str] = {
                                    "compiled 0.1299, 24.9 units), and the "
                                    "width name has one member so the reading "
                                    "is the genome's own dial — tier 2's",
+    # The r's width is not the frame's either, for the reason the I's is not:
+    # its arm's cut end stops short of the body's right limit.  Measured on
+    # the shipped grotesque (seed 7): the frame reads 280.2 units where the
+    # compiled outline reads 273.0, and the humanist 285.3 against 277.0 --
+    # seven units and more, against the two the adapted capitals hold.
+    "r_ink_width_over_x_height": "the frame's body is not r's ink — the "
+                                 "arm's cut end stops short of the right "
+                                 "limit (frame 280.2 units against a "
+                                 "compiled 273.0 on the shipped grotesque), "
+                                 "and the frame span is the width name's own "
+                                 "dial — tier 2's",
     # the footprint of a terminal: the skeleton states where a stroke ends and
     # in which direction, never what ink stands around that end.
     "A_foot_span_over_cap_stem": "a terminal's ink footprint (serif) — tier 2's",
