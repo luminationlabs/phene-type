@@ -386,8 +386,6 @@ observations:
     kind: neutral
   a_plateau_top_over_x_height:
     kind: neutral
-  a_spur_apex_v_over_ink_height:
-    kind: neutral
   eight_upper_ink_over_lower:
     kind: neutral
   f_hook_ink_top_over_x_height:
@@ -737,16 +735,6 @@ observations:
                 inside the tolerance but the row's spread is not (sd 0.0795
                 over 51 faces), which fails the first half of the closure
                 rule"}
-  a_spur_control:
-    kind: control
-    pending: "a_spur_apex_skeleton_v_over_ink_height -- the spur node against the
-      ink peak the stroke's overhang produces"
-    value: 0.05
-    aims_at: a_spur_apex_v_over_ink_height
-    refused: {row: a_spur_apex_skeleton_v_over_ink_height, read: 0.0883,
-              reason: "the move the skeleton row implies, +0.038 on the
-                placement, is larger than the row's own tolerance: a
-                re-drawing, taken one at a time against the gates"}
   c_lower_terminal_control:
     kind: control
     pending: "c_lower_terminal_skeleton_v_over_x_height -- the lower

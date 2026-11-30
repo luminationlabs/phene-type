@@ -602,15 +602,18 @@ def test_serif_is_registered_and_the_shipped_names_are_untouched():
 #: And every charstring on every build, ink unchanged, when every contour came
 #: to start at its lowest, then leftmost, point so that macOS and Linux
 #: builds agree byte for byte (2026-11-27).
+#: And the a on every double-storey build when its spur came to leave the
+#: stem's foot as a corner, standing on the baseline at every weight
+#: (2026-11-29).
 SHIPPED_CHARSTRINGS = {
     "demo-contrast":
-        "02754c50240b4fcb32a53135613b6a168277d33d9196e86b256430d9eb7047b9",
+        "76da24e0e93f1cb20a0396bfa5fbc6b886cc720152d08df4a1e30fcc025b8064",
     "humanist":
-        "e2710d6ee73e626064daf8439f7f60badd44bef123dbaa504112f0caa0052f51",
+        "8aa759c3af20a08e85af15442acd2df68af344e137465e477a5eaa5961b23afc",
     "neutral-grotesque":
-        "eb3d3baef1be31c1d38c9005b51f5443b52015682de4681ccf6c97d250e7d4be",
+        "6e23a2a4a4c692eebaa0e31539e28d1ba619ac3577a887f0bb96263dc0b0cc44",
     "test-double-storey":
-        "08c754d3e931ba71ec8238aaf0b54e595092eeea17558bb5f12bbb1eb2351ef2",
+        "80bbf86ff099117959eefa8fc7a804af1661f0f244d51fdf1ed896b8041227d8",
     "test-single-storey":
         "36491bc899787144cb732562a978b1e04902c23f558a87f1d8fea4e6963c1bcf",
 }
@@ -642,7 +645,7 @@ def test_serif_module_does_not_move_a_shipped_charstring(corpus, name):
 
 
 #: The cross-check on the authored stop set: it has to be exactly the set the
-#: D5 heuristic recovers -- 17 sites, the same 17.  The heuristic is reproduced
+#: D5 heuristic recovers -- 18 sites, the same 18.  The heuristic is reproduced
 #: here rather than left in the renderer, because the renderer reads the
 #: authored flag and a cross-check has to compute the other answer
 #: independently to be one.
@@ -682,7 +685,10 @@ def _recovered_stops(glyph):
     return out
 
 
-#: The seventeen, by (glyph, node, the edge whose stroke stops).
+#: The eighteen, by (glyph, node, the edge whose stroke stops).  Seventeen
+#: until the double-storey a's spur left the stem's foot as a corner: the foot
+#: became a joint on the baseline where the stem ends, which the rule reads
+#: and the corpus now authors.
 #: The square bracket's corners as the D5 rule reads them on the two serif
 #: DRAFTS only (their ascender and descender sit within a stem of the
 #: bracket's top and foot); authored nowhere and recovered on no shipped
@@ -705,6 +711,7 @@ D5_SITES = {
     ("M", "l.top", "left"), ("M", "r.top", "right"),
     ("N", "l.top", "left"), ("N", "r.foot", "right"),
     ("P", "top", "stem"), ("R", "top", "stem"),
+    ("a", "stem.foot", "stem"),
     ("five", "corner", "drop"), ("four", "stem.top", "stem"),
     ("one", "top", "stem"),
 }
@@ -712,11 +719,11 @@ D5_SITES = {
 
 @pytest.mark.parametrize("name", SERIF_GENOMES)
 def test_the_authored_stop_set_is_exactly_the_recovered_one(corpus, name):
-    """The cross-check: 17 = 17, the same sites, on every genome.
+    """The cross-check: 18 = 18, the same sites, on every genome.
 
     D5's verdict on the heuristic was *"the rule works; the language still has
     no name for the fact."*  The language has one, and this is the assertion
-    that the name was given to the same seventeen ends the rule finds -- run,
+    that the name was given to the same eighteen ends the rule finds -- run,
     not quoted.  The heuristic is kept for exactly this.
     """
     _genome, resolved = _resolved(corpus, name)
@@ -742,23 +749,36 @@ def test_the_authored_stop_set_is_exactly_the_recovered_one(corpus, name):
     # sites the language names.
     assert recovered - DRAFT_RECOVERED_UNAUTHORED == D5_SITES
     assert authored == D5_SITES
-    assert len(authored) == 17
+    assert len(authored) == 18
 
 
 def test_the_authored_stop_set_is_the_same_on_every_shipped_genome(corpus):
-    """A stop is a fact about the graph, so no genome may change it."""
-    seen = set()
+    """A stop is a fact about the graph, so no genome may change it.
+
+    A genome chooses WHICH graph a letter draws (an alternate), so the claim
+    is per drawing: every genome that draws a glyph by the same alternate
+    finds the same stops on it.  The double-storey a stops its stem at the
+    foot; the single-storey a, b's device mirrored, stops nothing.
+    """
+    from phene_type.schema.validate import effective_alternates
+
+    by_drawing: dict[tuple[str, str], set] = {}
     for name in sorted(api.shipped_genomes()):
         genome = api.load_genome(name)
         resolved = api.resolve(corpus, genome, seed=7)
-        sites = frozenset(
-            (glyph_name, junction.id)
-            for glyph_name, glyph in sorted(resolved.glyphs.items())
-            for junction in glyph.junctions
-            for member in junction.members if member.stop)
-        seen.add(sites)
-    assert len(seen) == 1
-    assert len(next(iter(seen))) == 17
+        chosen = effective_alternates(corpus, genome)
+        for glyph_name, glyph in sorted(resolved.glyphs.items()):
+            sites = frozenset(junction.id for junction in glyph.junctions
+                              for member in junction.members if member.stop)
+            by_drawing.setdefault((glyph_name, chosen[glyph_name]),
+                                  set()).add(sites)
+    assert all(len(seen) == 1 for seen in by_drawing.values()), {
+        key: seen for key, seen in by_drawing.items() if len(seen) > 1}
+    stops = {(glyph_name, alternate, site)
+             for (glyph_name, alternate), seen in by_drawing.items()
+             for site in next(iter(seen))}
+    assert len(stops) == 18
+    assert ("a", "double_storey", "stem.foot") in stops
 
 
 @pytest.mark.parametrize("name", SERIF_GENOMES)

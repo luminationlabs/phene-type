@@ -155,6 +155,15 @@ def test_the_double_storey_a_s_foot_stays_on_its_stem_s_axis(genome):
 #: the grotesque-class builds because the consensus map aligns every face at
 #: its ink's left edge and our d is narrower than the population's (the d's
 #: width was looked at on 2026-11-27 and is not the cause); the humanist's rise.
+#:
+#: DECISION, 2026-11-29 -- the a's foot spur stands on the baseline.  The
+#: spur leaves the stem's foot as a corner, where it rooted part-way up the
+#: stem at a fixed height and its lower edge sank below the stem's foot as
+#: the weight rose.  Signed off on the numbers (renderer grotesque, seed 7): demo-contrast's a soft IoU 0.5519 -> 0.5515,
+#: the humanist's a 0.4600 -> 0.4597 / 0.6145 -> 0.6140; the neutral
+#: grotesque's and test-double-storey's rose (0.5708 -> 0.5709 /
+#: 0.7617 -> 0.7624).  The three floors below moved to those readings and
+#: nothing else did.
 ACCEPTED: dict[str, dict[tuple[str, str], tuple[float, float]]] = {
     build: {
         ("d", "soft"): (0.6153, 0.6281), ("d", "inside"): (0.8733, 0.8995),
@@ -173,10 +182,10 @@ ACCEPTED["test-single-storey"].pop(("a", "soft"))
 ACCEPTED["demo-contrast"] = {
     ("d", "inside"): (0.8714, 0.8893), ("q", "inside"): (0.8705, 0.8910),
     ("g", "inside"): (0.7029, 0.7096),
-    ("a", "soft"): (0.5519, 0.5629), ("a", "inside"): (0.7713, 0.7748),
+    ("a", "soft"): (0.5515, 0.5629), ("a", "inside"): (0.7713, 0.7748),
 }
 ACCEPTED["humanist"] = {
-    ("a", "soft"): (0.4599, 0.4764), ("a", "inside"): (0.6145, 0.6232),
+    ("a", "soft"): (0.4597, 0.4764), ("a", "inside"): (0.6140, 0.6232),
 }
 
 

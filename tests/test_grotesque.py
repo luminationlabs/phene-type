@@ -582,21 +582,24 @@ def test_the_bs_tangential_fork_only_comes_closer_to_the_band(corpus, name):
 #: population's own instrument, where all nine sites read inside its band.
 #: The single-storey g's two junctions read under the branch floor of 0.95
 #: (1.0683 / 1.0688 before on the neutral grotesque, about 1.04 on
-#: demo-contrast), the single-storey a's two likewise (1.0761 before); the
-#: double-storey a's foot spur reads over the tee's 1.25 because its
-#: reference window on the stem, 129.5 units up, no longer holds the bowl's
-#: merged ink (1.2006 before; demo-contrast 1.1600).  Each reading may come
-#: CLOSER to its band, never move further from it; the bands are not
-#: widened, and a section-b window read where the strokes actually meet is
-#: queued (PLAN).  ``build -> {(glyph, junction): accepted ratio}``.
+#: demo-contrast), the single-storey a's two likewise (1.0761 before).  The
+#: double-storey a's foot spur was held here too, over the tee's 1.25 at its
+#: ``spur.root`` (1.2850; demo-contrast 1.2895) because its reference window
+#: on the stem no longer held the bowl's merged ink; that junction went on
+#: 2026-11-29, when the spur came to leave the stem's foot as a corner, and
+#: the corner the spur leaves from (``stem.foot``, a joint) reads inside its
+#: band, 0.9651 on the neutral grotesque and test-double-storey, 0.9085 on
+#: demo-contrast, 0.9369 on humanist (band 0.38-1.25; renderer grotesque,
+#: each genome's own seed), so it is gated by its band and held by nothing.
+#: Each reading may come CLOSER to its band, never move further from it; the
+#: bands are not widened, and a section-b window read where the strokes
+#: actually meet is queued (PLAN).
+#: ``build -> {(glyph, junction): accepted ratio}``.
 ENTRY_SITE_ACCEPTED: dict[str, dict[tuple[str, str], float]] = {
-    "neutral-grotesque": {("a", "spur.root"): 1.2850,
-                          ("g", "bowl.foot"): 0.8784, ("g", "bowl.top"): 0.8775},
-    "test-double-storey": {("a", "spur.root"): 1.2850},
+    "neutral-grotesque": {("g", "bowl.foot"): 0.8784, ("g", "bowl.top"): 0.8775},
     "test-single-storey": {("a", "bowl.foot"): 0.8780, ("a", "bowl.top"): 0.8777,
                            ("g", "bowl.foot"): 0.8784, ("g", "bowl.top"): 0.8775},
-    "demo-contrast": {("a", "spur.root"): 1.2895,
-                      ("g", "bowl.foot"): 0.8609, ("g", "bowl.top"): 0.8605},
+    "demo-contrast": {("g", "bowl.foot"): 0.8609, ("g", "bowl.top"): 0.8605},
 }
 
 
@@ -670,10 +673,11 @@ def test_b_no_degree_three_junction_shows_the_naive_signature(neutral, outlines)
 #: reference window on the through-stroke, and on a short through-stroke the
 #: reference point sits inside the taper's own reach, so removing the taper
 #: moves the denominator too and the quotient is not monotone in the taper at
-#: all.  Measured on the re-placed a: at ``spur.root`` the window coverage
-#: falls 0.91117 → 0.90537 with the taper (the claim holds, and is what this
-#: test asserts) while the ratio *rises* 1.3080 → 1.3183 purely because
-#: the reference window fell further, 0.69663 → 0.68675.  The tolerance below
+#: all.  Measured on the re-placed a, at the tee where its spur then rooted
+#: part-way up the stem (``spur.root``, gone since 2026-11-29): the window
+#: coverage fell 0.91117 → 0.90537 with the taper (the claim held, and is
+#: what this test asserts) while the ratio *rose* 1.3080 → 1.3183 purely
+#: because the reference window fell further, 0.69663 → 0.68675.  The tolerance below
 #: covers 96-px raster quantization only; the effect asserted is 10-100x it.
 _TAPER_PROBE_NOISE = 5e-3
 

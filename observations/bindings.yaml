@@ -64,7 +64,6 @@ bindings:
   Q@tail_joint_angle: {seed: row(Q_tail_joint_angle)}
   a@bowl_crown_reach: {seed: row(a_bowl_crown_reach)}
   a@hook_swell: {from: row(a_hook_terminal_swell_over_lc_stem), claim: free}
-  a@spur_control: {control: row(a_spur_control)}
   aperture_floor: {from: row(a_aperture_floor_over_x_height), claim: free}
   apex_reach: {from: row(four_apex_h_over_ink_width), claim: free}
   apostrophe@foot_control: {control: row(apostrophe_foot_control)}

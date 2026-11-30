@@ -394,7 +394,7 @@ Every registry entry declares a `stage:` — `shape`, `presentation` or `validat
 n: {plain: {closed: 0, open: 1, aperture: 0, terminals: 3, inflections: 0,
             roles: [stem, shoulder]}}
 a:
-  double_storey: {closed: 1, open: 0, aperture: 1, terminals: 3, inflections: 0,
+  double_storey: {closed: 1, open: 0, aperture: 1, terminals: 2, inflections: 0,
                   roles: [stem, shoulder, bowl, spur]}
   single_storey: {closed: 1, open: 0, aperture: 0, terminals: 2, inflections: 0,
                   roles: [stem, bowl]}
@@ -460,10 +460,8 @@ alternates:
       stem.top:  {junction: joint,
                   at: {h: "ink_inset(right, $classtables.spur_reach)",
                        v: axis(dof(plateau_control))}}
-      stem.foot: {at: {h: solve, v: bottom}}
-      spur.root: {junction: tee,
-                  at: {h: on(stem), v: axis(dof(a@spur_control))}}
-      spur.end:  {at: {h: right, v: level(spur.root)}}
+      stem.foot: {junction: joint, at: {h: solve, v: bottom}}
+      spur.end:  {at: {h: right, v: bottom}}
       hook.end:  {at: {h: ink(dof(hook_tip_inset)),
                        v: axis(dof(aperture_floor))}}
     edges:
@@ -473,8 +471,7 @@ alternates:
         angle: vertical
         from: stem.top
         to: stem.foot
-        through: [{node: spur.root}]
-      spur: {role: spur, form: line, from: spur.root, to: spur.end}
+      spur: {role: spur, form: line, from: stem.foot, to: spur.end}
       hook:
         role: shoulder
         form: arc
@@ -509,11 +506,10 @@ Read it as claims rather than as coordinates.
 - **`ink_inset(right, $classtables.spur_reach)`** — the stem's top right is not at a fixed place: its *ink* sits in from the right limit by a class-indexed amount, so a grotesque and an old-style put it in different places from one statement.
 - **`axis(dof(plateau_control))`** — a centreline height, declared as a freedom. The `axis()` wrapper is not decoration: without it the same number would mean *the ink reaches this height*, which is a different letter.
 - **`h: ink(dof(hook_tip_inset))`** on `hook.end` — the hook's END is stated where the eye reads it, as the leftmost ink of the stroke, and the resolver moves the centreline end until that ink lands there. Its row reads the same leftmost ink on the population. The middle of the ink run at the cut's height, which this placement read before, is not the end: on a terminal that runs out nearly level and is cut near vertically that run's middle stands far right of the tip, so a build sat on its row while its hook stopped a third of the width short.
-- **`h: on(stem)`** on `spur.root` — the spur roots wherever the stem is. The stem may move and the spur cannot drift off it, which is Rule Zero.
-- **`h: solve`** on `stem.foot` — nothing is stated, because the stem's `angle: vertical` and its top already determine it.
-- **`v: level(spur.root)`** — the spur is horizontal, said as a relation rather than as two matching heights.
+- **`junction: joint`** on `stem.foot`, and `v: bottom` on both of the spur's ends — the spur leaves the stem's foot as a corner, the way L's arm leaves its stem. `bottom` is an ink statement, so the resolver insets the spur's centreline by half the spur's weight and its lower edge lies on the baseline with the stem's end, at every weight. No freedom places the spur: its height is its weight. (A spur rooted part-way up the stem at a fixed height sank below the stem's foot as the weight rose, and floated above it as the weight fell.)
+- **`h: solve`** on `stem.foot` — nothing is stated, because the stem's `angle: vertical` and its top already determine it. The foot is declared a `stop` in the file's `terminals:` block: the stem ends at a meeting, not freely, and a serif's slab still belongs there.
 - **`meets: {at: band(stem, inset: ...)}`** on the bowl — the bowl does not start at a node the file placed: it attaches to the stem over a *band*, and the resolver generates the two nodes. The inset is a freedom, so how high and how deep the attachment sits is style. The band says where the bowl's centreline crosses the stem's edge; the a's bowl rises past its far side's level to its lower node, so that end is its own extreme and stands on the stem's axis.
 - **The aperture counter** — declared, never inferred, with exactly one mouth terminal and the side it faces. That declaration is what lets `$aperture.openness` open a's mouth without touching the closed bowl beside it.
 - **The `single_storey` alternate is not drawn at all.** It is `b`'s form mirrored, with one override, and it is selected by a genome asserting the `single_storey` tag. Its identity row is different from the double-storey's — two terminals, no aperture — and `identity.yaml` holds both.
 
-Nine freedoms, one class table, one registry parameter chain, and not one number in the file.
+Eight freedoms, one class table, one registry parameter chain, and not one number in the file.

@@ -1,6 +1,7 @@
 # Double-storey a: a stem whose top right is a shoulder, a bowl attached high on
-# the stem, and a hook terminal leaving a real aperture.  Alternate
-# `single_storey`: b's device, mirrored.
+# the stem, a hook terminal leaving a real aperture, and a spur that leaves the
+# stem's foot as a corner, so it stands on the baseline at every weight.
+# Alternate `single_storey`: b's device, mirrored.
 letter: a
 codepoint: 0x61
 frame: {vertical: x}
@@ -13,10 +14,8 @@ alternates:
       stem.top:  {junction: joint,
                   at: {h: "ink_inset(right, $classtables.spur_reach)",
                        v: axis(dof(plateau_control))}}
-      stem.foot: {at: {h: solve, v: bottom}}
-      spur.root: {junction: tee,
-                  at: {h: on(stem), v: axis(dof(a@spur_control))}}
-      spur.end:  {at: {h: right, v: level(spur.root)}}
+      stem.foot: {junction: joint, at: {h: solve, v: bottom}}
+      spur.end:  {at: {h: right, v: bottom}}
       hook.end:  {at: {h: 'ink(dof(hook_tip_inset))',
                        v: 'axis(dof(aperture_floor))'}}
     edges:
@@ -26,8 +25,7 @@ alternates:
         angle: vertical
         from: stem.top
         to: stem.foot
-        through: [{node: spur.root}]
-      spur: {role: spur, form: line, from: spur.root, to: spur.end}
+      spur: {role: spur, form: line, from: stem.foot, to: spur.end}
       hook:
         role: shoulder
         form: arc
@@ -45,8 +43,11 @@ alternates:
     counters:
       bowl:     {type: closed, bounds: [bowl, stem]}
       aperture: {type: aperture, bounds: [hook, bowl, stem], opening: [hook.end], faces: left}
+    # the foot is a `stop`, not a terminal: the stem ends where the spur
+    # leaves it, and a device (a serif's slab) still belongs there.
     terminals:
       hook.end: {finish: {swell: 'dof(a@hook_swell)'}}
+      stem.foot: {stop: true}
   single_storey:
     tags: [single_storey]
     construction:

@@ -901,7 +901,8 @@ def _junction_serifs(glyph: ResolvedGlyph,
     where a bowl attaches, so both ends are junctions.  The same is true of the
     top of E, F, P, R, M and N and of the heel of B, D, E and L: seventeen
     sites in the shipped corpus, every one of which a serif face finishes with
-    a full slab.  The terminal/junction line is drawn exactly where a SANS
+    a full slab, and an eighteenth, the double-storey a's stem foot, which the
+    spur leaving it finishes instead (both wings stop at an arriving rail).  The terminal/junction line is drawn exactly where a SANS
     renderer needs it -- a free end needs a cap, a meeting needs a join -- and
     a serif needs a third thing the language did not name: *this stroke stops
     here*, whether or not something else starts.

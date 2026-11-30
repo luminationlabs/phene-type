@@ -331,14 +331,15 @@ def test_the_terminal_columns_count_the_authored_body(corpus):
     A cut plane used to be the resolver's own choice and a stop used to be a
     serif renderer's heuristic, so neither had a census column at all -- and
     every census must see all declaration sites, or it is a census of a
-    subset.  23 planes rather than 26 and 17 stops,
+    subset.  23 planes rather than 26 and 18 stops (17 until the a's
+    spur left the stem's foot and the foot became a stop),
     because `w`'s mirrored `ne` and `W`'s whole derived pair restate `w`'s one
     statement and counting them would charge one fact three times.
     """
     report = lint(corpus)
     assert report.authored_planes == 23
-    assert report.stops == 17
-    assert "23 authored plane(s), 17 stop(s)" in report.summary()
+    assert report.stops == 18
+    assert "23 authored plane(s), 18 stop(s)" in report.summary()
 
 
 def test_the_conflict_column_reads_zero_on_every_shipped_genome(corpus):

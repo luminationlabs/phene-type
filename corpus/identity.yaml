@@ -38,7 +38,7 @@ o: {plain:      {closed: 1, open: 0, aperture: 0, terminals: 0, inflections: 0, 
 s: {plain:      {closed: 0, open: 0, aperture: 2, terminals: 2, inflections: 1, roles: [spine]}}
 e: {plain:      {closed: 1, open: 0, aperture: 1, terminals: 1, inflections: 0, roles: [bowl, crossbar]}}
 a:
-  double_storey: {closed: 1, open: 0, aperture: 1, terminals: 3, inflections: 0, roles: [stem, shoulder, bowl, spur]}
+  double_storey: {closed: 1, open: 0, aperture: 1, terminals: 2, inflections: 0, roles: [stem, shoulder, bowl, spur]}
   single_storey: {closed: 1, open: 0, aperture: 0, terminals: 2, inflections: 0, roles: [stem, bowl]}
 g:
   single_storey: {closed: 1, open: 1, aperture: 0, terminals: 2, inflections: 0, roles: [stem, bowl, tail]}

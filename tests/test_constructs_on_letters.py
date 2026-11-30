@@ -500,10 +500,12 @@ def test_the_band_generates_the_two_branch_nodes_and_threads_them(corpus):
 
 
 def test_the_band_keeps_the_hosts_through_list_in_path_order(corpus):
-    """a's spur stays below the bowl's two attachments, where the stem meets it."""
+    """a's stem passes the bowl's two attachments top first, in path order.
+
+    The stem's own list is empty since the spur left the stem's foot rather
+    than a node part-way up it; the band's two nodes are all it carries."""
     stem = corpus.characters["a"].alternates["double_storey"].edges["stem"]
-    assert [item.node for item in stem.through] == ["bowl.top", "bowl.foot",
-                                                    "spur.root"]
+    assert [item.node for item in stem.through] == ["bowl.top", "bowl.foot"]
 
 
 def test_a_landmark_is_one_fact_the_glyph_names_once(corpus, resolved):

@@ -1292,8 +1292,11 @@ def test_the_computed_census_is_the_committed_one(corpus):
     # height`), where its arc turns into its crown.  216 -> 218 with the
     # nine's side extreme (`nine_outer_extreme_v_over_ink_height`) and its
     # bottom column (`nine_arc_bottom_over_ink_width`).  218 -> 219 with the
-    # double-storey g's loop top (`g_loop_ink_top_over_x_height`).
-    assert len(ledger.row_read_neutrals()) == 219
+    # double-storey g's loop top (`g_loop_ink_top_over_x_height`).  219 ->
+    # 218 when the a's spur left the stem's foot: its apex row
+    # (`a_spur_apex_v_over_ink_height`) was the target of the spur's height
+    # control, and nothing places the spur's height any more.
+    assert len(ledger.row_read_neutrals()) == 218
     # the only two neutrals that derive are the two that convert a row's sign
     assert sorted(k for k, r in ledger.rows.items()
                   if r.kind == "neutral" and r.derive) == [
@@ -1310,9 +1313,11 @@ def test_the_computed_census_is_the_committed_one(corpus):
     # 29 -> 31 (and pending 18 -> 17): the 2's shoulder, its height and its
     # new reach, derive from tools/measure_two_shoulder.py's rows (batch 5)
     assert len(ledger.derived_controls()) == 31
-    # a pending control names the probe that would let it derive
+    # a pending control names the probe that would let it derive.  17 -> 16
+    # when the a's spur left the stem's foot: `a_spur_control`, pending on
+    # the spur's skeleton apex row, placed a node that no longer exists
     assert len([k for k, r in ledger.rows.items()
-                if r.kind == "control" and r.pending]) == 17
+                if r.kind == "control" and r.pending]) == 16
     # genome-owed: the correction term is a genome dial or a frame limit
     assert len(ledger.genome_owed_controls()) == 5
     assert ledger.derive_discrepancies() == ()
@@ -1457,7 +1462,8 @@ def test_an_authored_row_with_no_refusal_counts_as_untried(tmp_path):
 def test_the_shipped_ledger_is_all_refused_and_none_untried(corpus):
     """Every authored row was tried against the population, pinned.
 
-    35 authored rows -- 12 seeds and the 23 controls with no `derive:` (24
+    33 authored rows -- 12 seeds and the 21 controls with no `derive:` (22
+    until the a's spur left the stem's foot and its height control went; 23
     until t's foot control derived, with the t's onward tail end; 14 seeds
     until the six's and nine's end heights closed on their terminal-end rows,
     2026-11-23) -- and
@@ -1467,9 +1473,11 @@ def test_the_shipped_ledger_is_all_refused_and_none_untried(corpus):
     """
     ledger = corpus.observations
     # 35 -> 34: the 2's shoulder height, refused against the head's
-    # extreme row, derives from the shoulder's own row (batch 5)
-    assert len(ledger.authored_rows()) == 34
-    assert len(ledger.refused_rows()) == 34
+    # extreme row, derives from the shoulder's own row (batch 5).  34 -> 33:
+    # the a's spur leaves the stem's foot as a corner, so `a_spur_control`,
+    # the freedom that placed it part-way up the stem, is gone
+    assert len(ledger.authored_rows()) == 33
+    assert len(ledger.refused_rows()) == 33
     assert ledger.untried_rows() == ()
     seeds = [k for k, r in ledger.rows.items() if r.kind == "seed"]
     assert len(seeds) == 12
