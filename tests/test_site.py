@@ -172,6 +172,13 @@ def test_describe_puts_the_shared_knobs_first_and_every_value_in_range():
     assert "metrics.upm" not in {d["path"] for d in dials}
 
 
+def test_a_width_stated_in_stems_is_shown_as_following_the_weight():
+    dials = {d["path"]: d for g in playground.describe("neutral-grotesque")["groups"]
+             for d in g["dials"]}
+    assert dials["widths.i@width"]["geared"] == "weight"
+    assert dials["widths.n@width"]["geared"] is None
+
+
 def test_a_drawn_glyph_is_the_full_builds_glyph():
     expected = real_build("neutral-grotesque")
     compiled = {g.name: g for g in expected.compiled}

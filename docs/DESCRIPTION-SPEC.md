@@ -337,6 +337,7 @@ axes:    {<axis name>: <t in [0,1]>}    # the shared knobs (below)
 metrics: {upm, x_height, cap_height, ascender, descender, overshoot}  # all six
 weights: {stem, contrast, cap_stem?}    # contrast: geared under axes.contrast
 widths:  {<width name>: <em ratio>,     # keyed by cluster or by <glyph>@width
+          <width name>: stems(<k>),     # or k lowercase stems (below)
           scale: <multiplier>}          # optional, default 1.0
 roles:   {<role>: {<param>: <value>}}   # the overlay on genomes/base.yaml
 cap_roles:      {<role>: {<param>: <value>}}   # cap-frame glyphs only
@@ -377,6 +378,8 @@ roles: {spine: {slope: "off-axis(-18)"}}   # this one is mine
 The gearing runs **at load**, so a geared genome is an ordinary genome everywhere downstream; `api.describe_genome` reports a geared dial with `kind: "axis:<name>"` and its effective value. An axis the registry records but that drives nothing is legal to set and warns, loudly, that it does nothing — an axis that silently no-ops is worse than one that refuses. A genome with no `axes:` block behaves exactly as it did before axes existed.
 
 `widths.scale` is the other shared knob and the plainest: one multiplier over every per-glyph width dial, applied at load. `1.0` is the default and the exact identity.
+
+**A width that is a multiple of the stem is stated as one, stays one when the stem moves, and is not a width `widths.scale` scales.** Some bodies are not proportions at all: the i's has to hold its dot, which is 1.175 lowercase stems, and the period's, the colon's and the quotes' hold marks drawn at the stem's weight. Such a width is written `i@width: stems(1.175)`, `k` lowercase stems (`weights.stem`), and its em value is `round(k × stem / upm, 4)` — the arithmetic the generator has always used, so the form moves no outline. `with_params({"weights.stem": …})` re-derives it, `widths.scale` leaves it where the stem puts it, and setting it by hand (`with_params({"widths.i@width": 0.12})`) makes it an ordinary width in ems from then on. `stems(...)` takes a positive number; any other string in `widths:` is a load error naming the width. The generator writes this form for every width it derives from the stem — an `of: stem` override and a width read off a row in lowercase-stem units.
 
 `genomes/base.yaml` is the floor: it holds only `roles:`, states no name, axis or renderer, and builds no font. A registry parameter it does not state is a load error.
 

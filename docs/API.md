@@ -86,7 +86,20 @@ At `contrast` 0.2 the bars are heavy and the rounds are light — near monoline;
 
 Each individual parameter stays yours. Turn one directly — `with_params({"roles.bowl.weight": 1.05})` — and it stops being geared: it becomes your number, exactly as an `off-axis(...)` pin in the file would be. A genome *file* that states a driven parameter beside its axis must say which it meant, spelling the pin `off-axis(<value>)`; a bare number there is a load error naming the parameter. `axes.contrast` outside `[0, 1]` leaves the observed envelope and is written `"beyond-observed(1.3)"`.
 
-`widths.scale` is the other shared knob, and the simplest one: `with_params({"widths.scale": 1.1})` multiplies every per-glyph width dials and gives you the same font 10% wider. It defaults to `1.0`, which is the exact identity — the shipped fonts are byte-identical with it in place.
+`widths.scale` is the other shared knob, and the simplest one: `with_params({"widths.scale": 1.1})` multiplies every per-glyph width dial and gives you the same font 10% wider. It defaults to `1.0`, which is the exact identity — the shipped fonts are byte-identical with it in place.
+
+A width that is a multiple of the stem is stated as one, stays one when the stem moves, and is not a width `widths.scale` scales. The genome file spells it `i@width: stems(1.175)` (`docs/DESCRIPTION-SPEC.md`, genome format); the shipped genomes state eight widths this way — the i, the j, the period and colon, the apostrophe, the closing single and double quotes and the grave — so turning the weight thickens them with the n:
+
+```python
+>>> genome = api.load_genome("neutral-grotesque")
+>>> heavy = genome.with_params({"weights.stem": 119})     # x1.4
+>>> genome.widths["i@width"], heavy.widths["i@width"]
+(0.0999, 0.1398)
+>>> genome.with_params({"widths.scale": 0.7}).widths["i@width"]
+0.0999
+```
+
+`describe_genome` reports such a dial's em value with `kind="stems"`. Set it by hand — `with_params({"widths.i@width": 0.12})` — and it becomes your number in ems from then on, exactly as a hand-set geared dial stops being geared.
 
 ### Renderers — the engine tier, pluggable
 

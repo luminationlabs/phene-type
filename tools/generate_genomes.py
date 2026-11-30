@@ -66,8 +66,17 @@ VERDICTS = REPO / "refdata" / "wide" / "verdicts.json"
 #: The four bound CLASSES and the two axes that derive them: one vocabulary,
 #: the engine's own.
 from phene_type.model.description import (               # noqa: E402
-    STYLE_CLASSES, class_of,
+    STYLE_CLASSES, class_of, stem_width,
 )
+
+
+def _mean_stems(entries: list[dict]) -> float | None:
+    """The mean of a name's members in lowercase stems, where every member's
+    row is in them; ``None`` where any one is not (the name is then a width
+    in ems, as it always was)."""
+    if not entries or any(e["stems"] is None for e in entries):
+        return None
+    return sum(e["stems"] for e in entries) / len(entries)
 
 RULES = """\
 R0  THE CLASS RULE.  A dial that reads a population row takes the row's own
@@ -518,6 +527,11 @@ class Dial:
     axis: str = ""
     #: The value is already the literal YAML text -- an `off-axis(...)` pin.
     literal: bool = False
+    #: A width derived as a MULTIPLE OF THE LOWERCASE STEM: ``k``, and the
+    #: genome states it ``stems(<k>)``.  ``value`` is still the em width that
+    #: comes to, by the loader's own arithmetic, so every reader of the dial
+    #: here sees the number it always saw.
+    stems: float | None = None
 
 
 class Generator:
@@ -545,15 +559,44 @@ class Generator:
     def _override(self, path: str) -> Override | None:
         return self.source.overrides.get(path)
 
-    def set(self, path: str, value, note: str, row: str = "") -> object:
+    def set(self, path: str, value, note: str, row: str = "",
+            stems: float | None = None) -> object:
         over = self._override(path)
         if over is not None:
             held, note_ = self._held(over)
             self.dials[path] = Dial(path, held, note_, overridden=True,
-                                    row=over.row)
+                                    row=over.row, stems=self._held_stems(over))
             return held
-        self.dials[path] = Dial(path, value, note, row=row)
+        self.dials[path] = Dial(path, value, note, row=row,
+                                stems=self._stems(path, value, stems))
         return value
+
+    def _stems(self, path: str, value, k: float | None) -> float | None:
+        """``k`` when ``stems(<k>)`` states ``value`` exactly, else ``None``.
+
+        The genome states a width derived from the stem as that multiple, and
+        the loader turns it back into ems with :func:`stem_width`.  The
+        multiple is written to four places where that lands on the same em
+        value, and to full precision where it does not; a multiple that
+        cannot reproduce the value is a generator error, never a moved
+        outline.
+        """
+        if k is None or not path.startswith("widths."):
+            return None
+        stem, upm = self.frame["stem"], self.frame["upm"]
+        for candidate in (round(k, 4), k):
+            if stem_width(candidate, stem, upm) == value:
+                return candidate
+        raise ValueError(f"{path}: stems({k!r}) at stem {stem:g} is "
+                         f"{stem_width(k, stem, upm)} em, not the {value} "
+                         f"this generator derived")
+
+    def _held_stems(self, over: "Override") -> float | None:
+        """An ``of: stem`` width override's multiple -- the value it states."""
+        if over.of != "stem" or not over.dial.startswith("widths.") \
+                or over.value == self.OMIT:
+            return None
+        return float(over.value)
 
     OMIT = "omit"
 
@@ -640,6 +683,10 @@ class Generator:
                              f"no row {ratio_key}, or {base_cls} has none")
                     continue
                 ratio, why = got
+                #: STAYS IN EMS, though its base is a stem multiple: the
+                #: product is taken over the base's ROUNDED em value, and the
+                #: multiple carried through lands 0.0001 em away on the sans
+                #: genomes (0.2606 for 0.2605) -- a moved outline.
                 self.set(path, round(float(base_dial.value) * ratio, 4),
                          f"widths.{base_cls} {base_dial.value} x "
                          f"{ratio_key} {ratio:.4f} ({why})", row=ratio_key)
@@ -664,6 +711,9 @@ class Generator:
                 entries[key] = dict(
                     glyphs=[g], row=key,
                     units=frac * self.frame[base] - past,
+                    #: the reading in lowercase stems, where the row is in
+                    #: them and nothing is subtracted from it (R7)
+                    stems=frac if base == "stem" and not past else None,
                     sd=self.rows[key].sd_of(self.source.style_class)
                     * self.frame[base],
                     note=(f"{key} {frac:.4f} ({why}) x {base} "
@@ -691,7 +741,8 @@ class Generator:
                                  + f"; mean of {len(kept)} = {units:.2f} "
                                  f"units: {declarer} leaves {cls} and these "
                                  f"stay drawn alike (R8)",
-                                 row=" ".join(sorted(x["row"] for x in kept)))
+                                 row=" ".join(sorted(x["row"] for x in kept)),
+                                 stems=_mean_stems(kept))
             for entry, mean, z in left:
                 if entry is lead:
                     continue
@@ -702,7 +753,7 @@ class Generator:
                              f"leaves {cls}, whose mean {mean:.2f} "
                              f"units reads {z:+.2f} of this row's class sd "
                              f"{entry['sd']:.2f} from it (R8)",
-                             row=entry["row"])
+                             row=entry["row"], stems=entry["stems"])
 
     def _honoured(self, entries: list[dict], *, held: bool
                   ) -> tuple[list[dict], list[tuple[dict, float, float]]]:
@@ -732,7 +783,8 @@ class Generator:
                  "; ".join(e["note"] for e in kept)
                  + (f"; mean of {len(kept)} = {units:.2f} units"
                     if len(kept) > 1 else f" = {units:.2f} units"),
-                 row=" ".join(sorted(e["row"] for e in kept)))
+                 row=" ".join(sorted(e["row"] for e in kept)),
+                 stems=_mean_stems(kept))
 
     def roles(self) -> None:
         from phene_type.schema.envelopes import through_derive   # noqa: PLC0415
@@ -1352,7 +1404,11 @@ def _line(leaf: str, dial: Dial, indent: int, signed: bool = False) -> str:
         for extra in _wrap(dial.note, 72 - indent):
             out.append(f"{pad}#   {extra}\n")
         return "".join(out)
-    if isinstance(value, list):
+    if dial.stems is not None:
+        # A STEM MULTIPLE IS STATED AS ONE, so it stays one when the stem
+        # moves; the loader computes the em value the note reports.
+        text = f"stems({dial.stems!r})"
+    elif isinstance(value, list):
         text = "[" + ", ".join(_fmt(v) for v in value) + "]"
     elif signed and isinstance(value, (int, float)):
         text = ("+" if value >= 0 else "") + _fmt(value)

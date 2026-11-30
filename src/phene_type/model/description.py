@@ -791,6 +791,16 @@ DIAL_BLOCKS = ("axes", "metrics", "weights", "widths", "counters", "roles",
                "kerning", "renderer_params")
 
 
+def stem_width(k: float, stem: float, upm: float) -> float:
+    """The em value of a width stated as ``stems(<k>)``: ``k`` lowercase stems.
+
+    Rounded to four places, the grid every generated width lands on, and
+    computed as ``tools/generate_genomes.py`` has always computed a width it
+    derived from the stem -- so stating the multiple moves no outline.
+    """
+    return round(k * stem / upm, 4)
+
+
 def _deep_copy_block(value: object) -> object:
     """A mutable copy of one genome block, nested mappings and all."""
     if isinstance(value, Mapping):
@@ -879,6 +889,11 @@ class Genome:
     #: that re-scaling is a fresh multiplication rather than a division back
     #: through the last one.
     authored_widths: Mapping[str, float] = field(default_factory=dict)
+    #: ``{width key: k}`` for every width the file states as ``stems(<k>)``:
+    #: a multiple of the lowercase stem (``weights.stem``).  Such a width is
+    #: re-derived when the stem moves, is not one ``widths.scale`` scales,
+    #: and stops being one when it is set by hand.
+    stem_widths: Mapping[str, float] = field(default_factory=dict)
 
     def paths(self) -> tuple[str, ...]:
         """Every dotted dial path this genome sets, sorted.
@@ -985,17 +1000,51 @@ class Genome:
                              if k not in by_hand},
                 axis_pinned=tuple(sorted(set(out_genome.axis_pinned)
                                          | set(by_hand))))
+        #: A width set by hand is the author's number from then on: it is
+        #: recorded as authored (at the scale it was set under), and a width
+        #: that was a multiple of the stem stops being one, exactly as a
+        #: hand-set geared dial stops being geared.
+        hand_widths = {path.split(".", 1)[1]: float(value)    # type: ignore[arg-type]
+                       for path, value in wanted.items()
+                       if path.startswith("widths.")}
+        if hand_widths:
+            authored = dict(self.authored_widths or self.widths)
+            authored.update({key: value / self.width_scale
+                             for key, value in hand_widths.items()})
+            out_genome = _dc.replace(
+                out_genome, authored_widths=authored,
+                stem_widths={k: v for k, v in out_genome.stem_widths.items()
+                             if k not in hand_widths})
+        #: A width stated in stems follows the stem: that is what stating it
+        #: so means.
+        if out_genome.stem_widths and ("weights.stem" in wanted
+                                       or "metrics.upm" in wanted):
+            out_genome = out_genome._stems_rederived()
         if scale is not None:
             out_genome = out_genome._scaled(scale)
         return out_genome
 
+    def _stems_rederived(self) -> "Genome":
+        """A copy whose ``stems(<k>)`` widths are re-derived from the stem."""
+        import dataclasses as _dc
+        stem = float(self.weights["stem"])
+        upm = float(self.metrics["upm"])
+        derived = {key: stem_width(k, stem, upm)
+                   for key, k in self.stem_widths.items()}
+        return _dc.replace(
+            self, widths={**self.widths, **derived},
+            authored_widths={**(self.authored_widths or self.widths),
+                             **derived})
+
     def _scaled(self, scale: float) -> "Genome":
-        """A copy with ``widths.scale`` set, every width dial multiplied."""
+        """A copy with ``widths.scale`` set, every width dial multiplied --
+        except a multiple of the stem, which is a weight and not a width."""
         import dataclasses as _dc
         authored = self.authored_widths or self.widths
         return _dc.replace(self, width_scale=scale,
                            authored_widths=dict(authored),
-                           widths={key: value * scale
+                           widths={key: (value if key in self.stem_widths
+                                         else value * scale)
                                    for key, value in authored.items()})
 
     @property

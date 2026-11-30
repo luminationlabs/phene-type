@@ -171,7 +171,7 @@ widths:
            # probe, and the answer already bracketed by the two members that have one
   ampersand@width: 0.6097  # <- ampersand_ink_width_over_cap_height 0.8798 (sans/grotesque class
                    # mean, class spread 0.1110 > tol 0.03) x cap_height 693 = 609.69 units
-  apostrophe@width: 0.0931  # OVERRIDE row apostrophe_width_over_lc_stem; stem 85 x 1.0955; the row
+  apostrophe@width: stems(1.0955)  # OVERRIDE row apostrophe_width_over_lc_stem; stem 85 x 1.0955; the row
                     # reads 1.0957 lowercase stems over the 72 and the body is 1.0955 -- the
                     # same number to four places. It is held rather than read only because the
                     # straight quote shares the turned marks' pad discipline and its own
@@ -229,7 +229,7 @@ widths:
             # CONSTRUCTION, not this dial: the probe's fit is what fails, and a
             # terminal that stayed straight across its own band would read at the
             # class mean
-  colon@width: 0.1014  # OVERRIDE row colon_lower_over_period_width_ratio; stem 85 x 1.1932; one
+  colon@width: stems(1.1932)  # OVERRIDE row colon_lower_over_period_width_ratio; stem 85 x 1.1932; one
                # dot wide, and the same dot: the population says so twice --
                # colon_lower_over_period_width_ratio is INVARIANT at 1.0003 in this class
                # and colon_upper_over_lower_dot_width_ratio at 1.0000 -- so this class
@@ -251,11 +251,11 @@ widths:
            # reproduced: the same ink bounding box over a different reference, with
            # nothing left undecided in it. Both rows must land before this name
            # derives -- R1 refuses a mean over one of two members
-  grave@width: 0.189  # <- grave_width_over_lc_stem 2.2239 (sans/grotesque class mean, class
+  grave@width: stems(2.2239)  # <- grave_width_over_lc_stem 2.2239 (sans/grotesque class mean, class
                # spread 0.1728 > tol 0.1) x stem 85 = 189.03 units
   hyphen@width: 0.268  # <- hyphen_ink_width_over_em 0.2680 (sans/grotesque class mean, class
                 # spread 0.0367 > tol 0.03) x upm 1000 = 267.96 units
-  i@width: 0.0999  # OVERRIDE row period_dot_width_over_lc_stem; stem 85 x 1.175; no width
+  i@width: stems(1.175)  # OVERRIDE row period_dot_width_over_lc_stem; stem 85 x 1.175; no width
            # row for i or l, and the class is not a width class at all:
            # TITTLE-OVERHANG.md measured that the box has to hold i's DOT, not i's
            # stem -- over the 38 sans faces of the bound population i's ink box IS
@@ -264,7 +264,7 @@ widths:
            # which the registry states from the SQUARE-form sub-population's
            # period_dot_width_over_lc_stem, expressed in ems at this genome's stem.
            # An i_ink_width_over_lc_stem row would close it directly
-  j@width: 0.227  # OVERRIDE row j_stem_axis_over_ink_width; stem 85 x 2.6705; no width row
+  j@width: stems(2.6705)  # OVERRIDE row j_stem_axis_over_ink_width; stem 85 x 2.6705; no width row
            # for j, and the same frame-clause finding as widths.i@width from the
            # other side: j's dot is welded to its stem axis at h 0.78 of the body, so
            # the body has to hold half a dot to the right of it -- 0.5 x 1.175 stems
@@ -343,7 +343,7 @@ widths:
                    # mirrored paren is clipped
   percent@width: 0.7499  # <- percent_ink_width_over_cap_height 1.0821 (sans/grotesque class mean,
                  # class spread 0.0927 > tol 0.03) x cap_height 693 = 749.87 units
-  period@width: 0.1014  # OVERRIDE row period_dot_width_over_lc_stem comma_width_over_lc_stem;
+  period@width: stems(1.1932)  # OVERRIDE row period_dot_width_over_lc_stem comma_width_over_lc_stem;
                 # stem 85 x 1.1932; the class's two members read 1.3221 and 1.4839
                 # lowercase stems in this class, mean 1.403, and the body this family
                 # draws is 1.1932 -- the SQUARE-form sub-population's number, not the
@@ -364,7 +364,7 @@ widths:
                   # class-scoped hook
   quotedbl@width: 0.2605  # <- widths.apostrophe@width 0.0931 x quotedbl_over_single_width_ratio
                   # 2.7982 (72-face mean, class spread 0.0849 <= tol 0.1)
-  quotedblright@width: 0.3526  # OVERRIDE row quotedblright_over_single_width_ratio; stem 85 x 4.1477;
+  quotedblright@width: stems(4.1477)  # OVERRIDE row quotedblright_over_single_width_ratio; stem 85 x 4.1477;
                        # the single's body, twice, on the same pad and for the same reason -- and
                        # the ratio between the two is LOAD-BEARING beyond the mark's own width:
                        # the ledger's four `quotedblright_*_control` rows place each mark through
@@ -382,7 +382,7 @@ widths:
                        # and `ledger(<the single's control>)`, evaluated by rule R6 where a
                        # genome is in hand. This override holds the body, and it holds it for the
                        # reason above
-  quoteright@width: 0.1719  # OVERRIDE row quoteright_width_over_lc_stem; stem 85 x 2.0227; the row
+  quoteright@width: stems(2.0227)  # OVERRIDE row quoteright_width_over_lc_stem; stem 85 x 2.0227; the row
                     # reads 1.4989 lowercase stems in this class and the BODY is 2.0227. The
                     # pad is measured, not chosen: the mark's centreline band is CENTRED in
                     # its body -- which is what makes `quoteleft`'s turn an identity -- while

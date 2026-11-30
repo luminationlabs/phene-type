@@ -76,7 +76,7 @@ for dial in api.describe_genome(genome):         # path, value, population range
 wider = genome.with_params({"counters.area": 1.05})
 ```
 
-Or turn one knob and move every dial that moves with it — `contrast` gears the thin/thick ratio, the bar weights and the bowl weight together, and `widths.scale` multiplies all width dials at once (47 on the neutral grotesque):
+Or turn one knob and move every dial that moves with it — `contrast` gears the thin/thick ratio, the bar weights and the bowl weight together, and `widths.scale` multiplies all width dials at once (39 of the neutral grotesque's 47; the other 8 are multiples of the stem and follow the weight instead):
 
 ```python
 modulated = api.load_genome("demo-contrast").with_params({"axes.contrast": 0.9})

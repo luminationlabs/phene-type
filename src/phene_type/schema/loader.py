@@ -53,6 +53,7 @@ from phene_type.model.description import (
     TunableSetting,
     Alternate,
     Waypoint,
+    stem_width,
 )
 from phene_type.model.errors import SchemaError
 from phene_type.model.evidence import parse_evidence
@@ -1848,6 +1849,28 @@ def _load_axis_settings(data: object, where: str) -> dict[str, AxisSetting]:
     return out
 
 
+#: A width stated in lowercase stems: ``stems(<k>)``.
+_STEMS = re.compile(r"^stems\(\s*([^()]*?)\s*\)$")
+
+
+def _stem_multiple(value: str, at: str) -> float:
+    """The ``k`` of a ``stems(<k>)`` width, refusing any other string."""
+    match = _STEMS.match(value.strip())
+    if match is None:
+        raise SchemaError(
+            f"{at}: a width is a number of ems, or a multiple of the "
+            f"lowercase stem written 'stems(<k>)'; got {value!r}")
+    try:
+        k = float(match.group(1))
+    except ValueError:
+        raise SchemaError(
+            f"{at}: stems(...) takes a positive number, got "
+            f"{match.group(1)!r}") from None
+    if not 0 < k < float("inf"):
+        raise SchemaError(f"{at}: stems(...) takes a positive number, got {k:g}")
+    return k
+
+
 def load_genome(path: Path) -> Genome:
     """Load one genome file (DESCRIPTION-SPEC §6)."""
     where = path.name
@@ -1899,6 +1922,18 @@ def load_genome(path: Path) -> Genome:
     if width_scale <= 0:
         raise SchemaError(f"{where}/widths/scale: a width scale is positive; "
                           f"got {width_scale}")
+    #: ``i@width: stems(1.175)`` -- a width that is a MULTIPLE OF THE STEM is
+    #: stated as one, so that it stays one when the stem moves and
+    #: ``widths.scale`` leaves it alone.  Its em value is computed here, from
+    #: this file's own ``weights.stem`` and ``metrics.upm``.
+    stem_widths = {key: _stem_multiple(value, f"{where}/widths/{key}")
+                   for key, value in widths_body.items()
+                   if isinstance(value, str)}
+    if stem_widths:
+        stem = _number(weights.get("stem"), f"{where}/weights/stem")
+        upm = _number(metrics_body["upm"], f"{where}/metrics/upm")
+        widths_body.update({key: stem_width(k, stem, upm)
+                            for key, k in stem_widths.items()})
     roles_body = _mapping(body.get("roles", {}), f"{where}/roles")
     roles: dict[str, dict[str, float | str]] = {}
     for role, entries in roles_body.items():
@@ -1958,11 +1993,13 @@ def load_genome(path: Path) -> Genome:
         weights={key: _number(weights[key], f"{where}/weights/{key}")
                  for key in ("stem", "contrast", "cap_stem")
                  if key in weights},
-        widths={key: _number(value, f"{where}/widths/{key}") * width_scale
+        widths={key: _number(value, f"{where}/widths/{key}")
+                * (1.0 if key in stem_widths else width_scale)
                 for key, value in widths_body.items()},
         authored_widths={key: _number(value, f"{where}/widths/{key}")
                          for key, value in widths_body.items()},
         width_scale=width_scale,
+        stem_widths=stem_widths,
         axes=axis_settings,
         axis_driven=axis_driven,
         axis_pinned=axis_pinned,

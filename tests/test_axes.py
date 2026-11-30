@@ -374,13 +374,14 @@ def test_a_shipped_genome_states_no_axis_and_scales_by_one(name):
     assert genome.width_scale == 1.0
 
 
-def test_width_scale_multiplies_every_width_dial():
+def test_width_scale_multiplies_every_width_dial_but_a_stem_multiple():
     genome = api.load_genome("neutral-grotesque")
     wider = genome.with_params({"widths.scale": 1.1})
     assert wider.width_scale == 1.1
     assert set(wider.widths) == set(genome.widths)
     for key, value in genome.widths.items():
-        assert wider.widths[key] == pytest.approx(value * 1.1)
+        factor = 1.0 if key in genome.stem_widths else 1.1
+        assert wider.widths[key] == pytest.approx(value * factor), key
 
 
 def test_width_scale_of_one_is_the_exact_identity():
@@ -419,3 +420,99 @@ def test_a_genome_file_may_state_the_scale(tmp_path):
     assert genome.authored_widths == {"n@width": 0.5}
     assert "widths.scale" in genome.paths()
     assert "scale" not in genome.widths
+
+
+# ---------------------------------------------------------------------------
+# stems(k): a width that is a multiple of the stem
+# ---------------------------------------------------------------------------
+#
+# The rule: a width that is a multiple of the stem is stated as one, stays one
+# when the stem moves, and is not a width `widths.scale` scales.
+
+def _stems_genome(tmp_path, widths: str, weights: str = "{stem: 85, contrast: 0.9}"):
+    return load_genome(_write(tmp_path, _genome_text("", weights=weights).replace(
+        "widths: {n@width: 0.5}", f"widths: {widths}")))
+
+
+def test_a_stems_width_is_k_stems_by_the_generators_arithmetic(tmp_path):
+    """`stems(1.175)` at stem 85 is 0.0999 em -- `round(k * stem / upm, 4)`,
+    exactly what the generator wrote as a number before the form existed."""
+    genome = _stems_genome(tmp_path, '{n@width: 0.5, i@width: "stems(1.175)"}')
+    assert genome.widths["i@width"] == 0.0999
+    assert genome.stem_widths == {"i@width": 1.175}
+    assert genome.widths["n@width"] == 0.5
+
+
+@pytest.mark.parametrize("spelling, says", [
+    ('"stem(1.175)"', "stems(<k>)"),
+    ('"stems(wide)"', "takes a positive number"),
+    ('"stems(-1)"', "takes a positive number"),
+    ('"stems(0)"', "takes a positive number"),
+    ('"1.175 stems"', "stems(<k>)"),
+])
+def test_a_malformed_stems_width_is_a_load_error_naming_the_width(
+        tmp_path, spelling, says):
+    with pytest.raises(SchemaError) as error:
+        _stems_genome(tmp_path, f"{{n@width: 0.5, i@width: {spelling}}}")
+    assert "widths/i@width" in str(error.value)
+    assert says in str(error.value)
+
+
+def test_a_stems_width_follows_the_stem(tmp_path):
+    genome = _stems_genome(tmp_path, '{n@width: 0.5, i@width: "stems(1.175)"}')
+    heavy = genome.with_params({"weights.stem": 119})
+    assert heavy.widths["i@width"] == round(1.175 * 119 / 1000, 4)
+    assert heavy.stem_widths == {"i@width": 1.175}
+    assert heavy.widths["n@width"] == 0.5
+    light = heavy.with_params({"weights.stem": 42.5})
+    assert light.widths["i@width"] == round(1.175 * 42.5 / 1000, 4)
+    assert genome.widths["i@width"] == 0.0999           # the receiver is untouched
+
+
+def test_widths_scale_leaves_a_stems_width_alone(tmp_path):
+    genome = _stems_genome(tmp_path, '{n@width: 0.5, i@width: "stems(1.175)"}')
+    for scale in (0.7, 1.3):
+        scaled = genome.with_params({"widths.scale": scale})
+        assert scaled.widths["i@width"] == 0.0999
+        assert scaled.widths["n@width"] == pytest.approx(0.5 * scale)
+    # ...in the file too, and under a stem that moves in the same call
+    filed = _stems_genome(tmp_path,
+                          '{n@width: 0.5, i@width: "stems(1.175)", scale: 2.0}')
+    assert filed.widths == {"n@width": 1.0, "i@width": 0.0999}
+    both = filed.with_params({"weights.stem": 119, "widths.scale": 0.5})
+    assert both.widths == {"n@width": 0.25, "i@width": 0.1398}
+
+
+def test_a_stems_width_set_by_hand_is_the_authors_number_from_then_on(tmp_path):
+    genome = _stems_genome(tmp_path, '{n@width: 0.5, i@width: "stems(1.175)"}')
+    pinned = genome.with_params({"widths.i@width": 0.12})
+    assert pinned.widths["i@width"] == 0.12
+    assert pinned.stem_widths == {}
+    assert pinned.with_params({"weights.stem": 119}).widths["i@width"] == 0.12
+    # an ordinary width now: widths.scale scales it, from the number set
+    assert pinned.with_params({"widths.scale": 1.5}).widths["i@width"] == \
+        pytest.approx(0.18)
+
+
+def test_describe_genome_reports_a_stems_width_as_its_em_value(tmp_path):
+    genome = api.load_genome("neutral-grotesque")
+    dials = {d.path: d for d in api.describe_genome(genome)}
+    assert dials["widths.i@width"].kind == "stems"
+    assert dials["widths.i@width"].value == 0.0999
+    assert dials["widths.n@width"].kind == "widths"
+    heavy = genome.with_params({"weights.stem": 119})
+    assert {d.path: d for d in api.describe_genome(heavy)}[
+        "widths.i@width"].value == 0.1398
+
+
+@pytest.mark.parametrize("name", api.shipped_genomes())
+def test_the_generator_states_every_stem_derived_width_in_stems(name):
+    """`of: stem` overrides and widths read off rows in lowercase stems are
+    written `stems(<k>)`; the double quote, derived from the apostrophe's
+    rounded em value, stays in ems because its multiple would land 0.0001 em
+    away on the sans genomes."""
+    genome = api.load_genome(name)
+    assert sorted(genome.stem_widths) == [
+        "apostrophe@width", "colon@width", "grave@width", "i@width",
+        "j@width", "period@width", "quotedblright@width", "quoteright@width"]
+    assert "quotedbl@width" not in genome.stem_widths

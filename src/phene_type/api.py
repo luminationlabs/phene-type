@@ -330,7 +330,12 @@ class Dial:
     ``"metrics.x_height"``, ``"roles.bowl.weight"``,
     ``"tunables.aperture_floor"``.  ``value`` is what the genome states there,
     verbatim, so a dial read out and written back is a round trip.  ``kind``
-    is the block it came from (``"metrics"``, ``"roles"``, ``"tunables"``, …).
+    is the block it came from (``"metrics"``, ``"roles"``, ``"tunables"``, …),
+    ``"axis:<name>"`` for a dial a shared knob geared, and ``"stems"`` for a
+    width the genome states as a multiple of the lowercase stem
+    (``stems(<k>)``): its ``value`` is the em width that comes to, it moves
+    when ``weights.stem`` does, ``widths.scale`` leaves it alone, and writing
+    a value back to it makes it an ordinary width from then on.
 
     ``low`` and ``high`` are the observed population range for the dial, where
     the ledger binds one to it, and ``None`` where it does not — a dial with no
@@ -412,6 +417,11 @@ def describe_genome(genome: Genome, *, corpus: Corpus | None = None
         kind = genome.axis_driven.get(path) or path.split(".", 1)[0]
         if path in genome.axis_driven:
             kind = f"axis:{kind}"
+        #: A width stated in lowercase stems (``stems(<k>)``) reports the em
+        #: value it comes to, and says it follows the stem.
+        elif path.startswith("widths.") and \
+                path.split(".", 1)[1] in genome.stem_widths:
+            kind = "stems"
         value = _dial_value(genome, path)
         low, high, neutral = bands.get(path, (None, None, None))
         out.append(Dial(path=path, value=value, kind=kind, low=low, high=high,

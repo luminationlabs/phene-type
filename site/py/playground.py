@@ -170,6 +170,15 @@ def _fallback_range(path: str, value: float) -> tuple[float, float]:
     return (low, high)
 
 
+def _geared(kind: str) -> str | None:
+    """What moves a dial besides its own slider: the axis that gears it, or
+    ``"weight"`` for a width stated in stems, which follows the stem weight
+    (and so the page's own weight knob)."""
+    if kind.startswith("axis:"):
+        return kind.split(":", 1)[1]
+    return "weight" if kind == "stems" else None
+
+
 def _dial(dial, axes) -> dict:
     value = float(dial.value)
     band = None
@@ -195,7 +204,7 @@ def _dial(dial, axes) -> dict:
         "step": step,
         "band": band,
         "neutral": neutral,
-        "geared": dial.kind.split(":", 1)[1] if dial.kind.startswith("axis:") else None,
+        "geared": _geared(dial.kind),
     }
     if dial.path.startswith("axes."):
         axis = axes[dial.path.split(".", 1)[1]]
