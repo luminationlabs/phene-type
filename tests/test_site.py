@@ -156,9 +156,11 @@ def test_styles_are_the_shipped_genomes():
 
 def test_describe_puts_the_shared_knobs_first_and_every_value_in_range():
     plain = playground.describe("neutral-grotesque")
-    assert [k["path"] for k in plain["knobs"]][0] == "widths.scale"
+    assert [k["path"] for k in plain["knobs"]] == [
+        "playground.weight", "widths.scale", "metrics.x_height"]
     geared = playground.describe("demo-contrast")
-    assert geared["knobs"][0]["path"] == "axes.contrast"
+    assert [k["path"] for k in geared["knobs"]][:2] == [
+        "axes.contrast", "playground.weight"]
     assert any(d["geared"] == "contrast"
                for g in geared["groups"] for d in g["dials"])
     dials = plain["knobs"] + [d for g in plain["groups"] for d in g["dials"]]
@@ -213,3 +215,34 @@ def test_font_is_a_whole_otf_named_as_the_visitors_build():
     family = font["name"].getDebugName(1)
     assert family == "PheneType neutral-grotesque Custom"
     assert "GPOS" in font                            # the download is kerned
+
+
+
+def test_the_weight_knob_is_both_stem_weights_times_one_number():
+    """The page's one weight: lowercase and capitals move together, and the
+    result is the genome with its two stem weights multiplied."""
+    plain = playground.draw("neutral-grotesque", {}, "aT")
+    heavy = playground.draw("neutral-grotesque", {"playground.weight": 1.2}, "aT")
+    for before, after in zip(plain["glyphs"], heavy["glyphs"]):
+        assert before["d"] != after["d"], before["char"]
+    base = api.load_genome("neutral-grotesque")
+    own = {d.path: d.value for d in api.describe_genome(base)}
+    both = playground.draw("neutral-grotesque", {
+        "weights.stem": own["weights.stem"] * 1.2,
+        "weights.cap_stem": own["weights.cap_stem"] * 1.2}, "aT")
+    assert [g["d"] for g in heavy["glyphs"]] == [g["d"] for g in both["glyphs"]]
+    refused = playground.draw("neutral-grotesque", {"playground.weight": 9}, "a")
+    assert refused["glyphs"][0]["error"]
+
+
+def test_a_font_leaves_out_a_glyph_the_engine_cannot_draw_and_says_so():
+    """At 1.4 times its weight, the top of the knob, the neutral grotesque's
+    caret does not resolve (renderer grotesque, seed 0); the font is built
+    without it, and with every other glyph."""
+    report = playground.font_report("neutral-grotesque",
+                                    {"playground.weight": 1.4})
+    assert report["omitted"] == ["^"]
+    font = TTFont(io.BytesIO(report["bytes"]))
+    assert "asciicircum" not in font.getGlyphOrder()
+    assert len(font.getGlyphOrder()) == 101
+    assert playground.font_report("neutral-grotesque", {})["omitted"] == []

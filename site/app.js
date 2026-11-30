@@ -134,7 +134,11 @@ worker.onmessage = (event) => {
     case "font":
       if (msg.id !== state.fontId) break;
       download(msg.bytes);
-      fontBusy(false, `Built in ${msg.seconds.toFixed(1)} s.`);
+      fontBusy(false, `Built in ${msg.seconds.toFixed(1)} s.` +
+        (msg.omitted.length
+          ? ` Left out, because the engine cannot draw ${msg.omitted.length === 1 ? "it" : "them"} at these settings: ` +
+            msg.omitted.map((ch) => `“${ch}”`).join(" ") + "."
+          : ""));
       break;
     case "error":
       if (msg.request === "font" && msg.id === state.fontId) {
@@ -237,9 +241,10 @@ function option(name) {
 }
 
 function label(path) {
+  if (path === "playground.weight") return "Weight (all glyphs)";
   if (path === "widths.scale") return "Width (all glyphs)";
   if (path === "weights.stem") return "Stem weight, x-height glyphs";
-  if (path === "weights.cap_stem") return "Stem weight, cap-height glyphs";
+  if (path === "weights.cap_stem") return "Stem weight, capitals and figures";
   if (path === "metrics.x_height") return "x-height";
   if (path.startsWith("axes.")) {
     const name = path.slice(5).replace(/-/g, " ");

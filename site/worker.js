@@ -14,7 +14,8 @@
 //   {type: "described", id, data}
 //   {type: "glyph", id, metrics, glyph}         one per character, as it finishes
 //   {type: "drawn", id, count, seconds, missing}
-//   {type: "font", id, bytes, seconds}          bytes is a transferred ArrayBuffer
+//   {type: "font", id, bytes, omitted, seconds} bytes is a transferred ArrayBuffer;
+//                                               omitted lists characters left out
 //   {type: "error", id, message}
 //   {type: "fatal", message}                    the engine could not start
 //
@@ -123,7 +124,8 @@ import playground
 def _call(name, args):
     return json.dumps(getattr(playground, name)(*json.loads(args)))
 def _font(style, params):
-    return playground.font(style, json.loads(params))
+    report = playground.font_report(style, json.loads(params))
+    return report["bytes"], json.dumps(report["omitted"])
 playground._corpus()
 `);
   const call = py.globals.get("_call");
@@ -166,8 +168,9 @@ function runFont(msg) {
   let proxy;
   try {
     proxy = fn(msg.style, JSON.stringify(msg.params));
-    const bytes = proxy.toJs();
+    const [bytes, omitted] = proxy.toJs();
     postMessage({ type: "font", id: msg.id, bytes: bytes.buffer,
+                  omitted: JSON.parse(omitted),
                   seconds: (performance.now() - t0) / 1000 }, [bytes.buffer]);
   } finally {
     if (proxy) proxy.destroy();

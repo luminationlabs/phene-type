@@ -41,9 +41,24 @@ GROUPS = (
     ("tunables", "Tunables (offsets from the ledger's neutral)"),
 )
 
+#: The page's own knob: one weight for the whole font.  The genome states two
+#: stem weights, one for glyphs on the x-height frame and one for capitals and
+#: figures, and turning either alone makes a font whose halves disagree.  This
+#: multiplies both, keeping the ratio the style chose; it is not a genome
+#: dial, and :func:`_genome` turns it into the two that are.
+WEIGHT = "playground.weight"
+WEIGHT_DRIVES = ("weights.stem", "weights.cap_stem")
+#: The top of the range is where the engine still draws every letter of every
+#: shipped style: past 1.4 an f, a j or a g stops resolving on one style or
+#: another, and from about 1.2 the caret already has (see :func:`font_report`).
+WEIGHT_RANGE = (0.4, 1.4)
+
 #: Dials shown as the main knobs after the style's own axes, when it has them.
-MAIN_DIALS = ("widths.scale", "weights.stem", "weights.cap_stem",
-              "metrics.x_height")
+MAIN_DIALS = ("widths.scale", "metrics.x_height")
+
+#: How many characters a downloaded font may leave out before the build is
+#: reported as failed (see :func:`font_report`).
+MAX_OMITTED = 6
 
 #: Numeric genome values that are not design dials and get no slider.
 NOT_DIALS = frozenset({"metrics.upm"})
@@ -78,9 +93,24 @@ def _key(params) -> str:
                       sort_keys=True)
 
 
+@lru_cache(maxsize=None)
+def _own(style: str, path: str) -> float:
+    """The value the style itself states at ``path``."""
+    return float(next(dial.value for dial
+                      in api.describe_genome(_base(style), corpus=_corpus())
+                      if dial.path == path))
+
+
 @lru_cache(maxsize=8)
 def _genome(style: str, key: str):
     params = json.loads(key)
+    scale = params.pop(WEIGHT, None)
+    if scale is not None:
+        if not WEIGHT_RANGE[0] <= scale <= WEIGHT_RANGE[1]:
+            raise ValueError(f"weight {scale:g} is outside "
+                             f"{WEIGHT_RANGE[0]:g} to {WEIGHT_RANGE[1]:g}")
+        for path in WEIGHT_DRIVES:
+            params[path] = params.get(path, _own(style, path)) * scale
     return _base(style).with_params(params) if params else _base(style)
 
 
@@ -178,10 +208,10 @@ def describe(style: str) -> dict:
     """The knobs of one style.
 
     ``knobs`` holds the main ones: the style's shared axes (only a genome that
-    states one has it), then ``widths.scale``, the two stem weights (glyphs
-    drawn on the x-height frame, and on the cap-height frame) and the
-    x-height.  ``groups`` holds every other numeric dial, grouped by the
-    genome block it lives in.  Each dial carries its ``value``, a slider
+    states one has it), then the page's own weight knob (:data:`WEIGHT`, a
+    multiplier on both stem weights), ``widths.scale`` and the x-height.
+    ``groups`` holds every other numeric dial, the two stem weights among
+    them, grouped by the genome block it lives in.  Each dial carries its ``value``, a slider
     ``min``/``max``/``step``, ``band`` -- the ledger's population range where
     it gives one, else ``None`` -- and ``geared``, the axis that moves it when
     one does.  A tunable's value, band and slider are all in the genome's own
@@ -196,8 +226,15 @@ def describe(style: str) -> dict:
         if isinstance(dial.value, bool) or not isinstance(dial.value, (int, float)):
             continue
         dials[dial.path] = _dial(dial, axes)
+    dials[WEIGHT] = {
+        "path": WEIGHT, "value": 1.0, "min": WEIGHT_RANGE[0],
+        "max": WEIGHT_RANGE[1], "step": 0.01, "band": None, "neutral": None,
+        "geared": None, "drives": list(WEIGHT_DRIVES),
+        "doc": "One weight for the whole font: multiplies both stem weights, "
+               "keeping the ratio the style chose.",
+    }
     main = [path for path in dials if path.startswith("axes.")]
-    main += [path for path in MAIN_DIALS if path in dials]
+    main += [WEIGHT] + [path for path in MAIN_DIALS if path in dials]
     groups = []
     for block, label in GROUPS:
         members = [dials[path] for path in dials
@@ -322,18 +359,50 @@ def draw(style: str, params, text: str) -> dict:
 # the font
 # ---------------------------------------------------------------------------
 
-def font(style: str, params) -> bytes:
-    """The whole font for a style and settings, as OTF bytes.
+def _culprit(error: Exception) -> str | None:
+    """The glyph an engine error names, when it names one."""
+    head = str(error).split(":", 1)[0].split("/", 1)[0].strip()
+    return head if head in _corpus().characters else None
 
-    Built with ``epoch=0``, so the same settings give the same bytes, and
-    named ``PheneType <style> Custom`` so it does not pass for the shipped
-    build.  Raises when the settings cannot be built.
+
+def font_report(style: str, params) -> dict:
+    """The whole font for a style and settings, and what it had to leave out.
+
+    Returns ``{"bytes": <OTF>, "omitted": [<character>, ...]}``.  Built with
+    ``epoch=0``, so the same settings give the same bytes, and named
+    ``PheneType <style> Custom`` so it does not pass for the shipped build.
+
+    Far from a style's own settings the engine refuses some glyphs outright
+    (a caret whose strokes no longer fit their frame at a heavy weight, say)
+    and a build is all or nothing.  A font without its caret is still a font,
+    so a glyph the engine names as the one it cannot draw is left out and the
+    build run again, up to :data:`MAX_OMITTED` times; ``omitted`` lists those
+    characters and the page says so.  Any other failure is raised.
     """
     import io
     genome = _genome(style, _key(params))
-    result = api.build(_corpus(), genome, renderer=genome.renderer,
-                       seed=genome.seed, epoch=0,
-                       family=FAMILY.format(style=style))
+    names = list(_corpus().characters)
+    chars = {name: char for char, name in _glyph_names().items()}
+    omitted: list[str] = []
+    while True:
+        try:
+            result = api.build(_corpus(), genome, renderer=genome.renderer,
+                               seed=genome.seed, epoch=0,
+                               family=FAMILY.format(style=style),
+                               glyphs=None if not omitted else
+                               [name for name in names if name not in omitted])
+            break
+        except Exception as error:
+            name = _culprit(error)
+            if name is None or name in omitted or len(omitted) >= MAX_OMITTED:
+                raise
+            omitted.append(name)
     buffer = io.BytesIO()
     result.font.save(buffer)
-    return buffer.getvalue()
+    return {"bytes": buffer.getvalue(),
+            "omitted": [chars.get(name, name) for name in omitted]}
+
+
+def font(style: str, params) -> bytes:
+    """:func:`font_report`'s font alone, as OTF bytes."""
+    return font_report(style, params)["bytes"]
