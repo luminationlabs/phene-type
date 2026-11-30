@@ -374,40 +374,73 @@ def test_a_shipped_genome_states_no_axis_and_scales_by_one(name):
     assert genome.width_scale == 1.0
 
 
-def test_width_scale_multiplies_every_width_dial_but_a_stem_multiple():
+def _drawn(corpus, genome):
+    from phene_type.resolver.resolve import drawn_widths
+    return drawn_widths(corpus, genome)
+
+
+def test_width_scale_keeps_the_strokes_and_scales_the_white(corpus):
+    """The rule: a width whose glyphs a horizontal cut crosses k times is
+    drawn ``k * stem + scale * (width - k * stem)`` wide.  The genome's table
+    stays the one it states; the resolver draws the scale."""
     genome = api.load_genome("neutral-grotesque")
-    wider = genome.with_params({"widths.scale": 1.1})
-    assert wider.width_scale == 1.1
-    assert set(wider.widths) == set(genome.widths)
-    for key, value in genome.widths.items():
-        factor = 1.0 if key in genome.stem_widths else 1.1
-        assert wider.widths[key] == pytest.approx(value * factor), key
+    stem = genome.weights["stem"] / genome.metrics["upm"]
+    for scale in (0.7, 1.1, 1.3):
+        scaled = genome.with_params({"widths.scale": scale})
+        assert scaled.width_scale == scale
+        assert scaled.widths == genome.widths
+        drawn = _drawn(corpus, scaled)
+        assert set(drawn) == set(genome.widths)
+        # n and o: two strokes; m: three
+        for key, k in (("n@width", 2), ("o@width", 2), ("m@width", 3)):
+            w = genome.widths[key]
+            assert drawn[key] == pytest.approx(k * stem + scale * (w - k * stem)), key
+        # a width stated in stems is a weight, not a width
+        for key in genome.stem_widths:
+            assert drawn[key] == genome.widths[key], key
 
 
-def test_width_scale_of_one_is_the_exact_identity():
+def test_width_scale_of_one_is_the_exact_identity(corpus):
     genome = api.load_genome("neutral-grotesque")
     same = genome.with_params({"widths.scale": 1.0})
     assert same.widths == genome.widths
+    assert _drawn(corpus, same) == dict(genome.widths)
 
 
-def test_width_scale_scales_the_advances(corpus):
-    """The point of the dial: the font comes out wider.
+def test_width_scale_scales_the_advances_and_keeps_the_stem(corpus):
+    """The point of the dial: the font comes out wider and its strokes do not.
 
-    Not by the full 10%, and that is right: the width dial is the glyph's INK
-    width, and the sidebearings the spacer computes around it are a function
-    of that ink rather than a fraction of the dial.  A wider n therefore gains
-    its ink and keeps its own fitted flanks.
+    The frame each glyph is drawn in is the drawn width, so the n's body
+    grows by the white alone and its stems keep their weight.
     """
     genome = api.load_genome("neutral-grotesque")
+    upm = genome.metrics["upm"]
     plain = api.build(corpus, genome, renderer="grotesque", seed=7, epoch=0,
                       glyphs=["n", "o"])
-    wider = api.build(corpus, genome.with_params({"widths.scale": 1.1}),
-                      renderer="grotesque", seed=7, epoch=0, glyphs=["n", "o"])
+    wider_genome = genome.with_params({"widths.scale": 1.1})
+    wider = api.build(corpus, wider_genome, renderer="grotesque", seed=7,
+                      epoch=0, glyphs=["n", "o"])
+    drawn = _drawn(corpus, wider_genome)
     for glyph in ("n", "o"):
         before = plain.font["hmtx"][glyph][0]
         after = wider.font["hmtx"][glyph][0]
         assert after > before, glyph
-        assert 1.05 < after / before < 1.1, glyph
+        frame = wider.resolved[glyph].frame
+        assert frame.body_right == pytest.approx(drawn[f"{glyph}@width"] * upm)
+    n_plain = [s for s in plain.resolved["n"].segments if s.role == "stem"]
+    n_wider = [s for s in wider.resolved["n"].segments if s.role == "stem"]
+    assert [s.style for s in n_wider] == [s.style for s in n_plain]
+
+
+def test_a_width_set_by_hand_is_stated_and_drawn_like_the_files(corpus):
+    genome = api.load_genome("neutral-grotesque")
+    pinned = genome.with_params({"widths.i@width": 0.12, "widths.scale": 1.5})
+    assert pinned.widths["i@width"] == 0.12
+    assert "i@width" not in pinned.stem_widths
+    stem = genome.weights["stem"] / genome.metrics["upm"]
+    # the i is one stroke
+    assert _drawn(corpus, pinned)["i@width"] == pytest.approx(
+        stem + 1.5 * (0.12 - stem))
 
 
 def test_a_genome_file_may_state_the_scale(tmp_path):
@@ -416,8 +449,7 @@ def test_a_genome_file_may_state_the_scale(tmp_path):
         "widths: {n@width: 0.5}", "widths: {n@width: 0.5, scale: 2.0}"))
     genome = load_genome(path)
     assert genome.width_scale == 2.0
-    assert genome.widths == {"n@width": 1.0}
-    assert genome.authored_widths == {"n@width": 0.5}
+    assert genome.widths == {"n@width": 0.5}
     assert "widths.scale" in genome.paths()
     assert "scale" not in genome.widths
 
@@ -470,17 +502,20 @@ def test_a_stems_width_follows_the_stem(tmp_path):
 
 
 def test_widths_scale_leaves_a_stems_width_alone(tmp_path):
+    """The table holds what is stated at every scale; that the resolver does
+    not scale a stems width is in test_width_scale_keeps_the_strokes_..."""
     genome = _stems_genome(tmp_path, '{n@width: 0.5, i@width: "stems(1.175)"}')
     for scale in (0.7, 1.3):
         scaled = genome.with_params({"widths.scale": scale})
-        assert scaled.widths["i@width"] == 0.0999
-        assert scaled.widths["n@width"] == pytest.approx(0.5 * scale)
+        assert scaled.widths == {"n@width": 0.5, "i@width": 0.0999}
+        assert scaled.stem_widths == {"i@width": 1.175}
     # ...in the file too, and under a stem that moves in the same call
     filed = _stems_genome(tmp_path,
                           '{n@width: 0.5, i@width: "stems(1.175)", scale: 2.0}')
-    assert filed.widths == {"n@width": 1.0, "i@width": 0.0999}
+    assert filed.widths == {"n@width": 0.5, "i@width": 0.0999}
     both = filed.with_params({"weights.stem": 119, "widths.scale": 0.5})
-    assert both.widths == {"n@width": 0.25, "i@width": 0.1398}
+    assert both.widths == {"n@width": 0.5, "i@width": 0.1398}
+    assert both.width_scale == 0.5
 
 
 def test_a_stems_width_set_by_hand_is_the_authors_number_from_then_on(tmp_path):
@@ -489,9 +524,9 @@ def test_a_stems_width_set_by_hand_is_the_authors_number_from_then_on(tmp_path):
     assert pinned.widths["i@width"] == 0.12
     assert pinned.stem_widths == {}
     assert pinned.with_params({"weights.stem": 119}).widths["i@width"] == 0.12
-    # an ordinary width now: widths.scale scales it, from the number set
-    assert pinned.with_params({"widths.scale": 1.5}).widths["i@width"] == \
-        pytest.approx(0.18)
+    # an ordinary width now: widths.scale draws it as one, from the number
+    # set (test_a_width_set_by_hand_is_stated_and_drawn_like_the_files)
+    assert pinned.with_params({"widths.scale": 1.5}).widths["i@width"] == 0.12
 
 
 def test_describe_genome_reports_a_stems_width_as_its_em_value(tmp_path):

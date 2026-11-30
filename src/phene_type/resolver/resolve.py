@@ -44,6 +44,7 @@ from phene_type.model.description import (
 )
 from phene_type.model.errors import (
     Diagnostic,
+    PheneTypeError,
     ResolveError,
     UnimplementedConstruct,
 )
@@ -5068,6 +5069,114 @@ def _wanted_names(corpus: Corpus, glyphs: "Iterable[str] | None"
     return tuple(sorted(wanted))
 
 
+#: The heights, as fractions of a glyph's own frame height, at which its
+#: strokes are counted: off the half, the third and the two-thirds, where
+#: nodes and bars sit, so a cut never runs along a horizontal or through a
+#: joint.
+STROKE_COUNT_HEIGHTS = (0.33, 0.45, 0.57)
+
+
+def stroke_count(glyph: ResolvedGlyph, height: float) -> int:
+    """How many centrelines a horizontal cut across ``glyph``'s body crosses.
+
+    The fewest over :data:`STROKE_COUNT_HEIGHTS` of ``height``: n and o read
+    2, m 3, r f t 1, a period 0.  Read off the resolved centrelines, so it is
+    the glyph's structure that answers, never its name.
+    """
+    fewest = None
+    for frac in STROKE_COUNT_HEIGHTS:
+        y = height * frac
+        crossings = 0
+        for segment in glyph.segments:
+            ys = []
+            for p0, c1, c2, p3 in segment.centerline:
+                for i in range(16):
+                    t = i / 16
+                    u = 1.0 - t
+                    ys.append(u * u * u * p0[1] + 3 * u * u * t * c1[1]
+                              + 3 * u * t * t * c2[1] + t * t * t * p3[1])
+            if segment.centerline:
+                ys.append(segment.centerline[-1][3][1])
+            crossings += sum(1 for a, b in zip(ys, ys[1:]) if (a < y) != (b < y))
+        fewest = crossings if fewest is None else min(fewest, crossings)
+    return fewest or 0
+
+
+def drawn_widths(corpus: Corpus, genome: Genome,
+                 seed: int = 0) -> dict[str, float]:
+    """The width table a build draws: ``widths.scale`` applied to the white.
+
+    A width name's strokes keep their weight and only what is left scales:
+    ``w' = k * stem + scale * (w - k * stem)``, with ``w`` the stated width,
+    ``stem`` the stem weight over upm (``weights.cap_stem`` where most of the
+    name's members are capitals) and ``k`` the low median, over the name's
+    members resolved at scale 1, of :func:`stroke_count`.  The strokes kept
+    never exceed the width.  A width stated in stems (``stems(<k>)``) is a
+    weight, not a width, and is not scaled; a name no glyph resolves under
+    takes the plain product.  At scale 1 the table is the stated one.
+    """
+    import statistics
+
+    scale = genome.width_scale
+    if scale == 1.0:
+        return dict(genome.widths)
+    unit = replace(genome, width_scale=1.0)
+    chosen = effective_alternates(corpus, unit)
+    members: dict[str, list[str]] = {}
+    for name, letter in corpus.characters.items():
+        own = f"{letter.letter}@width"
+        key = (own if own in unit.widths
+               else letter.width_key_of(chosen[name]))
+        members.setdefault(key, []).append(name)
+    try:
+        resolved = resolve_with_diagnostics(
+            corpus, unit, seed, validate="none").glyphs
+    except PheneTypeError:
+        #: One glyph at a time, so a member that does not resolve at this
+        #: genome (the real build would fail on it too, and say so there)
+        #: only drops out of its name's count.
+        resolved = {}
+        for name in sorted(corpus.characters):
+            try:
+                resolved.update(resolve_with_diagnostics(
+                    corpus, unit, seed, validate="none", glyphs=[name]).glyphs)
+            except PheneTypeError:
+                continue
+    upm = float(genome.metrics["upm"])
+    out: dict[str, float] = {}
+    for key, stated in genome.widths.items():
+        if key in genome.stem_widths:
+            out[key] = stated
+            continue
+        names = [name for name in members.get(key, ()) if name in resolved]
+        if not names:
+            out[key] = stated * scale
+            continue
+        counts, caps = [], 0
+        for name in names:
+            cap = corpus.characters[name].vertical == "cap"
+            caps += cap
+            frame = resolved[name].frame
+            counts.append(stroke_count(resolved[name],
+                                       frame.cap_height if cap else frame.x_height))
+        cap_stem = bridge.cap_stem_weight(genome)
+        stem = (cap_stem if caps * 2 > len(names) and cap_stem is not None
+                else bridge.stem_weight(genome))
+        kept = min(statistics.median_low(sorted(counts)) * stem / upm, stated)
+        out[key] = kept + scale * (stated - kept)
+    return out
+
+
+def drawn_genome(corpus: Corpus, genome: Genome, seed: int = 0) -> Genome:
+    """``genome`` with ``widths.scale`` folded into its table: the widths
+    :func:`drawn_widths` draws, at scale 1.  Every stage of a build reads
+    this one table; at scale 1 it is ``genome`` itself."""
+    if genome.width_scale == 1.0:
+        return genome
+    return replace(genome, widths=drawn_widths(corpus, genome, seed),
+                   width_scale=1.0)
+
+
 def resolve_with_diagnostics(corpus: Corpus, genome: Genome, seed: int = 0, *,
                              validate: str = "full",
                              glyphs: Iterable[str] | None = None
@@ -5089,7 +5198,11 @@ def resolve_with_diagnostics(corpus: Corpus, genome: Genome, seed: int = 0, *,
     source, a device host) is still read; it simply does not appear in the
     result.  Validation is unaffected: the whole corpus is checked either way,
     because a rule set run over a subset is a different rule set.
+
+    A genome with ``widths.scale`` other than 1 is drawn at
+    :func:`drawn_genome`'s table.
     """
+    genome = drawn_genome(corpus, genome, seed)
     corpus = with_genome_transforms(corpus, genome)     # §5.1's transform channel
     wanted = _wanted_names(corpus, glyphs)
     diagnostics = list(validate_or_raise(corpus, genome, level=validate))

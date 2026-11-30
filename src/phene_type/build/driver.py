@@ -31,7 +31,7 @@ from phene_type.model.errors import Diagnostic, PheneTypeError
 from phene_type.model.resolved import ResolvedGlyph
 from phene_type.render import base as render_base
 from phene_type.render.base import Contour, RenderedGlyph
-from phene_type.resolver.resolve import resolve_with_diagnostics
+from phene_type.resolver.resolve import drawn_genome, resolve_with_diagnostics
 from phene_type.spacing.kerning import (
     KerningPlan,
     KerningPolicy,
@@ -161,9 +161,14 @@ def build(corpus: Corpus, genome: Genome, *,
     ``glyphs`` restricts the build to the named characters; every stage after
     the resolver follows, so spacing measures only those glyphs and kerning
     sees only the pairs among them (for one glyph, none).
+
+    ``widths.scale`` is folded into the width table first
+    (:func:`~phene_type.resolver.resolve.drawn_genome`), so every stage --
+    the frames, the spacing, the word space -- reads the widths drawn.
     """
-    result = resolve_with_diagnostics(corpus, genome,
-                                      genome.seed if seed is None else seed,
+    seed = genome.seed if seed is None else seed
+    genome = drawn_genome(corpus, genome, seed)
+    result = resolve_with_diagnostics(corpus, genome, seed,
                                       validate=validate, glyphs=glyphs)
     resolved = dict(result.glyphs)
     rendered, outlines = render_glyphs(resolved, genome, renderer=renderer,

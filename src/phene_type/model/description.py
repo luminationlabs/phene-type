@@ -881,14 +881,14 @@ class Genome:
     #: The dial paths an active axis drives and this genome pinned anyway,
     #: each spelled ``off-axis(<value>)`` in the file.
     axis_pinned: tuple[str, ...] = ()
-    #: ``widths.scale`` -- one multiplier over every per-glyph width dial,
-    #: applied at load.  1.0 is the identity and the shipped state; 1.1 is a
-    #: font 10% wider with no other change.
+    #: ``widths.scale`` -- scales the WHITE of every width and keeps its
+    #: strokes: a width name whose glyphs a horizontal cut crosses ``k``
+    #: times is drawn ``k * stem + scale * (width - k * stem)`` wide.  What a
+    #: name's strokes are is read off the resolved glyphs, so the resolver
+    #: applies it (``resolver.resolve.drawn_widths``) and :attr:`widths`
+    #: stays the table the genome states.  1.0 is the identity and the
+    #: shipped state.
     width_scale: float = 1.0
-    #: The width table as the FILE states it, before ``width_scale``.  Kept so
-    #: that re-scaling is a fresh multiplication rather than a division back
-    #: through the last one.
-    authored_widths: Mapping[str, float] = field(default_factory=dict)
     #: ``{width key: k}`` for every width the file states as ``stems(<k>)``:
     #: a multiple of the lowercase stem (``weights.stem``).  Such a width is
     #: re-derived when the stem moves, is not one ``widths.scale`` scales,
@@ -943,8 +943,8 @@ class Genome:
         if not wanted:
             return self
         known = set(self.paths())
-        #: ``widths.scale`` multiplies the table rather than living in it, so
-        #: it is taken out here and applied to the authored widths below.
+        #: ``widths.scale`` is applied where the widths are drawn rather than
+        #: living in the table, so it is taken out here and set below.
         scale = (float(wanted.pop("widths.scale"))       # type: ignore[arg-type]
                  if "widths.scale" in wanted else None)
         if not wanted and scale is not None:
@@ -1000,19 +1000,15 @@ class Genome:
                              if k not in by_hand},
                 axis_pinned=tuple(sorted(set(out_genome.axis_pinned)
                                          | set(by_hand))))
-        #: A width set by hand is the author's number from then on: it is
-        #: recorded as authored (at the scale it was set under), and a width
-        #: that was a multiple of the stem stops being one, exactly as a
-        #: hand-set geared dial stops being geared.
-        hand_widths = {path.split(".", 1)[1]: float(value)    # type: ignore[arg-type]
-                       for path, value in wanted.items()
-                       if path.startswith("widths.")}
+        #: A width set by hand is the author's number from then on, stated
+        #: like the file's own and drawn under ``widths.scale`` like them; a
+        #: width that was a multiple of the stem stops being one, exactly as
+        #: a hand-set geared dial stops being geared.
+        hand_widths = {path.split(".", 1)[1]
+                       for path in wanted if path.startswith("widths.")}
         if hand_widths:
-            authored = dict(self.authored_widths or self.widths)
-            authored.update({key: value / self.width_scale
-                             for key, value in hand_widths.items()})
             out_genome = _dc.replace(
-                out_genome, authored_widths=authored,
+                out_genome,
                 stem_widths={k: v for k, v in out_genome.stem_widths.items()
                              if k not in hand_widths})
         #: A width stated in stems follows the stem: that is what stating it
@@ -1031,21 +1027,16 @@ class Genome:
         upm = float(self.metrics["upm"])
         derived = {key: stem_width(k, stem, upm)
                    for key, k in self.stem_widths.items()}
-        return _dc.replace(
-            self, widths={**self.widths, **derived},
-            authored_widths={**(self.authored_widths or self.widths),
-                             **derived})
+        return _dc.replace(self, widths={**self.widths, **derived})
 
     def _scaled(self, scale: float) -> "Genome":
-        """A copy with ``widths.scale`` set, every width dial multiplied --
-        except a multiple of the stem, which is a weight and not a width."""
+        """A copy with ``widths.scale`` set.  The table is unchanged: the
+        resolver draws the scale (``resolver.resolve.drawn_widths``)."""
         import dataclasses as _dc
-        authored = self.authored_widths or self.widths
-        return _dc.replace(self, width_scale=scale,
-                           authored_widths=dict(authored),
-                           widths={key: (value if key in self.stem_widths
-                                         else value * scale)
-                                   for key, value in authored.items()})
+        if scale <= 0:
+            raise ResolveError(
+                f"widths.scale: a width scale is positive; got {scale}")
+        return _dc.replace(self, width_scale=float(scale))
 
     @property
     def style_class(self) -> str:

@@ -1915,9 +1915,10 @@ def load_genome(path: Path) -> Genome:
           where=f"{where}/weights")
     weights: dict[str, float | str] = dict(weights_body)
     widths_body = dict(_mapping(body["widths"], f"{where}/widths"))
-    #: ``widths: {scale: 1.1}`` is not a width: it is ONE multiplier over
-    #: every width dial, applied here so that everything downstream sees an
-    #: ordinary width table.  1.0 is the identity, exactly.
+    #: ``widths: {scale: 1.1}`` is not a width: it scales the WHITE of every
+    #: width, and the resolver applies it (``resolve.drawn_widths``), because
+    #: what a width's strokes are is read off the resolved glyphs.  The table
+    #: below is the one the file states.  1.0 is the identity, exactly.
     width_scale = _number(widths_body.pop("scale", 1.0), f"{where}/widths/scale")
     if width_scale <= 0:
         raise SchemaError(f"{where}/widths/scale: a width scale is positive; "
@@ -1994,10 +1995,7 @@ def load_genome(path: Path) -> Genome:
                  for key in ("stem", "contrast", "cap_stem")
                  if key in weights},
         widths={key: _number(value, f"{where}/widths/{key}")
-                * (1.0 if key in stem_widths else width_scale)
                 for key, value in widths_body.items()},
-        authored_widths={key: _number(value, f"{where}/widths/{key}")
-                         for key, value in widths_body.items()},
         width_scale=width_scale,
         stem_widths=stem_widths,
         axes=axis_settings,
