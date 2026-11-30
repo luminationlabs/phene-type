@@ -2,39 +2,39 @@
   "$schema_note": "The owner's sign-off on each shipped build's outlines, by charstring digest.  Written ONLY by tools/specimen_signoff.py --sign, after a person has looked at the sheet that tool writes; read by tests/test_specimen_signoff.py (release), which fails for every build whose tracked digest is not the signed one.  `whole` is the same digest build-digests.json and SHIPPED_CHARSTRINGS record.  A signature is a statement a person makes; nothing here is a threshold.",
   "builds": {
     "demo-contrast/grotesque": {
-      "whole": "76da24e0e93f1cb20a0396bfa5fbc6b886cc720152d08df4a1e30fcc025b8064",
-      "sheet": "917a5b461dc6ab929cde9cc48ef1ce25069f4a62d7c562418273d249034c33b0",
+      "whole": "c1f709186f550369aa0b9928357817ba364b0e4f6e2d40d5b9cae59ac28e2026",
+      "sheet": "bcf974d25527cf7fb26e07c96120340963c09d49261a603acf231bf760bc670e",
       "signed_by": "the owner",
-      "date": "2026-11-29",
-      "note": "signed 2026-11-29 after the double-storey a's foot spur came to stand on the baseline: the a is the only glyph that moved, looked at on each sheet and at stems of 45, 85 and 150"
+      "date": "2026-11-30",
+      "note": "signed 2026-11-30 after the j's tail came level with its bottom, the k's arm came to end at the right limit, the f and the r took measured widths and the f's hook came level with its crown: the j, k, f and r are the only glyphs that moved, looked at on each sheet"
     },
     "humanist/grotesque": {
-      "whole": "8aa759c3af20a08e85af15442acd2df68af344e137465e477a5eaa5961b23afc",
-      "sheet": "82fac2b3b2f3a30700a6b6e5138b4dcc996ab88416829fa9dc155ef9c244a77a",
+      "whole": "1a34f98e83898926c5cc30d4ca4d6c57e293c0afb08aae433d478365604a5e31",
+      "sheet": "cc6062273df3e12f0a3ace5d93be970f148a876234dd65533084c1396dcca54a",
       "signed_by": "the owner",
-      "date": "2026-11-29",
-      "note": "signed 2026-11-29 after the double-storey a's foot spur came to stand on the baseline: the a is the only glyph that moved, looked at on each sheet and at stems of 45, 85 and 150"
+      "date": "2026-11-30",
+      "note": "signed 2026-11-30 after the j's tail came level with its bottom, the k's arm came to end at the right limit, the f and the r took measured widths and the f's hook came level with its crown: the j, k, f and r are the only glyphs that moved, looked at on each sheet"
     },
     "neutral-grotesque/grotesque": {
-      "whole": "6e23a2a4a4c692eebaa0e31539e28d1ba619ac3577a887f0bb96263dc0b0cc44",
-      "sheet": "c4c8823bef68ecaf8200561cd8e188c2852ef1cf598789f3bbd289ae2f471a15",
+      "whole": "9e4dc0da0479b5b459453a55192232567523031d9f942e27869ca9ee15c0b046",
+      "sheet": "89d0b29bbc77bd04b1e87d1bbadb8f0db022172161598d27601d009a96420168",
       "signed_by": "the owner",
-      "date": "2026-11-29",
-      "note": "signed 2026-11-29 after the double-storey a's foot spur came to stand on the baseline: the a is the only glyph that moved, looked at on each sheet and at stems of 45, 85 and 150"
+      "date": "2026-11-30",
+      "note": "signed 2026-11-30 after the j's tail came level with its bottom, the k's arm came to end at the right limit, the f and the r took measured widths and the f's hook came level with its crown: the j, k, f and r are the only glyphs that moved, looked at on each sheet"
     },
     "test-double-storey/grotesque": {
-      "whole": "80bbf86ff099117959eefa8fc7a804af1661f0f244d51fdf1ed896b8041227d8",
-      "sheet": "2ffa7e7d48c80820f88b920174f84449a2a7ffbe48c5783f58ba400563b78c93",
+      "whole": "bc9a6688a0976e84ff4eb84ee72b73e5e249ed5dcb140e429b0f992cccf6adde",
+      "sheet": "5f4edb8d5038dfc39c4c6ae784e27d194a47fd055636ed97ac5ee258162f490a",
       "signed_by": "the owner",
-      "date": "2026-11-29",
-      "note": "signed 2026-11-29 after the double-storey a's foot spur came to stand on the baseline: the a is the only glyph that moved, looked at on each sheet and at stems of 45, 85 and 150"
+      "date": "2026-11-30",
+      "note": "signed 2026-11-30 after the j's tail came level with its bottom, the k's arm came to end at the right limit, the f and the r took measured widths and the f's hook came level with its crown: the j, k, f and r are the only glyphs that moved, looked at on each sheet"
     },
     "test-single-storey/grotesque": {
-      "whole": "36491bc899787144cb732562a978b1e04902c23f558a87f1d8fea4e6963c1bcf",
-      "sheet": "7baad01fa5d7864782b6294a2fc74678de66111d105eea82245bf9d9690dda9f",
+      "whole": "a4ce6b230bc5dfa5f1679a6f5e079d6b8651604c4cafaca579acc879791f5bfc",
+      "sheet": "3dbee9cc78a25cc0c6c0e2ba603f7372d6f221442958bf3085c8ef4bb4a04d1e",
       "signed_by": "the owner",
-      "date": "2026-11-27",
-      "note": "re-signed 2026-11-27 at canonical start points: no outline moved (1,428 glyphs compared segment by segment), only contour start points, so macOS and Linux builds agree byte for byte"
+      "date": "2026-11-30",
+      "note": "signed 2026-11-30 after the j's tail came level with its bottom, the k's arm came to end at the right limit, the f and the r took measured widths and the f's hook came level with its crown: the j, k, f and r are the only glyphs that moved, looked at on each sheet"
     }
   }
 }

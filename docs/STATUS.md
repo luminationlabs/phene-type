@@ -14,7 +14,7 @@ Last updated: 2026-11-30. Every row below is a reading, not a target: run the co
 | reference fonts in place | 78 of 78 | `phene-type fonts check` |
 | files naming a reference font outside `refdata/fonts.yaml` | 0 | `pytest tests/test_face_names.py` |
 | fast suite | 1,741 tests | `pytest --collect-only -q` |
-| specimen sign-off | 0 of 5 shipped builds signed on their current outlines; all five await the owner since the j's tail end came to stand level with its own bottom, the k's arm came to end inboard of the right limit, the f's and r's widths came to be read from their own rows and the f's hook end came to stand level with its crown (2026-11-30) | `python tools/specimen_signoff.py --check` |
+| specimen sign-off | 5 of 5 shipped builds signed on their current outlines (the owner, 2026-11-30) | `python tools/specimen_signoff.py --check` |
 | regeneration runner | 5 default stages, 8 with `--full --suite` | `python tools/regenerate_all.py --list` |
 
 ## The documentation, in reading order
