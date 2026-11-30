@@ -225,6 +225,10 @@ class _Glyph:
     node_tangents: dict[str, float] = field(default_factory=dict)
     #: §3.1's ``tangent: onward`` ends: the curve runs on past them.
     onward_ends: set[str] = field(default_factory=set)
+    #: every ``level()`` placement, ``(dependent key, target key)``: a
+    #: statement about the skeleton, so it holds after the ink pass moves its
+    #: target (:func:`_follow_levels`).
+    levels: list[tuple[object, object]] = field(default_factory=list)
     boxes: dict[str, dict[str, tuple[float, bool]]] = field(default_factory=dict)
     built: dict[str, curves.Construction] = field(default_factory=dict)
     diagnostics: list[Diagnostic] = field(default_factory=list)
@@ -996,6 +1000,7 @@ def _apply_constraint(glyph: _Glyph, placements: Mapping[object, _Placement],
                                f"height that is not resolved yet")
         placements[key].desc[axis] = height
         placements[key].metric[axis] = placements[target].metric["v"]
+        glyph.levels.append((key, target))
         return
 
     if constraint.kind == "along":
@@ -2807,7 +2812,35 @@ def _adjust_ink(glyph: _Glyph, *, apply: bool = True) -> float:
                 anchor.position = anchor.authored
         reference = span if entry.axis == "h" else glyph.frame_map.span
         worst = max(worst, abs(entry.target - achieved) / reference)
+    if apply:
+        _follow_levels(glyph)
     return worst
+
+
+def _follow_levels(glyph: _Glyph) -> None:
+    """Carry every ``level()`` placement to its target's height again.
+
+    ``level()`` is resolved in stage 4.5, before the ink domain, and copies
+    the target's AUTHORED v (:func:`_apply_constraint`).  An ink claim
+    moves an anchor's authored position, so a placement level with an ink
+    anchor would otherwise keep the height its target had before the ink was
+    solved, and the two would part by exactly the ink correction.  No
+    ``level()`` target in the corpus carried an ink claim when this was
+    written, so it moves nothing that was level before.
+    """
+    for key, target in glyph.levels:
+        source = (glyph.nodes.get(target) if isinstance(target, str)
+                  else glyph.waypoints.get(target))
+        anchor = (glyph.nodes.get(key) if isinstance(key, str)
+                  else glyph.waypoints.get(key))
+        if source is None or anchor is None or source.authored is None:
+            continue
+        assert anchor.authored is not None
+        height = source.authored[1]
+        if abs(anchor.authored[1] - height) <= 1e-12:
+            continue
+        anchor.authored = (anchor.authored[0], height)
+        anchor.position = (anchor.position[0], height)
 
 
 # ---------------------------------------------------------------------------

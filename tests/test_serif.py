@@ -612,17 +612,19 @@ def test_serif_is_registered_and_the_shipped_names_are_untouched():
 #: it (2026-11-30).
 #: And the f and the r on every build when their widths came to be read
 #: from their own ink-width rows (2026-11-30).
+#: And the f on every build when its hook's end came to stand level with
+#: the hook's crown (2026-11-30).
 SHIPPED_CHARSTRINGS = {
     "demo-contrast":
-        "502eec6cfd364e2641089125f9a7d524292145bb3988b3ea0aa45fb14cd3a058",
+        "c1f709186f550369aa0b9928357817ba364b0e4f6e2d40d5b9cae59ac28e2026",
     "humanist":
-        "cc822ae6d4e545678d3491a9f7e9f906abd4468494a5d43fb7c34b4597cc3488",
+        "1a34f98e83898926c5cc30d4ca4d6c57e293c0afb08aae433d478365604a5e31",
     "neutral-grotesque":
-        "575abc65b2b33f0a81684cffc3dec99e1134e2a40dad558da4076c8a756577f9",
+        "9e4dc0da0479b5b459453a55192232567523031d9f942e27869ca9ee15c0b046",
     "test-double-storey":
-        "b58023f4d7142607521e40573e69892bd56b374f071524ee72b3359a579dfc26",
+        "bc9a6688a0976e84ff4eb84ee72b73e5e249ed5dcb140e429b0f992cccf6adde",
     "test-single-storey":
-        "8b0665c312ef7c46270259013a0a904920e95aabde7aaf2f06b3538b070b20a3",
+        "a4ce6b230bc5dfa5f1679a6f5e079d6b8651604c4cafaca579acc879791f5bfc",
 }
 
 

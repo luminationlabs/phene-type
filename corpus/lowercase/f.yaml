@@ -14,7 +14,7 @@ alternates:
       turn:     {junction: tangent, at: {h: solve, v: axis(dof(f@turn_height))}}
       bar.left: {at: {h: left, v: top}}
       bar.right: {at: {h: inboard(right), v: top}}
-      hook.end: {at: {h: right, v: axis(dof(hook_end_control))}}
+      hook.end: {at: {h: right, v: level(crown)}}
     edges:
       stem:
         role: stem
@@ -35,7 +35,7 @@ alternates:
         from: turn
         to: hook.end
         through:
-          - {h: axis(dof(hook_crown_reach)), v: 'ink(dof(hook_ink_top))'}
+          - {id: crown, h: axis(dof(hook_crown_reach)), v: 'ink(dof(hook_ink_top))'}
     counters: {}
     terminals:
       hook.end: {finish: {swell: 'dof(f@hook_swell)'}}

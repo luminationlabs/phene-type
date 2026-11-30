@@ -384,8 +384,6 @@ observations:
     kind: neutral
   f_hook_ink_top_over_x_height:
     kind: neutral
-  f_hook_terminal_ink_bottom_over_x_height:
-    kind: neutral
   five_flag_reach_over_x_height:
     kind: neutral
   five_bowl_right_extreme_v_over_ink_height:
@@ -743,16 +741,6 @@ observations:
     aims_at: c_aperture_over_x_height
     refused: {row: c_lower_terminal_skeleton_v_over_x_height, read: 0.2029,
               reason: "the move the skeleton row implies, -0.147 on the
-                placement, is larger than the row's own tolerance: a
-                re-drawing, taken one at a time against the gates"}
-  f_hook_end_control:
-    kind: control
-    pending: "f_hook_terminal_skeleton_bottom_over_x_height -- the hook's
-      endpoint on the centreline against the ink bottom"
-    value: 1.25
-    aims_at: f_hook_terminal_ink_bottom_over_x_height
-    refused: {row: f_hook_terminal_skeleton_bottom_over_x_height, read: 1.4107,
-              reason: "the move the skeleton row implies, +0.161 on the
                 placement, is larger than the row's own tolerance: a
                 re-drawing, taken one at a time against the gates"}
   five_flag_reach_control:

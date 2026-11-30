@@ -60,7 +60,7 @@ A coordinate is one of the forms below. Axis column: which of `h`, `v`, `tangent
 | `on(<edge>)` | h, v | derived | this axis solves from that edge's constructed geometry |
 | `along(<edge>)` | h, v | derived | this endpoint lies on the **carrier** of its own line edge — the line it already is, continued |
 | `crossing(<edge>, <edge>)` | whole `at:` | derived | the node is where those two members cross (§3.4a) |
-| `level(<node>)` | v | derived | the same height as that node |
+| `level(<node>)` | v | derived | the same height as that node (or named waypoint) where it finally stands: a target whose height is an `ink()` claim carries the level with it when the ink pass moves it (the f's hook end, `level(crown)`) |
 | `mirror(<node>)` | h, v | derived | the image under the enclosing `symmetry:` |
 | `above(<ref>)` / `below(<ref>)` | v | axis | one 0.05 lattice step off a fixed reference |
 | `beside(<ref>, away: <edge>)` | h | axis | one step off the reference, signed away from that edge's axis |

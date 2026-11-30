@@ -201,7 +201,6 @@ bindings:
   head_size: {from: row(comma_ink_top_over_x_height), claim: free}
   hook_crown_reach: {from: row(f_hook_crown_h_over_ink_width), claim: free}
   hook_depth: {from: row(J_depth_over_cap_height), claim: free}
-  hook_end_control: {control: row(f_hook_end_control)}
   hook_ink_top: {control: row(f_hook_ink_top), correction: 'min(row(f_hook_ink_top_over_x_height), (genome(metrics.ascender) + genome(metrics.overshoot)) / genome(metrics.x_height))', claim: free}
   hook_tip_inset: {from: row(a_hook_tip_inset_over_ink_width), claim: free}
   hook_top: {from: row(question_height_over_cap_height), claim: free}

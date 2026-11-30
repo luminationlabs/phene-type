@@ -380,8 +380,11 @@ def test_pu_the_round_added_no_ledger_row(corpus):
     # stem's foot: its height control (`a_spur_control`) and the apex row it
     # aimed at (`a_spur_apex_v_over_ink_height`) both went; 296 -> 295 when
     # the j's tail end came to stand level with its own bottom and its
-    # height row (`j_tail_terminal_over_descender`) left the ledger
-    assert len(rows - AUTHORED_LATER) == 295
+    # height row (`j_tail_terminal_over_descender`) left the ledger; 295 ->
+    # 293 when the f's hook end came to stand level with its crown: its end
+    # control (`f_hook_end_control`) and the ink row it aimed at
+    # (`f_hook_terminal_ink_bottom_over_x_height`) both went
+    assert len(rows - AUTHORED_LATER) == 293
     seeds = [k for k, r in corpus.observations.rows.items()
              if r.kind == "seed"]
     # the unmeasured column is a CEILING: the measurement grew no debt, and
