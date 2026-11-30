@@ -2,32 +2,32 @@
   "$schema_note": "The owner's sign-off on each shipped build's outlines, by charstring digest.  Written ONLY by tools/specimen_signoff.py --sign, after a person has looked at the sheet that tool writes; read by tests/test_specimen_signoff.py (release), which fails for every build whose tracked digest is not the signed one.  `whole` is the same digest build-digests.json and SHIPPED_CHARSTRINGS record.  A signature is a statement a person makes; nothing here is a threshold.",
   "builds": {
     "demo-contrast/grotesque": {
-      "whole": "02754c50240b4fcb32a53135613b6a168277d33d9196e86b256430d9eb7047b9",
-      "sheet": "622be8de3f9f1d4c2203d5db12bdda035cb1f814d252c314a57568cccbb200cd",
+      "whole": "76da24e0e93f1cb20a0396bfa5fbc6b886cc720152d08df4a1e30fcc025b8064",
+      "sheet": "917a5b461dc6ab929cde9cc48ef1ce25069f4a62d7c562418273d249034c33b0",
       "signed_by": "the owner",
-      "date": "2026-11-27",
-      "note": "re-signed 2026-11-27 at canonical start points: no outline moved (1,428 glyphs compared segment by segment), only contour start points, so macOS and Linux builds agree byte for byte"
+      "date": "2026-11-29",
+      "note": "signed 2026-11-29 after the double-storey a's foot spur came to stand on the baseline: the a is the only glyph that moved, looked at on each sheet and at stems of 45, 85 and 150"
     },
     "humanist/grotesque": {
-      "whole": "e2710d6ee73e626064daf8439f7f60badd44bef123dbaa504112f0caa0052f51",
-      "sheet": "361d3250b7f9f60a36f34382614061fc6518b268ab535d3216115b4723b1cf7e",
+      "whole": "8aa759c3af20a08e85af15442acd2df68af344e137465e477a5eaa5961b23afc",
+      "sheet": "82fac2b3b2f3a30700a6b6e5138b4dcc996ab88416829fa9dc155ef9c244a77a",
       "signed_by": "the owner",
-      "date": "2026-11-27",
-      "note": "re-signed 2026-11-27 at canonical start points: no outline moved (1,428 glyphs compared segment by segment), only contour start points, so macOS and Linux builds agree byte for byte"
+      "date": "2026-11-29",
+      "note": "signed 2026-11-29 after the double-storey a's foot spur came to stand on the baseline: the a is the only glyph that moved, looked at on each sheet and at stems of 45, 85 and 150"
     },
     "neutral-grotesque/grotesque": {
-      "whole": "eb3d3baef1be31c1d38c9005b51f5443b52015682de4681ccf6c97d250e7d4be",
-      "sheet": "edba614f9f8f07146b226141dd6fe53782938e35240d31eb6df19c189e586462",
+      "whole": "6e23a2a4a4c692eebaa0e31539e28d1ba619ac3577a887f0bb96263dc0b0cc44",
+      "sheet": "c4c8823bef68ecaf8200561cd8e188c2852ef1cf598789f3bbd289ae2f471a15",
       "signed_by": "the owner",
-      "date": "2026-11-27",
-      "note": "re-signed 2026-11-27 at canonical start points: no outline moved (1,428 glyphs compared segment by segment), only contour start points, so macOS and Linux builds agree byte for byte"
+      "date": "2026-11-29",
+      "note": "signed 2026-11-29 after the double-storey a's foot spur came to stand on the baseline: the a is the only glyph that moved, looked at on each sheet and at stems of 45, 85 and 150"
     },
     "test-double-storey/grotesque": {
-      "whole": "08c754d3e931ba71ec8238aaf0b54e595092eeea17558bb5f12bbb1eb2351ef2",
-      "sheet": "2d65d8a5bd7daaee8985ecb1d9c63694a88a9169be06d42318e7650205184434",
+      "whole": "80bbf86ff099117959eefa8fc7a804af1661f0f244d51fdf1ed896b8041227d8",
+      "sheet": "2ffa7e7d48c80820f88b920174f84449a2a7ffbe48c5783f58ba400563b78c93",
       "signed_by": "the owner",
-      "date": "2026-11-27",
-      "note": "re-signed 2026-11-27 at canonical start points: no outline moved (1,428 glyphs compared segment by segment), only contour start points, so macOS and Linux builds agree byte for byte"
+      "date": "2026-11-29",
+      "note": "signed 2026-11-29 after the double-storey a's foot spur came to stand on the baseline: the a is the only glyph that moved, looked at on each sheet and at stems of 45, 85 and 150"
     },
     "test-single-storey/grotesque": {
       "whole": "36491bc899787144cb732562a978b1e04902c23f558a87f1d8fea4e6963c1bcf",
