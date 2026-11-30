@@ -287,11 +287,12 @@ def test_f8_the_envelope_is_re_derived_from_the_row_not_cached(corpus, wide):
     # expression is a bare `row(<m>)` (G's two, f's hook, two's head) the push
     # is the IDENTITY and the envelope is the raw band, exactly as before --
     # and G's bowl tangency is declared twice since its `barless` form landed
-    # (2026-11-23), so eleven declarations are pushed.
+    # (2026-11-23), so ten declarations are pushed.
     # The four that move are the double quote's, which take a domain step.
-    # Two more of each are g's `tail_depth` and j's `tail_descent`,
-    # self-keyed neutrals whose `derive: -row(...)` is not the identity.
-    assert (pushed, stepped) == (11, 6)
+    # One more of each is g's `tail_depth`, a self-keyed neutral whose
+    # `derive: -row(...)` is not the identity.  (j's `tail_descent` was the
+    # other, until the j's tail end came to stand level with its own bottom.)
+    assert (pushed, stepped) == (10, 5)
 
 
 # ---------------------------------------------------------------------------

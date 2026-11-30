@@ -311,13 +311,23 @@ def _extreme_tangents(points: Sequence[Point],
     ``given`` names the interior points whose kind the frame already states:
     a waypoint authored on ONE frame limit is the ink's extreme against that
     limit, so its tangent is parallel to it -- the rule ``s_curve`` has always
-    applied.  The chord decides only where nothing is stated.
+    applied.  A point level with the arc's end beside it is a y-extreme too:
+    the arc leaves it along a level run.  The chord decides only where
+    nothing is stated.
     """
     count = len(points)
     kinds: list[str] = ["" for _ in points]
     for index in range(1, count - 1):
         if given is not None and index in given:
             kinds[index] = given[index]
+            continue
+        # a point level with an END of the arc leaves that end along a level
+        # run, so it is the arc's y-extreme whatever the chord says: the
+        # chord reads the turn before it, and on a narrow glyph that turn is
+        # steeper than it is wide (j's tail, its end level with its bottom)
+        if any(abs(points[other][1] - points[index][1]) <= 1e-9
+               for other in (0, count - 1) if abs(other - index) == 1):
+            kinds[index] = "y"
             continue
         chord = sub(points[index + 1], points[index - 1])
         kinds[index] = "y" if abs(chord[0]) >= abs(chord[1]) else "x"

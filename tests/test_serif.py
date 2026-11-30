@@ -605,17 +605,19 @@ def test_serif_is_registered_and_the_shipped_names_are_untouched():
 #: And the a on every double-storey build when its spur came to leave the
 #: stem's foot as a corner, standing on the baseline at every weight
 #: (2026-11-29).
+#: And the j on every build when its tail's end came to stand level with the
+#: tail's own bottom, on the left limit (2026-11-30).
 SHIPPED_CHARSTRINGS = {
     "demo-contrast":
-        "76da24e0e93f1cb20a0396bfa5fbc6b886cc720152d08df4a1e30fcc025b8064",
+        "2e9b31dca03b780a506971a850d32022efa221513664338e30d9c7ad127fb37a",
     "humanist":
-        "8aa759c3af20a08e85af15442acd2df68af344e137465e477a5eaa5961b23afc",
+        "fd7b0e4fd27862b5a97dd4199e433f41447f1ae7a6b2639c7daecb8cf4fc487d",
     "neutral-grotesque":
-        "6e23a2a4a4c692eebaa0e31539e28d1ba619ac3577a887f0bb96263dc0b0cc44",
+        "8e3ecb402ddafc8ee20408bf25e870f2d43b987760185d6b02ee7d1c695a36e9",
     "test-double-storey":
-        "80bbf86ff099117959eefa8fc7a804af1661f0f244d51fdf1ed896b8041227d8",
+        "22576cb6c1e99addb4c580a261c94a10c095d096eb1c00af66fa397eea7ecf49",
     "test-single-storey":
-        "36491bc899787144cb732562a978b1e04902c23f558a87f1d8fea4e6963c1bcf",
+        "41b8a5f553e2db59b558588c83669e1490994460f6b816295c03c2f047a8b001",
 }
 
 

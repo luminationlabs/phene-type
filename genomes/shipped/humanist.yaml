@@ -943,9 +943,6 @@ tunables:
   tail_depth: +0.078  # <- g_tail_terminal_over_descender: neutral 0.322 -> 0.4004
               # (sans/humanist class mean, class spread 0.1224 > tol 0.03, sign as the
               # ledger's derive:)
-  tail_descent: +0.042  # <- j_tail_terminal_over_descender: neutral 0.575 -> 0.6174
-                # (sans/humanist class mean, class spread 0.0648 > tol 0.03, sign as the
-                # ledger's derive:)
   tail_lower_reach: +0.007  # <- question_tail_lower_h_over_ink_width: neutral 0.431 -> 0.4378
                     # (sans/humanist class mean, class spread 0.0940 > tol 0.03)
   tail_reach: -0.001  # <- question_stem_foot_h_over_ink_width: neutral 0.419 -> 0.4184

@@ -368,7 +368,10 @@ def test_the_envelope_gate_sees_every_declared_dof(corpus):
     """
     assert len(declarations(corpus)) == lint(corpus).tunables
     declared = {(d.glyph, d.feature) for d in declarations(corpus)}
-    for site in (("g", "tail_depth"), ("j", "tail_descent"),
+    # (j's ``tail_descent`` was the other until the j's tail end came to
+    # stand level with its own bottom and lost its dial; the j's turn is the
+    # same carrier.)
+    for site in (("g", "tail_depth"), ("j", "turn_depth"),
                  ("w", "vertex_spread")):
         assert site in declared, site
 

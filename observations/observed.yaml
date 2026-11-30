@@ -213,12 +213,6 @@ observations:
     kind: neutral
   j_stem_axis_over_ink_width:
     kind: neutral
-  j_tail_terminal_over_descender:
-    kind: neutral
-    derive: "-row(j_tail_terminal_over_descender)"
-    as: "times-of-descender multiplier (positive; the descender is negative in
-      the frame).  The keyed measure is signed downward (mean -0.575) -- the
-      key is the admission citation, not an equation"
   j_tail_bottom_h_over_ink_width:
     kind: neutral
   j_tail_terminal_swell_over_lc_stem:

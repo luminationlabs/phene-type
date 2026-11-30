@@ -277,7 +277,6 @@ bindings:
   tail_bottom_centre: {from: row(j_tail_bottom_h_over_ink_width), claim: free}
   tail_depth: {from: row(g_tail_terminal_over_descender), claim: free}
   tail_depth_control: {control: row(t_tail_depth_control)}
-  tail_descent: {from: row(j_tail_terminal_over_descender), claim: free}
   tail_foot: {from: row(question_hook_foot_over_cap_height), claim: free}
   tail_foot_control: {control: row(t_tail_foot_control)}
   tail_lower_height: {from: row(question_tail_lower_v_over_cap_height), claim: free}

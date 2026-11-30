@@ -1897,13 +1897,14 @@ def test_a_declared_tunable_moves_nothing_until_a_genome_sets_it(corpus, resolve
         "far_control": -0.017, "near_control": 0.017,
         "reach_control": 0.036, "start_control": -0.036,
         "top_corner_inboard": 0.004,
-        # g's tail depth and j's tail descent, DERIVED.  Both rows carry
-        # `derive: -row(<their own key>)` -- the tunable is a positive
+        # g's tail depth, DERIVED.  Its row carries
+        # `derive: -row(<its own key>)` -- the tunable is a positive
         # multiple of the descender while the row is signed downward -- so
         # §13.1's envelope check must negate the band with the expression.
         # Its predicate is "is the expression the identity on the row", which
-        # a negation is not.
-        "tail_depth": 0.001, "tail_descent": 0.018,
+        # a negation is not.  (j's tail descent was the other, until the j's
+        # tail end came to stand level with its own bottom.)
+        "tail_depth": 0.001,
         # Phase 8 batches 1 and 2.  Five of the nine declarations the six new
         # characters make reach this channel; the other four --
         # `bar@top`, `grave@top`, `grave@foot` and `quotedbl@foot` -- have
@@ -2039,8 +2040,8 @@ def test_a_declared_tunable_moves_nothing_until_a_genome_sets_it(corpus, resolve
         "reach_control": 0.036, "start_control": -0.036,
         "top_corner_inboard": 0.018,
         # See the grotesque table's note.  This genome's own class
-        # means: g 0.4004 and j 0.6174 against neutrals of 0.322 and 0.575.
-        "tail_depth": 0.078, "tail_descent": 0.042,
+        # mean: g 0.4004 against a neutral of 0.322.
+        "tail_depth": 0.078,
         # Phase 8 batches 1 and 2.  Five of the nine declarations the six new
         # characters make reach this channel; the other four --
         # `bar@top`, `grave@top`, `grave@foot` and `quotedbl@foot` -- have

@@ -461,13 +461,12 @@ _VIOLATIONS = (
     # the pre-v2.1 spelling this violation resurrects, so the fixture writes
     # the whole head back rather than inserting a number into one.
     ("P", "v: 'axis(dof(bowl_foot))'", "v: 'axis(tunable(bowl_foot, 0.47))'"),
-    # scaled-times: j's tail terminal depth, back as a bare multiplier.
-    # (The carrier under test is the POSITION, not the head that fills it:
-    # j's turn ran §1.5's ladder and its `times:` position is a tunable
-    # citing a FREE row, so the fixture uses the other
-    # `{ref: descender, times: ...}` site in the same letter -- the tail's
-    # terminal -- and the violation it authors is the same one.)
-    ("j", "times: dof(tail_descent)", "times: 0.60"),
+    # scaled-times: j's turn depth, back as a bare multiplier.  (The
+    # carrier under test is the POSITION, not the head that fills it.  The
+    # fixture used the tail's terminal, the letter's other
+    # `{ref: descender, times: ...}` site, until that end came to stand
+    # level with the tail's own bottom and lost its multiplier.)
+    ("j", "times: dof(turn_depth)", "times: 0.60"),
     # (Q's `near:` pair was the `near-hint` carrier and is RETIRED with
     # the construct.  Its successor, `meets: around:`, cannot be violated the
     # same way: a bare number there is refused BY THE LOADER
@@ -1297,10 +1296,12 @@ def test_the_computed_census_is_the_committed_one(corpus):
     # (`a_spur_apex_v_over_ink_height`) was the target of the spur's height
     # control, and nothing places the spur's height any more.
     assert len(ledger.row_read_neutrals()) == 218
-    # the only two neutrals that derive are the two that convert a row's sign
+    # the only neutral that derives is the one that converts a row's sign
+    # (j's tail terminal was the other, until the j's tail end came to stand
+    # level with its own bottom)
     assert sorted(k for k, r in ledger.rows.items()
                   if r.kind == "neutral" and r.derive) == [
-        "g_tail_terminal_over_descender", "j_tail_terminal_over_descender"]
+        "g_tail_terminal_over_descender"]
     # a derived control computes the population's own number by a stated
     # expression over rows; where it also has a HOUSE value that value is an
     # R6 `correction:`, never a typed one

@@ -8,11 +8,13 @@ Three numbers reach j's tail:
 * ``turn``'s v — ``{ref: descender, times: seed(j_turn_depth)}``, the height
   at which the stem stops and the arc begins.  A **seed**: 0.35 on the coarse
   grid; ``j_turn_over_descender`` is the row this probe lands for it.
-* ``tail.end``'s v — ``tunable(tail_descent, evidence:
-  free(j_tail_terminal_over_descender))``, live in the artifact and set by
-  **no genome**, so every genome draws the ledger's neutral.
-* ``tail.end``'s h — ``ink(0.0)``: the tail's lateral ink lands at the frame's
-  left edge.  Structural, and this probe measures what the population does
+* ``tail.end``'s v — ``level(bottom)`` since 2026-11-30: the end stands
+  level with the tail's own bottom, so the arc leaves it along a level run.
+  It was ``tunable(tail_descent, evidence:
+  free(j_tail_terminal_over_descender))``; that row stays in the artifact
+  as evidence and places nothing.
+* ``tail.end``'s h — ``left``: the tail's end lands on the frame's left
+  limit.  Structural, and this probe measures what the population does
   with the same point (``j_tail_terminal_h_over_ink_width``) and how far the tail
   travels to get there (``j_tail_reach_over_ink_width``).
 
@@ -181,36 +183,39 @@ METHOD: Dict[str, str] = {
 #: The two ``ours`` columns are LIVE reproduction guards on our own builds.
 #: The ``diagnosis`` and ``was`` numbers beside them are what the same guard
 #: read before j's dials and its ledger rows were settled, kept because
-#: deleting the number a guard was written against destroys what it guards.
+#: deleting the number a guard was written against destroys what it guards;
+#: a ``was`` list is oldest first.  Re-read 2026-11-30 when the j's tail end
+#: came to stand level with its own bottom (the turn and reach cells had
+#: already drifted from the recorded column).
 EXPECTED: Dict[str, Dict[str, Optional[float]]] = {
     "j_turn_over_descender": {
         "grotesque-representative": 0.4256,
         "humanist-representative": 0.4787,
         "geometric-representative": None,
         "serif-representative": 0.46,
-        "ours/grotesque": 0.5867,          # diagnosis: 0.6554
-        "ours/humanist": 0.5821},          # diagnosis: 0.6403; was 0.5715
+        "ours/grotesque": 0.6529,          # diagnosis: 0.6554; was 0.5867
+        "ours/humanist": 0.6398},          # diagnosis: 0.6403; was 0.5715, 0.5821
     "j_tail_terminal_h_over_ink_width": {
         "grotesque-representative": 0.0,
         "humanist-representative": 0.0349,
         "geometric-representative": None,
         "serif-representative": 0.1339,
-        "ours/grotesque": 0.0001,          # diagnosis: 0.0001
-        "ours/humanist": 0.3309},          # diagnosis: 0.3123; was 0.3186
+        "ours/grotesque": 0.0,             # diagnosis: 0.0001; was 0.0001
+        "ours/humanist": 0.0034},          # diagnosis: 0.3123; was 0.3186, 0.3309
     "j_tail_reach_over_ink_width": {
         "grotesque-representative": 0.4575,
         "humanist-representative": 0.508,
         "geometric-representative": 0.0,
         "serif-representative": 0.6357,
-        "ours/grotesque": 0.5905,          # diagnosis: 0.5932; was 0.5932
-        "ours/humanist": 0.5882},          # diagnosis: 0.595; was 0.5955
+        "ours/grotesque": 0.5848,          # diagnosis: 0.5932; was 0.5932, 0.5905
+        "ours/humanist": 0.5837},          # diagnosis: 0.595; was 0.5955, 0.5882
     "j_tail_bottom_h_over_ink_width": {
         "grotesque-representative": 0.1632,
         "humanist-representative": 0.2693,
         "geometric-representative": 0.5,
         "serif-representative": 0.3195,
-        "ours/grotesque": 0.3348,          # diagnosis: 0.4824; was 0.3296
-        "ours/humanist": 0.2973},          # diagnosis: 0.4869; was 0.2943
+        "ours/grotesque": 0.2582,          # diagnosis: 0.4824; was 0.3296, 0.3348
+        "ours/humanist": 0.2638},          # diagnosis: 0.4869; was 0.2943, 0.2973
 }
 
 #: The bound population's aggregates over the 72-face text-face
