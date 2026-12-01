@@ -100,8 +100,8 @@ on §c's probe list (the clone design's ``We``, 0.018 em).  That asymmetry is
 deliberate: the threshold decides *whether* a pair is mis-set, and the response
 decides *how much* of it to take back.
 
-Deriving :data:`RESPONSE` (0.312)
---------------------------------
+Deriving :data:`RESPONSE` (0.276; first derived as 0.312)
+---------------------------------------------------------
 A kern does not close the whole residual — a pair whose profiles diverge by
 0.3 x-heights is not set 0.3 x-heights tighter by any professional font.  The
 fraction is measured, not chosen, and by the same method
@@ -127,7 +127,8 @@ ref C       609          1358            495           0.3004
 
 Combined per TEST-PLAN §0 (two designs, not three — refs A and B are one
 spacing design, so they are averaged before C is averaged in):
-``mean(mean(0.3197, 0.3284), 0.3004) = 0.3122`` → :data:`RESPONSE` = 0.312.
+``mean(mean(0.3197, 0.3284), 0.3004) = 0.3122``, the constant shipped until
+2026-11-30 (0.312).
 The derivation is well covered (ref A contributes 74 of its 76 kern pairs) and
 the two designs agree to 8% (0.324 against 0.300), which is what makes a single
 constant defensible at all.  Reproduce with ``tools/calibrate_kerning.py
@@ -149,20 +150,44 @@ ref B       76           1261            71            0.3413        0.3284
 ref C       609          1283            494           0.3070        0.3004
 =========== ============ =============== ============ ============= ==========
 
-``mean(mean(0.3257, 0.3413), 0.3070) = 0.3203``.  Run without ``--faces`` the tool
-reads the fit set the selection rule chooses today (four roles, one design each,
-since 2026-09-07) and derives **0.2760** on this residual — and 0.2684 on the
-old one: the shipped constant was never re-derived when the fit set changed.
-:data:`RESPONSE` is **left at 0.312**, for the owner to decide, because the two
-readings disagree about which set it belongs to, and because the one that
-moves least, 0.320, makes TEST-PLAN §c's kerned scores worse on the five
-shipped builds (renderer grotesque, seed 7) where the residual change alone
-holds or improves them: kerned mean deviation demo-contrast 0.01067 → 0.01097,
-neutral-grotesque 0.01118 → 0.01135, test-double-storey 0.01121 → 0.01134,
-test-single-storey 0.01065 → 0.01088; max demo-contrast 0.04931 → 0.05124 and
-humanist 0.06446 → 0.06841.  The dead zone does not move with the residual: it
-is a disagreement between two designs' shaped pair gaps (below), and no part of
-it reads this module.
+``mean(mean(0.3257, 0.3413), 0.3070) = 0.3203``.
+
+The constant today: the current fit set (0.276)
+------------------------------------------------
+Those three faces are the v1 fit set.  Since 2026-09-07 the selection rule
+chooses four roles, one design each, and the constant was not re-derived when
+the set changed.  ``tools/calibrate_kerning.py`` with no ``--faces`` reads that
+set, on the residual this module reads:
+
+========================== ============ =============== ============ =========
+role                       kern pairs   residual > DZ   of those      median φ
+                                                        kerned
+========================== ============ =============== ============ =========
+grotesque representative   609          1281            494           0.3080
+humanist representative    1512         1423            703           0.2720
+geometric representative   557          1297            520           0.2384
+serif representative       1348         2206            1095          0.2854
+========================== ============ =============== ============ =========
+
+One design per role, so the combination is their mean: **0.2760** →
+:data:`RESPONSE` = 0.276 (0.2684 on the in-band residual the module read
+before).  The four designs spread from 0.238 to 0.308, wider than the v1 set's
+8%: one constant is the mean of four spacing designs that do not kern alike,
+and that is all it claims to be.
+
+What it does to TEST-PLAN §c's kerned scores on the five shipped builds
+(renderer grotesque, seed 7; mean / max deviation, 0.312 → 0.276):
+demo-contrast 0.01067 / 0.04931 → 0.01041 / 0.03773, humanist 0.01658 /
+0.06446 → 0.01595 / 0.05823, neutral-grotesque 0.01118 → 0.01138,
+test-double-storey 0.01121 → 0.01146, test-single-storey 0.01065 → 0.01114,
+those three's max unchanged at 0.07486; no failure and no collision on any.
+The constant is the derived one, not the one that scores best on each build
+(0.24 scores the humanist's mean better still, 0.312 the three grotesque
+builds').  On the neutral grotesque the kerned ``T|o`` gap reads 0.4556
+x-heights against the grotesque representative's 0.4553, and ``T|h``, which
+earns no kern, 0.6236 against the three sans roles' 0.609 to 0.647.  The dead
+zone does not move with the residual: it is a disagreement between two
+designs' shaped pair gaps (below), and no part of it reads this module.
 
 Why the dead zone is *not* re-derived from the same data
 --------------------------------------------------------
@@ -431,7 +456,7 @@ DEAD_ZONE = 0.0302
 #: Fraction of a pair's residual that becomes a kern.  Derived in the module
 #: docstring from the reference fonts' own outlines and their own kern values
 #: (two-design combination, TEST-PLAN §0).
-RESPONSE = 0.312
+RESPONSE = 0.276
 
 #: Rows sampled across the font's whole ink band for the clearance guard —
 #: twice the band profile's, because the band is roughly twice as tall.
