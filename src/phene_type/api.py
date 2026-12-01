@@ -79,6 +79,7 @@ from phene_type.model.resolved import ResolvedGlyph
 from phene_type.render import base as _render_base
 from phene_type.render import noise as _noise
 from phene_type.render import profiles as _profiles
+from phene_type.render.deform import deform as _deform
 from phene_type.render.base import (
     PROFILE_ROWS as _PROFILE_ROWS,
     Contour,
@@ -676,6 +677,9 @@ class _Renderers:
         deterministic noise seeded from the glyph's own centrelines, for a
         renderer that wants irregularity without reading which character it
         is drawing (``docs/RENDERERS.md``, "Irregularity without identity").
+    ``deform(glyph, field, *, subdivide=4)``
+        ``glyph`` redrawn through one point mapping, its junctions, terminals
+        and counter mouths moved with its centrelines (ARCHITECTURE §7.3).
 
     They live here rather than at the top level because the top level is what
     a *designer* reads, and three names nobody who is only building a font
@@ -687,6 +691,7 @@ class _Renderers:
     #: The shipped neutral genome's spacing band, in x-heights.
     DEFAULT_BAND = _DEFAULT_BAND
     edge_profile = staticmethod(_edge_profile)
+    deform = staticmethod(_deform)
     register = staticmethod(_register_renderer)
     Relaxations = _Relaxations
 

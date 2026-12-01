@@ -252,3 +252,37 @@ d = renderers.value_noise_2d(seed, 0, x / 40, y / 40) # a 2-D field, one channel
 * **`value_noise(seed, channel, t)`** and **`value_noise_2d(seed, channel, x, y)`** are lattice noise: a hashed value at each integer point, blended by a quintic smoothstep, so the noise is continuous with continuous first and second derivatives. The feature size is one unit of the input, so scale `t` (or `x`, `y`) for a coarser or finer wobble. `channel` is an int that splits one seed into independent streams — one per `Segment.order`, one per axis.
 
 The numbers are the same in every process and on every machine (no builtin `hash()`, no clock), and a last-ulp difference in a coordinate cannot change a seed. The other side of that: **a genome change that moves a glyph's skeleton at all reshuffles that glyph's noise entirely.** There is no "the same wobble, slightly moved"; a moved glyph draws a fresh pattern. Noise drawn any other way — from the name, from a counter kept between calls, from anything but the `ResolvedGlyph` in hand — breaks rule 1, and ARCHITECTURE §7.3 says so.
+## 10. Redrawing the skeleton: `deform`
+
+A renderer may move the skeleton before it strokes it — lean it, bulge it, wobble it. Moving only `segment.centerline` is not enough: junction positions and tangents, terminal positions and directions and counter mouths would still describe the glyph as it was. `api.renderers.deform(glyph, field)` applies one point mapping `field(point) -> point` to all of them and returns a new `ResolvedGlyph`, so a playful renderer is a few lines on top of any other. Here §4's brush, leaning twelve degrees:
+
+<!-- deform-example -->
+```python
+import math
+
+from phene_type import api
+
+
+class SlantedBrushRenderer(SkeletonBrushRenderer):
+    """§4's brush, drawn leaning twelve degrees about the baseline."""
+
+    name = "slanted-brush"
+    #: the lean carries the ascenders about 0.16 em past the upright frame
+    relaxes = api.renderers.Relaxations(ink_reach=0.2)
+
+    def render(self, glyph):
+        slant = math.tan(math.radians(12))
+        base = glyph.frame.baseline
+
+        def lean(point):
+            x, y = point
+            return (x + (y - base) * slant, y)
+
+        return super().render(api.renderers.deform(glyph, lean))
+```
+
+What to know about it:
+
+* Each cubic is split into `subdivide` (default 4) equal-parameter pieces. An affine field — a slant, a scale — is reproduced exactly; a smooth curved one is followed to within the Hermite remainder, which falls as `subdivide⁻⁴` (measured on the corpus for a 10-unit wave: 0.42 units at 4 pieces, 0.031 at 8). The field is differentiated numerically, so it must be smooth.
+* A counter span's `t0`/`t1` stay valid because every cubic gets the same number of equal-parameter pieces. Cut planes stay as resolved: a `horizontal` or `vertical` reference is a plane of the frame, which does not move, so a slanted stem still ends square on the baseline; `perpendicular` follows the new stroke direction by itself. A `taper`'s arc-length slice is kept, so a field that stretches one part of a stroke more than another shifts where a width falls along it.
+* `frame` and `style` are unchanged, and nothing is exempted: the result is checked like any other drawing. The frame check (§8) reads the ink against the reach box of the glyph the build handed over — the frame and the centrelines as resolved, not as moved — so a field that carries ink more than a stem past it needs a declared `ink_reach`, which is why the example states one: twelve degrees at the ascender is about 0.16 em. And the counter check reads the closed counters the description declares: a field that pinches a counter shut fails the build, as it should.

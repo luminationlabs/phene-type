@@ -10,6 +10,9 @@ renderer that builds two independent rails per stroke, and ``serif`` the
 strategy-C renderer that reuses that body and adds the serif device.
 ``noise`` is deterministic noise seeded from a glyph's own geometry, for a
 renderer that wants irregularity without reading which glyph it draws.
+``deform`` redraws a resolved skeleton through one point mapping, keeping
+every record consistent, for a renderer that moves the skeleton before it
+strokes it.
 
 Importing this package registers every renderer shipped with PheneType, so
 ``render.base.get("monoline")`` works without the caller naming the module.
@@ -18,7 +21,7 @@ Importing this package registers every renderer shipped with PheneType, so
 from __future__ import annotations
 
 from phene_type.render import (  # noqa: F401
-    base, geom, grotesque, monoline, noise, profiles, serif,
+    base, deform, geom, grotesque, monoline, noise, profiles, serif,
 )
 from phene_type.render.base import (
     Contour,
@@ -40,6 +43,7 @@ __all__ = [
     "Renderer",
     "UnsupportedTerminal",
     "base",
+    "deform",
     "geom",
     "grotesque",
     "monoline",
