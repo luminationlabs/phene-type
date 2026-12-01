@@ -1555,6 +1555,7 @@ def _construct_edge(glyph: _Glyph, edge: Edge) -> curves.Construction:
         if mouth is not None:
             _refuse_departure_on_a_mouth(glyph, edge)
             return _construct_open_arc(glyph, edge, mouth, points, keys, exponent)
+        points = _crown_short_of_its_end(glyph, edge, points, keys)
         points, keys, via = _end_at_its_extreme(glyph, edge, points, keys)
         start_tangent, end_tangent = _blend_tangents(glyph, edge, points)
         # §3.5: an AUTHORED terminal tangent stands where the derived one
@@ -1753,6 +1754,54 @@ def _ring_reach(glyph: _Glyph, edge: Edge) -> dict:
         if min(abs(y - line) for line in lines) <= half:
             continue
         out[keyword] = reach
+    return out
+
+
+#: The least run :func:`_crown_short_of_its_end` leaves between a waypoint and
+#: the end beside it, in font units: one, the smallest an outline holds.  At
+#: none the last quadrant has no width to turn in.
+_LEAST_RUN = 1.0
+
+
+def _crown_short_of_its_end(glyph: _Glyph, edge: Edge, points: list[Point],
+                            keys: list[str]) -> list[Point]:
+    """An arc's waypoint on the top or bottom line stands no farther along
+    than the FREE end beside it.
+
+    The waypoint states where the stroke turns at the line, and the end where
+    the stroke stops after the turn.  The two columns are stated apart -- r's
+    crown as a share of the width, its arm's end half a stroke inboard of the
+    right limit -- so on a narrow enough glyph the crown's column passes the
+    end's, and the last quadrant would have to run back on itself.  There is
+    no such curve: the waypoint stands one unit short of the end's column
+    then (``_LEAST_RUN``), and the stroke turns down (or up) to its end there.
+    A waypoint farther short of the end than that, every shipped glyph at its
+    own width, is left where it is stated.
+    """
+    if len(points) < 3:
+        return points
+    out = list(points)
+    last = len(points) - 1
+    for end_index, beside, behind in ((0, 1, 2), (last, last - 1, last - 2)):
+        node = edge.from_node if end_index == 0 else edge.to_node
+        spec = glyph.alternate.nodes.get(node) if node is not None else None
+        if (spec is None or spec.junction is not None
+                or node in glyph.derived_mouths or node not in glyph.nodes):
+            continue
+        key = keys[beside]
+        if not key.startswith("through["):
+            continue
+        item = edge.through[int(key[len("through["):-1])]
+        if not isinstance(item, Waypoint) or item.v.source not in ("top", "bottom"):
+            continue
+        end, crown, back = out[end_index], out[beside], out[behind]
+        travel = end[0] - back[0]
+        if travel == 0.0:
+            continue
+        toward = math.copysign(1.0, travel)
+        nearest = end[0] - toward * _LEAST_RUN
+        if (crown[0] - nearest) * toward > 0.0:
+            out[beside] = (nearest, crown[1])
     return out
 
 

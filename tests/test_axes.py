@@ -17,6 +17,7 @@ import pytest
 
 from phene_type import api
 from phene_type.model.errors import SchemaError
+from phene_type.resolver import resolve
 from phene_type.schema import axes as axes_module
 from phene_type.schema.loader import base_params, load_genome
 
@@ -430,6 +431,31 @@ def test_width_scale_scales_the_advances_and_keeps_the_stem(corpus):
     n_plain = [s for s in plain.resolved["n"].segments if s.role == "stem"]
     n_wider = [s for s in wider.resolved["n"].segments if s.role == "stem"]
     assert [s.style for s in n_wider] == [s.style for s in n_plain]
+
+
+@pytest.mark.parametrize("name", ["neutral-grotesque", "humanist",
+                                  "demo-contrast"])
+@pytest.mark.parametrize("scale", [0.6, 0.7, 0.75])
+def test_the_rs_arm_keeps_its_crown_at_a_narrow_width(corpus, name, scale):
+    """The r's crown is stated as a share of the width and its arm's end half
+    a stroke inboard of the right limit, so on a narrow r the crown's column
+    reaches the end's.  The arm still rises from the stem along the stem,
+    turns level at the crown and comes down to its end: the crown stands
+    short of the end, and a point above both its neighbours is the
+    arc's y-extreme whatever their chord says.
+    """
+    genome = api.load_genome(name).with_params({"widths.scale": scale})
+    glyph = resolve.resolve_with_diagnostics(corpus, genome).glyphs["r"]
+    (arm,) = [s for s in glyph.segments if s.parent_edge == "shoulder"]
+    rise, fall = arm.centerline
+    start, leaving, arriving, crown = rise
+    assert leaving[0] == pytest.approx(start[0])        # leaves along the stem
+    assert arriving[1] == pytest.approx(crown[1])       # level at the crown
+    end = fall[-1]
+    assert start[0] < crown[0] < end[0]
+    assert crown[1] > end[1] > start[1]
+    assert all(start[0] - 1e-9 <= x <= end[0] + 1e-9
+               for cubic in arm.centerline for x, _ in cubic)
 
 
 def test_a_width_set_by_hand_is_stated_and_drawn_like_the_files(corpus):

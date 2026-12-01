@@ -312,8 +312,10 @@ def _extreme_tangents(points: Sequence[Point],
     a waypoint authored on ONE frame limit is the ink's extreme against that
     limit, so its tangent is parallel to it -- the rule ``s_curve`` has always
     applied.  A point level with the arc's end beside it is a y-extreme too:
-    the arc leaves it along a level run.  The chord decides only where
-    nothing is stated.
+    the arc leaves it along a level run.  So is a point above or below both
+    its neighbours and beside neither (and an x-extreme the point beside both
+    and level with neither): the run turns back there.  The chord decides
+    only where none of these holds.
     """
     count = len(points)
     kinds: list[str] = ["" for _ in points]
@@ -328,6 +330,18 @@ def _extreme_tangents(points: Sequence[Point],
         if any(abs(points[other][1] - points[index][1]) <= 1e-9
                for other in (0, count - 1) if abs(other - index) == 1):
             kinds[index] = "y"
+            continue
+        # a point above (or below) BOTH its neighbours, and beside neither,
+        # is where the run turns back in y: its y-extreme, whatever the chord
+        # says.  The chord of a narrow glyph's neighbours is steeper than it
+        # is wide (r's arm at a condensed width) and read the crown as a side.
+        # Likewise a point left (or right) of both and level with neither.
+        before, here, after = points[index - 1], points[index], points[index + 1]
+        beyond = [(here[axis] > max(before[axis], after[axis]) + 1e-9
+                   or here[axis] < min(before[axis], after[axis]) - 1e-9)
+                  for axis in (0, 1)]
+        if beyond[1] != beyond[0]:
+            kinds[index] = "y" if beyond[1] else "x"
             continue
         chord = sub(points[index + 1], points[index - 1])
         kinds[index] = "y" if abs(chord[0]) >= abs(chord[1]) else "x"
