@@ -31,6 +31,7 @@ from phene_type.model.errors import Diagnostic, PheneTypeError
 from phene_type.model.resolved import ResolvedGlyph
 from phene_type.render import base as render_base
 from phene_type.render.base import Contour, RenderedGlyph
+from phene_type.render.frame import check_frame
 from phene_type.resolver.resolve import drawn_genome, resolve_with_diagnostics
 from phene_type.spacing.kerning import (
     KerningPlan,
@@ -106,8 +107,15 @@ def render_glyphs(resolved: Mapping[str, ResolvedGlyph], genome: Genome, *,
                   order: Sequence[str] | None = None,
                   ) -> tuple[dict[str, RenderedGlyph],
                              dict[str, tuple[Contour, ...]]]:
-    """Render and clean every glyph; ``order`` only changes the visiting order."""
+    """Render and clean every glyph; ``order`` only changes the visiting order.
+
+    Every glyph's cleaned outline then passes the frame check
+    (:func:`phene_type.render.frame.check_frame`) against what the renderer
+    declares in ``relaxes``; it is on for every renderer, registered or
+    handed over, and raises :class:`~phene_type.render.base.FrameError`.
+    """
     engine = renderer_engine(renderer)
+    relaxes = render_base.declarations(engine)
     renderer = renderer_name(renderer)
     names = list(order) if order is not None else sorted(resolved)
     if sorted(names) != sorted(resolved):
@@ -119,6 +127,7 @@ def render_glyphs(resolved: Mapping[str, ResolvedGlyph], genome: Genome, *,
         drawing = engine.render(glyph)
         rendered[name] = drawing
         outlines[name] = hygiene.clean(drawing.contours, glyph=glyph)
+        check_frame(outlines[name], glyph, relaxes)
     return rendered, outlines
 
 

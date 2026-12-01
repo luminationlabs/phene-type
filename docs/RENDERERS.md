@@ -9,10 +9,11 @@ This page is the third-party contract. It is deliberately short and it is **exec
 ```python
 class Renderer(ABC):
     name: ClassVar[str] = ""
+    relaxes: ClassVar[Relaxations] = Relaxations()   # nothing relaxed
     def render(self, glyph: ResolvedGlyph) -> RenderedGlyph: ...
 ```
 
-One method. Everything else is an obligation on what comes out of it.
+One method. Everything else is an obligation on what comes out of it, and the build checks the ones it can on every glyph of every renderer — registered or handed over. A renderer that needs room states it in `relaxes` and is then held to what it declared (§8); none of the shipped three relaxes anything.
 
 1. **Pure and deterministic.** No file access, no clock, no randomness, no global state, no genome — and no `set` iteration reaching an output. Same `ResolvedGlyph` in, same contours out, byte for byte, in any process.
 2. **Closed cubic contours.** Every contour's last segment ends where its first segment starts, and consecutive segments share endpoints exactly. Straight runs are still cubics; the compiler recognises them and writes `lineTo`.
@@ -161,6 +162,7 @@ The example also dodges, deliberately: `taper`, `contrast`, the terminal taxonom
 * `api.build(corpus, genome, renderer=Yours())` succeeds on **every shipped genome** — five of them, `api.shipped_genomes()`.
 * Two builds of the same inputs produce a **byte-identical** OTF (pass `epoch=` to pin the timestamps).
 * Hygiene raises nothing: closed-counter counts match the descriptions.
+* The frame check raises nothing, or you have declared the `ink_reach` your style needs (§8) and no more.
 * `api.evaluate(result)` runs. §a needs reference faces you probably do not have — that is expected and documented in `docs/API.md` §4 — but §b (junction density) and the structural checks score without them.
 * No per-character special case anywhere in your code. If you needed one, the description language is missing something; say so.
 
@@ -181,6 +183,29 @@ This page was dogfooded in 2026-09-03 by building a third renderer against it �
 Two more things a renderer author should know, neither of them a missing name:
 
 * **`terminal.style: serif` is not the door to a serif.** ARCHITECTURE §5.2 reserves the value and describes it as "serif as attached component", and §1's rule 7 above tells you to raise `UnsupportedTerminal` on it. What neither says is that the value is **unusable for the thing it names**: setting `roles.terminal.style: serif` on a genome moves 35 of the corpus's 181 terminal positions (up to 35 font units), because the resolver's terminal-inset stage computes a cut plane only for `cut` and falls through to a bare perpendicular stub otherwise — so no lateral room is reserved for the serif at all. A serif renderer reads ordinary `cut` terminals and adds the device itself, which is what `src/phene_type/render/serif.py` does.
-* **A serif is ink outside the body box, and §7.3 does not quite say so.** The frame obligation exempts "terminal styles that extend past their node", which is written for a device extending *along* a stroke (a `rounded` cap, a `pointed` taper). A serif extends *across* one. The serif renderer treats §5.2's "attached component" as covering it and does not clamp its serifs, clamping only the stroke body; the decision is recorded in that module, and it is unreviewed.
+* **A serif is ink outside the body box, and §7.3 does not quite say so.** The frame obligation exempts "terminal styles that extend past their node", which is written for a device extending *along* a stroke (a `rounded` cap, a `pointed` taper). A serif extends *across* one. The serif renderer treats §5.2's "attached component" as covering it and does not clamp its serifs, clamping only the stroke body; the decision is recorded in that module, and it is unreviewed. What *is* enforced is §8's coarser bound: the serifs reach at most 0.93 stem widths past the body (the `u`'s foot, every shipped genome and the preview), inside the one stem every renderer is allowed, so the serif renderer declares nothing.
 
 **Adding a genome is a path, not a file drop.** `api.shipped_genomes()` globs the package's own genome directory, and `phene-type eval` iterates whatever it returns, so dropping your genome in there changes what the shipped gate scores. Keep it outside and load it by path — `api.load_genome("genomes/mine.yaml")`, which §1's `load_genome` accepts and which is what the two serif genomes do.
+
+## 8. Declaring what you relax
+
+Every build-time check is on by default. A renderer whose style needs more room than the default contract gives says so on the class, and the check then holds it to what it said:
+
+```python
+class Splash(api.Renderer):
+    name = "splash"
+    relaxes = api.renderers.Relaxations(ink_reach=0.15)
+```
+
+A declaration is a `Relaxations` or the class is refused when it is defined; a negative or non-finite number is a `ValueError` there too. The build reads the declaration off the engine it is handed, so an instance cannot quietly turn a check off.
+
+### The frame check: `ink_reach`
+
+Every on-curve point of a glyph's cleaned outline must lie inside its **reach box**: the bounding box of the frame box (`body_left`..`body_right` by `descender`..`ascender`) together with the glyph's own centrelines, grown on every side by `style.stem_width + ink_reach × frame.upm`. The check runs after hygiene, whose extrema insertion makes the on-curve points the outline's exact bounds; a glyph with no strokes, or an empty outline, has nothing to check.
+
+One stem is what a stroke drawn on a centreline at the box's edge may carry past it, and the shipped renderers stay well inside: past the un-grown box, `grotesque` reaches at most 0.28 stem widths, `monoline` 0.38 and `serif` 0.93 (seed 7, every shipped genome and the preview). `ink_reach` is a fraction of the em, so a splash, a drop shadow or a swash that runs a tenth of an em further declares `ink_reach=0.1`. A glyph that reaches past its box raises `api.FrameError` (a `ContractError`, which is a `PheneTypeError`), naming the glyph, the side, the overflow in font units and the bound.
+
+The box and the overflow are pure functions of the outline and the resolved glyph — `phene_type.render.frame.reach_box` and `ink_overflow` — so a renderer under development can measure how far it reaches before it decides what to declare.
+
+This is a coarse guard and not §7.3's frame obligation itself, which is stated to a unit and remains the renderer's duty: the check catches ink that has gone somewhere no style puts it, and makes a style that goes there on purpose say so.
+

@@ -15,7 +15,7 @@ api.save_font(result.font, "phene_type.otf")
 
 ## 1. The surface
 
-**Thirty-eight names**: nineteen you call (one of them a base class you subclass), eighteen types you need in order to write a signature, and `__version__`.  The groups are `docs/BOUNDARIES.md`'s data tiers read left to right: descriptions, observations and style in; a font out; measurements about it on the side.
+**Forty names**: nineteen you call (one of them a base class you subclass), twenty types you need in order to write a signature, and `__version__`.  The groups are `docs/BOUNDARIES.md`'s data tiers read left to right: descriptions, observations and style in; a font out; measurements about it on the side.
 
 ### Loading — descriptions, ledger and style in
 
@@ -110,8 +110,9 @@ A width that is a multiple of the stem is stated as one, stays one when the stem
 | `renderers()` | Every registered renderer name, including entry-point plugins |
 | `renderers.edge_profile(contours, glyph, *, band=…, rows=…)` | The exact ARCHITECTURE §10 edge profile a `RenderedGlyph` must carry |
 | `renderers.PROFILE_ROWS`, `renderers.DEFAULT_BAND` | The fixed row count of a profile, and the shipped neutral genome's spacing band in x-heights |
+| `renderers.Relaxations(ink_reach=0.0)` | What a renderer declares it does differently from the default contract, set on the class as `relaxes`; the build's checks hold it to it (`docs/RENDERERS.md` §8) |
 
-`renderers` is a callable namespace: `renderers()` is the registry, and the three attributes above are the renderer *author's* corner of it. They were top-level names (`api.edge_profile`, `api.PROFILE_ROWS`, `api.DEFAULT_BAND`) until this release; the old spellings still import and emit a `DeprecationWarning` naming the new one, and go in the next minor release.
+`renderers` is a callable namespace: `renderers()` is the registry, and the attributes above are the renderer *author's* corner of it. The first three were top-level names (`api.edge_profile`, `api.PROFILE_ROWS`, `api.DEFAULT_BAND`) until this release; the old spellings still import and emit a `DeprecationWarning` naming the new one, and go in the next minor release.
 
 ### Measuring — against the reference-data tier, when it is present
 
@@ -124,7 +125,7 @@ A width that is a multiple of the stem is stated as one, stays one when the stem
 
 ### Types
 
-`BuildResult`, `Contour`, `Corpus`, `CubicSegment`, `Diagnostic`, `Dial`, `EdgeProfile`, `GateReport`, `Genome`, `GlyphShape`, `Point`, `RenderedGlyph`, `ResolveResult`, `ResolvedGlyph`, `ShapeComparison`, `SkeletonReport`, `PheneTypeError`, `UnsupportedTerminal` — plus `__version__`.
+`BuildResult`, `Contour`, `Corpus`, `CubicSegment`, `Diagnostic`, `Dial`, `EdgeProfile`, `GateReport`, `Genome`, `GlyphShape`, `Point`, `RenderedGlyph`, `ResolveResult`, `ResolvedGlyph`, `ShapeComparison`, `SkeletonReport`, `PheneTypeError`, `UnsupportedTerminal`, `ContractError`, `FrameError` — plus `__version__`.
 
 ### Renamed this release: `Character`, `corpus.characters`
 
@@ -227,4 +228,4 @@ These rules hold from the first published release, `0.1.0`, on. Before 1.0 they 
 * **Diagnostics are data, not output.** `validate()`, `resolve()` and `BuildResult.diagnostics` return findings; nothing is printed and nothing is swallowed. Test `d.severity == "error"` to decide whether to proceed.
 * **Determinism.** Same corpus, same genome, same seed, same renderer, same `epoch` ⇒ byte-identical OTF. `build(..., epoch=…)` is what pins the `head` timestamps; `SOURCE_DATE_EPOCH` is read when it is `None`.
 * **The renderer registry is the one process-global.** `build()` takes a renderer *instance* as well as a name precisely so that nothing forces you to touch it. See `docs/RENDERERS.md`.
-* **Errors.** Everything the engine raises *about content* — a malformed corpus, an unsatisfiable genome, a construct no renderer implements — derives from `PheneTypeError`. Two deliberate exceptions, both idiomatic Python rather than engine failures: a corpus or genome file that is not there raises `FileNotFoundError` naming the path, and an unknown renderer name raises `KeyError` naming what *is* available.
+* **Errors.** Everything the engine raises *about content* — a malformed corpus, an unsatisfiable genome, a construct no renderer implements — derives from `PheneTypeError`. Two deliberate exceptions, both idiomatic Python rather than engine failures: a corpus or genome file that is not there raises `FileNotFoundError` naming the path, and an unknown renderer name raises `KeyError` naming what *is* available. A renderer that breaks a contract check the build runs on its output raises `ContractError` (`FrameError` for ink past its reach box), also a `PheneTypeError`.

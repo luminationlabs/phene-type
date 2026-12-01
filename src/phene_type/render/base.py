@@ -28,6 +28,7 @@ body edge; angles are degrees CCW from +x, as everywhere else in the system.
 
 from __future__ import annotations
 
+import math
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from typing import ClassVar
@@ -37,14 +38,18 @@ from phene_type.model.resolved import ResolvedGlyph
 
 __all__ = [
     "Contour",
+    "ContractError",
     "CubicSegment",
     "EdgeProfile",
+    "FrameError",
     "PROFILE_ROWS",
     "Point",
+    "Relaxations",
     "RenderedGlyph",
     "Renderer",
     "UnsupportedTerminal",
     "available",
+    "declarations",
     "get",
     "make",
     "register",
@@ -71,6 +76,48 @@ class UnsupportedTerminal(PheneTypeError):
     ARCHITECTURE §5.2 reserves ``ball``, ``teardrop``, ``serif`` and
     ``flared``: they parse and validate but v0 renderers raise this.
     """
+
+
+class ContractError(PheneTypeError):
+    """A renderer broke the renderer contract (``docs/RENDERERS.md`` §1).
+
+    The base of every contract failure the build driver detects on a
+    renderer's output, as distinct from a failure of the description or the
+    genome.
+    """
+
+
+class FrameError(ContractError):
+    """A glyph's ink reaches past its reach box (``docs/RENDERERS.md`` §8).
+
+    Raised by the build driver's frame check, which runs on every renderer.
+    The declared way to draw further is :attr:`Renderer.relaxes`
+    (``Relaxations(ink_reach=…)``).
+    """
+
+
+@dataclass(frozen=True)
+class Relaxations:
+    """What a renderer declares it does differently from the default contract.
+
+    Every check is on by default; a renderer that needs room states how much,
+    on the class, as ``relaxes = Relaxations(...)``, and is then held to what
+    it declared.  The default instance relaxes nothing.
+
+    ``ink_reach`` is how far past the glyph's frame and centrelines the ink may
+    reach, beyond the one stem width every renderer is allowed, as a fraction
+    of the em (``docs/RENDERERS.md`` §8).
+    """
+
+    ink_reach: float = 0.0
+
+    def __post_init__(self) -> None:
+        reach = self.ink_reach
+        if (isinstance(reach, bool) or not isinstance(reach, (int, float))
+                or not math.isfinite(reach) or reach < 0):
+            raise ValueError(
+                f"Relaxations.ink_reach must be a finite number >= 0 (a "
+                f"fraction of the em), not {reach!r}")
 
 
 @dataclass(frozen=True)
@@ -124,18 +171,47 @@ class RenderedGlyph:
 
 
 class Renderer(ABC):
-    """Base class of every renderer; ``name`` is its registry key."""
+    """Base class of every renderer; ``name`` is its registry key.
+
+    ``relaxes`` is what the renderer declares it does differently from the
+    default contract (:class:`Relaxations`); the default relaxes nothing.
+    """
 
     name: ClassVar[str] = ""
+    relaxes: ClassVar[Relaxations] = Relaxations()
 
     def __init_subclass__(cls, **kwargs: object) -> None:
         super().__init_subclass__(**kwargs)
+        declarations(cls)
         if getattr(cls, "name", ""):
             register(cls)
 
     @abstractmethod
     def render(self, glyph: ResolvedGlyph) -> RenderedGlyph:
         """Turn one resolved glyph into contours.  Pure and deterministic."""
+
+
+def declarations(renderer: "Renderer | type[Renderer]") -> Relaxations:
+    """The validated :class:`Relaxations` a renderer class or instance declares.
+
+    Run when a class is defined, when it is registered, and by the build
+    driver on the engine it is handed, so a declaration that is not a
+    ``Relaxations`` -- or one an instance overrode -- is refused before
+    anything is drawn.
+    """
+    relaxes = getattr(renderer, "relaxes", Relaxations())
+    if not isinstance(relaxes, Relaxations):
+        raise TypeError(
+            f"{_label(renderer)}.relaxes must be a Relaxations, not "
+            f"{type(relaxes).__name__}")
+    # re-run the field checks: a frozen dataclass can still be forced
+    Relaxations.__post_init__(relaxes)
+    return relaxes
+
+
+def _label(renderer: "Renderer | type[Renderer]") -> str:
+    cls = renderer if isinstance(renderer, type) else type(renderer)
+    return cls.__qualname__
 
 
 #: name -> renderer class (ARCHITECTURE §7).  Subclasses with a non-empty
@@ -148,6 +224,7 @@ def register(cls: type[Renderer]) -> type[Renderer]:
     name = getattr(cls, "name", "")
     if not name:
         raise ValueError(f"{cls.__name__} has no registry name")
+    declarations(cls)
     existing = registry.get(name)
     if existing is not None and existing is not cls:
         raise ValueError(

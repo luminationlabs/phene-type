@@ -38,7 +38,7 @@ in five groups:
     (call it for the registry; ``renderers.edge_profile``,
     ``renderers.PROFILE_ROWS`` and ``renderers.DEFAULT_BAND`` are the
     renderer author's three), :class:`RenderedGlyph`, :class:`EdgeProfile`,
-    :class:`UnsupportedTerminal`
+    :class:`UnsupportedTerminal`, :class:`ContractError`, :class:`FrameError`
 
 **Measuring (against the reference measurements, when they are present)**
     :func:`evaluate`, :func:`glyph_shape`, :func:`compare_glyphs`
@@ -81,9 +81,12 @@ from phene_type.render import profiles as _profiles
 from phene_type.render.base import (
     PROFILE_ROWS as _PROFILE_ROWS,
     Contour,
+    ContractError,
     CubicSegment,
     EdgeProfile,
+    FrameError,
     Point,
+    Relaxations as _Relaxations,
     RenderedGlyph,
     Renderer,
     UnsupportedTerminal,
@@ -140,6 +143,8 @@ __all__ = [
     "SkeletonReport",
     "PheneTypeError",
     "UnsupportedTerminal",
+    "ContractError",
+    "FrameError",
     "__version__",
 ]
 
@@ -659,6 +664,9 @@ class _Renderers:
         the fixed number of sample rows in one.
     ``DEFAULT_BAND``
         the shipped neutral genome's spacing band, in x-heights.
+    ``Relaxations``
+        what a renderer declares it does differently from the default
+        contract, set on the class as ``relaxes`` (``docs/RENDERERS.md`` §8).
 
     They live here rather than at the top level because the top level is what
     a *designer* reads, and three names nobody who is only building a font
@@ -671,6 +679,7 @@ class _Renderers:
     DEFAULT_BAND = _DEFAULT_BAND
     edge_profile = staticmethod(_edge_profile)
     register = staticmethod(_register_renderer)
+    Relaxations = _Relaxations
 
     def __call__(self) -> tuple[str, ...]:
         """Every registered renderer name, sorted.

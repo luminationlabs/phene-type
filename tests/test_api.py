@@ -48,7 +48,7 @@ PUBLIC_SURFACE = {
     "EdgeProfile", "GateReport", "Genome", "GlyphShape", "Point",
     "RenderedGlyph", "ResolveResult", "ResolvedGlyph", "ShapeComparison",
     "SkeletonReport",
-    "PheneTypeError", "UnsupportedTerminal",
+    "PheneTypeError", "UnsupportedTerminal", "ContractError", "FrameError",
     # constants
     "__version__",
 }
