@@ -94,21 +94,21 @@ def table(r: dict[str, int]) -> str:
     per = r["rows"] / r["characters"]
     lines = [
         BEGIN,
-        "| | count |",
+        "| Measure | Count |",
         "|---|---|",
-        f"| characters described | {r['characters']} |",
-        f"| numbers written in the descriptions | {r['magnitudes']} |",
-        f"| ledger rows: the numbers every style shares | {r['rows']} "
+        f"| Characters | {r['characters']} |",
+        f"| Numeric values in descriptions | {r['magnitudes']} |",
+        f"| Ledger rows (shared by all styles) | {r['rows']} "
         f"({per:.1f} per character) |",
-        f"| … measured on the reference fonts | {r['measured']} "
+        f"| — Measured from reference fonts | {r['measured']} "
         f"({_share(r['measured'], r['rows'])}) |",
-        f"| … computed from measured rows | {r['computed']} "
+        f"| — Derived from measured rows | {r['computed']} "
         f"({_share(r['computed'], r['rows'])}) |",
-        f"| … set by hand | {r['by_hand']} "
+        f"| — Manually set | {r['by_hand']} "
         f"({_share(r['by_hand'], r['rows'])}) |",
-        f"| freedoms the descriptions leave open | {r['freedoms']} |",
-        f"| … cited by two or more characters | {r['shared']} |",
-        f"| numbers one style file sets (`{STYLE}`) | {r['style']} |",
+        f"| Named parameters in descriptions | {r['freedoms']} |",
+        f"| — Shared by two or more characters | {r['shared']} |",
+        f"| Style-file values (`{STYLE}`) | {r['style']} |",
         END,
     ]
     return "\n".join(lines)

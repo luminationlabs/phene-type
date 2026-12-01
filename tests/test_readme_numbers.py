@@ -42,8 +42,8 @@ def test_a_stale_table_fails_the_check(tmp_path, monkeypatch):
     tool = _tool()
     stale = tmp_path / "README.md"
     text = (ROOT / "README.md").read_text(encoding="utf-8")
-    stale.write_text(text.replace("| characters described | ",
-                                  "| characters described | 1"),
+    stale.write_text(text.replace("| Characters | ",
+                                  "| Characters | 1"),
                      encoding="utf-8")
     monkeypatch.setattr(tool, "README", stale)
     assert tool.main(["--check"]) == 1
