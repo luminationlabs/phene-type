@@ -10,7 +10,7 @@ const els = {
   style: $("style"), styleHint: $("style-hint"), knobs: $("knobs"),
   groups: $("groups"), reset: $("reset"), specimen: $("specimen"),
   canvas: $("canvas"), status: $("status"), problems: $("problems"),
-  build: $("build"), buildNote: $("build-note"),
+  build: $("build"), buildNote: $("build-note"), viewer: $("viewer"),
 };
 
 const state = {
@@ -415,3 +415,13 @@ els.build.addEventListener("click", () => {
 els.style.addEventListener("change", () => selectStyle(els.style.value));
 els.reset.addEventListener("click", reset);
 els.specimen.addEventListener("input", scheduleDraw);
+
+// On a narrow screen the preview is a bar stuck to the top of the window; the
+// page keeps its height in --viewer-height so that a control reached by
+// keyboard scrolls into view below the bar (style.css, scroll-padding-top).
+if ("ResizeObserver" in window) {
+  new ResizeObserver(([entry]) => {
+    document.documentElement.style.setProperty(
+      "--viewer-height", `${Math.ceil(entry.borderBoxSize?.[0]?.blockSize ?? entry.target.offsetHeight)}px`);
+  }).observe(els.viewer);
+}

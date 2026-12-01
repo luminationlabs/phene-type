@@ -58,7 +58,19 @@ a { color: var(--accent); }
   padding-bottom: 32px;
 }
 
-.stage { grid-area: stage; min-width: 0; }
+/* The specimen stays in view while the dials scroll: the whole stage column
+   sticks to the top of the window, and scrolls on its own if it is taller. */
+.stage {
+  grid-area: stage;
+  min-width: 0;
+  position: sticky;
+  top: 0;
+  align-self: start;
+  max-height: 100vh;
+  max-height: 100dvh;
+  overflow-y: auto;
+  padding: 12px 0 16px;
+}
 .controls { grid-area: controls; min-width: 0; }
 
 /* --- the specimen ------------------------------------------------------- */
@@ -228,8 +240,29 @@ input[type="range"] {
   .masthead, .layout, .foot { padding-left: 16px; padding-right: 16px; }
   .layout {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "stage" "controls";
-    gap: 24px;
+    grid-template-areas: "specimen" "viewer" "foot" "controls";
+    gap: 16px;
   }
-  #canvas { max-height: 34vh; }
+  /* The stage's three parts become rows of the page, so the preview alone
+     can stick: a compact bar across the top while the dials scroll under it. */
+  .stage { display: contents; }
+  .specimen-field { grid-area: specimen; }
+  .stage-foot { grid-area: foot; }
+  .viewer {
+    grid-area: viewer;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    margin: 0 -16px;
+    padding: 6px 16px 6px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--rule);
+  }
+  .preview { margin: 0 0 2px; }
+  #canvas { max-height: min(22vh, 160px); min-height: 64px; }
+  .status { font-size: 12px; }
+  .problems { margin-top: 2px; max-height: 4.5em; overflow-y: auto; font-size: 12px; }
+  .note { margin-top: 0; }
+  /* a control reached by keyboard scrolls into view below the bar, not under it */
+  html { scroll-padding-top: calc(var(--viewer-height, 0px) + 8px); }
 }

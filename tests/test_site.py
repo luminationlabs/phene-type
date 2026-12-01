@@ -17,7 +17,9 @@ from __future__ import annotations
 
 import importlib.util
 import io
+import re
 from functools import lru_cache
+from html.parser import HTMLParser
 from pathlib import Path
 
 import pathops as real_pathops
@@ -253,3 +255,63 @@ def test_a_font_leaves_out_a_glyph_the_engine_cannot_draw_and_says_so():
     assert "asciicircum" not in font.getGlyphOrder()
     assert len(font.getGlyphOrder()) == 101
     assert playground.font_report("neutral-grotesque", {})["omitted"] == []
+
+
+# ---------------------------------------------------------------------------
+# the page
+# ---------------------------------------------------------------------------
+
+SITE = SITE_PY.parent
+
+
+class _Ids(HTMLParser):
+    """Each element id on a page, with the ids of the elements around it."""
+
+    VOID = {"input", "meta", "link", "br", "img", "hr"}
+
+    def __init__(self):
+        super().__init__()
+        self.open: list[str | None] = []
+        self.within: dict[str, list[str]] = {}
+
+    def handle_starttag(self, tag, attrs):
+        own = dict(attrs).get("id")
+        if own:
+            self.within[own] = [i for i in self.open if i]
+        if tag not in self.VOID:
+            self.open.append(own)
+
+    def handle_endtag(self, tag):
+        if tag not in self.VOID and self.open:
+            self.open.pop()
+
+
+def _page() -> _Ids:
+    parser = _Ids()
+    parser.feed((SITE / "index.html").read_text(encoding="utf-8"))
+    return parser
+
+
+def _rules() -> dict[str, str]:
+    """The bodies of every rule for a single class or id, joined, by selector
+    (media queries included)."""
+    css = (SITE / "style.css").read_text(encoding="utf-8")
+    rules: dict[str, str] = {}
+    for selector, body in re.findall(r"(?m)^\s*([.#][\w-]+)\s*\{([^}]*)\}", css):
+        rules[selector] = rules.get(selector, "") + body
+    return rules
+
+
+def test_the_preview_its_status_and_its_problems_stay_in_view_together():
+    """The preview, the status line under it and the problems list share one
+    element, and the style sheet keeps it on screen while the dials scroll:
+    the whole stage column sticks on a wide screen, that element alone on a
+    narrow one."""
+    within = _page().within
+    for part in ("canvas", "status", "problems"):
+        assert "viewer" in within[part], part
+    for part in ("specimen", "build"):
+        assert "viewer" not in within[part], part
+    rules = _rules()
+    assert "position: sticky" in rules[".stage"]
+    assert "position: sticky" in rules[".viewer"]
