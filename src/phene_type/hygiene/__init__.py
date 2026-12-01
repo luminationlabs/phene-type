@@ -878,8 +878,13 @@ def canonical_starts(contours: Sequence[Contour]) -> tuple[Contour, ...]:
 
 def clean(contours: Iterable[Contour], *, glyph: ResolvedGlyph | None = None,
           tolerance: float = DEFAULT_TOLERANCE, verify: bool = True,
-          name: str | None = None) -> tuple[Contour, ...]:
+          name: str | None = None,
+          closed_counters: int | None = None) -> tuple[Contour, ...]:
     """Run the whole §8 chain; ``verify`` toggles the pass-6 sanity checks.
+
+    ``closed_counters``, when given, is the count the sanity pass checks the
+    outline against instead of ``glyph``'s declared closed counters
+    (:func:`check`).
 
     Idempotent: ``clean(clean(x)) == clean(x)``, because every pass is a no-op
     on its own output.
@@ -916,5 +921,6 @@ def clean(contours: Iterable[Contour], *, glyph: ResolvedGlyph | None = None,
     # the merges: see canonical_starts.
     result = canonical_starts(result)
     if verify:
-        check(result, glyph=glyph, name=label)
+        check(result, glyph=glyph, closed_counters=closed_counters,
+              name=label)
     return result

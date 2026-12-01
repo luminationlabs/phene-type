@@ -176,3 +176,113 @@ def test_an_instance_cannot_dodge_the_check(corpus, genome):
     engine.relaxes = "everything"
     with pytest.raises(TypeError, match="Relaxations"):
         api.build(corpus, genome, renderer=engine, seed=7, glyphs=["l"])
+
+
+# ---------------------------------------------------------------------------
+# B. declared topology
+# ---------------------------------------------------------------------------
+
+class _Filled(render_base.Renderer):
+    """``monoline``, with the glyph's frame box inked solid -- no counters.
+
+    ``says`` is what it puts in ``RenderedGlyph.closed_counters``.
+    """
+
+    says = None
+
+    def render(self, glyph):
+        drawing = render_base.get("monoline")().render(glyph)
+        frame = glyph.frame
+        solid = _square(frame.body_left, frame.baseline, frame.body_right,
+                        frame.x_height)
+        return replace(drawing, contours=drawing.contours + (solid,),
+                       closed_counters=self.says)
+
+
+class _Plain(render_base.Renderer):
+    """``monoline`` as drawn, saying ``says`` about its counters."""
+
+    says = None
+
+    def render(self, glyph):
+        drawing = render_base.get("monoline")().render(glyph)
+        return replace(drawing, closed_counters=self.says)
+
+
+_DECLARED = api.renderers.Relaxations(topology="declared")
+
+
+def _build_o(corpus, genome, engine):
+    return api.build(corpus, genome, renderer=engine, seed=7, glyphs=["o"])
+
+
+def test_preserved_without_a_number_checks_the_description(corpus, genome):
+    """preserved + None: today's behaviour; a filled o is refused."""
+    assert _build_o(corpus, genome, _Plain()).outlines["o"]
+    with pytest.raises(api.PheneTypeError,
+                       match="encloses 0 region.*declares 1 closed"):
+        _build_o(corpus, genome, _Filled())
+
+
+def test_preserved_with_a_number_is_a_contract_error(corpus, genome):
+    """preserved + a number: the renderer said two different things."""
+    engine = _Plain()
+    engine.says = 1
+    with pytest.raises(api.ContractError, match="o: .*closed_counters.*"
+                                                "preserved"):
+        _build_o(corpus, genome, engine)
+
+
+def test_declared_without_a_number_is_a_contract_error(corpus, genome):
+    """declared + None: the check is never off, so the number is owed."""
+
+    class Silent(_Filled):
+        relaxes = _DECLARED
+
+    with pytest.raises(api.ContractError, match="o: .*declared.*"
+                                                "closed_counters"):
+        _build_o(corpus, genome, Silent())
+
+
+def test_declared_with_the_right_number_builds(corpus, genome):
+    """declared + the drawn count: a filled o is a legitimate drawing."""
+
+    class Filled(_Filled):
+        relaxes = _DECLARED
+        says = 0
+
+    assert _build_o(corpus, genome, Filled()).outlines["o"]
+
+
+def test_declared_with_the_wrong_number_still_fails_the_counter_check(
+        corpus, genome):
+    """The counter check runs against the declared number, and fires."""
+
+    class Wrong(_Filled):
+        relaxes = _DECLARED
+        says = 1
+
+    class AlsoWrong(_Plain):
+        relaxes = _DECLARED
+        says = 0
+
+    with pytest.raises(api.PheneTypeError, match="encloses 0 region"):
+        _build_o(corpus, genome, Wrong())
+    with pytest.raises(api.PheneTypeError, match="encloses 1 region"):
+        _build_o(corpus, genome, AlsoWrong())
+
+
+@pytest.mark.parametrize("says", [-1, 1.0, True, "1"])
+def test_a_declared_count_must_be_a_whole_number(corpus, genome, says):
+    class Odd(_Plain):
+        relaxes = _DECLARED
+
+    engine = Odd()
+    engine.says = says
+    with pytest.raises(api.ContractError, match="closed_counters"):
+        _build_o(corpus, genome, engine)
+
+
+def test_an_unknown_topology_is_refused():
+    with pytest.raises(ValueError, match="topology"):
+        api.renderers.Relaxations(topology="free")

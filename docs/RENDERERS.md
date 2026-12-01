@@ -161,7 +161,7 @@ The example also dodges, deliberately: `taper`, `contrast`, the terminal taxonom
 
 * `api.build(corpus, genome, renderer=Yours())` succeeds on **every shipped genome** — five of them, `api.shipped_genomes()`.
 * Two builds of the same inputs produce a **byte-identical** OTF (pass `epoch=` to pin the timestamps).
-* Hygiene raises nothing: closed-counter counts match the descriptions.
+* Hygiene raises nothing: closed-counter counts match the descriptions, or — under `topology="declared"` (§8) — the number you state on each glyph.
 * The frame check raises nothing, or you have declared the `ink_reach` your style needs (§8) and no more.
 * `api.evaluate(result)` runs. §a needs reference faces you probably do not have — that is expected and documented in `docs/API.md` §4 — but §b (junction density) and the structural checks score without them.
 * No per-character special case anywhere in your code. If you needed one, the description language is missing something; say so.
@@ -208,4 +208,24 @@ One stem is what a stroke drawn on a centreline at the box's edge may carry past
 The box and the overflow are pure functions of the outline and the resolved glyph — `phene_type.render.frame.reach_box` and `ink_overflow` — so a renderer under development can measure how far it reaches before it decides what to declare.
 
 This is a coarse guard and not §7.3's frame obligation itself, which is stated to a unit and remains the renderer's duty: the check catches ink that has gone somewhere no style puts it, and makes a style that goes there on purpose say so.
+
+### The counter check: `topology`
+
+Hygiene counts the enclosed regions of every cleaned outline and compares the count with a number (§5 shows it catching a join gone wrong). Whose number is the declaration:
+
+| `topology` | `RenderedGlyph.closed_counters` | checked against |
+|---|---|---|
+| `"preserved"` (default) | must stay `None` — setting it is a `ContractError` | the description's closed counters |
+| `"declared"` | must be set on **every** glyph, a whole number ≥ 0 — `None` is a `ContractError` | the number you set |
+
+`declared` is for a style that changes a letter's topology on purpose — an inline that splits a stem into two outlines, a stencil that breaks a bowl open, a fill that closes a counter. It does not turn the check off: a renderer that says 0 and draws an `o` with its hole still open fails exactly as a preserved one would, so the number has to come from what the renderer knows it drew.
+
+```python
+class Filled(api.Renderer):
+    relaxes = api.renderers.Relaxations(topology="declared")
+
+    def render(self, glyph):
+        ...                                   # ink every counter solid
+        return api.RenderedGlyph(..., closed_counters=0)
+```
 

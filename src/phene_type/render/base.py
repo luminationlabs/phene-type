@@ -47,6 +47,7 @@ __all__ = [
     "Relaxations",
     "RenderedGlyph",
     "Renderer",
+    "TOPOLOGIES",
     "UnsupportedTerminal",
     "available",
     "declarations",
@@ -96,6 +97,10 @@ class FrameError(ContractError):
     """
 
 
+#: The values :attr:`Relaxations.topology` may take.
+TOPOLOGIES = ("preserved", "declared")
+
+
 @dataclass(frozen=True)
 class Relaxations:
     """What a renderer declares it does differently from the default contract.
@@ -107,9 +112,16 @@ class Relaxations:
     ``ink_reach`` is how far past the glyph's frame and centrelines the ink may
     reach, beyond the one stem width every renderer is allowed, as a fraction
     of the em (``docs/RENDERERS.md`` §8).
+
+    ``topology`` says whose closed-counter count the build checks the drawn
+    outline against: ``"preserved"`` (the default) checks it against the
+    description's closed counters; ``"declared"`` against the number the
+    renderer states on every :class:`RenderedGlyph` it returns
+    (``closed_counters``).  The check itself is never off.
     """
 
     ink_reach: float = 0.0
+    topology: str = "preserved"
 
     def __post_init__(self) -> None:
         reach = self.ink_reach
@@ -118,6 +130,10 @@ class Relaxations:
             raise ValueError(
                 f"Relaxations.ink_reach must be a finite number >= 0 (a "
                 f"fraction of the em), not {reach!r}")
+        if self.topology not in TOPOLOGIES:
+            raise ValueError(
+                f"Relaxations.topology must be one of "
+                f"{', '.join(map(repr, TOPOLOGIES))}, not {self.topology!r}")
 
 
 @dataclass(frozen=True)
@@ -162,12 +178,18 @@ class EdgeProfile:
 
 @dataclass(frozen=True)
 class RenderedGlyph:
-    """One glyph's finished contours, pre-hygiene (ARCHITECTURE §7)."""
+    """One glyph's finished contours, pre-hygiene (ARCHITECTURE §7).
+
+    ``closed_counters`` is how many closed counters the drawing encloses, set
+    by a renderer that declares ``Relaxations(topology="declared")`` and by no
+    other (``docs/RENDERERS.md`` §8).
+    """
 
     name: str
     contours: tuple[Contour, ...]
     advance: float
     profiles: EdgeProfile
+    closed_counters: int | None = None
 
 
 class Renderer(ABC):

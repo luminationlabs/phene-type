@@ -126,9 +126,39 @@ def render_glyphs(resolved: Mapping[str, ResolvedGlyph], genome: Genome, *,
         glyph = inject_renderer_params(resolved[name], genome, renderer)
         drawing = engine.render(glyph)
         rendered[name] = drawing
-        outlines[name] = hygiene.clean(drawing.contours, glyph=glyph)
+        outlines[name] = hygiene.clean(
+            drawing.contours, glyph=glyph,
+            closed_counters=_closed_counters(drawing, relaxes, name))
         check_frame(outlines[name], glyph, relaxes)
     return rendered, outlines
+
+
+def _closed_counters(drawing: RenderedGlyph,
+                     relaxes: "render_base.Relaxations",
+                     name: str) -> int | None:
+    """The closed-counter count hygiene checks ``drawing`` against.
+
+    ``None`` under ``topology: preserved`` (hygiene reads the description's
+    count); the renderer's own number under ``declared``.  Either way the
+    check runs: a renderer that states a number it did not declare it would,
+    or declares it would and does not, has broken the contract.
+    """
+    stated = drawing.closed_counters
+    if relaxes.topology == "preserved":
+        if stated is not None:
+            raise render_base.ContractError(
+                f"{name}: the renderer sets RenderedGlyph.closed_counters "
+                f"({stated!r}) but declares topology 'preserved', under which "
+                f"the description's count is checked; declare "
+                f"Relaxations(topology='declared') to state its own")
+        return None
+    if (stated is None or isinstance(stated, bool)
+            or not isinstance(stated, int) or stated < 0):
+        raise render_base.ContractError(
+            f"{name}: the renderer declares topology 'declared' and so must "
+            f"set RenderedGlyph.closed_counters to a whole number >= 0 on "
+            f"every glyph, not {stated!r}")
+    return stated
 
 
 def _metrics_only(glyph: ResolvedGlyph) -> bool:
