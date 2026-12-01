@@ -2,8 +2,8 @@
 
 ARCHITECTURE §9, verbatim: *"glyph sides classed by profile shape (flat, round,
 diagonal-in, diagonal-out, open); per class pair the achieved gap (minimum ink
-distance across the overlap band after sidebearings) is compared to the target
-gap; residuals beyond a dead zone become class kerns, capped at
+distance after sidebearings, over every row both glyphs draw on) is compared to
+the target gap; residuals beyond a dead zone become class kerns, capped at
 ``genome.kerning.max × upm``.  Exceptions materialize as single-pair kerns only
 beyond the dead zone."*
 
@@ -21,13 +21,28 @@ The four numbers
 For an ordered pair ``(L, R)`` with L's right side and R's left side:
 
 ``achieved(L, R)``
-    ``min_y [ (s_L + d_L(y)) + (s_R + d_R(y)) ]`` over the band rows where both
-    sides carry ink, where ``s`` is the sidebearing and ``d(y) ≥ 0`` the
-    row's deficit from that side's ink extreme (``sidebearings.side_deficits``).
-    This is exactly the shaped pair gap: setting R's origin one advance to the
-    right of L's puts the two ink extremes ``s_L + s_R`` apart, so the measured
-    minimum ink distance is the expression above, to within the one font unit
-    the integer ``hmtx`` rounding costs.
+    ``min_y [ (s_L + d_L(y)) + (s_R + d_R(y)) ]`` over **every row both glyphs
+    draw on**, where ``s`` is the sidebearing and ``d(y)`` the row's deficit
+    from that side's ink extreme (``sidebearings.side_deficits``).  It is read
+    twice and the smaller reading kept: over the band rows of the pair's grid
+    (:func:`pair_grid`), and over the font's whole ink band
+    (:func:`pair_clearance`, where ``d(y)`` turns negative on a row whose ink
+    reaches past the extreme the sidebearing was measured from).  This is
+    exactly the shaped pair gap: setting R's origin one advance to the right of
+    L's puts the two ink extremes ``s_L + s_R`` apart, so the measured minimum
+    ink distance is the expression above, to within the one font unit the
+    integer ``hmtx`` rounding costs.
+
+    Why the whole extent (2026-11-30): a cap whose widest ink is above the x
+    band — ``T``'s bar, ``V W Y F 7`` — beside a glyph with an ascender
+    (``h l b k i``) meets it on a row the band does not hold, where both are at
+    their extremes.  The band alone saw only the ``h``'s shoulder: ``T|h``,
+    ``T|l`` and ``T|i`` read residual 220 units on the neutral grotesque
+    (renderer grotesque, seed 7), exactly ``T|o``'s, and were kerned −69,
+    leaving the bar about 35 units from the ascender against a designed 104.
+    Read over every row they read 0, and every reference design kerns them 0
+    or within 0.009 em of it while kerning ``T|o`` −0.055 to −0.122 em
+    ("Evidence for the whole extent", below).
 ``target(L, R) = s_L + s_R``
     What the spacing engine *designed*: each side's sidebearing is the
     distance at which that side, measured against a flat wall, holds
@@ -35,13 +50,16 @@ For an ordered pair ``(L, R)`` with L's right side and R's left side:
     exactly the sum, and the target needs no table — it is read straight out of
     the spacing engine's own output.  (A per-class-pair *target table* fitted to
     the references was tried and rejected: see "Rejected alternatives".)
-``residual(L, R) = achieved − target = min_y [ d_L(y) + d_R(y) ] ≥ 0``
+``residual(L, R) = achieved − target = min_y [ d_L(y) + d_R(y) ]``
     The excess the two profiles' extremes create by not lining up.  Zero for
     two flat sides by construction, and — measured on the shipped corpus —
     exactly zero for every one of the 560 ``flat|flat`` ordered pairs
-    (max 0.0018 x-heights, i.e. one unit of ``hmtx`` rounding).  It is never
-    negative, so this model only ever tightens, which is the sign 100% of the
-    reference class's 76 kern pairs carry.
+    (max 0.0018 x-heights, i.e. one unit of ``hmtx`` rounding).  The
+    whole-extent reading can dip below zero where a row outside the band sits
+    closer than the target (on the five shipped builds, never by as much as
+    the dead zone); a residual at or below the dead zone, negative included,
+    earns no kern, so this model only ever tightens, which is the sign 100% of
+    the reference class's 76 kern pairs carry.
 ``kern = −round(clamp(RESPONSE × residual))``, for residuals beyond the dead zone
     :data:`RESPONSE` is the fraction of the residual a kern removes,
     :data:`DEAD_ZONE` is the residual below which the pair is already right, and
@@ -112,7 +130,39 @@ spacing design, so they are averaged before C is averaged in):
 ``mean(mean(0.3197, 0.3284), 0.3004) = 0.3122`` → :data:`RESPONSE` = 0.312.
 The derivation is well covered (ref A contributes 74 of its 76 kern pairs) and
 the two designs agree to 8% (0.324 against 0.300), which is what makes a single
-constant defensible at all.  Reproduce with ``tools/calibrate_kerning.py``.
+constant defensible at all.  Reproduce with ``tools/calibrate_kerning.py
+--faces face-76,face-77,face-78`` (the v1 fit set by neutral id; the tool groups
+refs A and B into one design by their advances), with the residual read on the
+in-band rows only, as it was then.
+
+Re-run on the whole-extent residual (2026-11-30)
+------------------------------------------------
+The same derivation with the residual this module now reads (``achieved`` above),
+over the same three faces:
+
+=========== ============ =============== ============ ============= ==========
+font        kern pairs   residual > DZ   of those      median φ      was
+                                         kerned
+=========== ============ =============== ============ ============= ==========
+ref A       76           1328            71            0.3257        0.3197
+ref B       76           1261            71            0.3413        0.3284
+ref C       609          1283            494           0.3070        0.3004
+=========== ============ =============== ============ ============= ==========
+
+``mean(mean(0.3257, 0.3413), 0.3070) = 0.3203``.  Run without ``--faces`` the tool
+reads the fit set the selection rule chooses today (four roles, one design each,
+since 2026-09-07) and derives **0.2760** on this residual — and 0.2684 on the
+old one: the shipped constant was never re-derived when the fit set changed.
+:data:`RESPONSE` is **left at 0.312**, for the owner to decide, because the two
+readings disagree about which set it belongs to, and because the one that
+moves least, 0.320, makes TEST-PLAN §c's kerned scores worse on the five
+shipped builds (renderer grotesque, seed 7) where the residual change alone
+holds or improves them: kerned mean deviation demo-contrast 0.01067 → 0.01097,
+neutral-grotesque 0.01118 → 0.01135, test-double-storey 0.01121 → 0.01134,
+test-single-storey 0.01065 → 0.01088; max demo-contrast 0.04931 → 0.05124 and
+humanist 0.06446 → 0.06841.  The dead zone does not move with the residual: it
+is a disagreement between two designs' shaped pair gaps (below), and no part of
+it reads this module.
 
 Why the dead zone is *not* re-derived from the same data
 --------------------------------------------------------
@@ -130,7 +180,10 @@ ref C       0.0000       0.1663       0.0000       0.1529       0.6270
 
 The two populations overlap completely: ref A leaves 1319 pairs whose residual
 clears the dead zone unkerned, some as high as 0.599, while kerning others
-whose residual is near zero.  No threshold on the residual separates them, so
+whose residual is near zero.  (On the whole-extent residual the overlap only
+grows: ref A's kerned p05 falls to 0.0034 — it kerns ``Ti``, ``Yi`` and ``Vi``
+−0.018 to −0.037 em, each with a row where the cap's arm and the i's dot meet
+at their extremes — and it leaves 1257 pairs over the dead zone unkerned.)  No threshold on the residual separates them, so
 the references' own kerning behaviour cannot fix a dead zone, and the shipped
 one is therefore the kern-on disagreement band's median, 0.0302.  What
 the overlap *does* say, recorded rather than tuned away, is that this model
@@ -187,22 +240,26 @@ The clearance guard
 -------------------
 TEST-PLAN §c makes "no negative pair gap (collision) anywhere in the corpus" a
 hard requirement, and a kern is the one thing in the pipeline that can create
-one.  Both the residual and the gap it corrects are measured inside the spacing
-band, so neither can see ink above or below it; the corpus has such ink (cap
-arms, descenders), and a kern justified by a comfortable in-band gap can drive
-two out-of-band parts of the outlines straight through each other — without the
-guard, 18 ordered pairs of the shipped corpus, ``F|Z P|Z Y|f E|W …``.
+one.  Until 2026-11-30 the residual was read inside the spacing band only, so
+it could not see ink above or below it — cap arms, ascenders, descenders — and
+a kern justified by a comfortable in-band gap could drive two out-of-band parts
+of the outlines straight through each other (18 ordered pairs of the corpus
+when the guard came in, ``F|Z P|Z Y|f E|W …``).  The residual now reads the
+same whole ink band, so a pair's own kern removes at most ``RESPONSE`` of the
+room it has there and cannot reach a collision; with the guard switched off
+the five shipped builds (renderer grotesque, seed 7) would collide on no pair
+the sidebearings did not already collide.
 
-:func:`pair_clearance` therefore measures the same pair over the font's whole
-ink band — identical algebra, wider rows, and deficits that go *negative* where
-a glyph reaches past the extreme its sidebearing was measured from — and no
-kern is allowed to exceed it (less :data:`CLEARANCE_MARGIN`, the three integer
-roundings a shaper's value has been through).  The guard shrinks a model
-kern rather than ever growing one, it is applied to inherited class kerns as
-well as to the pair's own, and
-:meth:`KerningPlan.clearance_limited` says which pairs it decided.  It is a
-safety clamp, not a model, and it binds on only the handful of pairs whose
-out-of-band ink neither band can see (below).
+:func:`pair_clearance` measures the pair over the font's whole ink band —
+identical algebra, wider rows, and deficits that go *negative* where a glyph
+reaches past the extreme its sidebearing was measured from — and no kern is
+allowed to exceed it (less :data:`CLEARANCE_MARGIN`, the three integer
+roundings a shaper's value has been through).  The guard shrinks a model kern
+rather than ever growing one, it is applied to inherited class kerns as well
+as to the pair's own, and :meth:`KerningPlan.clearance_limited` says which
+pairs it decided.  It is a safety clamp, not a model, and it stays: a class
+kern is a median over other pairs, and a genome far from the shipped five can
+still bring one to a pair with less room than the class.
 
 The guard also CLOSES a collision the sidebearings leave (2026-10-22).  A pair
 whose two outlines overlap with no kern at all -- an empty bracket pair, whose
@@ -261,6 +318,14 @@ a band a ``T`` *is* a flat stem, so ``T|a``, ``T|e``, ``T|o``, ``T|r``, ``A|T``
 and ``L|T`` have residual ≈ 0 and earn no kern at all, while a reference kerns
 ``Ta`` −0.111 em from the arm it can see.
 
+The pair grid decides where the model looks for the *excess*; it does not
+decide where the pair may meet.  Read on the x band, ``T|h`` sees the ``h``'s
+shoulder, 220 units from the bar's end, and nothing of the row above the
+x-height where the bar and the ascender stand at their extremes together.
+That is why the achieved gap is the smaller of the band reading and the
+whole-extent one: the band says how much the two profiles fail to line up,
+and the whole extent caps that at what the pair actually has.
+
 One effect is recorded rather than tuned away: a receding side gets a small
 sidebearing *because* its recession counts toward the target area, and the
 residual counts that recession a second time, which is why a larger dead zone
@@ -279,11 +344,40 @@ right side has peak recession 0.467 against ours 0.259).  Every
 space a tightening-only model is not allowed to add.  It is filed against the
 ``a`` description, not against §9.
 
-The clearance guard (:func:`pair_clearance`) therefore decides only 2 pairs of
-the shipped corpus, ``f|T`` and ``f|7``: in both the ascender hook of ``f``
-reaches over a cap arm, ink neither the x band nor the cap band can see from
-the other side.  The guard stays — it is a safety clamp on out-of-band ink, and
-those two are exactly the case it exists for.
+The clearance guard (:func:`pair_clearance`) changes no model kern on the five
+shipped builds (renderer grotesque, seed 7).  It decided ``f|T`` and ``f|7``
+on the neutral grotesque until 2026-11-30 — the f's hook reaching over a cap
+arm — and those now read residual 0 and earn nothing.  What
+:meth:`KerningPlan.clearance_limited` still reports there is ``Y|Y``, where the
+``diagonal|diagonal`` class kern (−17) would close the arms past the margin
+and the pair's own residual, 0, already opts it out at 0; and on the humanist
+(11 pairs) and demo-contrast (7) the collisions their sidebearings leave,
+which the guard opens.
+
+Evidence for the whole extent (2026-11-30)
+------------------------------------------
+What the references kern a cap before an ascender, against the same cap
+before a round x-height letter, shaped kern-on against kern-off (ems;
+``tools/calibrate_kerning.py``'s ``kern_of``).  The four roles are today's fit
+set; refs A–C are the v1 set the constants came from:
+
+========================= ======== ======== ======== ======== ======== ========
+font                      T|h l b  T|i      V|h      Y|l      W|b F|h  T|o T|a
+========================= ======== ======== ======== ======== ======== ========
+grotesque representative  0        0        0        0        0  0     −.078 −.073
+humanist representative   −.009    −.003    −.003    −.003    −.005 −.009 −.122 −.114
+geometric representative  0        0        0        0        0  0     −.098 −.098
+serif representative      0        0        0        0        0  0     −.055 −.040
+refs A, B (one design)    0        −.037    0        0        0  0     −.111 −.111
+ref C                     0        0        0        0        0  0     −.078 −.073
+========================= ======== ======== ======== ======== ======== ========
+
+(``T|h l b`` is ``T|h``, ``T|l``, ``T|b`` and ``T|k``, identical in every face.)
+Ours on the neutral grotesque, in-band residual against this one: ``T|h``,
+``T|l``, ``T|b``, ``T|k``, ``T|i`` −0.069 → 0; ``V|h`` −0.019 → 0; ``Y|l``
+−0.031 → 0; ``W|b`` −0.016 → 0; ``F|h`` −0.019 → 0; ``T|o`` and ``T|a`` −0.069
+both times.  The same pairs on humanist and demo-contrast go to 0 from −0.066
+to −0.069 (``T|``) and −0.016 to −0.032 (the rest).
 """
 
 from __future__ import annotations
@@ -417,8 +511,14 @@ class KerningPolicy:
         return self.dead_zone * float(x_height)
 
     def beyond_dead_zone(self, residual: float, x_height: float) -> bool:
-        """Whether a residual (font units) is large enough to be corrected."""
-        return abs(residual) > self.dead_zone_units(x_height)
+        """Whether a residual (font units) is large enough to be corrected.
+
+        One-sided: the model only tightens, so a residual at or below the dead
+        zone -- including a negative one, where some row already sits closer
+        than the target -- earns no kern.  Opening a collision is the
+        clearance guard's business, not the model's.
+        """
+        return residual > self.dead_zone_units(x_height)
 
     def exception_threshold(self, x_height: float) -> float:
         """Dead band expressed in *kern* units rather than gap units.
@@ -446,7 +546,7 @@ class KerningPolicy:
         limit = self.cap(upm)
         if clearance is not None:
             limit = min(limit, max(clearance - CLEARANCE_MARGIN, 0.0))
-        return -_round(math.copysign(min(abs(raw), limit), raw))
+        return -_round(min(raw, limit))
 
 
 # ---------------------------------------------------------------------------
@@ -482,7 +582,8 @@ class SideDeficits:
     #: The same deficits over the font's **whole** ink band rather than the
     #: spacing band, measured from the same (band) ink extremes — so a row
     #: where the glyph's ink reaches *past* the band extreme carries a negative
-    #: deficit.  Used only by the clearance guard.
+    #: deficit.  :func:`pair_clearance` reads them, for the residual's
+    #: whole-extent reading and for the clearance guard.
     full_left: tuple[float, ...] = ()
     full_right: tuple[float, ...] = ()
 
@@ -543,8 +644,8 @@ def side_deficit_table(outlines: Mapping[str, Sequence[Contour]],
     sidebearings were solved on and which fixes the ink extremes every deficit
     is measured from; the *other* frame's band grid, so a mixed pair can be
     read row-for-row (the band is per frame, the comparison must still be at
-    one y); and the font's whole ink band, which only the clearance guard
-    reads.
+    one y); and the font's whole ink band, which the residual's whole-extent
+    reading and the clearance guard read.
     """
     usable = [name for name in sorted(spacing)
               if outlines.get(name) and frames.get(name) is not None]
@@ -607,7 +708,13 @@ def side_deficit_table(outlines: Mapping[str, Sequence[Contour]],
 
 @dataclass(frozen=True)
 class PairResidual:
-    """One ordered pair's achieved gap, target gap and residual, in units."""
+    """One ordered pair's achieved gap, target gap and residual, in units.
+
+    ``achieved`` is the pair's gap over every row both glyphs draw on: the
+    smaller of the in-band reading and :func:`pair_clearance`, which
+    ``clearance`` carries (``None`` when the two never share a whole-extent
+    row, and then the in-band reading stands alone).
+    """
 
     left: str
     right: str
@@ -615,6 +722,7 @@ class PairResidual:
     right_class: str
     achieved: float
     target: float
+    clearance: float | None = None
 
     @property
     def residual(self) -> float:
@@ -630,17 +738,8 @@ class PairResidual:
         }
 
 
-def pair_residual(left: SideDeficits, right: SideDeficits
-                  ) -> PairResidual | None:
-    """§9's achieved/target/residual for one ordered pair.
-
-    ``None`` when the two sides share no band row carrying ink on both — there
-    is no overlap band, so there is no gap to correct.
-    """
-    target = left.right_sidebearing + right.left_sidebearing
-    grid = pair_grid(left, right)
-    rows_l = left.grids.get(grid, (left.left, left.right))[1]
-    rows_r = right.grids.get(grid, (right.left, right.right))[0]
+def _least(rows_l: Sequence[float], rows_r: Sequence[float]) -> float | None:
+    """``min(d_L + d_R)`` over the rows where both sides carry ink."""
     best: float | None = None
     for deficit_l, deficit_r in zip(rows_l, rows_r):
         if not (math.isfinite(deficit_l) and math.isfinite(deficit_r)):
@@ -648,12 +747,36 @@ def pair_residual(left: SideDeficits, right: SideDeficits
         total = deficit_l + deficit_r
         if best is None or total < best:
             best = total
+    return best
+
+
+def pair_residual(left: SideDeficits, right: SideDeficits
+                  ) -> PairResidual | None:
+    """§9's achieved/target/residual for one ordered pair.
+
+    The achieved gap is the smaller of the in-band one and the pair's
+    :func:`pair_clearance` over every row both glyphs draw on: a ``T``'s bar
+    and an ``h``'s ascender meet above the x band, and a kern justified by the
+    ``h``'s shoulder inside it would close that meeting (module docstring,
+    "The four numbers").
+
+    ``None`` when the two sides share no band row carrying ink on both — there
+    is no overlap band, so there is no gap to correct.
+    """
+    target = left.right_sidebearing + right.left_sidebearing
+    grid = pair_grid(left, right)
+    best = _least(left.grids.get(grid, (left.left, left.right))[1],
+                  right.grids.get(grid, (right.left, right.right))[0])
     if best is None:
         return None
+    clearance = pair_clearance(left, right)
+    achieved = target + best
+    if clearance is not None:
+        achieved = min(achieved, clearance)
     return PairResidual(
         left=left.name, right=right.name,
         left_class=left.right_class, right_class=right.left_class,
-        achieved=target + best, target=target,
+        achieved=achieved, target=target, clearance=clearance,
     )
 
 
@@ -667,17 +790,10 @@ def pair_clearance(left: SideDeficits, right: SideDeficits) -> float | None:
     the two outlines really have; a kern larger than it would overlap them.
     ``None`` when the two never share a row.
     """
-    target = left.right_sidebearing + right.left_sidebearing
-    best: float | None = None
-    for deficit_l, deficit_r in zip(left.full_right, right.full_left):
-        if not (math.isfinite(deficit_l) and math.isfinite(deficit_r)):
-            continue
-        total = deficit_l + deficit_r
-        if best is None or total < best:
-            best = total
+    best = _least(left.full_right, right.full_left)
     if best is None:
         return None
-    return target + best
+    return left.right_sidebearing + right.left_sidebearing + best
 
 
 def class_pairs() -> tuple[tuple[str, str], ...]:
@@ -843,9 +959,8 @@ def plan(outlines: Mapping[str, Sequence[Contour]],
                 continue
             residuals[(left, right)] = entry
             grouped[(entry.left_class, entry.right_class)].append(entry.residual)
-            room = pair_clearance(table[left], table[right])
-            if room is not None:
-                clearances[(left, right)] = room
+            if entry.clearance is not None:
+                clearances[(left, right)] = entry.clearance
 
     class_residuals: dict[tuple[str, str], float] = {}
     class_kerns: dict[tuple[str, str], int] = {}

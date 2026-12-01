@@ -4,15 +4,18 @@ Companion to ``tools/calibrate_sidebearings.py``, and the same method: run the
 engine's own geometry on each reference face's *own* outlines, compare against
 that face's *own* published numbers, and combine **per spacing design** per
 TEST-PLAN §0 — faces that share one set of advances are one design and are
-averaged together first, so that a single design cannot vote twice.  The
-faces are the fit set the selection rule chooses, addressed by role, and the
-grouping is :func:`phene_type.evaluate.spacing_eval.reference_designs`' answer
-over the faces actually opened.
+averaged together first, so that a single design cannot vote twice.  By
+default the faces are the fit set the selection rule chooses, addressed by
+role; ``--faces`` names others by their neutral ``face-NN`` id instead, which is
+how the shipped constant's own fit set (the v1 set, refs A–C in
+:mod:`phene_type.spacing.kerning`) is re-read.  Either way the grouping into
+designs is measured — faces whose advances agree to the unit are one design —
+never recognised by name.
 
 Two numbers come out, both documented in :mod:`phene_type.spacing.kerning`:
 
 ``RESPONSE``
-    the fraction of a pair's in-band residual that the reference actually kerns
+    the fraction of a pair's residual that the reference actually kerns
     away, ``φ = −kern / residual``, taken over the pairs a font kerns whose
     residual clears the dead zone;
 ``DEAD_ZONE`` (cross-check only)
@@ -21,7 +24,10 @@ Two numbers come out, both documented in :mod:`phene_type.spacing.kerning`:
     its source without opening the JSON.
 
 The residual is exactly :func:`phene_type.spacing.kerning.pair_residual`'s, taken
-on the reference's own profiles and advances, and the kern is read the way
+on the reference's own profiles and advances: the smaller of the in-band
+residual and the same reading over every row both glyphs draw on, the deficits
+there measured from the same band extremes (a ``T``'s bar over an ``h``'s
+ascender is what the second one sees).  The kern is read the way
 :meth:`phene_type.evaluate.spacing_eval.ShapedFont.kern_of` reads every font —
 shape kern-on and kern-off, difference the run's total advance — so no part of
 the derivation depends on how a particular vendor stored its kerning.
@@ -29,6 +35,7 @@ the derivation depends on how a particular vendor stored its kerning.
 Usage::
 
     python -m tools.calibrate_kerning [--refdata refdata] [--json out.json]
+    python -m tools.calibrate_kerning --faces face-76,face-77,face-78
 
 No font binary is tracked and some of the population is dropped in by the
 cloner (``refdata/LICENSE-NOTES.md``); the script reports whatever is present
@@ -52,7 +59,8 @@ for _candidate in (_REPO, _REPO / "src"):
         sys.path.insert(0, str(_candidate))
 
 from phene_type.evaluate import spacing_eval as se           # noqa: E402
-from phene_type.spacing.kerning import DEAD_ZONE, RESPONSE   # noqa: E402
+from phene_type.spacing.kerning import (                     # noqa: E402
+    DEAD_ZONE, FULL_EXTENT_ROWS, RESPONSE)
 
 #: The glyph repertoire the response is measured over — the corpus's own.
 CHARS = ("abcdefghijklmnopqrstuvwxyz"
@@ -87,16 +95,33 @@ def _rows(span: float) -> list[float]:
     return [low + (index + 0.5) * step for index in range(se.PROFILE_ROWS)]
 
 
+def _whole_rows(font: se.ShapedFont) -> list[float]:
+    """A font-wide row grid spanning every character's ink — the kerning
+    module's ``_full_extent_rows``, at its row count."""
+    ys = [y for char in CHARS if font.cmap.get(ord(char)) is not None
+          for contour in font.contours(font.cmap[ord(char)])
+          for cubic in contour for _, y in cubic]
+    if not ys or max(ys) <= min(ys):
+        return []
+    low, high = min(ys), max(ys)
+    step = (high - low) / FULL_EXTENT_ROWS
+    return [low + (index + 0.5) * step for index in range(FULL_EXTENT_ROWS)]
+
+
 def _profiles(font: se.ShapedFont) -> dict[str, dict]:
-    """Per character, its frame and its deficits on **both** frames' row grids.
+    """Per character, its frame and its deficits on **both** frames' row grids
+    and over the font's whole ink band.
 
     The ink extremes every deficit is measured from come from the glyph's
     *own* frame band (ARCHITECTURE §9); the deficits are then
     resampled on the other frame's grid as well, so a mixed pair can be read
-    row-for-row at one y (:func:`phene_type.spacing.kerning.pair_grid`).
+    row-for-row at one y (:func:`phene_type.spacing.kerning.pair_grid`), and on
+    the whole-extent grid, where a deficit is negative wherever the ink
+    reaches past that extreme.
     """
     spans = {"x": font.x_height, "cap": _cap_height(font)}
     grids = {name: _rows(span) for name, span in spans.items()}
+    grids["whole"] = _whole_rows(font)
     out: dict[str, dict] = {}
     for char in CHARS:
         name = font.cmap.get(ord(char))
@@ -128,27 +153,43 @@ def _pair_grid(left: dict, right: dict) -> str:
             else "x")
 
 
-def measure(font: se.ShapedFont, dead_zone: float) -> dict:
-    """One font's residual/kern table and its median response."""
-    profiles = _profiles(font)
-    pairs: dict[str, tuple[float, float]] = {}
+def _least(rows_l, rows_r) -> float | None:
+    """``min(d_L + d_R)`` over the rows where both sides carry ink."""
+    best: float | None = None
+    for deficit_l, deficit_r in zip(rows_l, rows_r):
+        if not (math.isfinite(deficit_l) and math.isfinite(deficit_r)):
+            continue
+        total = deficit_l + deficit_r
+        if best is None or total < best:
+            best = total
+    return best
+
+
+def residuals(profiles: dict[str, dict]) -> dict[str, float]:
+    """Every ordered pair's residual in font units, as ``pair_residual``
+    reads it: the in-band one, capped by the whole-extent one."""
+    out: dict[str, float] = {}
     for left in sorted(profiles):
         for right in sorted(profiles):
             grid = _pair_grid(profiles[left], profiles[right])
-            best: float | None = None
-            for deficit_l, deficit_r in zip(profiles[left]["grids"][grid][1],
-                                            profiles[right]["grids"][grid][0]):
-                if not (math.isfinite(deficit_l) and math.isfinite(deficit_r)):
-                    continue
-                total = deficit_l + deficit_r
-                if best is None or total < best:
-                    best = total
+            best = _least(profiles[left]["grids"][grid][1],
+                          profiles[right]["grids"][grid][0])
             if best is None:
                 continue
-            kern = font.kern_of(left + right)
-            if kern is None:
-                continue
-            pairs[left + right] = (best / font.x_height, kern / font.x_height)
+            whole = _least(profiles[left]["grids"]["whole"][1],
+                           profiles[right]["grids"]["whole"][0])
+            out[left + right] = best if whole is None else min(best, whole)
+    return out
+
+
+def measure(font: se.ShapedFont, dead_zone: float) -> dict:
+    """One font's residual/kern table and its median response."""
+    pairs: dict[str, tuple[float, float]] = {}
+    for key, best in residuals(_profiles(font)).items():
+        kern = font.kern_of(key)
+        if kern is None:
+            continue
+        pairs[key] = (best / font.x_height, kern / font.x_height)
 
     kerned = {key: value for key, value in pairs.items()
               if abs(value[1]) > 1e-9}
@@ -190,6 +231,54 @@ def measure(font: se.ShapedFont, dead_zone: float) -> dict:
     }
 
 
+def open_faces(ids: list[str], refdata: Path) -> list[se.ShapedFont]:
+    """The named faces, by neutral id, labelled by that id."""
+    from phene_type.evaluate.raster import load_font
+    from phene_type.fonts import load_manifest
+
+    manifest = load_manifest(refdata / "fonts.yaml")
+    by_id = {entry.id: entry for entry in manifest}
+    out: list[se.ShapedFont] = []
+    for face in ids:
+        entry = by_id.get(face)
+        if entry is None:
+            raise SystemExit(f"no face {face!r} in {refdata / 'fonts.yaml'}")
+        path = manifest.resolve(entry)
+        if not path.is_file():
+            raise SystemExit(f"{face} is not in this tree: run "
+                             f"`phene-type fonts check`")
+        options = ({"family": entry.family}
+                   if path.suffix.lower() == ".ttc" else {})
+        reference = load_font(path, label=face, **options)
+        out.append(se.ShapedFont.from_path(path, label=face,
+                                           face_index=reference.face_index,
+                                           x_height=reference.x_height))
+    return out
+
+
+def spacing_designs(fonts: list[se.ShapedFont]) -> list[tuple[str, tuple[str, ...]]]:
+    """Faces grouped into spacing designs by their advances (TEST-PLAN §0):
+    two faces at one units-per-em whose advances over :data:`CHARS` agree to
+    the unit are metric clones, one design."""
+    def advances(font: se.ShapedFont) -> tuple:
+        return tuple(font.hmtx[font.cmap[ord(char)]][0]
+                     if ord(char) in font.cmap else None for char in CHARS)
+
+    groups: list[list[se.ShapedFont]] = []
+    for font in fonts:
+        for group in groups:
+            first = group[0]
+            if first.upem == font.upem and all(
+                    a is not None and b is not None and abs(a - b) <= 1
+                    for a, b in zip(advances(first), advances(font))):
+                group.append(font)
+                break
+        else:
+            groups.append([font])
+    return [("+".join(f.label for f in group),
+             tuple(f.label for f in group)) for group in groups]
+
+
 def band(refdata: Path) -> dict | None:
     """The kern-on disagreement band the dead zone is read from."""
     path = refdata / "metrics" / "pair-gaps.json"
@@ -205,11 +294,14 @@ def band(refdata: Path) -> dict | None:
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--refdata", type=Path, default=Path("refdata"))
-    parser.add_argument("--dead-band", type=float, default=DEAD_ZONE)
+    parser.add_argument("--dead-zone", type=float, default=DEAD_ZONE)
     parser.add_argument("--json", type=Path, default=None)
+    parser.add_argument("--faces", default=None,
+                        help="comma-separated face-NN ids instead of the fit set")
     args = parser.parse_args(argv)
 
-    fonts = se.load_reference_fonts(args.refdata)
+    fonts = (open_faces(args.faces.split(","), args.refdata) if args.faces
+             else se.load_reference_fonts(args.refdata))
     if not fonts:
         print(f"no reference font under {args.refdata}", file=sys.stderr)
         return 1
@@ -240,7 +332,7 @@ def main(argv=None) -> int:
     # The designs come from the faces that were actually opened, so a partial
     # population yields fewer of them and says so, rather than silently
     # averaging a design that is not here.
-    grouping = se.reference_designs(fonts)
+    grouping = spacing_designs(fonts)
     designs: list[float] = []
     for design, labels in grouping:
         values = [by_label[label]["response_median"] for label in labels

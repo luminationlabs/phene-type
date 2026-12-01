@@ -92,32 +92,78 @@ def test_every_side_class_in_the_plan_is_the_spacing_engines(plan, result, genom
         assert left in sb.SIDE_CLASSES and right in sb.SIDE_CLASSES
 
 
-def test_the_residual_is_never_negative(plan, result):
+def test_a_negative_residual_never_loosens_a_pair(plan, result):
     """§9's residual is an *excess* gap: the model can only ever tighten.
 
-    Exactly zero for a pair read on one grid.  A **mixed-frame** pair takes
-    its two ink extremes from two bands whose row centres are offset by less
-    than one row, so its residual can dip a fraction of a unit below zero
-    where an outline is still widening at the extreme — a sampling artefact of
-    the same family as the font unit ``hmtx`` rounding costs.  What must hold structurally is that such a dip can never *become*
-    anything: it stays well inside the dead zone, so no pair is ever loosened.
+    The in-band reading is exactly zero or more for a pair read on one grid;
+    a **mixed-frame** pair takes its two ink extremes from two bands whose row
+    centres are offset by less than one row, so it can dip a fraction of a
+    unit below zero.  The whole-extent reading can dip too, wherever a row
+    outside the band reaches past the extreme a sidebearing was measured from
+    -- a negative residual says some row already sits closer than the target.
+    Either way the dip stays inside the dead zone on this build, and what must
+    hold structurally is that it never becomes a kern: only the clearance
+    guard ever writes a positive value, and only to open a collision.
     """
     assert plan.residuals, "no pair had a measurable gap"
-    verticals = {name: spacing.vertical
-                 for name, spacing in result.spacing.items()}
     dead_zone = plan.policy.dead_zone_units(plan.x_height)
     for entry in plan.residuals.values():
         assert entry.achieved == pytest.approx(entry.target + entry.residual)
         if entry.residual >= -1e-9:
             continue
-        assert verticals.get(entry.left) != verticals.get(entry.right), (
-            f"{entry.left}|{entry.right} is a same-frame pair and must be read "
-            f"on one grid, so its residual cannot be negative")
         assert abs(entry.residual) < dead_zone, (
             f"{entry.left}|{entry.right} residual {entry.residual:.3f} reaches "
-            f"the dead zone {dead_zone:.3f}: a sampling artefact would become "
-            f"a kern")
-        assert plan.kern(entry.left, entry.right) <= 0
+            f"the dead zone {dead_zone:.3f}")
+        kern = plan.kern(entry.left, entry.right)
+        if kern > 0:
+            assert entry.clearance < kn.CLEARANCE_MARGIN, (
+                f"{entry.left}|{entry.right} was loosened by {kern} with "
+                f"{entry.clearance:.1f} units of room")
+
+
+def test_the_achieved_gap_is_the_whole_extents_when_that_is_smaller(plan):
+    """The residual reads every row both glyphs draw on: a pair's achieved
+    gap is never more than its clearance over the whole ink band."""
+    for entry in plan.residuals.values():
+        if entry.clearance is not None:
+            assert entry.achieved <= entry.clearance + 1e-9, (
+                entry.left, entry.right)
+
+
+def test_a_cap_bar_over_an_ascender_earns_no_kern(plan):
+    """``T|h``: the bar and the ascender are both at their extremes on one
+    row above the x band, so the pair already sits at its target there and
+    earns no kern, however open the ``h``'s shoulder is inside the band; the
+    ``o`` beside the same ``T`` reaches no such row and keeps its kern.  The
+    references kern the first pair 0 and the second hard (module docstring).
+    ``h|T`` is not the same case -- the h's right side ends at the x-height --
+    and stays kerned."""
+    for name in ("T", "h", "l", "o"):
+        if plan.side_class(name, "left") is None:
+            pytest.skip(f"no {name} in the corpus")
+    assert plan.kern("T", "o") < 0
+    for ascender in ("h", "l"):
+        entry = plan.residuals[("T", ascender)]
+        assert entry.residual <= plan.policy.dead_zone_units(plan.x_height)
+        assert plan.kern("T", ascender) == 0, ascender
+    # the mirror case: the l's ascender stands on its right as well
+    assert plan.kern("l", "T") == 0
+
+
+def test_no_kern_brings_two_extremes_closer_than_their_target(plan):
+    """A pair's kern never closes its gap over the whole ink band below the
+    target the sidebearings designed (or below where it already was, if a row
+    was closer than that before kerning).  One unit is the rounding of the
+    emitted value; a pair the guard opened is held to the margin instead,
+    by the guard's own test."""
+    for key, entry in plan.residuals.items():
+        if entry.clearance is None or entry.clearance < kn.CLEARANCE_MARGIN:
+            continue
+        floor = min(entry.target, entry.clearance)
+        after = entry.clearance + plan.kern(*key)
+        assert after >= floor - 1.0, (
+            f"{key[0]}|{key[1]}: kerned to {after:.1f} units over its whole "
+            f"ink band against a target {entry.target:.1f}")
 
 
 def test_a_pair_is_read_on_the_narrower_frames_grid(result, genome):
@@ -320,6 +366,8 @@ def test_the_plan_is_deterministic(result, genome):
     first = _replan(result, genome)
     second = _replan(result, genome)
     assert first.as_dict() == second.as_dict()
+    assert first.residuals == second.residuals
+    assert first.clearances == second.clearances
     assert features.feature_text(first) == features.feature_text(second)
 
 

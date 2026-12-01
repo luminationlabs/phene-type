@@ -199,7 +199,7 @@ Measured structural bands the engine must land in (hard gates at M3; from refdat
 - o-o gap / n-n gap ∈ [0.50, 0.68] (measured 0.52–0.66)
 - n-n ink gap ∈ [0.24, 0.30] × x_height (measured 0.248–0.283)
 
-Also asserted structurally: no negative pair gap (collision) anywhere in the corpus at default tracking; kern values within `genome.kerning.max` (0.12 em — sized from the measured −0.111 em strongest class).
+Also asserted structurally: no negative pair gap (collision) anywhere in the corpus at default tracking; kern values within `genome.kerning.max` (0.12 em — sized from the measured −0.111 em strongest class). And of the kerning itself (`tests/test_kerning.py`): the gap a kern corrects is read over every row both glyphs draw on, not only this section's band, so no kern brings two extremes that share a row closer than the sidebearings' target — a `T` before an ascender (`T|h`, `T|l`) earns no kern while `T|o` keeps its own (2026-11-30).
 
 ## d. Rhythm / texture
 
