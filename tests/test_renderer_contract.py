@@ -68,11 +68,14 @@ class _Reaching(render_base.Renderer):
 # A. relaxations and the frame check
 # ---------------------------------------------------------------------------
 
-def test_no_shipped_renderer_relaxes_anything():
-    """The three in-tree renderers draw inside the default reach box."""
+def test_no_standard_renderer_relaxes_anything():
+    """The in-tree standard-tier renderers draw inside the default reach box
+    and keep the description's counters; only a showcase renderer declares a
+    relaxation."""
     shipped = [name for name in api.renderers()
                if render_base.get(name).__module__.startswith(
-                   "phene_type.render.")]
+                   "phene_type.render.")
+               and api.renderers.describe(name).tier == "standard"]
     assert set(shipped) >= {"grotesque", "monoline", "serif"}
     for name in shipped:
         assert render_base.get(name).relaxes == api.renderers.Relaxations()

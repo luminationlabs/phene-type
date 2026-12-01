@@ -438,7 +438,11 @@ def test_serif_dial_moves_the_device_and_nothing_else(corpus):
 # ---------------------------------------------------------------------------
 
 def test_serif_is_registered_and_the_shipped_names_are_untouched():
-    assert api.renderers() == ("grotesque", "monoline", "serif")
+    # the standard tier is what is scored against the population; showcase
+    # renderers are listed by ``api.renderers.showcase()`` and pinned there
+    standard = tuple(name for name in api.renderers()
+                     if api.renderers.describe(name).tier == "standard")
+    assert standard == ("grotesque", "monoline", "serif")
 
 
 #: sha256 over every shipped genome's compiled charstring programs, in glyph
