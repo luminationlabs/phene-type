@@ -16,7 +16,7 @@ class Renderer(ABC):
 
 One method. Everything else is an obligation on what comes out of it, and the build checks the ones it can on every glyph of every renderer — registered or handed over. A renderer that needs room states it in `relaxes` and is then held to what it declared (§8); none of the shipped three relaxes anything.
 
-1. **Pure and deterministic.** No file access, no clock, no randomness, no global state, no genome — and no `set` iteration reaching an output. Same `ResolvedGlyph` in, same contours out, byte for byte, in any process.
+1. **Pure and deterministic.** No file access, no clock, no randomness, no global state, no genome — and no `set` iteration reaching an output. Same `ResolvedGlyph` in, same contours out, byte for byte, in any process. Irregularity is allowed when it is drawn from the glyph's own geometry (§9).
 2. **Closed cubic contours.** Every contour's last segment ends where its first segment starts, and consecutive segments share endpoints exactly. Straight runs are still cubics; the compiler recognises them and writes `lineTo`.
 3. **Overlap freely.** `phene_type.hygiene` unions your contours before anything else sees them, so stamping overlapping pieces is not just allowed, it is the easy way to write a renderer. Contour *direction* is not yet required to mean anything — hygiene normalises it.
 4. **Never fail on a valid corpus character, and never carry a per-character special case.** A character that needs one is a defect in the description language, to be filed against `docs/DESCRIPTION-SPEC.md` and fixed there. This rule is the project's spine; a renderer that breaks it has stopped being a renderer.
@@ -236,3 +236,19 @@ class Filled(api.Renderer):
 
 `api.renderers.describe(name_or_instance)` returns what a renderer declares — `name`, `tier`, `relaxes` — and `api.renderers.showcase()` lists the registered showcase names. A build records its renderer's tier as `BuildResult.renderer_tier`.
 
+## 9. Irregularity without identity: deterministic noise
+
+A playful renderer wants every glyph to wobble a little differently, as if drawn by hand, and rule 1 forbids `random`. The way through is to seed the noise from what the glyph *is drawn as*, never from which character it is:
+
+```python
+from phene_type.api import renderers
+
+seed = renderers.geometry_seed(glyph)                 # 64-bit, from the centrelines
+dx = renderers.value_noise(seed, segment.order, t)    # smooth, in [-1, 1]
+d = renderers.value_noise_2d(seed, 0, x / 40, y / 40) # a 2-D field, one channel per axis
+```
+
+* **`geometry_seed(glyph, salt=0)`** hashes every segment's centreline in emission order, each coordinate rounded to the nearest quarter font unit, with `blake2b`. It reads no name, id, codepoint or role. Two glyphs with the same skeleton get the same seed — that is rule 4, not a collision — and `n` and `h` differ. `salt` gives one glyph several independent seeds.
+* **`value_noise(seed, channel, t)`** and **`value_noise_2d(seed, channel, x, y)`** are lattice noise: a hashed value at each integer point, blended by a quintic smoothstep, so the noise is continuous with continuous first and second derivatives. The feature size is one unit of the input, so scale `t` (or `x`, `y`) for a coarser or finer wobble. `channel` is an int that splits one seed into independent streams — one per `Segment.order`, one per axis.
+
+The numbers are the same in every process and on every machine (no builtin `hash()`, no clock), and a last-ulp difference in a coordinate cannot change a seed. The other side of that: **a genome change that moves a glyph's skeleton at all reshuffles that glyph's noise entirely.** There is no "the same wobble, slightly moved"; a moved glyph draws a fresh pattern. Noise drawn any other way — from the name, from a counter kept between calls, from anything but the `ResolvedGlyph` in hand — breaks rule 1, and ARCHITECTURE §7.3 says so.

@@ -8,6 +8,8 @@ geometry the renderers share, ``monoline`` the v0 strategy-A renderer that
 strokes centerlines at a uniform width, ``grotesque`` the strategy-B
 renderer that builds two independent rails per stroke, and ``serif`` the
 strategy-C renderer that reuses that body and adds the serif device.
+``noise`` is deterministic noise seeded from a glyph's own geometry, for a
+renderer that wants irregularity without reading which glyph it draws.
 
 Importing this package registers every renderer shipped with PheneType, so
 ``render.base.get("monoline")`` works without the caller naming the module.
@@ -16,7 +18,7 @@ Importing this package registers every renderer shipped with PheneType, so
 from __future__ import annotations
 
 from phene_type.render import (  # noqa: F401
-    base, geom, grotesque, monoline, profiles, serif,
+    base, geom, grotesque, monoline, noise, profiles, serif,
 )
 from phene_type.render.base import (
     Contour,
@@ -41,6 +43,7 @@ __all__ = [
     "geom",
     "grotesque",
     "monoline",
+    "noise",
     "profiles",
     "registry",
 ]

@@ -691,7 +691,7 @@ Parameters bind by **role**, never by form. Aliases are deliberate co-variation 
 
   Why it is required: `skia-pathops` resolves *near-coincident* geometry differently depending on the order its operands arrive in — the degeneracy class `hygiene.union`'s own docstring documents — so an unordered hand-off makes the finished outline a function of how the description is spelled and ordered, which is exactly what the emission-order rule above exists to prevent. The two rules divide as follows: **emission order governs which stroke a renderer builds when** (and therefore which pieces merge into which run, and which stroke owns which terminal); **the canonical order governs what the union is given**, and the contour order of the finished glyph is the union's own.
 
-- Renderers must be pure and deterministic and must not read files, genomes, or global state.
+- Renderers must be pure and deterministic and must not read files, genomes, or global state. Noise is permitted only when it is derived from the input geometry through `render.noise` (`geometry_seed`, then `value_noise`/`value_noise_2d`), which reads the centrelines and nothing else; any other source of variation — `random`, the builtin `hash()`, a clock, the glyph's name, state kept between calls — is not.
 - Renderers must not fail on any valid corpus character. A renderer that needs a per-character special case is evidence of a description-language defect; file it against DESCRIPTION-SPEC (the anti-escape-hatch rule).
 
 v0 renderers:

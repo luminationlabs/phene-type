@@ -77,6 +77,7 @@ from phene_type.model.errors import Diagnostic, PheneTypeError
 from phene_type.model.errors import format_diagnostics as _format_diagnostics
 from phene_type.model.resolved import ResolvedGlyph
 from phene_type.render import base as _render_base
+from phene_type.render import noise as _noise
 from phene_type.render import profiles as _profiles
 from phene_type.render.base import (
     PROFILE_ROWS as _PROFILE_ROWS,
@@ -656,7 +657,7 @@ class _Renderers:
     """``api.renderers`` — the registry, plus what a renderer *author* needs.
 
     Call it for the registered names (``api.renderers()``); read its
-    attributes for the three things only somebody writing a renderer uses:
+    attributes for what only somebody writing a renderer uses:
 
     ``edge_profile(contours, glyph, *, band=…, rows=…)``
         the exact ARCHITECTURE §10 profile a ``RenderedGlyph`` must carry.
@@ -670,6 +671,11 @@ class _Renderers:
     ``describe(renderer)``, ``showcase()``
         what a renderer declares (name, tier, relaxations), and which
         registered renderers are showcase renderers.
+    ``geometry_seed(glyph, salt=0)``, ``value_noise(seed, channel, t)``,
+    ``value_noise_2d(seed, channel, x, y)``
+        deterministic noise seeded from the glyph's own centrelines, for a
+        renderer that wants irregularity without reading which character it
+        is drawing (``docs/RENDERERS.md``, "Irregularity without identity").
 
     They live here rather than at the top level because the top level is what
     a *designer* reads, and three names nobody who is only building a font
@@ -705,6 +711,11 @@ class _Renderers:
         return tuple(name for name in _render_base.available()
                      if _render_base.tier_of(_render_base.get(name))
                      == "showcase")
+
+    #: Deterministic noise from a glyph's own geometry (``render.noise``).
+    geometry_seed = staticmethod(_noise.geometry_seed)
+    value_noise = staticmethod(_noise.value_noise)
+    value_noise_2d = staticmethod(_noise.value_noise_2d)
 
     def __call__(self) -> tuple[str, ...]:
         """Every registered renderer name, sorted.

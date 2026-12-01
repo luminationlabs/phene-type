@@ -112,6 +112,7 @@ A width that is a multiple of the stem is stated as one, stays one when the stem
 | `renderers.PROFILE_ROWS`, `renderers.DEFAULT_BAND` | The fixed row count of a profile, and the shipped neutral genome's spacing band in x-heights |
 | `renderers.Relaxations(ink_reach=0.0, topology="preserved")` | What a renderer declares it does differently from the default contract, set on the class as `relaxes`; the build's checks hold it to it (`docs/RENDERERS.md` §8) |
 | `renderers.describe(renderer)`, `renderers.showcase()` | What a renderer (name, class or instance) declares — a frozen record of `name`, `tier`, `relaxes` — and the registered names whose tier is `"showcase"` |
+| `renderers.geometry_seed(glyph, salt=0)`, `renderers.value_noise(seed, channel, t)`, `renderers.value_noise_2d(seed, channel, x, y)` | Deterministic noise for a renderer: a 64-bit seed read off the glyph's own centrelines (no name, no id), and smooth lattice noise in [-1, 1] from it. `docs/RENDERERS.md` §9 |
 
 `renderers` is a callable namespace: `renderers()` is the registry, and the attributes above are the renderer *author's* corner of it. The first three were top-level names (`api.edge_profile`, `api.PROFILE_ROWS`, `api.DEFAULT_BAND`) until this release; the old spellings still import and emit a `DeprecationWarning` naming the new one, and go in the next minor release.
 
