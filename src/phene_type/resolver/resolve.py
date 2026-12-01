@@ -5197,12 +5197,48 @@ def drawn_widths(corpus: Corpus, genome: Genome,
     weight, not a width, and is not scaled; a name no glyph resolves under
     takes the plain product.  At scale 1 the table is the stated one.
     """
-    import statistics
-
     scale = genome.width_scale
     if scale == 1.0:
         return dict(genome.widths)
-    unit = replace(genome, width_scale=1.0)
+    strokes = _strokes_kept(corpus, replace(genome, width_scale=1.0), seed)
+    upm = float(genome.metrics["upm"])
+    out: dict[str, float] = {}
+    for key, stated in genome.widths.items():
+        if key in genome.stem_widths:
+            out[key] = stated
+            continue
+        if key not in strokes:
+            out[key] = stated * scale
+            continue
+        count, capital = strokes[key]
+        cap_stem = bridge.cap_stem_weight(genome)
+        stem = (cap_stem if capital and cap_stem is not None
+                else bridge.stem_weight(genome))
+        kept = min(count * stem / upm, stated)
+        out[key] = kept + scale * (stated - kept)
+    return out
+
+
+#: :func:`_strokes_kept`'s last answers, newest last: ``(corpus, genome at
+#: scale 1, seed, answer)``.  Reading the counts resolves the whole corpus,
+#: and a caller that builds one glyph at a time (the web playground draws a
+#: line that way) would otherwise pay that once per glyph; the counts depend
+#: on nothing but these three, so moving ``widths.scale`` alone reuses them.
+_STROKES_KEPT: list[tuple[Corpus, Genome, int, dict[str, tuple[int, bool]]]] = []
+_STROKES_KEPT_HELD = 4
+
+
+def _strokes_kept(corpus: Corpus, unit: Genome, seed: int
+                  ) -> dict[str, tuple[int, bool]]:
+    """Per width name, the strokes :func:`drawn_widths` keeps -- the low
+    median of :func:`stroke_count` over the name's members resolved under
+    ``unit`` (a genome at scale 1) -- and whether most of those members are
+    capitals.  A name no glyph resolves under is absent."""
+    import statistics
+
+    for held_corpus, held_unit, held_seed, answer in _STROKES_KEPT:
+        if held_corpus is corpus and held_seed == seed and held_unit == unit:
+            return answer
     chosen = effective_alternates(corpus, unit)
     members: dict[str, list[str]] = {}
     for name, letter in corpus.characters.items():
@@ -5224,15 +5260,10 @@ def drawn_widths(corpus: Corpus, genome: Genome,
                     corpus, unit, seed, validate="none", glyphs=[name]).glyphs)
             except PheneTypeError:
                 continue
-    upm = float(genome.metrics["upm"])
-    out: dict[str, float] = {}
-    for key, stated in genome.widths.items():
-        if key in genome.stem_widths:
-            out[key] = stated
-            continue
+    out: dict[str, tuple[int, bool]] = {}
+    for key in unit.widths:
         names = [name for name in members.get(key, ()) if name in resolved]
         if not names:
-            out[key] = stated * scale
             continue
         counts, caps = [], 0
         for name in names:
@@ -5241,11 +5272,9 @@ def drawn_widths(corpus: Corpus, genome: Genome,
             frame = resolved[name].frame
             counts.append(stroke_count(resolved[name],
                                        frame.cap_height if cap else frame.x_height))
-        cap_stem = bridge.cap_stem_weight(genome)
-        stem = (cap_stem if caps * 2 > len(names) and cap_stem is not None
-                else bridge.stem_weight(genome))
-        kept = min(statistics.median_low(sorted(counts)) * stem / upm, stated)
-        out[key] = kept + scale * (stated - kept)
+        out[key] = (statistics.median_low(sorted(counts)), caps * 2 > len(names))
+    _STROKES_KEPT.append((corpus, unit, seed, out))
+    del _STROKES_KEPT[:-_STROKES_KEPT_HELD]
     return out
 
 

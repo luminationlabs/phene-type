@@ -458,6 +458,36 @@ def test_the_rs_arm_keeps_its_crown_at_a_narrow_width(corpus, name, scale):
                for cubic in arm.centerline for x, _ in cubic)
 
 
+def test_the_strokes_a_width_keeps_are_read_once_per_genome(corpus, monkeypatch):
+    """Counting a width's strokes resolves the whole corpus.  A caller that
+    builds one glyph at a time pays that once, and so does one that moves
+    `widths.scale` alone: the counts are the genome's at scale 1.
+    """
+    genome = api.load_genome("neutral-grotesque").with_params(
+        {"weights.stem": 84.0})                     # a genome no test has read
+    whole = []
+    real = resolve.resolve_with_diagnostics
+
+    def counting(corpus, genome, seed=0, *, validate="full", glyphs=None):
+        if glyphs is None:
+            whole.append(genome.width_scale)
+        return real(corpus, genome, seed, validate=validate, glyphs=glyphs)
+
+    monkeypatch.setattr(resolve, "resolve_with_diagnostics", counting)
+    first = resolve.drawn_widths(corpus, genome.with_params({"widths.scale": 0.9}))
+    for name in ("n", "o", "m"):
+        resolve.drawn_genome(corpus, genome.with_params({"widths.scale": 0.9}))
+    other = resolve.drawn_widths(corpus, genome.with_params({"widths.scale": 0.8}))
+    assert whole == [1.0]
+    assert first == resolve.drawn_widths(
+        corpus, genome.with_params({"widths.scale": 0.9}))
+    assert other["n@width"] < first["n@width"]
+    # another genome is another reading
+    resolve.drawn_widths(corpus, genome.with_params(
+        {"weights.stem": 83.0, "widths.scale": 0.9}))
+    assert whole == [1.0, 1.0]
+
+
 def test_a_width_set_by_hand_is_stated_and_drawn_like_the_files(corpus):
     genome = api.load_genome("neutral-grotesque")
     pinned = genome.with_params({"widths.i@width": 0.12, "widths.scale": 1.5})
