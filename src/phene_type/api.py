@@ -667,6 +667,9 @@ class _Renderers:
     ``Relaxations``
         what a renderer declares it does differently from the default
         contract, set on the class as ``relaxes`` (``docs/RENDERERS.md`` §8).
+    ``describe(renderer)``, ``showcase()``
+        what a renderer declares (name, tier, relaxations), and which
+        registered renderers are showcase renderers.
 
     They live here rather than at the top level because the top level is what
     a *designer* reads, and three names nobody who is only building a font
@@ -680,6 +683,28 @@ class _Renderers:
     edge_profile = staticmethod(_edge_profile)
     register = staticmethod(_register_renderer)
     Relaxations = _Relaxations
+
+    @staticmethod
+    def describe(renderer: str | Renderer | type[Renderer]
+                 ) -> "_render_base.RendererInfo":
+        """What a renderer declares: ``name``, ``tier`` and ``relaxes``.
+
+        ``renderer`` is a registered name, a class or an instance.  Raises
+        ``KeyError`` for an unknown name, as :func:`build` does.
+        """
+        return _render_base.describe(renderer)
+
+    @staticmethod
+    def showcase() -> tuple[str, ...]:
+        """The registered renderers whose tier is ``"showcase"``, sorted.
+
+        A showcase renderer looks unlike the reference population on purpose:
+        it is held to every build-time check and :func:`evaluate` refuses to
+        score it (``docs/RENDERERS.md`` §8).
+        """
+        return tuple(name for name in _render_base.available()
+                     if _render_base.tier_of(_render_base.get(name))
+                     == "showcase")
 
     def __call__(self) -> tuple[str, ...]:
         """Every registered renderer name, sorted.
@@ -727,6 +752,11 @@ def __getattr__(name: str) -> object:
 # measuring — against the reference measurements, when they are present
 # ---------------------------------------------------------------------------
 
+def _showcase_refusal(name: str) -> PheneTypeError:
+    """The error :func:`evaluate` and ``phene-type eval`` raise for a showcase."""
+    return PheneTypeError(_render_base.showcase_exemption(name))
+
+
 def evaluate(result: BuildResult, *,
              refdata: str | Path = "refdata",
              references: Sequence[tuple[str, object]] | None = None
@@ -755,7 +785,14 @@ def evaluate(result: BuildResult, *,
     be a half-truth.  ``references`` overrides the face search with
     ``(label, font)`` pairs you opened yourself, and leaves the counter means
     where ``refdata`` says.
+
+    A build drawn by a **showcase** renderer is not scored: it raises
+    :class:`PheneTypeError` saying so, because a showcase renderer's purpose
+    is to look unlike the reference population (``docs/RENDERERS.md`` §8).
+    Every build-time contract check has already run on it.
     """
+    if result.renderer_tier == "showcase":
+        raise _showcase_refusal(result.renderer_name)
     if references is None:
         # Deferred: `specimen` needs Pillow, which is in the `eval` extra and
         # NOT in a core install (pyproject `[project.optional-dependencies]`).

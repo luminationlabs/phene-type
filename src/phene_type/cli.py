@@ -41,7 +41,8 @@ Commands
     the genome kerns — ``kerning.json`` / ``kerning.md`` (§c's kerned tier) plus
     ``kern-plan.json`` / ``kern-plan.md`` (the plan and the generated ``.fea``)
     next to the specimen sheets under ``build/eval/<genome>/``.  Exit 1 when a
-    gate fails.
+    gate fails.  A showcase renderer (``docs/RENDERERS.md`` §8) is not
+    scored: eval exits 1 before building, saying why.
 ``phene-type eval-skeletons [--genome G]``
     Write the resolver's skeleton SVGs and canonical JSON dump — the debugging
     view that TEST-PLAN §f2's measurements are taken from.
@@ -169,6 +170,10 @@ def _eval(args: argparse.Namespace) -> int:
     from phene_type.evaluate import (envelope, gates, rhythm, skeleton_eval,
                                      spacing_eval, specimen)
 
+    # A showcase renderer is not scored against the population: refuse
+    # before building rather than print numbers that mean nothing.
+    if api.renderers.describe(args.renderer).tier == "showcase":
+        raise api._showcase_refusal(args.renderer)
     corpus = api.load_corpus(args.corpus)
     genome = api.load_genome(args.genome)
     result = api.build(corpus, genome, renderer=args.renderer, seed=args.seed)

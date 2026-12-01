@@ -10,6 +10,7 @@ This page is the third-party contract. It is deliberately short and it is **exec
 class Renderer(ABC):
     name: ClassVar[str] = ""
     relaxes: ClassVar[Relaxations] = Relaxations()   # nothing relaxed
+    tier: ClassVar[str] = "standard"                 # or "showcase"
     def render(self, glyph: ResolvedGlyph) -> RenderedGlyph: ...
 ```
 
@@ -163,7 +164,7 @@ The example also dodges, deliberately: `taper`, `contrast`, the terminal taxonom
 * Two builds of the same inputs produce a **byte-identical** OTF (pass `epoch=` to pin the timestamps).
 * Hygiene raises nothing: closed-counter counts match the descriptions, or — under `topology="declared"` (§8) — the number you state on each glyph.
 * The frame check raises nothing, or you have declared the `ink_reach` your style needs (§8) and no more.
-* `api.evaluate(result)` runs. §a needs reference faces you probably do not have — that is expected and documented in `docs/API.md` §4 — but §b (junction density) and the structural checks score without them.
+* `api.evaluate(result)` runs — unless your renderer is a showcase (§8), which is not scored. §a needs reference faces you probably do not have — that is expected and documented in `docs/API.md` §4 — but §b (junction density) and the structural checks score without them.
 * No per-character special case anywhere in your code. If you needed one, the description language is missing something; say so.
 
 ## 7. What this contract does **not** carry
@@ -228,4 +229,10 @@ class Filled(api.Renderer):
         ...                                   # ink every counter solid
         return api.RenderedGlyph(..., closed_counters=0)
 ```
+
+### The tier: `standard` or `showcase`
+
+`Renderer.tier` is `"standard"` unless the class says `"showcase"`, and any other value is refused when the class is defined or registered. A **showcase** renderer is one whose purpose is to look unlike the reference population — a stencil, a neon tube, a splash. It is held to every build-time check, exactly as a standard renderer is: determinism, hygiene, the counter check against what it declares and the frame check against the `ink_reach` it declares. What it is not is **scored**: the population-similarity gates measure how close a build sits to the reference faces, which is the wrong question for a renderer built to sit far from them, so `api.evaluate` raises a `PheneTypeError` on a showcase build and `phene-type eval --renderer <showcase>` exits with that message before building anything. `glyph_shape` and `compare_glyphs` still work on two builds of your own.
+
+`api.renderers.describe(name_or_instance)` returns what a renderer declares — `name`, `tier`, `relaxes` — and `api.renderers.showcase()` lists the registered showcase names. A build records its renderer's tier as `BuildResult.renderer_tier`.
 

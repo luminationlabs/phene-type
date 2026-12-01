@@ -67,6 +67,9 @@ class BuildResult:
     #: assembled by hand.
     genome_name: str = ""
     renderer_name: str = ""
+    #: The renderer's tier (``"standard"`` or ``"showcase"``); a showcase
+    #: build is not scored against the reference population.
+    renderer_tier: str = "standard"
 
     @property
     def warnings(self) -> tuple[Diagnostic, ...]:
@@ -116,6 +119,7 @@ def render_glyphs(resolved: Mapping[str, ResolvedGlyph], genome: Genome, *,
     """
     engine = renderer_engine(renderer)
     relaxes = render_base.declarations(engine)
+    render_base.tier_of(engine)
     renderer = renderer_name(renderer)
     names = list(order) if order is not None else sorted(resolved)
     if sorted(names) != sorted(resolved):
@@ -284,4 +288,7 @@ def build(corpus: Corpus, genome: Genome, *,
                        outlines=outlines, compiled=tuple(compiled),
                        spacing=spacing, diagnostics=tuple(diagnostics),
                        kerning=kerning_plan, genome_name=genome.name,
-                       renderer_name=renderer_name(renderer))
+                       renderer_name=renderer_name(renderer),
+                       renderer_tier=render_base.tier_of(
+                           render_base.get(renderer)
+                           if isinstance(renderer, str) else renderer))

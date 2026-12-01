@@ -286,3 +286,106 @@ def test_a_declared_count_must_be_a_whole_number(corpus, genome, says):
 def test_an_unknown_topology_is_refused():
     with pytest.raises(ValueError, match="topology"):
         api.renderers.Relaxations(topology="free")
+
+
+# ---------------------------------------------------------------------------
+# E. the renderer tier
+# ---------------------------------------------------------------------------
+
+@pytest.fixture
+def showcase_renderer():
+    """A throwaway registered showcase renderer, unregistered afterwards.
+
+    There is no public unregister; the registry is
+    ``phene_type.render.base.registry`` and a test may reach for it, as
+    ``tests/test_api_renderer.py`` does.
+    """
+    before = set(render_base.registry)
+
+    class Loud(_Reaching):
+        name = "test-showcase-loud"
+        tier = "showcase"
+        relaxes = api.renderers.Relaxations(ink_reach=0.5)
+
+    yield Loud
+    for name in set(render_base.registry) - before:
+        del render_base.registry[name]
+
+
+def test_the_default_tier_is_standard_and_nothing_shipped_is_a_showcase():
+    assert render_base.Renderer.tier == "standard"
+    assert not {"grotesque", "monoline", "serif"} & set(
+        api.renderers.showcase())
+    info = api.renderers.describe("grotesque")
+    assert (info.name, info.tier, info.relaxes) == (
+        "grotesque", "standard", api.renderers.Relaxations())
+
+
+def test_an_unknown_tier_is_refused_at_definition_and_registration():
+    with pytest.raises(ValueError, match="tier"):
+        class Fancy(render_base.Renderer):                   # noqa: F841
+            tier = "fancy"
+
+            def render(self, glyph):                         # pragma: no cover
+                raise NotImplementedError
+
+    class Later(render_base.Renderer):
+        def render(self, glyph):                             # pragma: no cover
+            raise NotImplementedError
+
+    Later.name, Later.tier = "test-later", "premium"
+    with pytest.raises(ValueError, match="tier"):
+        api.register_renderer(Later)
+    assert "test-later" not in render_base.registry
+
+
+def test_describe_and_showcase_name_a_showcase_renderer(showcase_renderer):
+    assert "test-showcase-loud" in api.renderers.showcase()
+    assert "grotesque" not in api.renderers.showcase()
+    for given in ("test-showcase-loud", showcase_renderer,
+                  showcase_renderer()):
+        info = api.renderers.describe(given)
+        assert info.name == "test-showcase-loud"
+        assert info.tier == "showcase"
+        assert info.relaxes.ink_reach == 0.5
+    with pytest.raises(Exception):
+        info.tier = "standard"                              # frozen
+    with pytest.raises(KeyError):
+        api.renderers.describe("no-such-renderer")
+
+
+def test_a_showcase_build_is_held_to_its_checks_and_not_scored(
+        corpus, genome, showcase_renderer):
+    result = api.build(corpus, genome, renderer="test-showcase-loud",
+                       seed=7, glyphs=["l"])
+    assert result.renderer_tier == "showcase"
+    with pytest.raises(api.PheneTypeError, match="showcase renderer") as caught:
+        api.evaluate(result)
+    message = str(caught.value)
+    assert "exempt from the population-similarity gates" in message
+    assert "frame check" in message and "closed-counter check" in message
+
+    class Undeclared(_Reaching):                # same drawing, nothing declared
+        tier = "showcase"
+
+    with pytest.raises(api.FrameError):
+        api.build(corpus, genome, renderer=Undeclared(), seed=7, glyphs=["l"])
+
+
+def test_a_standard_build_records_its_tier(corpus, genome):
+    result = api.build(corpus, genome, renderer="monoline", seed=7,
+                       glyphs=["l"])
+    assert result.renderer_tier == "standard"
+
+
+def test_eval_refuses_a_showcase_renderer(showcase_renderer, capsys):
+    from phene_type import cli
+
+    code = cli.main(["eval", "--renderer", "test-showcase-loud",
+                     "--no-specimens"])
+    err = capsys.readouterr().err
+    assert code == 1
+    assert err.startswith("eval: renderer 'test-showcase-loud' is a "
+                          "showcase renderer")
+    assert "exempt from the population-similarity gates" in err
+    assert "phene-type build --renderer test-showcase-loud" in err

@@ -47,10 +47,15 @@ __all__ = [
     "Relaxations",
     "RenderedGlyph",
     "Renderer",
+    "RendererInfo",
+    "TIERS",
     "TOPOLOGIES",
     "UnsupportedTerminal",
     "available",
     "declarations",
+    "describe",
+    "showcase_exemption",
+    "tier_of",
     "get",
     "make",
     "register",
@@ -96,6 +101,9 @@ class FrameError(ContractError):
     (``Relaxations(ink_reach=…)``).
     """
 
+
+#: The values :attr:`Renderer.tier` may take.
+TIERS = ("standard", "showcase")
 
 #: The values :attr:`Relaxations.topology` may take.
 TOPOLOGIES = ("preserved", "declared")
@@ -197,14 +205,21 @@ class Renderer(ABC):
 
     ``relaxes`` is what the renderer declares it does differently from the
     default contract (:class:`Relaxations`); the default relaxes nothing.
+
+    ``tier`` is ``"standard"`` or ``"showcase"``.  A showcase renderer's
+    purpose is to look unlike the reference population: it is held to every
+    build-time contract check and is not scored against that population
+    (``docs/RENDERERS.md`` §8).
     """
 
     name: ClassVar[str] = ""
     relaxes: ClassVar[Relaxations] = Relaxations()
+    tier: ClassVar[str] = "standard"
 
     def __init_subclass__(cls, **kwargs: object) -> None:
         super().__init_subclass__(**kwargs)
         declarations(cls)
+        tier_of(cls)
         if getattr(cls, "name", ""):
             register(cls)
 
@@ -231,6 +246,47 @@ def declarations(renderer: "Renderer | type[Renderer]") -> Relaxations:
     return relaxes
 
 
+def tier_of(renderer: "Renderer | type[Renderer]") -> str:
+    """The validated tier a renderer class or instance declares."""
+    tier = getattr(renderer, "tier", "standard")
+    if tier not in TIERS:
+        raise ValueError(
+            f"{_label(renderer)}.tier must be one of "
+            f"{', '.join(map(repr, TIERS))}, not {tier!r}")
+    return tier
+
+
+@dataclass(frozen=True)
+class RendererInfo:
+    """What a renderer declares about itself: its name, tier and relaxations."""
+
+    name: str
+    tier: str
+    relaxes: Relaxations
+
+
+def describe(renderer: "str | Renderer | type[Renderer]") -> RendererInfo:
+    """The declarations of a renderer given by name, class or instance."""
+    if isinstance(renderer, str):
+        renderer = get(renderer)
+    return RendererInfo(name=getattr(renderer, "name", ""),
+                        tier=tier_of(renderer),
+                        relaxes=declarations(renderer))
+
+
+def showcase_exemption(name: str) -> str:
+    """Why a showcase renderer's build is not scored, and what still holds."""
+    return (
+        f"renderer {name!r} is a showcase renderer: showcase renderers look "
+        f"unlike the reference population on purpose, so they are exempt "
+        f"from the population-similarity gates (TEST-PLAN §a-§d and the "
+        f"population tiers) and a score against them would mean nothing. "
+        f"Every build-time contract check still holds on every build: "
+        f"determinism, hygiene, the closed-counter check against what the "
+        f"renderer declares, and the frame check against the ink_reach it "
+        f"declares. Build it with `phene-type build --renderer {name}`.")
+
+
 def _label(renderer: "Renderer | type[Renderer]") -> str:
     cls = renderer if isinstance(renderer, type) else type(renderer)
     return cls.__qualname__
@@ -247,6 +303,7 @@ def register(cls: type[Renderer]) -> type[Renderer]:
     if not name:
         raise ValueError(f"{cls.__name__} has no registry name")
     declarations(cls)
+    tier_of(cls)
     existing = registry.get(name)
     if existing is not None and existing is not cls:
         raise ValueError(
