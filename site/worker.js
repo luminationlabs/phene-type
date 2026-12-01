@@ -8,6 +8,7 @@
 //   {type: "draw", id, style, params, chars}   one build per character; a newer
 //                                               draw abandons an older one
 //   {type: "font", id, style, params}
+//   {type: "randomize", id, style, params, how, seed}   abandons a running draw
 // Messages out:
 //   {type: "status", text}                      loading progress
 //   {type: "ready", styles, version}
@@ -16,6 +17,7 @@
 //   {type: "drawn", id, count, seconds, missing}
 //   {type: "font", id, bytes, omitted, seconds} bytes is a transferred ArrayBuffer;
 //                                               omitted lists characters left out
+//   {type: "randomized", id, style, params}     the new settings, all of them
 //   {type: "error", id, message}
 //   {type: "fatal", message}                    the engine could not start
 //
@@ -186,6 +188,9 @@ async function handle(msg) {
       if (msg.id === latestDraw) await runDraw(msg);
     } else if (msg.type === "font") {
       runFont(msg);
+    } else if (msg.type === "randomize") {
+      postMessage({ type: "randomized", id: msg.id, style: msg.style,
+                    params: call("randomize", msg.style, msg.params, msg.how, msg.seed) });
     }
   } catch (err) {
     postMessage({ type: "error", id: msg.id, request: msg.type, message: pyMessage(err) });
@@ -207,7 +212,9 @@ async function pump() {
 
 self.onmessage = (event) => {
   const msg = event.data;
-  if (msg.type === "draw") latestDraw = msg.id;
+  // A randomize is followed by a draw of its own settings: the one running
+  // now is already stale.
+  if (msg.type === "draw" || msg.type === "randomize") latestDraw = msg.id;
   queue.push(msg);
   pump();
 };

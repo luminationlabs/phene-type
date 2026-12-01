@@ -173,6 +173,34 @@ button.link:disabled { color: var(--muted); text-decoration: none; cursor: defau
 .knobs .dial { padding: 10px 0; }
 .knobs .dial-label label { font-size: 14px; }
 
+.shuffle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+.shuffle-label {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  font-weight: 500;
+  margin-right: 4px;
+}
+.shuffle button {
+  padding: 4px 12px;
+  font-size: 13px;
+  color: var(--fg);
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+}
+.shuffle button:hover:not(:disabled) { border-color: var(--accent); }
+.shuffle button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.shuffle button:disabled { opacity: 0.45; cursor: default; }
+.shuffle button[aria-disabled="true"]:not(:disabled) { opacity: 0.6; cursor: progress; }
+
 .dial-head {
   display: flex;
   justify-content: space-between;

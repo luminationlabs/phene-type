@@ -11,6 +11,7 @@ const els = {
   groups: $("groups"), reset: $("reset"), specimen: $("specimen"),
   canvas: $("canvas"), status: $("status"), problems: $("problems"),
   build: $("build"), buildNote: $("build-note"), viewer: $("viewer"),
+  nudge: $("nudge"), surprise: $("surprise"),
 };
 
 const state = {
@@ -27,6 +28,7 @@ const state = {
   drawId: 0,
   drawKeys: new Map(), // draw request id -> settings key it was drawn for
   fontId: 0,
+  randomizeId: 0,
   inputs: new Map(),   // path -> {range, number, row}
 };
 
@@ -86,6 +88,7 @@ function selectStyle(style) {
   state.info = null;
   els.style.value = style;
   els.reset.disabled = true;
+  shuffleBusy(true);
   send({ type: "describe", style });
   setStatus(`Reading the dials of ${style}…`);
 }
@@ -110,7 +113,13 @@ worker.onmessage = (event) => {
       buildControls(msg.data);
       els.style.disabled = false;
       els.build.disabled = false;
+      shuffleBusy(false);
       requestDraw();
+      break;
+    case "randomized":
+      if (msg.id !== state.randomizeId) break;
+      shuffleBusy(false);
+      if (msg.style === state.style && state.info) applyParams(msg.params);
       break;
     case "glyph": {
       // A glyph from an older request is still right for its own settings.
@@ -143,6 +152,9 @@ worker.onmessage = (event) => {
     case "error":
       if (msg.request === "font" && msg.id === state.fontId) {
         fontBusy(false, "The font could not be built: " + msg.message);
+      } else if (msg.request === "randomize" && msg.id === state.randomizeId) {
+        shuffleBusy(false);
+        setStatus("New settings could not be picked: " + msg.message);
       } else {
         setStatus("Error: " + msg.message);
       }
@@ -373,16 +385,47 @@ function markGroups() {
   }
 }
 
-function reset() {
+// Set every slider at once from a full set of settings (a dial not named is
+// at the style's own value) and draw once.
+function applyParams(params) {
   state.params = {};
   for (const { range, number, row, dial } of state.inputs.values()) {
-    range.value = dial.value;
-    number.value = format(dial, dial.value);
-    row.classList.remove("moved");
+    const v = dial.path in params ? Number(params[dial.path]) : dial.value;
+    range.value = v;
+    number.value = format(dial, v);
+    if (Math.abs(v - dial.value) >= dial.step / 2) state.params[dial.path] = v;
+    row.classList.toggle("moved", dial.path in state.params);
   }
   markGroups();
-  els.reset.disabled = true;
+  els.reset.disabled = !Object.keys(state.params).length;
   requestDraw();
+}
+
+function reset() { applyParams({}); }
+
+// --- randomize --------------------------------------------------------------
+
+// While new settings are on their way the buttons say so (aria-disabled)
+// rather than being disabled: a disabled button drops the keyboard focus.
+// Before a style's dials are read they are disabled outright.
+function shuffleBusy(busy) {
+  state.shuffling = busy;
+  for (const button of [els.nudge, els.surprise]) {
+    button.disabled = !state.info;
+    button.setAttribute("aria-disabled", busy ? "true" : "false");
+  }
+}
+
+// The worker picks the settings (playground.randomize, which knows which
+// dials an axis or the weight knob drives); the page only supplies the seed.
+function randomize(how) {
+  if (!state.ready || !state.info || state.shuffling) return;
+  shuffleBusy(true);
+  state.randomizeId = send({
+    type: "randomize", style: state.style, params: { ...state.params }, how,
+    seed: Math.floor(Math.random() * 2 ** 32),
+  });
+  setStatus(how === "nudge" ? "Nudging the dials…" : "Picking new settings…");
 }
 
 // --- download ---------------------------------------------------------------
@@ -414,6 +457,8 @@ els.build.addEventListener("click", () => {
 
 els.style.addEventListener("change", () => selectStyle(els.style.value));
 els.reset.addEventListener("click", reset);
+els.nudge.addEventListener("click", () => randomize("nudge"));
+els.surprise.addEventListener("click", () => randomize("surprise"));
 els.specimen.addEventListener("input", scheduleDraw);
 
 // On a narrow screen the preview is a bar stuck to the top of the window; the

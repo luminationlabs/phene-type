@@ -17,11 +17,13 @@ The functions:
 * :func:`draw` -- SVG outlines and advance widths for the characters of a
   text, one build per character, so the page can call it one character at a
   time and drop work that a newer setting has made stale;
+* :func:`randomize` -- new settings for many dials at once;
 * :func:`font` -- the whole font as OTF bytes.
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 from functools import lru_cache
@@ -66,6 +68,18 @@ NOT_DIALS = frozenset({"metrics.upm"})
 #: The range a shared knob (``axes.*``) moves in.  A value outside it leaves
 #: the observed envelope and must be spelled ``beyond-observed(...)``.
 AXIS_RANGE = (0.0, 1.0)
+
+#: The blocks the randomize buttons move, besides the main knobs: the ones
+#: that shape the letters.  Spacing, kerning and the tunables stay where they
+#: are -- spacing's dials are bound to each other (a side's area must stay
+#: under its depth), a tunable must land inside its measured envelope on every
+#: glyph that declares it, so moving all of either at once is refused nearly
+#: every time, and kerning does not show in the preview.
+RANDOMIZED = ("weights", "metrics", "widths", "roles", "cap_roles", "counters")
+
+#: How far "nudge" moves a dial: up to this fraction of its measured band
+#: (of its slider, where it has no band) either way.
+NUDGE = 0.15
 
 #: Family name of a downloaded font: the visitor's own build of a style.
 FAMILY = "PheneType {style} Custom"
@@ -262,6 +276,81 @@ def describe(style: str) -> dict:
         "knobs": [dials[path] for path in main],
         "groups": groups,
     }
+
+
+# ---------------------------------------------------------------------------
+# randomizing
+# ---------------------------------------------------------------------------
+
+def _uniform(seed, path: str) -> float:
+    """A number in [0, 1) fixed by the seed and the dial, from a hash."""
+    digest = hashlib.sha256(f"{seed}|{path}".encode()).digest()
+    return int.from_bytes(digest[:8], "big") / 2.0 ** 64
+
+
+def _band(dial: dict) -> tuple[float, float] | None:
+    """A dial's measured band in its slider's own terms."""
+    if not dial["band"]:
+        return None
+    low, high = dial["band"]
+    if dial["path"].startswith("tunables.") and dial["neutral"] is not None:
+        low, high = low - dial["neutral"], high - dial["neutral"]
+    return low, high
+
+
+def randomize(style: str, params, how: str, seed) -> dict:
+    """New settings for many dials at once: ``params`` with the randomized
+    dials replaced.
+
+    ``how`` is ``"nudge"`` -- each dial moves at most :data:`NUDGE` of its
+    measured band from where it is now, and stays inside the band where it
+    has one (or between the band and its current value, if it is already
+    outside) -- or ``"surprise"``, a value drawn anywhere on the dial's
+    slider.  ``seed`` fixes the draw: the same seed gives the same settings.
+
+    The dials moved are the main knobs and every dial in :data:`RANDOMIZED`,
+    except those something else drives, which are treated as the page treats
+    them: a dial an axis gears, or a width stated in stems, is left to follow
+    its axis or the stem weight (a hand-set value there is dropped, so it
+    follows again), and the two stem weights are left to the page's own
+    weight knob, which is randomized in their place.  Other dials keep the
+    value ``params`` gives them.  A value that comes to the style's own is
+    left out, as the page leaves out a slider moved back to it.
+    """
+    if how not in ("nudge", "surprise"):
+        raise ValueError(f"how must be 'nudge' or 'surprise', not {how!r}")
+    info = describe(style)
+    current = {str(k): float(v) for k, v in dict(params or {}).items()}
+    dials = info["knobs"] + [d for g in info["groups"] for d in g["dials"]]
+    driven = set(WEIGHT_DRIVES)
+    knobs = {dial["path"] for dial in info["knobs"]}
+    out = dict(current)
+    for dial in dials:
+        path = dial["path"]
+        if dial["geared"] or path in driven:
+            out.pop(path, None)
+            continue
+        if path not in knobs and path.split(".", 1)[0] not in RANDOMIZED:
+            continue
+        low, high, step = dial["min"], dial["max"], dial["step"]
+        now = current.get(path, dial["value"])
+        unit = 2.0 * _uniform(seed, path) - 1.0           # in [-1, 1)
+        if how == "nudge":
+            band = _band(dial)
+            reach = NUDGE * ((band[1] - band[0]) if band else (high - low))
+            if band:
+                low = max(low, min(band[0], now))
+                high = min(high, max(band[1], now))
+            value = min(max(now + unit * reach, low), high)
+        else:
+            value = low + (unit + 1.0) / 2.0 * (high - low)
+        value = round(round(value / step) * step, _decimals(step))
+        value = min(max(value, low), high)
+        if abs(value - dial["value"]) < step / 2:
+            out.pop(path, None)
+        else:
+            out[path] = value
+    return out
 
 
 # ---------------------------------------------------------------------------

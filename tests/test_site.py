@@ -315,3 +315,125 @@ def test_the_preview_its_status_and_its_problems_stay_in_view_together():
     rules = _rules()
     assert "position: sticky" in rules[".stage"]
     assert "position: sticky" in rules[".viewer"]
+
+
+# ---------------------------------------------------------------------------
+# randomize
+# ---------------------------------------------------------------------------
+
+def _dials(style: str) -> dict[str, dict]:
+    info = playground.describe(style)
+    return {d["path"]: d for d in
+            info["knobs"] + [d for g in info["groups"] for d in g["dials"]]}
+
+
+def _randomized(path: str, dials: dict) -> bool:
+    """Whether the randomize buttons may move this dial."""
+    dial = dials[path]
+    if dial["geared"] or path in playground.WEIGHT_DRIVES:
+        return False
+    return (path.startswith(("axes.", "playground."))
+            or path in playground.MAIN_DIALS
+            or path.split(".", 1)[0] in playground.RANDOMIZED)
+
+
+def test_a_nudge_moves_each_letter_shape_dial_a_little_and_stays_in_its_band():
+    style = "neutral-grotesque"
+    dials = _dials(style)
+    params = playground.randomize(style, {}, "nudge", 1)
+    assert params == playground.randomize(style, {}, "nudge", 1)   # the seed fixes it
+    assert params != playground.randomize(style, {}, "nudge", 2)
+    assert len(params) > 50
+    for path, value in params.items():
+        dial = dials[path]
+        assert _randomized(path, dials), path
+        assert dial["min"] <= value <= dial["max"], path
+        band = playground._band(dial)
+        span = (band[1] - band[0]) if band else (dial["max"] - dial["min"])
+        assert abs(value - dial["value"]) <= playground.NUDGE * span + dial["step"], path
+        if band:
+            low, high = min(band[0], dial["value"]), max(band[1], dial["value"])
+            assert low <= value <= high, path
+
+
+def test_a_nudge_starts_from_the_current_settings():
+    style = "neutral-grotesque"
+    dials = _dials(style)
+    path = "metrics.x_height"
+    start = dials[path]["value"] + 20.0
+    moved = playground.randomize(style, {path: start}, "nudge", 3)
+    band = playground._band(dials[path])
+    reach = playground.NUDGE * ((band[1] - band[0]) if band
+                                else dials[path]["max"] - dials[path]["min"])
+    assert abs(moved.get(path, dials[path]["value"]) - start) <= reach + dials[path]["step"]
+
+
+def test_surprise_draws_across_each_whole_slider():
+    style = "neutral-grotesque"
+    dials = _dials(style)
+    nudged = playground.randomize(style, {}, "nudge", 5)
+    bold = playground.randomize(style, {}, "surprise", 5)
+    assert bold != playground.randomize(style, {}, "surprise", 6)
+
+    def reach(params):
+        return sum(abs(v - dials[p]["value"]) / (dials[p]["max"] - dials[p]["min"])
+                   for p, v in params.items()) / len(params)
+
+    for path, value in bold.items():
+        assert _randomized(path, dials), path
+        assert dials[path]["min"] <= value <= dials[path]["max"], path
+    assert reach(bold) > 2 * reach(nudged)
+
+
+def test_randomize_leaves_driven_dials_to_what_drives_them():
+    """A dial an axis gears follows the axis, a width stated in stems follows
+    the stem weight, and the two stem weights are the page's weight knob:
+    each is left out of the result (a hand-set value there is dropped), and
+    spacing, kerning and the tunables keep what the visitor gave them."""
+    style = "demo-contrast"
+    dials = _dials(style)
+    geared = next(p for p, d in dials.items() if d["geared"] == "contrast")
+    stems = next(p for p, d in dials.items() if d["geared"] == "weight")
+    kept = {"spacing": None, "kerning": None, "tunables": None}
+    for path, dial in dials.items():
+        block = path.split(".", 1)[0]
+        if block in kept and kept[block] is None:
+            kept[block] = path
+    given = {geared: dials[geared]["value"] + dials[geared]["step"] * 5,
+             stems: dials[stems]["value"] + dials[stems]["step"] * 5,
+             "weights.stem": dials["weights.stem"]["value"] + 10.0}
+    given.update({path: dials[path]["value"] + dials[path]["step"] * 3
+                  for path in kept.values()})
+    for how in ("nudge", "surprise"):
+        out = playground.randomize(style, given, how, 7)
+        assert geared not in out and stems not in out and "weights.stem" not in out
+        for path in kept.values():
+            assert out[path] == given[path], path
+        assert "axes.contrast" in out or how == "nudge"
+
+
+def test_nudged_settings_draw():
+    """A nudge stays where the engine draws: Handgloves with no refusal
+    (renderer grotesque, seed 0, randomize seeds 0-3)."""
+    for seed in range(4):
+        params = playground.randomize("neutral-grotesque", {}, "nudge", seed)
+        drawn = playground.draw("neutral-grotesque", params, "Handgloves")
+        assert [g["char"] for g in drawn["glyphs"] if "error" in g] == [], seed
+
+
+def test_randomize_names_its_two_ways():
+    with pytest.raises(ValueError):
+        playground.randomize("neutral-grotesque", {}, "wild", 0)
+
+
+def test_the_page_offers_both_ways_as_buttons_the_worker_answers():
+    """Two labelled buttons in the controls, each sending one of the two ways
+    to the worker, which hands them to ``playground.randomize``."""
+    page = (SITE / "index.html").read_text(encoding="utf-8")
+    for button, text in (("nudge", "Nudge"), ("surprise", "Surprise me")):
+        assert re.search(rf'<button id="{button}" type="button"[^>]*>{text}</button>',
+                         page), button
+    app = (SITE / "app.js").read_text(encoding="utf-8")
+    assert 'randomize("nudge")' in app and 'randomize("surprise")' in app
+    worker = (SITE / "worker.js").read_text(encoding="utf-8")
+    assert 'call("randomize", msg.style, msg.params, msg.how, msg.seed)' in worker
