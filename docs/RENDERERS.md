@@ -286,3 +286,17 @@ What to know about it:
 * Each cubic is split into `subdivide` (default 4) equal-parameter pieces. An affine field — a slant, a scale — is reproduced exactly; a smooth curved one is followed to within the Hermite remainder, which falls as `subdivide⁻⁴` (measured on the corpus for a 10-unit wave: 0.42 units at 4 pieces, 0.031 at 8). The field is differentiated numerically, so it must be smooth.
 * A counter span's `t0`/`t1` stay valid because every cubic gets the same number of equal-parameter pieces. Cut planes stay as resolved: a `horizontal` or `vertical` reference is a plane of the frame, which does not move, so a slanted stem still ends square on the baseline; `perpendicular` follows the new stroke direction by itself. A `taper`'s arc-length slice is kept, so a field that stretches one part of a stroke more than another shifts where a width falls along it.
 * `frame` and `style` are unchanged, and nothing is exempted: the result is checked like any other drawing. The frame check (§8) reads the ink against the reach box of the glyph the build handed over — the frame and the centrelines as resolved, not as moved — so a field that carries ink more than a stem past it needs a declared `ink_reach`, which is why the example states one: twelve degrees at the ascender is about 0.16 em. And the counter check reads the closed counters the description declares: a field that pinches a counter shut fails the build, as it should.
+
+## 11. The showcase renderers
+
+Renderers with `tier = "showcase"` that ship with PheneType. Each draws the same descriptions and genomes in a way the reference fonts never are, and is held to every build-time check.
+
+### `broadnib`: a broad-edged pen
+
+Writes the skeleton with a broad nib held at one angle. A stroke's thickness comes from the pen, not from the weight law: thick where the stroke runs across the nib, hairline where it runs along it, and every free end cut on the nib's slant. Contrast, role weights, tapers and terminal styles are not read — a renderer may take the skeleton and ignore the weight model entirely.
+
+The rule: the nib is a rectangle `nib_width` long and `nib_thickness` thick at `nib_angle`, and the ink is that rectangle swept along every centreline. Where the travel direction lies between two of the rectangle's edge directions, the corners furthest left and right of travel stay the same corners, and the sweep is the region between two translated copies of the centreline — exact cubics, never folded. The stretches end where the tangent turns parallel to an edge (a quadratic in `t`), and the rectangle itself is stamped there and at every path end. Across a straight stroke at angle θ the ink is `nib_width·|sin(θ − nib_angle)| + nib_thickness·|cos(θ − nib_angle)|` thick, which the tests measure.
+
+It declares nothing. Counters are preserved on every shipped genome at the defaults, and the pen reaches at most 0.57 stems past the frame box (seed 7, all five shipped genomes), inside the one stem every renderer is allowed.
+
+Options, from `renderer_params["broadnib"]` or constructor keywords (which win): `nib_width` and `nib_thickness` in font units, defaulting to 1.25 and 0.08 lowercase stems so the whole font is written with one pen, and `nib_angle` in degrees, default 30.
