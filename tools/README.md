@@ -150,6 +150,7 @@ Every probe carries `--check`: a **reproduction guard** that re-measures the rep
 | `f7_report.py` | F7: builds every genome under every renderer and digests the charstrings, `hmtx`, `kern` and `otf` — the inertness gate |
 | `describe.py` | renders the corpus back to prose; `--all --counts` is TEST-PLAN gate F1 |
 | `readme_figures.py` | draws the README's four figures (the pipeline strip, the styles grid, a number's provenance and the type specimen) into `docs/figures/`, each in a light and a dark file, from the real pipeline, at a pinned genome, renderer and seed; `--check` asserts each regenerates byte for byte |
+| `readme_numbers.py` | writes the README's table of how many numbers the tree holds and where (characters, numbers in the descriptions, ledger rows measured, computed and set by hand, freedoms and how many are shared, one style file's dials) between its two markers, from the loaded corpus; `--check` asserts the tracked table is current |
 
 ## Libraries
 
