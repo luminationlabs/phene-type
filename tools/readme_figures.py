@@ -553,7 +553,7 @@ def pipeline_figure() -> str:
     svg = Svg(WIDTH, height, "From description to font",
               f"Two characters, {' and '.join(PIPELINE_CHARS)}, followed "
               f"through the pipeline with genome {GENOME}, renderer "
-              f"{RENDERER}, seed {SEED}: the number-free description, the "
+              f"{RENDERER}: the number-free description, the "
               f"resolved skeleton on the metric lines, the stroke rails the "
               f"genome's weights give, the compiled outline's points and "
               f"handles, and the filled glyph.")
@@ -633,7 +633,7 @@ def pipeline_figure() -> str:
     x += 76
     svg.circle((x + 4, y - 4), 2.0, "off")
     svg.text(x + 12, y, "off-curve handle", "t-small muted")
-    svg.text(code_x, y, f"genome {GENOME} · renderer {RENDERER} · seed {SEED}",
+    svg.text(code_x, y, f"genome {GENOME} · renderer {RENDERER}",
              "t-small muted")
     return svg.render()
 
@@ -664,7 +664,7 @@ def styles_figure() -> str:
               "The characters " + ", ".join(WORD) + " built from the same "
               "three descriptions by each shipped genome with the grotesque "
               "renderer, the slab serif preview with the serif renderer, and "
-              f"the monoline renderer; seed {SEED}. Each is drawn over the "
+              "the monoline renderer. Each is drawn over the "
               "centrelines its own genome resolves.")
 
     for i, (label, name, preview, renderer, result, glyphs) in \
@@ -788,7 +788,7 @@ def provenance_figure() -> str:
 
     svg = Svg(WIDTH, height, "Where a number comes from",
               f"The lowercase {char} of genome {GENOME}, renderer {RENDERER}, "
-              f"seed {SEED}, with three dimensions: the x-height and the stem "
+              f"with three dimensions: the x-height and the stem "
               f"weight are genome values generated from population means; "
               f"the height of the aperture's floor is a ledger row, the "
               f"measured fonts' mean, plus the genome's tunable delta.")
@@ -870,7 +870,7 @@ def provenance_figure() -> str:
     svg.text(x_dim + 674, y, "ledger: a measured fact a description reads "
              "through dof(…)", "t-small muted")
     svg.text(WIDTH - 16, 22, f"genome {GENOME} · renderer {RENDERER} · "
-             f"seed {SEED} · units of a {num(upm, 0)}-unit em",
+             f"units of a {num(upm, 0)}-unit em",
              "t-small muted", "end")
     return svg.render()
 
@@ -1026,7 +1026,7 @@ def specimen_figure() -> str:
     svg = Svg(WIDTH, height, "Specimen",
               f"Set text in each style the release builds: {names}, the "
               f"sans by the grotesque renderer and the slab by the serif "
-              f"renderer, seed {SEED}. Each block sets "
+              "renderer. Each block sets "
               + "; ".join(f"'{text}'" for text, _ in SPECIMEN_LINES)
               + " from the compiled font's own outlines, advance widths and "
               "kerning.")

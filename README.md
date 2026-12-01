@@ -2,7 +2,7 @@
 
 **Build typefaces from character structure, measured data and style parameters.**
 
-PheneType builds real OTF fonts from two inputs that are kept strictly apart. A **description** says what a character *is* — its strokes, its junctions, its named parts — and carries no numbers at all. A **genome** is a style file, the way a designspace master is: one file holding every number a style chooses, from stem weight to counter size. A pluggable renderer turns description plus genome into contours, and the compiler turns those into a font. Where a number is not a style choice but a fact about how type is actually drawn, it comes from the **ledger** — a table of measurements taken over a reference population of 72 professional fonts, stored in `observations/` and swappable like any other input.
+PheneType builds real OTF fonts from two inputs that are kept strictly apart. A **description** says what a character *is* — its strokes, its junctions, its named parts — and carries no numbers at all. A **genome** is a style file: one file holding every number a style chooses, from stem weight to counter size. A pluggable renderer turns description plus genome into contours, and the compiler turns those into a font. Where a number is not a style choice but a fact about how type is actually drawn, it comes from the **ledger** — a table of measurements taken over a reference population of 72 professional fonts, stored in `observations/` and swappable like any other input.
 
 **Building a font needs no reference font and no network.** Everything the build reads — the 101 characters, the genomes, the ledger — is in this repository. The reference fonts are needed only to re-derive the ledger's numbers or to score a build against the population, and none of them is redistributed here.
 
@@ -15,7 +15,7 @@ PheneType builds real OTF fonts from two inputs that are kept strictly apart. A 
   <img alt="The lowercase a and the capital R in five panels: the description&#x27;s YAML with no numbers in it, the resolved skeleton of centrelines and junctions on the metric lines, the stroke edges the genome&#x27;s weights give, the compiled outline&#x27;s on-curve points and handles, and the filled glyph" src="docs/figures/pipeline-light.svg">
 </picture>
 
-*From description to font, drawn by the pipeline itself (`tools/readme_figures.py`; genome `neutral-grotesque`, renderer `grotesque`, seed 7).*
+*From description to font, drawn by the pipeline itself (`tools/readme_figures.py`; genome `neutral-grotesque`, renderer `grotesque`).*
 
 ```
  corpus/  (structure, no numbers)        genomes/  (every number a style choice)
@@ -37,14 +37,14 @@ PheneType builds real OTF fonts from two inputs that are kept strictly apart. A 
 
 ## Status: what to expect in 0.1
 
-Five sans styles ship, built by the `grotesque` renderer, and a slab serif is offered as a preview (below). They build complete, kerned fonts for the 101 characters (printable ASCII, the curly quotes and the en and em dashes), and every number in them traces to a measurement or a stated override. They are research-grade, not finished type: some joins, hooks and terminals still show defects at large sizes, and outlines may change in any 0.x release (the API's call signatures are what `docs/API.md` keeps stable). [`CHANGELOG.md`](CHANGELOG.md) says what ships and lists the known issues plainly.
+Three sans styles ship, built by the `grotesque` renderer: `neutral-grotesque`, `humanist` and `demo-contrast`. Two variants of the neutral grotesque ship beside them, `test-single-storey` and `test-double-storey`, which differ from it by one switch only: whether a letter with two forms, such as the a, takes its single-storey or its double-storey form. A slab serif is offered as a preview (below). All of them build complete, kerned fonts for the 101 characters (printable ASCII, the curly quotes and the en and em dashes), and every number in them traces to a measurement or a stated override. They are research-grade, not finished type: some joins, hooks and terminals still show defects at large sizes, and outlines may change in any 0.x release (the API's call signatures are what `docs/API.md` keeps stable). [`CHANGELOG.md`](CHANGELOG.md) says what ships and lists the known issues plainly.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/figures/specimen-dark.svg">
   <img alt="Six specimen blocks, each setting the word Handgloves large, then the pangram &quot;Sphinx of black quartz, judge my vow.&quot;, the capitals A to Z, and the figures 0 to 9 with some punctuation: the genomes neutral-grotesque, humanist, demo-contrast, test-single-storey and test-double-storey drawn by the grotesque renderer, and the serif-slab preview drawn by the serif renderer" src="docs/figures/specimen-light.svg">
 </picture>
 
-*The styles the release builds, set from each font's own outlines, advance widths and kerning; the slab is a preview (`tools/readme_figures.py`, seed 7).*
+*The styles the release builds, set from each font's own outlines, advance widths and kerning; the slab is a preview (`tools/readme_figures.py`).*
 
 ## Install
 
@@ -67,7 +67,7 @@ one = api.build(corpus, genome, renderer="grotesque", glyphs=["a"])
 print(api.to_svg_path(one.outlines["a"]))        # an SVG path, ready to draw
 ```
 
-To turn a dial, ask the genome what dials it has and make a new one:
+A **dial** is one number in a genome. To turn one, ask the genome what dials it has and make a new genome:
 
 ```python
 for dial in api.describe_genome(genome):         # path, value, population range
@@ -76,7 +76,7 @@ for dial in api.describe_genome(genome):         # path, value, population range
 wider = genome.with_params({"counters.area": 1.05})
 ```
 
-Or turn one knob and move every dial that moves with it — `contrast` gears the thin/thick ratio, the bar weights and the bowl weight together, and `widths.scale` scales the white of every width at once and keeps its strokes (39 of the neutral grotesque's 47 width dials; the other 8 are multiples of the stem and follow the weight instead):
+An **axis** is one control that moves several dials together. `contrast` moves the thin/thick ratio, the bar weights and the bowl weight at once; a genome has to declare an axis to use it, and of the shipped styles only `demo-contrast` declares this one. `widths.scale` is available on every genome: it makes every character wider or narrower by scaling the white inside it and keeping the stroke weight.
 
 ```python
 modulated = api.load_genome("demo-contrast").with_params({"axes.contrast": 0.9})
@@ -90,7 +90,7 @@ tenth_wider = genome.with_params({"widths.scale": 1.1})
 .venv/bin/phene-type eval  --genome humanist    # scores and specimens in build/eval/<genome>/
 ```
 
-`eval` prints every gate a build misses and exits 1 when any does, so a red exit is a report rather than a crash; without the reference fonts in place it says so and skips the two scores that need them.
+`eval` prints every check a build fails (the project calls a pass/fail threshold a *gate*) and exits 1 when any does, so a red exit is a report rather than a crash; without the reference fonts in place it says so and skips the two scores that need them.
 
 `docs/API.md` is the contract; `help(phene_type.api)` is the reference.
 
@@ -117,18 +117,11 @@ A renderer is one pure function from a resolved skeleton to contours; nothing up
 
 *The same three descriptions, R a g, under the five shipped genomes, the slab preview and all three renderers.*
 
-Two rules hold across both: no per-character special case anywhere — a renderer or resolver that needs one has found a defect in the description language, fixed in the spec first — and style is keyed by feature and tag, never by character identity.
+Two rules hold across both: no per-character special case anywhere — a renderer or resolver that needs one has found a defect in the description language, fixed in the spec first — and stroke style is set per kind of stroke and per tag, never by naming a character.
 
 ## Reproduce the numbers
 
 No font binary is committed. What is committed is [`refdata/fonts.yaml`](refdata/fonts.yaml): every reference font a derivation reads, with its family, version, licence, source URL, SHA-256 and the path it goes at.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/figures/provenance-dark.svg">
-  <img alt="The lowercase a with three dimensions: its x-height of 518 and its stem of 85, genome values each generated from a population mean, and its aperture floor of 375.6, a ledger row&#x27;s measured mean plus the genome&#x27;s tunable delta" src="docs/figures/provenance-light.svg">
-</picture>
-
-*Where a number comes from: every dimension is a genome value or a ledger row, and the figure reads each one through the engine.*
 
 ```
 .venv/bin/python tools/fetch_fonts.py            # the open fonts, every digest verified
@@ -144,7 +137,7 @@ With those in place, one command re-derives everything and compares it against w
 .venv/bin/python tools/regenerate_all.py --write # regenerate in place instead of comparing
 ```
 
-The default run needs no font and no network: it re-resolves the ledger's derived values, regenerates the shipped genomes from their source specs, and checks the builds and the standing gates. `--full` adds the two stages that measure the reference population. `tools/README.md` has the stage table and the command each stage is.
+The default run needs no font and no network: it re-resolves the ledger's derived values, regenerates the shipped genomes from their source specs, and checks the builds and the recorded gates. `--full` adds the two stages that measure the reference population. `tools/README.md` has the stage table and the command each stage is.
 
 ## How much geometry is left
 
@@ -164,12 +157,19 @@ The claim is that a character is described by its structure and a small set of m
 | Style-file values (`neutral-grotesque`) | 240 |
 <!-- numbers: end -->
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/figures/provenance-dark.svg">
+  <img alt="The lowercase a with three dimensions: its x-height of 518 and its stem of 85, genome values each generated from a population mean, and its aperture floor of 375.6, a ledger row&#x27;s measured mean plus the genome&#x27;s tunable delta" src="docs/figures/provenance-light.svg">
+</picture>
+
+*Where a number comes from: every dimension is a genome value or a ledger row, and the figure reads each one through the engine.*
+
 The ledger's rows are shared by every style, and a style file adds its own: its metrics, weights, widths and spacing, and how far it moves each named parameter from the measured value. A manually set row is a number someone chose until the shape looked right: geometry at one remove. A named parameter is a point a description leaves open for a number to fill; one that only a single character uses is closer to a named coordinate than to a relation between letters. The aim is for both to fall, each replaced by a structural statement in a description or by a proportion several characters share. `python tools/readme_numbers.py` rewrites the table; [`docs/STATUS.md`](docs/STATUS.md) has the fuller readings.
 
 ## Layout
 
 - `corpus/` — the character descriptions (declarative YAML, no numbers)
-- `genomes/shipped/` — the style files; all style lives here, keyed by role
+- `genomes/shipped/` — the style files; all style lives here; stroke style is set per kind of stroke (stem, bowl, bar…)
 - `observations/` — the ledger: population measurements, swappable
 - `src/phene_type/api.py` — the public API; everything else is internal
 - `src/phene_type/` — schema → resolver → renderers → hygiene → spacing → OTF

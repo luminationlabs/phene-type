@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 654.5" width="1200" height="654.5" role="img" aria-labelledby="title desc">
 <title id="title">From description to font</title>
-<desc id="desc">Two characters, a and R, followed through the pipeline with genome neutral-grotesque, renderer grotesque, seed 7: the number-free description, the resolved skeleton on the metric lines, the stroke rails the genome's weights give, the compiled outline's points and handles, and the filled glyph.</desc>
+<desc id="desc">Two characters, a and R, followed through the pipeline with genome neutral-grotesque, renderer grotesque: the number-free description, the resolved skeleton on the metric lines, the stroke rails the genome's weights give, the compiled outline's points and handles, and the filled glyph.</desc>
 <style>text{font-family:system-ui,-apple-system,sans-serif;fill:#1f2328}.mono{font-family:ui-monospace,monospace}.t-title{font-size:16px;font-weight:600}.t-head{font-size:15px;font-weight:600}.t-body{font-size:13px}.t-small{font-size:12px}.t-code{font-size:12.5px}.muted{fill:#656d76}.c-genome{fill:#0969da}.c-ledger{fill:#bc4c00}.metric{stroke:#afb8c1;stroke-width:0.8;fill:none}.frame{stroke:#d0d7de;stroke-width:0.8;fill:none;stroke-dasharray:3 3}.rule{stroke:#d0d7de;stroke-width:1;fill:none}.centre{stroke:#1f2328;stroke-width:1.6;fill:none;stroke-linecap:round}.centre-faint{stroke:#1f2328;stroke-width:1;fill:none;opacity:.35}.ghost{stroke:#ffffff;stroke-width:1.1;fill:none;opacity:.8}.node{fill:#1f2328}.end{fill:#ffffff;stroke:#1f2328;stroke-width:1.2}.rail{stroke:#0969da;stroke-width:1.1;fill:none}.rib{stroke:#0969da;stroke-width:.6;fill:none;opacity:.6}.outline{stroke:#1f2328;stroke-width:1.1;fill:none}.handle{stroke:#8c959f;stroke-width:.7;fill:none}.on{fill:#1f2328}.off{fill:#ffffff;stroke:#1f2328;stroke-width:.9}.ink{fill:#1f2328}.ink-soft{fill:#1f2328;opacity:.12}.leader{stroke:#656d76;stroke-width:.8;fill:none}.dim-genome{stroke:#0969da;stroke-width:1.2;fill:none}.dim-ledger{stroke:#bc4c00;stroke-width:1.2;fill:none}.ext{stroke:#8c959f;stroke-width:.7;fill:none;stroke-dasharray:2 2}.dot-genome{fill:#0969da}.dot-ledger{fill:#bc4c00}.dot-plain{fill:#656d76}.panel{fill:#f6f8fa;stroke:none}.step{fill:#1f2328}text.t-step{font-size:12.5px;font-weight:700;fill:#ffffff}</style>
 <circle class="step" cx="26" cy="23" r="10"/>
 <text class="t-step" x="26" y="27.5" text-anchor="middle">1</text>
@@ -566,5 +566,5 @@
 <text class="t-small muted" x="864" y="640.5">on-curve</text>
 <circle class="off" cx="932" cy="636.5" r="2"/>
 <text class="t-small muted" x="940" y="640.5">off-curve handle</text>
-<text class="t-small muted" x="16" y="640.5">genome neutral-grotesque · renderer grotesque · seed 7</text>
+<text class="t-small muted" x="16" y="640.5">genome neutral-grotesque · renderer grotesque</text>
 </svg>
