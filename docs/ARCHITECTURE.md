@@ -701,6 +701,7 @@ v0 renderers:
 - `grotesque` (M2): two-sided construction per the obligations above.
 - `broadnib` (showcase): sweeps a rectangular broad nib at a fixed angle along every centreline; thickness from the pen, not the weight law (`docs/RENDERERS.md` §11).
 - `inline` (showcase tier): the `grotesque` letter with a white line cut down every stroke; declares its counters (`docs/RENDERERS.md` §11).
+- `handdrawn` (showcase tier, not scored): the skeleton redrawn through `deform` by a marker-pen hand, round-capped strokes whose width breathes on geometry-seeded noise; `docs/RENDERERS.md` §11.
 
 Registration: `render.registry` maps name → class; third-party renderers via the `phene_type.renderers` entry-point group.
 
