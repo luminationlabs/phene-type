@@ -451,6 +451,48 @@ def test_solve_displacement_converges_and_stays_in_the_clamp():
     assert displacement == pytest.approx(10.0, abs=0.5)
 
 
+def _turning_throat(displacement: float) -> float:
+    """A throat that opens as the terminal retracts, peaks 25 units back
+    and closes again past that -- an s's lower terminal coming round its
+    curve until it faces the stroke across the counter."""
+    back = -displacement
+    return 100.0 + back - back * back / 50.0
+
+
+def test_solve_displacement_never_closes_a_mouth_by_retracting():
+    """Closing is asked and the frame holds the extend side at zero: the
+    terminal stays where it is and the bind is reported, rather than
+    retracting past the turn to where the throat happens to read small."""
+    displacement, converged, clamped = solve_displacement(
+        _turning_throat, neutral=100.0, openness=0.9, limits=(80.0, 0.0),
+        tolerance=0.5)
+    assert displacement == 0.0
+    assert clamped and not converged
+
+
+def test_solve_displacement_opens_at_the_first_reach():
+    """Opening stops where the throat first reaches the target, about 14
+    units back and short of the turn, which probing only the clamp's far
+    end (where the throat has fallen back below the target) never found."""
+    displacement, converged, clamped = solve_displacement(
+        _turning_throat, neutral=100.0, openness=1.1, limits=(80.0, 0.0),
+        tolerance=0.5)
+    assert converged and not clamped
+    assert -25.0 < displacement < 0.0
+    assert _turning_throat(displacement) == pytest.approx(110.0, abs=0.5)
+
+
+def test_solve_displacement_never_retracts_past_the_turn():
+    """An opening the throat cannot reach stops at the most open step
+    walked before the turn, never beyond it."""
+    displacement, converged, clamped = solve_displacement(
+        _turning_throat, neutral=100.0, openness=1.5, limits=(80.0, 0.0),
+        tolerance=0.5)
+    assert clamped and not converged
+    assert -25.0 <= displacement < 0.0
+    assert _turning_throat(displacement) > 100.0
+
+
 def _set_dial_value(text: str, key: str, new_value: str) -> str:
     """Replace one dial's VALUE by its KEY, leaving its trailing comment.
 

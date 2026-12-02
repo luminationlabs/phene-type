@@ -120,3 +120,43 @@ def test_a_cut_terminal_leaves_no_sliver_beyond_its_plane(corpus, genome_name,
     names = _terminals_on(corpus, api.load_genome(genome_name), "spine")
     assert names
     assert _whole(_drawn(corpus, genome, names)) == []
+
+
+def _aperture_glyphs(corpus, genome) -> list[str]:
+    """Every glyph with a counter of type ``aperture``: the glyphs
+    ``$aperture.openness`` moves a mouth terminal in."""
+    resolved = api.resolve(corpus, genome, seed=SEED)
+    return sorted(name for name, glyph in resolved.glyphs.items()
+                  if any(c.type == "aperture" for c in glyph.counters))
+
+
+#: Across the openness slider (0.5 to 1.5; the dial has no measured band).
+#: The neutral grotesque's nine at exactly 1.25 keeps a 2-unit boolean
+#: residue on its tail's cut plane, which is not this dial's defect (the
+#: tail's skeleton is whole) and is recorded separately; the points here
+#: step around it.
+OPENNESS = (0.5, 0.7, 0.9, 0.95, 0.98, 1.02, 1.05, 1.1, 1.3, 1.5)
+
+
+@pytest.mark.parametrize("genome_name", GENOMES)
+def test_every_aperture_draws_whole_across_the_openness_slider(corpus,
+                                                               genome_name):
+    """An aperture's mouth terminal moves along its own stroke the way that
+    takes the throat toward the target, and never past a turn in it: below
+    the style's openness the s and S retracted their lower terminal round
+    the whole curve and drew it as a detached piece (3 contours on the
+    neutral grotesque from 0.985 down); above it they did not open at all,
+    or retracted past the turn and cut the upper terminal off."""
+    base = api.load_genome(genome_name)
+    names = _aperture_glyphs(corpus, base)
+    assert {"s", "S"} <= set(names)
+    broken = {}
+    for openness in OPENNESS:
+        genome = base.with_params({"roles.aperture.openness": openness})
+        result = api.build(corpus, genome, renderer=RENDERER, seed=SEED,
+                           epoch=0, glyphs=names)
+        found = _whole({n: (result.outlines[n], result.resolved[n])
+                        for n in names})
+        if found:
+            broken[openness] = found
+    assert broken == {}

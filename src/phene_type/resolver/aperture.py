@@ -103,8 +103,8 @@ def measure_throat(mouth: Point, pieces: Sequence[BoundaryPiece], host_edge: str
 
 def solve_displacement(throat_of: Callable[[float], float], neutral: float,
                        openness: float, limits: tuple[float, float],
-                       tolerance: float,
-                       max_iterations: int = 8) -> tuple[float, bool, bool]:
+                       tolerance: float, max_iterations: int = 8,
+                       samples: int = 4) -> tuple[float, bool, bool]:
     """Terminal displacement reaching ``openness * neutral``.
 
     ``throat_of`` measures the throat with the mouth terminal displaced by a
@@ -115,39 +115,62 @@ def solve_displacement(throat_of: Callable[[float], float], neutral: float,
     over the arc-length clamp).  Returns
     ``(displacement, converged, clamped)``; a bind before convergence is
     reported, not raised — the build proceeds on best effort.
+
+    **The terminal moves only the way that takes the throat toward the
+    target -- back along its stroke to open the mouth, on past its end to
+    close it -- and never past a turn in the throat.**  Retracting opens a
+    mouth only until the terminal has come far enough round its counter to
+    face the stroke across it; past that turn, retracting closes the mouth
+    again by cutting the letter away (an s retracted round its whole lower
+    curve to a stub measures a throat as small as one closed by extending).
+    So the side is chosen by the sign of the move and walked outward in
+    ``samples`` steps; the first step that reaches the target is bisected,
+    and the walk stops at the first step where the throat turns back.  Where
+    the target is not reached before the clamp or the turn, the terminal
+    keeps the step nearest it on the stretch walked (never worse than as
+    authored) and the bind is reported.  ``max_iterations`` caps the calls
+    to ``throat_of``, walk and bisection together.
     """
     target = openness * neutral
     if abs(neutral - target) <= tolerance:
         return (0.0, True, False)
-    at_rest = neutral - target
-    best = (0.0, at_rest)
+    opening = target > neutral
+    reach = -limits[0] if opening else limits[1]
+    sign = 1.0 if opening else -1.0          # the throat grows the way we walk
+    best = (0.0, neutral - target)
+    previous = (0.0, neutral)
     used = 0
-    bracket: tuple[float, float, float, float] | None = None
-    # retracting opens the mouth, extending closes it
-    for probe in (-limits[0], limits[1]):
-        value = throat_of(probe) - target
-        used += 1
-        if abs(value) < abs(best[1]):
-            best = (probe, value)
-        if (value > 0.0) != (at_rest > 0.0):
-            bracket = (0.0, at_rest, probe, value)
+    bracket: tuple[float, float] | None = None
+    for step in range(1, samples + 1):
+        if used >= max_iterations or abs(reach) <= 1e-9:
             break
+        displacement = reach * step / samples
+        throat = throat_of(displacement)
+        used += 1
+        if sign * (throat - previous[1]) <= 0.0:
+            break                            # the throat turned: stop short
+        if abs(throat - target) < abs(best[1]):
+            best = (displacement, throat - target)
+        if sign * (throat - target) >= 0.0:
+            bracket = (previous[0], displacement)
+            break
+        previous = (displacement, throat)
     if bracket is None:
-        # the target is unreachable inside the travel clamp: keep the best
-        # position measured (never worse than as authored) and report the bind
         converged = abs(best[1]) <= tolerance
         return (best[0], converged, not converged)
-    low, low_value, high, _high_value = bracket
+    if abs(best[1]) <= tolerance:
+        return (best[0], True, False)
+    short, past = bracket
     while used < max_iterations:
-        middle = 0.5 * (low + high)
+        middle = 0.5 * (short + past)
         value = throat_of(middle) - target
         used += 1
         if abs(value) < abs(best[1]):
             best = (middle, value)
         if abs(value) <= tolerance:
             return (middle, True, False)
-        if (value > 0.0) == (low_value > 0.0):
-            low, low_value = middle, value
+        if sign * value >= 0.0:
+            past = middle
         else:
-            high = middle
+            short = middle
     return (best[0], abs(best[1]) <= tolerance, False)
