@@ -490,8 +490,15 @@ def render(glyph: ResolvedGlyph, *, options: Mapping[str, float] | None = None,
     declared = sum(1 for counter in glyph.counters if counter.type == "closed")
     cut, lines = inline_contours(glyph, body, opts)
     if cut:
-        body = hygiene.normalize_directions(hygiene.difference(
-            body, geom.canonical_order(cut)))
+        # The pieces overlap (a ring's two halves share their rails where
+        # they overlap; two rings' lines run into each other), and skia's
+        # difference against overlapping clip contours is not reliable: on
+        # two touching rings it once returned a ring's inner ink as paper.
+        # So the line is unioned into one clean shape first -- the case
+        # skia's union handles, under hygiene.union's own self-check -- and
+        # that one shape is cut out of the body.
+        line = hygiene.union(geom.canonical_order(cut))
+        body = hygiene.normalize_directions(hygiene.difference(body, line))
     return RenderedGlyph(
         name=glyph.name,
         contours=tuple(body),

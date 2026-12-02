@@ -242,6 +242,46 @@ def test_options_come_from_the_constructor_and_the_genome(structural_picks):
         InlineRenderer(inline_width=1.0).render(glyph)
 
 
+# --- robustness: the line cut as one clean shape -------------------------------
+
+def _contrast(value):
+    return api.load_genome("demo-contrast").with_params(
+        {"axes.contrast": value})
+
+
+def test_two_touching_rings_keep_the_ink_inside_each_line(corpus, resolved):
+    """Two closed rings with no junction between them (chosen by structure)
+    each carry a ring of white line with a ring of ink inside it.  At
+    demo-contrast with ``axes.contrast`` 0.4 the four overlapping halves of
+    the two lines once went to the boolean as they were, and it returned the
+    upper ring's inner ink as paper and its counter as ink: 2 enclosed
+    regions against 3 declared."""
+    name = next(n for n in sorted(resolved)
+                if _closed(resolved[n]) == 2 and not resolved[n].junctions)
+    result = api.build(corpus, _contrast(0.4), renderer="inline", seed=SEED,
+                       glyphs=[name])
+    drawing = result.rendered[name]
+    assert drawing.closed_counters == 3
+    assert hygiene.count_enclosed_regions(drawing.contours) == 3
+    # every counter is still a hole: as many clockwise contours as the
+    # body's counters plus one per line
+    holes = [c for c in result.outlines[name] if _signed(c) < 0]
+    assert len(holes) == 3
+
+
+def _signed(contour) -> float:
+    points = [cubic[0] for cubic in contour]
+    return 0.5 * sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1)
+                     in zip(points, points[1:] + points[:1]))
+
+
+@pytest.mark.parametrize("contrast", [0.2, 0.4, 0.6, 1.0])
+def test_the_whole_corpus_builds_across_contrast(corpus, contrast):
+    result = api.build(corpus, _contrast(contrast), renderer="inline",
+                       seed=SEED)
+    assert len(result.compiled) == 101
+
+
 # --- the gates and the command line ------------------------------------------
 
 def test_evaluate_refuses_and_the_cli_builds(corpus, tmp_path):
