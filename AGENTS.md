@@ -20,6 +20,7 @@ A change has one subject, states its rule before it looks at the numbers, and la
 * **Never name a reference font outside `refdata/fonts.yaml`** — not in source, tests or documentation. Refer to a font by its role.
 * **Never hand-edit a generated file.** If a tool can produce the number, the tool is the source; regenerate and compare.
 * **Never write an absolute machine path into a tracked file.**
+* **Never write what a person said into a tracked file or a commit message** — no quoted or paraphrased instructions or review comments. Record the decision as a rule, with its date and its numbers.
 
 ## Plain vocabulary
 
