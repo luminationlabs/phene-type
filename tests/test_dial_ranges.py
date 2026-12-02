@@ -222,3 +222,57 @@ def test_every_band_bowl_draws_whole_up_the_attach_inset_band(corpus,
         if found:
             problems[inset] = found
     assert problems == {}
+
+
+#: The band's low end, from its measured bottom (0.044) to where the
+#: sweep above starts.
+ATTACH_INSET_LOW = (0.044, 0.05, 0.056, 0.06, 0.064, 0.068, 0.072, 0.076)
+
+
+def _bent_lines(glyph) -> list[str]:
+    """Every straight edge whose pieces do not lie on one line: a stem
+    split at a node that stands off it."""
+    pieces: dict[str, list] = {}
+    for segment in glyph.segments:
+        if segment.form == "line":
+            pieces.setdefault(segment.parent_edge, []).append(segment)
+    out = []
+    for edge, segments in sorted(pieces.items()):
+        points = [p for s in segments
+                  for p in (s.centerline[0][0], s.centerline[-1][3])]
+        (x0, y0), (x1, y1) = max(
+            ((a, b) for a in points for b in points),
+            key=lambda pair: math.dist(*pair))
+        length = math.dist((x0, y0), (x1, y1))
+        worst = max(abs((x - x0) * (y1 - y0) - (y - y0) * (x1 - x0)) / length
+                    for x, y in points)
+        if worst > 0.5:
+            out.append(f"{glyph.name}: {edge} bends {worst:.1f} units")
+    return out
+
+
+@pytest.mark.parametrize("genome_name", GENOMES)
+def test_a_band_bowl_low_on_its_stem_keeps_its_stem_straight(corpus,
+                                                             genome_name):
+    """Near the band's low end a bowl's ends lie at or beyond its own
+    extremes and are not cut; the first construction pass, built before the
+    frame insets, did cut them, and the entries it recorded were seated
+    after the last.  The stem was split at nodes on its uninset axis and
+    drawn bent and thinned (b, d, g, p and q from 0.044 on the neutral
+    grotesque) or refused by the counter check (0.054 to 0.069).  Every such
+    glyph now draws, unrefused, in one piece per stroke, its stems
+    straight."""
+    base = api.load_genome(genome_name)
+    names = _band_glyphs(corpus, base)
+    problems = {}
+    for inset in ATTACH_INSET_LOW:
+        genome = base.with_params({"roles.bowl.attach_inset": inset})
+        result = api.build(corpus, genome, renderer=RENDERER, seed=SEED,
+                           epoch=0, glyphs=names)
+        found = _whole({n: (result.outlines[n], result.resolved[n])
+                        for n in names})
+        for name in names:
+            found += _bent_lines(result.resolved[name])
+        if found:
+            problems[inset] = found
+    assert problems == {}

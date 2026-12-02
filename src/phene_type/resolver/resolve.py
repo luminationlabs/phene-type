@@ -2393,6 +2393,9 @@ def _build_all(glyph: _Glyph, *, collect: bool = False) -> None:
     here can only ever run out of work in an order the validator has passed.
     """
     glyph.built = {}
+    # A band entry is where the construction being built now runs on to its
+    # stem's axis; one left by an earlier pass is not (_band_entry).
+    glyph.band_entries = {}
     ordered = sorted(glyph.alternate.edges.items())
     deferred = {edge_id for edge_id, edge in ordered
                 if edge.form != "arch" and _tangent_host(edge) is not None}
