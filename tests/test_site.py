@@ -497,11 +497,33 @@ def test_surprise_draws_the_main_knobs_across_their_measured_spans():
             assert min(values) < low + fifth and max(values) > high - fifth, (style, path)
 
 
-def test_surprise_draws_a_banded_dial_inside_its_band_near_the_style():
+#: Dials a surprise held at the style's value until the engine drew them
+#: cleanly; the hold is exercised on them below.
+ONCE_HELD = ("roles.aperture.openness", "roles.bowl.attach_inset")
+
+
+def test_surprise_holds_no_dial_now_and_draws_the_once_held_ones():
+    """Nothing is held: the aperture and the bowl's attachment are drawn by
+    a surprise like any other dial, one without a band and one with."""
+    assert playground.SURPRISE_HELD == frozenset()
+    style = "neutral-grotesque"
+    dials = _dials(style)
+    moved = {path: set() for path in ONCE_HELD}
+    for seed in range(12):
+        out = playground.randomize(style, {}, "surprise", seed)
+        for path in ONCE_HELD:
+            moved[path].add(out.get(path, dials[path]["value"]))
+    assert all(len(values) > 3 for values in moved.values()), moved
+
+
+@pytest.mark.parametrize("hold", [(), ONCE_HELD])
+def test_surprise_draws_a_banded_dial_inside_its_band_near_the_style(
+        hold, monkeypatch):
     """A dial with a measured band stays inside it, within SURPRISE_BAND_REACH
     of the band's width from the style's own value; one without a band (other
     than a width) within SURPRISE_UNBANDED of its slider; a held dial keeps
     the value it was given."""
+    monkeypatch.setattr(playground, "SURPRISE_HELD", frozenset(hold))
     style = "neutral-grotesque"
     dials = _dials(style)
     knobs = {d["path"] for d in playground.describe(style)["knobs"]}

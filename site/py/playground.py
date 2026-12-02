@@ -123,13 +123,12 @@ SURPRISE_BAND_REACH = 0.25
 SURPRISE_UNBANDED = 0.075
 
 #: Dials "surprise" leaves where they are, because the engine draws broken
-#: letters, without refusing them, close to the style's own value: an
-#: aperture any less open than the style's cuts the terminals of s and S
-#: off as separate pieces, and a bowl attached about 0.38 to 0.43 in from
-#: the stem's end draws the stems of b, d, p and q past their line (and
-#: refuses them up to about 0.49).  Take a dial off this list once the
-#: engine draws it cleanly.
-SURPRISE_HELD = frozenset({"roles.aperture.openness", "roles.bowl.attach_inset"})
+#: letters, without refusing them, close to the style's own value.  Put a
+#: dial here when that is found, and take it off once the engine draws it
+#: cleanly.  None is held now: the aperture and the bowl's attachment were,
+#: until the engine stopped cutting the s and S terminals off and running
+#: the stems of b, d, p and q past their line.
+SURPRISE_HELD: frozenset[str] = frozenset()
 
 #: The widths of single letters move together: one factor for all of them,
 #: within :data:`SURPRISE_WIDTHS_TOGETHER` of the style's own width either
