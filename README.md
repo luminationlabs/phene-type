@@ -115,7 +115,16 @@ A renderer is one pure function from a resolved skeleton to contours; nothing up
   <img alt="The word Rag in seven styles: the five shipped genomes drawn by the grotesque renderer, the slab serif preview drawn by the serif renderer, and the neutral grotesque drawn by the monoline renderer, each over the centrelines its genome resolves" src="docs/figures/styles-light.svg">
 </picture>
 
-*The same three descriptions, R a g, under the five shipped genomes, the slab preview and all three renderers.*
+*The same three descriptions, R a g, under the five shipped genomes, the slab preview and the three standard renderers.*
+
+A renderer is free to go a long way from that. Four **showcase** renderers ship to show how far: `broadnib` writes the skeleton with a broad pen held at one angle, `handdrawn` redraws it as a marker-pen hand that wobbles differently on every glyph, `inline` engraves a white line down every stroke, and `stencil` cuts every closed counter open. None of them knows which character it is drawing, every build of them is byte-identical, and each is held to the same build-time checks as the standard three: where one needs room the contract does not give by default — ink past the frame, a different number of counters — it declares so on its class and is checked against what it declared. They are not scored against the reference fonts, which they are meant not to resemble. Build one with `phene-type build --renderer handdrawn`; `docs/RENDERERS.md` §8–§11 is how to write another.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/figures/showcase-dark.svg">
+  <img alt="Four blocks, each setting the word Handgloves and the pangram &quot;Sphinx of black quartz, judge my vow.&quot; in the neutral grotesque style: drawn by the broadnib renderer with thick and thin pen strokes, by the handdrawn renderer with round wobbling marker strokes, by the inline renderer with a white line down every stroke, and by the stencil renderer with gaps cut through every bowl" src="docs/figures/showcase-light.svg">
+</picture>
+
+*One style file, four showcase renderers: the neutral grotesque drawn by `broadnib`, `handdrawn`, `inline` and `stencil` (`tools/readme_figures.py`).*
 
 Two rules hold across both: no per-character special case anywhere — a renderer or resolver that needs one has found a defect in the description language, fixed in the spec first — and stroke style is set per kind of stroke and per tag, never by naming a character.
 

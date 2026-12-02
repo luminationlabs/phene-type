@@ -33,6 +33,10 @@ with a fixed palette each (see :func:`themed`):
     its kerning, as the specimen sign-off sheet sets them.  Outlines and
     positions are whole font units, written as integers under one scale per
     line.
+``showcase.svg``
+    The neutral grotesque set by each renderer of the showcase tier, laid out
+    as the specimen is: one genome, four renderers, so what differs between
+    the blocks is the renderer alone.
 
 The stroke rails are the grotesque renderer's own (`_build_strokes`, then
 `_regulate_counters`, then `_Stroke.rail_point`), an internal seam read here
@@ -985,23 +989,64 @@ def run_path(result, placed) -> str:
     return re.sub(r" -", "-", "".join(out))
 
 
+#: the showcase renderers' blocks: (genome, preview, renderer).  One genome
+#: under every renderer of the showcase tier, so what differs between the
+#: blocks is the renderer alone.
+SHOWCASE = tuple((GENOME, False, renderer)
+                 for renderer in ("broadnib", "handdrawn", "inline",
+                                  "stencil"))
+
+#: two lines a block: the display word, where a style shows, and the pangram
+SHOWCASE_LINES = SPECIMEN_LINES[:2]
+
+
 def specimen_figure() -> str:
+    names = ", ".join(name + (" (a preview)" if preview else "")
+                      for name, preview, _ in SPECIMEN)
+    return _set_blocks(
+        SPECIMEN, SPECIMEN_LINES, "Specimen",
+        f"Set text in each style the release builds: {names}, the "
+        f"sans by the grotesque renderer and the slab by the serif "
+        "renderer. Each block sets "
+        + "; ".join(f"'{text}'" for text, _ in SPECIMEN_LINES)
+        + " from the compiled font's own outlines, advance widths and "
+        "kerning.",
+        lambda name, preview, renderer: (
+            name + ("  (preview)" if preview else ""), renderer))
+
+
+def showcase_figure() -> str:
+    renderers = ", ".join(renderer for _, _, renderer in SHOWCASE)
+    return _set_blocks(
+        SHOWCASE, SHOWCASE_LINES, "One style, four showcase renderers",
+        f"The genome {GENOME} drawn by the four showcase renderers, "
+        f"{renderers}: the same descriptions and the same style file, "
+        "and only the renderer differs. Each block sets "
+        + "; ".join(f"'{text}'" for text, _ in SHOWCASE_LINES)
+        + " from the compiled font's own outlines, advance widths and "
+        "kerning.",
+        lambda name, preview, renderer: (renderer, name))
+
+
+def _set_blocks(spec, lines, title: str, description: str, label) -> str:
+    """A grid of blocks, each a build setting ``lines``; ``label`` gives a
+    block's left and right captions."""
     margin, gap, cols = 16.0, 14.0, 2
     cell_w = (WIDTH - 2 * margin - (cols - 1) * gap) / cols
     pad = 20.0
     inner = cell_w - 2 * pad
     blocks = [(name, preview, renderer, full_build(name, renderer, preview))
-              for name, preview, renderer in SPECIMEN]
+              for name, preview, renderer in spec]
     upm = int(blocks[0][3].font["head"].unitsPerEm)
     if any(int(r.font["head"].unitsPerEm) != upm for *_, r in blocks):
         raise SystemExit("the specimen's fonts differ in units per em")
 
     # one size per line across all blocks: the largest that fits the widest
     # style's run, in whole thousandths of a figure unit per font unit
-    sets = [[set_line(r, text) for text, _ in SPECIMEN_LINES]
+    sets = [[set_line(r, text) for text, _ in lines]
             for *_, r in blocks]
     scales = []
-    for k, (_, largest) in enumerate(SPECIMEN_LINES):
+    for k, (_, largest) in enumerate(lines):
         widest = max(block[k][1] for block in sets)
         fit = min(largest * 1000 // upm, inner * 1000 // widest)
         scales.append(int(fit))                       # thousandths
@@ -1021,24 +1066,16 @@ def specimen_figure() -> str:
     rows = math.ceil(len(blocks) / cols)
     height = margin + rows * cell_h + (rows - 1) * gap + margin
 
-    names = ", ".join(name + (" (a preview)" if preview else "")
-                      for name, preview, _ in SPECIMEN)
-    svg = Svg(WIDTH, height, "Specimen",
-              f"Set text in each style the release builds: {names}, the "
-              f"sans by the grotesque renderer and the slab by the serif "
-              "renderer. Each block sets "
-              + "; ".join(f"'{text}'" for text, _ in SPECIMEN_LINES)
-              + " from the compiled font's own outlines, advance widths and "
-              "kerning.")
+    svg = Svg(WIDTH, height, title, description)
 
     for i, (name, preview, renderer, result) in enumerate(blocks):
         col, row = i % cols, i // cols
         x = margin + col * (cell_w + gap)
         top = margin + row * (cell_h + gap)
         svg.rect(x, top, cell_w, cell_h, "panel", 6)
-        svg.text(x + pad, top + 26, name + ("  (preview)" if preview else ""),
-                 "t-body")
-        svg.text(x + cell_w - pad, top + 26, renderer, "t-small muted", "end")
+        left, right = label(name, preview, renderer)
+        svg.text(x + pad, top + 26, left, "t-body")
+        svg.text(x + cell_w - pad, top + 26, right, "t-small muted", "end")
         for k, milli in enumerate(scales):
             placed, _ = sets[i][k]
             s = num(milli / 1000, 3)
@@ -1055,6 +1092,7 @@ FIGURES = {
     "styles.svg": styles_figure,
     "provenance.svg": provenance_figure,
     "specimen.svg": specimen_figure,
+    "showcase.svg": showcase_figure,
 }
 
 
