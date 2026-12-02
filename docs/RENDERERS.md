@@ -14,13 +14,13 @@ class Renderer(ABC):
     def render(self, glyph: ResolvedGlyph) -> RenderedGlyph: ...
 ```
 
-One method. Everything else is an obligation on what comes out of it, and the build checks the ones it can on every glyph of every renderer — registered or handed over. A renderer that needs room states it in `relaxes` and is then held to what it declared (§8); none of the shipped three relaxes anything.
+One method. Everything else is an obligation on what comes out of it, and the build checks the ones it can on every glyph of every renderer — registered or handed over. A renderer that needs room states it in `relaxes` and is then held to what it declared (§8). None of the three standard renderers (`grotesque`, `monoline`, `serif`) relaxes anything; of the four showcase renderers (§11), `inline` and `stencil` declare `topology="declared"`, `handdrawn` declares `ink_reach=0.05`, and `broadnib` declares nothing.
 
 1. **Pure and deterministic.** No file access, no clock, no randomness, no global state, no genome — and no `set` iteration reaching an output. Same `ResolvedGlyph` in, same contours out, byte for byte, in any process. Irregularity is allowed when it is drawn from the glyph's own geometry (§9).
 2. **Closed cubic contours.** Every contour's last segment ends where its first segment starts, and consecutive segments share endpoints exactly. Straight runs are still cubics; the compiler recognises them and writes `lineTo`.
 3. **Overlap freely.** `phene_type.hygiene` unions your contours before anything else sees them, so stamping overlapping pieces is not just allowed, it is the easy way to write a renderer. Contour *direction* is not yet required to mean anything — hygiene normalises it.
 4. **Never fail on a valid corpus character, and never carry a per-character special case.** A character that needs one is a defect in the description language, to be filed against `docs/DESCRIPTION-SPEC.md` and fixed there. This rule is the project's spine; a renderer that breaks it has stopped being a renderer.
-5. **Return an edge profile.** `RenderedGlyph.profiles` is what the spacing engine spaces from. Call `api.renderers.edge_profile(contours, glyph)` — the exact ARCHITECTURE §10 computation both shipped renderers use. Do not re-implement it.
+5. **Return an edge profile.** `RenderedGlyph.profiles` is what the spacing engine spaces from. Call `api.renderers.edge_profile(contours, glyph)` — the exact ARCHITECTURE §10 computation every shipped renderer uses. Do not re-implement it.
 6. **`advance` is the provisional *body* advance**, not a final width: state the body and say nothing about sidebearings, because the spacing engine replaces it from the profiles.
 7. **A terminal style you do not implement raises `UnsupportedTerminal`.** ARCHITECTURE §5.2 reserves `ball`, `teardrop`, `serif` and `flared`: they parse and validate, and a renderer that cannot draw one must say so rather than draw something else.
 
@@ -164,7 +164,7 @@ The example also dodges, deliberately: `taper`, `contrast`, the terminal taxonom
 * Two builds of the same inputs produce a **byte-identical** OTF (pass `epoch=` to pin the timestamps).
 * Hygiene raises nothing: closed-counter counts match the descriptions, or — under `topology="declared"` (§8) — the number you state on each glyph.
 * The frame check raises nothing, or you have declared the `ink_reach` your style needs (§8) and no more.
-* `api.evaluate(result)` runs — unless your renderer is a showcase (§8), which is not scored. §a needs reference faces you probably do not have — that is expected and documented in `docs/API.md` §4 — but §b (junction density) and the structural checks score without them.
+* `api.evaluate(result)` runs — unless your renderer is a showcase (§8), which is not scored: `evaluate` raises `api.NotScoredError` for it. §a needs reference faces you probably do not have — that is expected and documented in `docs/API.md` §4 — but §b (junction density) and the structural checks score without them.
 * No per-character special case anywhere in your code. If you needed one, the description language is missing something; say so.
 * Every glyph draws the same with every spelling renamed — name, codepoint, segment, edge, node, junction, terminal and counter ids. The shipped renderers' tests check it over the whole corpus with one helper, `tests/renaming.py`, which a renderer keyed on any of those spellings fails.
 
@@ -205,7 +205,7 @@ A declaration is a `Relaxations` or the class is refused when it is defined; a n
 
 Every on-curve point of a glyph's cleaned outline must lie inside its **reach box**: the bounding box of the frame box (`body_left`..`body_right` by `descender`..`ascender`) together with the glyph's own centrelines, grown on every side by `style.stem_width + ink_reach × frame.upm`. The check runs after hygiene, whose extrema insertion makes the on-curve points the outline's exact bounds; a glyph with no strokes has nothing to check. A glyph that has strokes and whose cleaned outline is empty is refused outright with a `ContractError`: an empty outline would pass both this check and the counter check, so drawing nothing is never a way past either.
 
-One stem is what a stroke drawn on a centreline at the box's edge may carry past it, and the shipped renderers stay well inside: past the un-grown box, `grotesque` reaches at most 0.28 stem widths, `monoline` 0.38 and `serif` 0.93 (seed 7, every shipped genome and the preview). `ink_reach` is a fraction of the em, so a splash, a drop shadow or a swash that runs a tenth of an em further declares `ink_reach=0.1`. A glyph that reaches past its box raises `api.FrameError` (a `ContractError`, which is a `PheneTypeError`), naming the glyph, the side, the overflow in font units and the bound.
+One stem is what a stroke drawn on a centreline at the box's edge may carry past it, and the standard renderers stay well inside: past the un-grown box, `grotesque` reaches at most 0.28 stem widths, `monoline` 0.38 and `serif` 0.93 (seed 7, every shipped genome and the preview). `ink_reach` is a fraction of the em, so a splash, a drop shadow or a swash that runs a tenth of an em further declares `ink_reach=0.1`. A glyph that reaches past its box raises `api.FrameError` (a `ContractError`, which is a `PheneTypeError`), naming the glyph, the side, the overflow in font units and the bound.
 
 The box and the overflow are pure functions of the outline and the resolved glyph — `phene_type.render.frame.reach_box` and `ink_overflow` — so a renderer under development can measure how far it reaches before it decides what to declare.
 

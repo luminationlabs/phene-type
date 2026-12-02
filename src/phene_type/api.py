@@ -625,7 +625,7 @@ def _edge_profile(contours: Sequence[Contour], glyph: ResolvedGlyph, *,
     Every renderer must return one on its :class:`RenderedGlyph`, because it
     is what the spacing engine spaces from, and ARCHITECTURE §10 fixes how it
     is sampled down to the row centres and the ``±inf`` an empty row carries.
-    This is the same helper both shipped renderers call, exported so that a
+    This is the same helper every shipped renderer calls, exported so that a
     third-party renderer never has to re-derive the sampling and get it
     subtly wrong::
 
@@ -732,7 +732,8 @@ class _Renderers:
     def __call__(self) -> tuple[str, ...]:
         """Every registered renderer name, sorted.
 
-        Includes the renderers that ship (``grotesque``, ``monoline``), any
+        Includes the renderers that ship (the standard ``grotesque``,
+        ``monoline`` and ``serif``, and the showcase renderers), any
         class you have defined with a ``name`` (a :class:`Renderer` subclass
         registers itself), and any third-party renderer installed under the
         ``phene_type.renderers`` entry-point group.
