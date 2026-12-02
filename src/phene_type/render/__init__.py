@@ -16,7 +16,8 @@ every record consistent, for a renderer that moves the skeleton before it
 strokes it.
 ``inline`` is a showcase renderer: the ``grotesque`` letter with a white line
 engraved down every stroke.  ``handdrawn`` is a showcase renderer that redraws
-the skeleton as a marker-pen hand.
+the skeleton as a marker-pen hand.  ``stencil`` is a showcase renderer: the
+``grotesque`` letter cut by bridges so that no counter stays closed.
 
 Importing this package registers every renderer shipped with PheneType, so
 ``render.base.get("monoline")`` works without the caller naming the module.
@@ -26,7 +27,7 @@ from __future__ import annotations
 
 from phene_type.render import (  # noqa: F401
     base, broadnib, deform, geom, grotesque, handdrawn, inline, monoline,
-    noise, profiles, serif,
+    noise, profiles, serif, stencil,
 )
 from phene_type.render.base import (
     Contour,
@@ -58,4 +59,5 @@ __all__ = [
     "noise",
     "profiles",
     "registry",
+    "stencil",
 ]
