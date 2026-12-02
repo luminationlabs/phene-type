@@ -4,10 +4,14 @@
 
 const DEFAULT_STYLE = "neutral-grotesque";
 const SVG_NS = "http://www.w3.org/2000/svg";
+const BUILD_NOTE = "A full build takes about ten seconds or more.";
 
 const $ = (id) => document.getElementById(id);
 const els = {
   style: $("style"), styleHint: $("style-hint"), knobs: $("knobs"),
+  renderer: $("renderer"), rendererHint: $("renderer-hint"),
+  rendererOptions: $("renderer-options"), optionsLabel: $("renderer-options-label"),
+  optionRows: $("renderer-option-rows"),
   groups: $("groups"), reset: $("reset"), specimen: $("specimen"),
   canvas: $("canvas"), status: $("status"), problems: $("problems"),
   build: $("build"), buildNote: $("build-note"), viewer: $("viewer"),
@@ -21,13 +25,20 @@ const state = {
   info: null,          // describe() for the current style
   dials: new Map(),    // path -> dial
   params: {},          // path -> value, only the dials moved from the style's own
+  // The renderer is a second choice beside the style: a style switch keeps
+  // it, and each renderer keeps its own options, so going back to one shows
+  // what it drew before.
+  renderer: null,      // the renderer drawing, a name from renderers
+  renderers: new Map(),// name -> playground.renderers() entry, in menu order
+  options: new Map(),  // renderer -> {key: value}, only those moved from the default
+  optionInputs: new Map(), // option key -> {row, controls, show}, current renderer only
   cache: new Map(),    // settings key -> Map(char -> glyph)
-  shown: new Map(),    // char -> last glyph drawn without error, any settings
+  shown: new Map(),    // renderer -> Map(char -> last glyph it drew without error)
   metrics: null,
   missing: new Set(),
   nextId: 1,
   drawId: 0,
-  drawKeys: new Map(), // draw request id -> settings key it was drawn for
+  drawKeys: new Map(), // draw request id -> {key, renderer} it was drawn for
   fontId: 0,
   randomizeId: 0,      // the randomize request still awaited, else 0
   inputs: new Map(),   // path -> {range, number, row, dial}, current style only
@@ -48,9 +59,29 @@ function sentence(text) { return /[.!?…]$/.test(text) ? text : text + "."; }
 
 // --- settings ---------------------------------------------------------------
 
-function settingsKey(style = state.style, params = state.params) {
-  const sorted = Object.keys(params).sort().map((k) => [k, params[k]]);
-  return style + "|" + JSON.stringify(sorted);
+// The options moved for a renderer, the current one by default.
+function optionsOf(renderer = state.renderer) {
+  if (!state.options.has(renderer)) state.options.set(renderer, {});
+  return state.options.get(renderer);
+}
+
+function shownFor(renderer) {
+  if (!state.shown.has(renderer)) state.shown.set(renderer, new Map());
+  return state.shown.get(renderer);
+}
+
+// Everything that decides how a glyph looks: the style and its dials, the
+// renderer and its options.
+function settingsKey(style = state.style, params = state.params,
+                     renderer = state.renderer, options = optionsOf(renderer)) {
+  const sorted = (o) => JSON.stringify(Object.keys(o).sort().map((k) => [k, o[k]]));
+  return [style, sorted(params), renderer, sorted(options)].join("|");
+}
+
+// Something to reset: a dial moved, or an option of the renderer drawing.
+function markReset() {
+  els.reset.disabled = !state.info || state.dead ||
+    !(Object.keys(state.params).length || Object.keys(optionsOf()).length);
 }
 
 function glyphsFor(key) {
@@ -78,8 +109,9 @@ function requestDraw() {
     return;
   }
   state.drawId = send({ type: "draw", style: state.style,
-                        params: { ...state.params }, chars });
-  state.drawKeys.set(state.drawId, settingsKey());
+                        params: { ...state.params }, renderer: state.renderer,
+                        options: { ...optionsOf() }, chars });
+  state.drawKeys.set(state.drawId, { key: settingsKey(), renderer: state.renderer });
   if (!state.randomizeId) setStatus("Drawing…");
 }
 
@@ -142,6 +174,7 @@ worker.onmessage = (event) => {
     case "ready":
       state.ready = true;
       fillStyles(msg.styles);
+      fillRenderers(msg.renderers);
       setStatus(`Engine ${msg.version} ready in ${msg.seconds.toFixed(1)} s.`);
       selectStyle(msg.styles.includes(DEFAULT_STYLE) ? DEFAULT_STYLE : msg.styles[0]);
       break;
@@ -152,6 +185,7 @@ worker.onmessage = (event) => {
       els.style.disabled = false;
       els.build.disabled = false;
       shuffleBusy(false);
+      markReset();
       requestDraw();
       break;
     case "randomized":
@@ -163,17 +197,17 @@ worker.onmessage = (event) => {
       break;
     case "glyph": {
       // A glyph from an older request is still right for its own settings.
-      const key = state.drawKeys.get(msg.id);
-      if (!key) break;
+      const drawn = state.drawKeys.get(msg.id);
+      if (!drawn) break;
       const glyph = msg.glyph;
-      glyphsFor(key).set(glyph.char, glyph);
-      if (!glyph.error) state.shown.set(glyph.char, glyph);
+      glyphsFor(drawn.key).set(glyph.char, glyph);
+      if (!glyph.error) shownFor(drawn.renderer).set(glyph.char, glyph);
       if (msg.metrics) state.metrics = msg.metrics;
       render();
       break;
     }
     case "drawn": {
-      const key = state.drawKeys.get(msg.id);
+      const key = state.drawKeys.get(msg.id)?.key;
       state.drawKeys.delete(msg.id);
       msg.missing.forEach((ch) => state.missing.add(ch));
       if (msg.id !== state.drawId) break;
@@ -187,7 +221,7 @@ worker.onmessage = (event) => {
     }
     case "font":
       if (msg.id !== state.fontId) break;
-      download(msg.bytes);
+      download(msg.bytes, msg.file);
       fontBusy(false, `Built in ${msg.seconds.toFixed(1)} s.` +
         (msg.omitted.length
           ? ` Left out, because the engine cannot draw ${msg.omitted.length === 1 ? "it" : "them"} at these settings: ` +
@@ -232,9 +266,12 @@ function stop(text) {
   state.randomizeId = state.fontId = 0;
   fontBusy(false, building ? "The font could not be built: the engine stopped." : "");
   shuffleBusy(false);
-  els.style.disabled = els.reset.disabled = true;
+  els.style.disabled = els.renderer.disabled = els.reset.disabled = true;
   for (const { range, number } of state.inputs.values()) {
     range.disabled = number.disabled = true;
+  }
+  for (const { controls } of state.optionInputs.values()) {
+    for (const control of controls) control.disabled = true;
   }
   setStatus(sentence(text) + " Reload the page to start it again.");
 }
@@ -246,6 +283,9 @@ function render() {
   const svg = els.canvas;
   if (!m) return;
   const current = glyphsFor(settingsKey());
+  // While a glyph is being drawn its last drawing stands in, but only one
+  // this renderer made: another renderer's glyph is never shown.
+  const shown = shownFor(state.renderer);
   const text = Array.from(els.specimen.value);
   const problems = new Map();
   const pad = m.upm * 0.06;
@@ -257,7 +297,7 @@ function render() {
   for (const ch of text) {
     const now = current.get(ch);
     if (now && now.error) problems.set(ch, now.error);
-    const glyph = now && !now.error ? now : state.shown.get(ch);
+    const glyph = now && !now.error ? now : shown.get(ch);
     if (glyph) {
       if (glyph.d) {
         const cls = now && !now.error ? "glyph" : now ? "glyph failed" : "glyph";
@@ -306,20 +346,180 @@ function quote(ch) { return ch === " " ? "space" : `“${ch}”`; }
 function fillStyles(styles) {
   const shipped = styles.filter((s) => !s.startsWith("test-"));
   const tests = styles.filter((s) => s.startsWith("test-"));
-  els.style.replaceChildren(...shipped.map(option));
+  els.style.replaceChildren(...shipped.map((name) => option(name)));
   if (tests.length) {
     const group = document.createElement("optgroup");
     group.label = "Test styles (they exercise alternate letterforms)";
-    group.append(...tests.map(option));
+    group.append(...tests.map((name) => option(name)));
     els.style.append(group);
   }
 }
 
-function option(name) {
+function option(name, text = name) {
   const o = document.createElement("option");
   o.value = name;
-  o.textContent = name;
+  o.textContent = text;
   return o;
+}
+
+// --- the renderer -----------------------------------------------------------
+
+function fillRenderers(renderers) {
+  state.renderers = new Map((renderers || []).map((r) => [r.name, r]));
+  els.renderer.replaceChildren(...[...state.renderers.values()]
+    .map((r) => option(r.name, r.label)));
+  els.renderer.disabled = !state.renderers.size;
+  // the first is the standard renderer, playground.RENDERER
+  if (state.renderers.size) selectRenderer(state.renderers.keys().next().value);
+}
+
+// The renderer is a change of settings like any other: it wins over new
+// settings still on their way, and the draw it asks for supersedes any other.
+function selectRenderer(name) {
+  if (!state.renderers.has(name) || state.dead) return;
+  cancelRandomize();
+  state.renderer = name;
+  els.renderer.value = name;
+  const info = state.renderers.get(name);
+  els.rendererHint.textContent = info.doc + (info.tier === "showcase"
+    ? " A showcase renderer: drawn and checked like any other, but not scored " +
+      "against the reference typefaces."
+    : "");
+  buildOptions(info);
+  markReset();
+  if (!els.build.classList.contains("busy")) els.buildNote.textContent = buildNote();
+  requestDraw();
+}
+
+// How long a build takes, said before it starts.
+function buildNote() {
+  const slower = state.renderers.get(state.renderer)?.slower;
+  return BUILD_NOTE + (slower ? ` With the ${state.renderer} renderer it takes ${slower}.` : "");
+}
+
+function buildOptions(info) {
+  state.optionInputs.clear();
+  els.rendererOptions.hidden = !info.options.length;
+  els.optionsLabel.textContent = `${info.name} options`;
+  els.optionRows.replaceChildren(...info.options.map((o) => optionRow(info.name, o)));
+}
+
+// One option of the renderer drawing: a slider and a number like a dial's, a
+// menu for a choice, or a whole-number field and a button for a seed.  Each
+// writes only into its own renderer's options, and only while it is on show.
+function optionRow(renderer, opt) {
+  const row = document.createElement("div");
+  row.className = "dial option";
+  row.title = `${renderer}.${opt.key}`;
+  const id = `o-${renderer}-${opt.key}`;
+  const head = document.createElement("div");
+  head.className = "dial-label";
+  const name = document.createElement("label");
+  name.htmlFor = id;
+  name.textContent = opt.label + (opt.unit ? ` (${opt.unit})` : "");
+  head.append(name);
+  row.append(head);
+  const controls = [];
+  let show;                                    // display a value, firing nothing
+
+  const set = (value) => {
+    if (state.renderer !== renderer || state.optionInputs.get(opt.key)?.row !== row) return;
+    cancelRandomize();
+    show(value);
+    const options = optionsOf(renderer);
+    const moved = opt.kind === "range"
+      ? Math.abs(value - opt.value) >= opt.step / 2 : value !== opt.value;
+    if (moved) options[opt.key] = value;
+    else delete options[opt.key];
+    row.classList.toggle("moved", moved);
+    markReset();
+    scheduleDraw();
+  };
+
+  if (opt.kind === "choice") {
+    const select = document.createElement("select");
+    select.id = id;
+    select.className = "option-choice";
+    select.append(...opt.choices.map(([value, text]) => option(value, text)));
+    select.addEventListener("change", () => set(select.value));
+    show = (value) => { select.value = value; };
+    controls.push(select);
+    row.append(select);
+  } else if (opt.kind === "seed") {
+    const number = document.createElement("input");
+    number.type = "number";
+    number.id = id;
+    number.className = "dial-value";
+    number.step = 1;
+    number.min = opt.min;
+    number.max = opt.max;
+    const again = document.createElement("button");
+    again.type = "button";
+    again.className = "another";
+    again.textContent = "Another hand";
+    const whole = (v) => Math.min(opt.max, Math.max(opt.min, Math.trunc(v)));
+    number.addEventListener("change", () => {
+      const v = Number(number.value);
+      if (number.value === "" || !Number.isFinite(v)) { show(optionsOf(renderer)[opt.key] ?? opt.value); return; }
+      set(whole(v));
+    });
+    again.addEventListener("click", () => {
+      const now = optionsOf(renderer)[opt.key] ?? opt.value;
+      set(now >= opt.max ? opt.min : now + 1);
+    });
+    show = (value) => { number.value = String(value); };
+    controls.push(number, again);
+    head.append(number);
+    row.append(again);
+  } else {
+    const number = document.createElement("input");
+    number.type = "number";
+    number.className = "dial-value";
+    number.step = opt.step;
+    number.setAttribute("aria-label", opt.label + " value");
+    head.append(number);
+    const range = document.createElement("input");
+    range.type = "range";
+    range.id = id;
+    range.min = opt.min;
+    range.max = opt.max;
+    range.step = opt.step;
+    const band = document.createElement("div");
+    band.className = "band";
+    const tick = document.createElement("span");
+    tick.className = "band-tick";
+    tick.style.left = `${(100 * (opt.value - opt.min)) / (opt.max - opt.min || 1)}%`;
+    band.append(tick);
+    range.addEventListener("input", () => set(Number(range.value)));
+    number.addEventListener("change", () => {
+      const v = Number(number.value);
+      if (number.value === "" || !Number.isFinite(v)) { show(optionsOf(renderer)[opt.key] ?? opt.value); return; }
+      set(v);
+    });
+    show = (value) => { range.value = value; number.value = format(opt, value); };
+    controls.push(range, number);
+    row.append(range, band);
+  }
+  if (opt.doc) {
+    const note = document.createElement("p");
+    note.className = "hint";
+    note.textContent = opt.doc;
+    row.append(note);
+  }
+  const value = optionsOf(renderer)[opt.key] ?? opt.value;
+  show(value);
+  row.classList.toggle("moved", opt.key in optionsOf(renderer));
+  state.optionInputs.set(opt.key, { row, controls, show, opt });
+  return row;
+}
+
+// Back to the renderer's own options, shown and drawn by the caller.
+function resetOptions() {
+  state.options.set(state.renderer, {});
+  for (const { row, show, opt } of state.optionInputs.values()) {
+    show(opt.value);
+    row.classList.remove("moved");
+  }
 }
 
 function label(path) {
@@ -413,7 +613,7 @@ function dialRow(dial) {
     else state.params[dial.path] = v;
     row.classList.toggle("moved", dial.path in state.params);
     markGroups();
-    els.reset.disabled = !Object.keys(state.params).length;
+    markReset();
     scheduleDraw();
   };
   range.addEventListener("input", () => set(range.value, range));
@@ -427,7 +627,7 @@ function dialRow(dial) {
 function buildControls(info) {
   state.inputs.clear();
   state.dials.clear();
-  els.styleHint.textContent = `Drawn by the ${info.renderer} renderer, seed ${info.seed}.`;
+  els.styleHint.textContent = `Written for the ${info.renderer} renderer; seed ${info.seed}.`;
   els.knobs.replaceChildren(...info.knobs.map(dialRow));
   els.groups.replaceChildren(...info.groups.map((group) => {
     const details = document.createElement("details");
@@ -469,12 +669,15 @@ function applyParams(params) {
     row.classList.toggle("moved", dial.path in state.params);
   }
   markGroups();
-  els.reset.disabled = !Object.keys(state.params).length;
+  markReset();
   requestDraw();
 }
 
+// Reset brings back the style's dials and the drawing renderer's own
+// options; the renderer itself stays chosen.
 function reset() {
   cancelRandomize();
+  resetOptions();
   applyParams({});
 }
 
@@ -523,12 +726,12 @@ function fontBusy(busy, note) {
   if (note) els.buildNote.textContent = note;
 }
 
-function download(buffer) {
+function download(buffer, file) {
   const blob = new Blob([buffer], { type: "font/otf" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `PheneType-${state.style}-custom.otf`;
+  a.download = file || `PheneType-${state.style}-custom.otf`;
   document.body.append(a);
   a.click();
   a.remove();
@@ -536,11 +739,15 @@ function download(buffer) {
 }
 
 els.build.addEventListener("click", () => {
-  fontBusy(true, "Computing all 101 characters, spacing and kerning…");
-  state.fontId = send({ type: "font", style: state.style, params: { ...state.params } });
+  const slower = state.renderers.get(state.renderer)?.slower;
+  fontBusy(true, "Computing all 101 characters, spacing and kerning…" +
+    (slower ? ` The ${state.renderer} renderer takes ${slower} as the standard one.` : ""));
+  state.fontId = send({ type: "font", style: state.style, params: { ...state.params },
+                        renderer: state.renderer, options: { ...optionsOf() } });
 });
 
 els.style.addEventListener("change", () => selectStyle(els.style.value));
+els.renderer.addEventListener("change", () => selectRenderer(els.renderer.value));
 els.reset.addEventListener("click", reset);
 els.nudge.addEventListener("click", () => randomize("nudge"));
 els.surprise.addEventListener("click", () => randomize("surprise"));

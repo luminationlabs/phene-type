@@ -180,6 +180,49 @@ button.link:disabled { color: var(--muted); text-decoration: none; cursor: defau
 
 .hint { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
 
+.field + .field { margin-top: 14px; }
+
+/* The renderer's own options: shown only for a renderer that has some. */
+.renderer-options {
+  margin-top: 10px;
+  padding: 8px 12px 10px;
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+}
+.renderer-options[hidden] { display: none; }
+.renderer-options-label {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  font-weight: 500;
+}
+.option-choice {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 4px 6px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+}
+.another {
+  margin-top: 4px;
+  padding: 3px 10px;
+  font-size: 13px;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+}
+.another:hover:not(:disabled) { border-color: var(--accent); }
+.another:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.another:disabled { opacity: 0.45; cursor: default; }
+
 .knobs { margin: 20px 0 8px; }
 .knobs .dial { padding: 10px 0; }
 .knobs .dial-label label { font-size: 14px; }

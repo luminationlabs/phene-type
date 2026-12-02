@@ -5,18 +5,21 @@
 //
 // Messages in (from app.js):
 //   {type: "describe", id, style}
-//   {type: "draw", id, style, params, chars}   one build per character; a newer
+//   {type: "draw", id, style, params, renderer, options, chars}
+//                                               one build per character; a newer
 //                                               draw abandons an older one
-//   {type: "font", id, style, params}
+//   {type: "font", id, style, params, renderer, options}
 //   {type: "randomize", id, style, params, how, seed}   abandons a running draw
 // Messages out:
 //   {type: "status", text}                      loading progress
-//   {type: "ready", styles, version}
+//   {type: "ready", styles, renderers, version}
 //   {type: "described", id, data}
 //   {type: "glyph", id, metrics, glyph}         one per character, as it finishes
 //   {type: "drawn", id, count, seconds, missing}
-//   {type: "font", id, bytes, omitted, seconds} bytes is a transferred ArrayBuffer;
-//                                               omitted lists characters left out
+//   {type: "font", id, bytes, omitted, file, seconds}
+//                                               bytes is a transferred ArrayBuffer;
+//                                               omitted lists characters left out;
+//                                               file is the name to save it as
 //   {type: "randomized", id, style, params}     the new settings, all of them
 //   {type: "error", id, message}
 //   {type: "fatal", message}                    the engine could not start
@@ -125,15 +128,17 @@ sys.path.insert(0, ${JSON.stringify(PY_ROOT)})
 import playground
 def _call(name, args):
     return json.dumps(getattr(playground, name)(*json.loads(args)))
-def _font(style, params):
-    report = playground.font_report(style, json.loads(params))
-    return report["bytes"], json.dumps(report["omitted"])
+def _font(style, params, renderer, options):
+    report = playground.font_report(style, json.loads(params), renderer,
+                                    json.loads(options))
+    return report["bytes"], json.dumps(report["omitted"]), report["file"]
 playground._corpus()
 `);
   const call = py.globals.get("_call");
   const styles = JSON.parse(call("styles", "[]"));
+  const renderers = JSON.parse(call("renderers", "[]"));
   call.destroy();
-  postMessage({ type: "ready", styles, version: engine.version,
+  postMessage({ type: "ready", styles, renderers, version: engine.version,
                 seconds: (performance.now() - t0) / 1000 });
 }
 
@@ -153,7 +158,7 @@ async function runDraw(msg) {
   for (const ch of msg.chars) {
     await yieldToMessages();               // let a newer draw arrive
     if (msg.id !== latestDraw) return;     // and give way to it
-    const out = call("draw", msg.style, msg.params, ch);
+    const out = call("draw", msg.style, msg.params, ch, msg.renderer, msg.options);
     missing.push(...out.missing);
     for (const glyph of out.glyphs) {
       postMessage({ type: "glyph", id: msg.id, metrics: out.metrics, glyph });
@@ -169,10 +174,11 @@ function runFont(msg) {
   const fn = py.globals.get("_font");
   let proxy;
   try {
-    proxy = fn(msg.style, JSON.stringify(msg.params));
-    const [bytes, omitted] = proxy.toJs();
+    proxy = fn(msg.style, JSON.stringify(msg.params), msg.renderer,
+               JSON.stringify(msg.options));
+    const [bytes, omitted, file] = proxy.toJs();
     postMessage({ type: "font", id: msg.id, bytes: bytes.buffer,
-                  omitted: JSON.parse(omitted),
+                  omitted: JSON.parse(omitted), file,
                   seconds: (performance.now() - t0) / 1000 }, [bytes.buffer]);
   } finally {
     if (proxy) proxy.destroy();

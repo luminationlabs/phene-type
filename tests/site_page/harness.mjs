@@ -123,7 +123,12 @@ function makePage() {
       if (!byId.has(id)) byId.set(id, new Element("div", id));
       return byId.get(id);
     },
-    createElement: (tag) => new Element(tag),
+    created: [],
+    createElement(tag) {
+      const element = new Element(tag);
+      document.created.push(element);
+      return element;
+    },
     body: new Element("body"),
     documentElement: new Element("html"),
   };
@@ -180,6 +185,11 @@ function load() {
     sent: (type) => worker.sent.filter((m) => m.type === type),
     last(type) { const all = page.sent(type); return all[all.length - 1]; },
     status: () => app.els.status.textContent,
+    // The glyph paths the preview shows (a path's d names the renderer that
+    // drew it, see answerDraw).
+    preview: () => app.els.canvas.innerHTML,
+    // The last link app.js made to save a file with.
+    saved: () => document.created.filter((e) => e.tagName === "A").pop(),
     root: document.documentElement,
     // The window's height changes to `height`.
     resize(height) {
@@ -193,6 +203,29 @@ function load() {
 // --- a style, as playground.describe gives it (cut down) --------------------
 
 const STYLES = ["neutral-grotesque", "demo-contrast"];
+
+// As playground.renderers gives them (cut down): the standard one first.
+const RENDERERS = [
+  { name: "grotesque", label: "grotesque (standard)", tier: "standard",
+    doc: "The standard renderer.", slower: null, options: [] },
+  { name: "inline", label: "inline", tier: "showcase", doc: "A white line in every stroke.",
+    slower: "about twice as long",
+    options: [{ key: "inline_width", label: "Line width", kind: "range", value: 0.2,
+                min: 0, max: 0.4, step: 0.01, unit: "of the stroke", doc: "" }] },
+  { name: "handdrawn", label: "handdrawn", tier: "showcase", doc: "A marker pen.",
+    slower: null,
+    options: [{ key: "wobble", label: "Wobble", kind: "range", value: 0.7, min: 0, max: 1,
+                step: 0.01, unit: "", doc: "" },
+              { key: "seed", label: "Hand", kind: "seed", value: 0, min: -2147483648,
+                max: 2147483647, step: 1, unit: "", doc: "" }] },
+  { name: "stencil", label: "stencil", tier: "showcase", doc: "Counters cut open.",
+    slower: null,
+    options: [{ key: "bridge", label: "Bridge width", kind: "range", value: 0.45, min: 0.05,
+                max: 1.5, step: 0.01, unit: "stems", doc: "" },
+              { key: "bridges", label: "Bridges", kind: "choice", value: "both", unit: "",
+                choices: [["both", "top and bottom"], ["top", "top only"], ["bottom", "bottom only"]],
+                doc: "" }] },
+];
 
 function dial(path, value, min, max, step, extra = {}) {
   return { path, value, min, max, step, band: null, neutral: null, geared: null, ...extra };
@@ -214,7 +247,8 @@ const METRICS = { upm: 1000, ascender: 750, descender: -250, x_height: 518, cap_
 // Start the engine, read the default style, and answer its first draw.
 function boot({ draw = true } = {}) {
   const page = load();
-  page.reply({ type: "ready", styles: STYLES, version: "test", seconds: 1 });
+  page.reply({ type: "ready", styles: STYLES, renderers: RENDERERS, version: "test",
+               seconds: 1 });
   const describe = page.last("describe");
   page.reply({ type: "described", id: describe.id, data: described(describe.style) });
   if (draw) answerDraw(page);
@@ -230,7 +264,7 @@ function answerDraw(page, { count = Infinity, refuse = "" } = {}) {
   for (const ch of chars) {
     const glyph = refuse.includes(ch)
       ? { char: ch, name: ch, error: "no room" }
-      : { char: ch, name: ch, d: "M0 0L1 1Z", advance: 500 };
+      : { char: ch, name: ch, d: `M0 0L1 1Z ${req.renderer}`, advance: 500 };
     page.reply({ type: "glyph", id: req.id, metrics: METRICS, glyph });
   }
   if (count >= req.chars.length) {
@@ -253,6 +287,24 @@ function type(page, path, value) {
 }
 
 const busy = (button) => button.getAttribute("aria-disabled") === "true";
+
+function pick(page, renderer) {
+  page.els.renderer.value = renderer;
+  page.els.renderer.dispatch("change");
+}
+
+// The controls of one option of the renderer drawing.
+function control(page, key) {
+  const input = page.state.optionInputs.get(key);
+  assert.ok(input, `an option ${key} is shown`);
+  return input;
+}
+
+function slideOption(page, key, value) {
+  const [range] = control(page, key).controls;
+  range.value = String(value);
+  range.dispatch("input");
+}
 
 // --- scenarios --------------------------------------------------------------
 
@@ -431,11 +483,28 @@ const scenarios = {
     assert.equal(els.build.getAttribute("aria-busy"), "false");
     assert.match(els.buildNote.textContent, /could not be built/);
     assert.ok(els.style.disabled && els.reset.disabled);
+    assert.ok(els.renderer.disabled, "the renderer menu too");
     assert.ok(page.state.inputs.get("metrics.x_height").range.disabled);
     assert.equal(page.status(),
                  "The engine stopped: out of memory. Reload the page to start it again.");
     els.nudge.click();
     els.build.click();                         // disabled: no click, no post
+  },
+
+  // nor any control of the renderer.
+  a_dead_worker_leaves_no_renderer_control_live() {
+    const page = boot();
+    pick(page, "handdrawn");
+    const controls = [...page.state.optionInputs.values()].flatMap((input) => input.controls);
+    assert.equal(controls.length, 4);
+    page.worker.onerror({ message: "out of memory" });
+    assert.ok(page.els.renderer.disabled);
+    for (const c of controls) assert.ok(c.disabled, c.tagName);
+    const sent = page.worker.sent.length;
+    controls[3].click();                       // Another hand: disabled, no post
+    pick(page, "stencil");                     // were the menu to fire anyway
+    assert.equal(page.worker.sent.length, sent);
+    assert.equal(page.state.renderer, "handdrawn");
   },
 
   a_worker_that_never_starts_says_so() {
@@ -462,6 +531,206 @@ const scenarios = {
     els.stageFoot.rect = { top: 560, bottom: 700 };   // a list of problems appeared
     page.resize(568);
     assert.ok(!root.classList.contains("stage-fits"));
+  },
+
+  // The renderer is a second choice: the draw uses it and its options, a
+  // showcase renderer says it is not scored, its options appear only while it
+  // draws, and going back to a renderer reuses what it drew.
+  a_renderer_draws_with_its_options_and_switching_back_reuses_its_glyphs() {
+    const page = boot();
+    const { els, state } = page;
+    assert.equal(state.renderer, "grotesque");
+    // both menus name what they offer
+    assert.deepEqual(els.style.children.map((o) => [o.value, o.textContent]),
+                     STYLES.map((s) => [s, s]));
+    assert.deepEqual(els.renderer.children.map((o) => [o.value, o.textContent]),
+                     RENDERERS.map((r) => [r.name, r.label]));
+    assert.ok(els.rendererOptions.hidden, "the standard renderer has no options");
+    assert.equal(page.last("draw").renderer, "grotesque");
+    pick(page, "stencil");
+    let req = page.last("draw");
+    assert.equal(req.renderer, "stencil");
+    assert.deepEqual(req.options, {});
+    assert.deepEqual(req.chars, [..."Handgloves"], "every glyph again");
+    assert.equal(els.rendererOptions.hidden, false);
+    assert.equal(els.optionsLabel.textContent, "stencil options");
+    assert.match(els.rendererHint.textContent, /not scored against the reference typefaces/);
+    assert.ok(!page.preview().includes("grotesque"), "no grotesque glyph stands in");
+    answerDraw(page);
+    assert.match(page.preview(), /stencil/);
+    slideOption(page, "bridge", 0.8);
+    assert.ok(!els.reset.disabled, "a moved option can be reset");
+    page.frame();
+    req = page.last("draw");
+    assert.deepEqual(req.options, { bridge: 0.8 });
+    assert.equal(req.renderer, "stencil");
+    // until it is drawn, the stencil glyphs at the old bridge stand in
+    assert.match(page.preview(), /stencil/);
+    answerDraw(page);
+    const choice = control(page, "bridges").controls[0];
+    choice.value = "top";
+    choice.dispatch("change");
+    page.frame();
+    assert.deepEqual(page.last("draw").options, { bridge: 0.8, bridges: "top" });
+    answerDraw(page);
+    const sent = page.sent("draw").length;
+    pick(page, "grotesque");
+    assert.equal(page.sent("draw").length, sent, "grotesque was drawn already");
+    assert.ok(els.rendererOptions.hidden);
+    assert.ok(els.reset.disabled, "grotesque has nothing moved");
+    assert.match(page.preview(), /grotesque/);
+    assert.ok(!page.preview().includes("stencil"));
+    assert.equal(page.status(), "10 glyphs drawn.");
+    pick(page, "stencil");
+    assert.equal(page.sent("draw").length, sent, "and so was the stencil, as it was left");
+    assert.equal(control(page, "bridge").controls[0].value, 0.8);
+    assert.equal(control(page, "bridges").controls[0].value, "top");
+    assert.ok(control(page, "bridge").row.classList.contains("moved"));
+    assert.ok(!els.reset.disabled);
+  },
+
+  // A draw still running for the renderer just left fills that renderer's
+  // cache, never the preview, and its end says nothing.
+  a_renderer_switch_while_a_draw_is_in_flight() {
+    const page = boot({ draw: false });
+    const old = answerDraw(page, { count: 3 });          // H, a, n
+    assert.match(page.preview(), /grotesque/);
+    pick(page, "inline");
+    assert.ok(!page.preview().includes("grotesque"), "the grotesque H, a, n are gone");
+    assert.equal(page.status(), "Drawing…");
+    // the rest of the old draw arrives late
+    for (const ch of old.chars.slice(3)) {
+      page.reply({ type: "glyph", id: old.id, metrics: METRICS,
+                   glyph: { char: ch, name: ch, d: "M0 0 grotesque", advance: 500 } });
+    }
+    page.reply({ type: "drawn", id: old.id, count: 9, seconds: 1, missing: [] });
+    assert.ok(!page.preview().includes("grotesque"));
+    assert.equal(page.status(), "Drawing…");
+    answerDraw(page);
+    assert.match(page.status(), /^Drew 10 glyphs/);
+    assert.match(page.preview(), /inline/);
+    // the late glyphs were kept for grotesque: going back draws nothing
+    const sent = page.sent("draw").length;
+    pick(page, "grotesque");
+    assert.equal(page.sent("draw").length, sent);
+    assert.ok(!page.preview().includes("inline"));
+  },
+
+  // A renderer picked while new settings are awaited wins, as a dial does.
+  a_renderer_switch_cancels_a_pending_randomize() {
+    const page = boot();
+    const { els, state } = page;
+    els.surprise.click();
+    const req = page.last("randomize");
+    pick(page, "handdrawn");
+    assert.ok(!busy(els.surprise));
+    assert.equal(page.status(), "Drawing…");
+    page.reply({ type: "randomized", id: req.id, style: "neutral-grotesque",
+                 params: { "metrics.x_height": 400 } });
+    assert.deepEqual({ ...state.params }, {}, "the late settings are dropped");
+    assert.equal(page.last("draw").renderer, "handdrawn");
+    assert.deepEqual(page.last("draw").params, {});
+    // and new settings asked for under a showcase renderer are drawn by it
+    answerDraw(page);
+    els.nudge.click();
+    page.reply({ type: "randomized", id: page.last("randomize").id,
+                 style: "neutral-grotesque", params: { "metrics.x_height": 530 } });
+    assert.equal(page.last("draw").renderer, "handdrawn");
+    assert.deepEqual(page.last("draw").params, { "metrics.x_height": 530 });
+    assert.deepEqual(page.last("draw").options, {}, "a nudge leaves the options alone");
+  },
+
+  // Reset brings back the style's dials and the renderer's own options; the
+  // renderer stays chosen.
+  reset_restores_the_options_and_keeps_the_renderer() {
+    const page = boot();
+    const { els, state } = page;
+    pick(page, "inline");
+    answerDraw(page);
+    slideOption(page, "inline_width", 0.3);
+    slide(page, "metrics.x_height", 600);
+    page.frame();
+    answerDraw(page);
+    els.reset.click();
+    assert.equal(state.renderer, "inline");
+    assert.deepEqual({ ...state.params }, {});
+    assert.deepEqual({ ...state.options.get("inline") }, {});
+    const width = control(page, "inline_width");
+    assert.equal(width.controls[0].value, 0.2);
+    assert.equal(width.controls[1].value, "0.20");
+    assert.ok(!width.row.classList.contains("moved"));
+    assert.ok(els.reset.disabled);
+    assert.equal(page.status(), "10 glyphs drawn.", "inline at its defaults was drawn already");
+  },
+
+  // A style switch keeps the renderer and its options; the old renderer's
+  // option rows, like the old style's dials, take no input once left.
+  a_style_switch_keeps_the_renderer_and_its_options() {
+    const page = boot();
+    const { els, state } = page;
+    pick(page, "handdrawn");
+    answerDraw(page);
+    const [seed, another] = control(page, "seed").controls;
+    another.click();
+    assert.equal(seed.value, "1");
+    seed.value = "41.7";
+    seed.dispatch("change");
+    assert.equal(seed.value, "41", "a hand is a whole number");
+    page.frame();
+    assert.deepEqual(page.last("draw").options, { seed: 41 });
+    els.style.value = "demo-contrast";
+    els.style.dispatch("change");
+    assert.ok(els.reset.disabled, "nothing to reset while the dials are read");
+    page.reply({ type: "described", id: page.last("describe").id,
+                 data: described("demo-contrast") });
+    const req = page.last("draw");
+    assert.equal(req.style, "demo-contrast");
+    assert.equal(req.renderer, "handdrawn");
+    assert.deepEqual(req.options, { seed: 41 });
+    assert.ok(!els.reset.disabled, "the hand can be reset");
+    // the handdrawn rows take nothing once another renderer draws
+    const wobble = control(page, "wobble").controls[0];
+    pick(page, "stencil");
+    wobble.value = "0.1";
+    wobble.dispatch("input");
+    another.click();
+    assert.deepEqual({ ...state.options.get("handdrawn") }, { seed: 41 });
+    assert.deepEqual({ ...state.options.get("stencil") }, {});
+  },
+
+  // A glyph a showcase renderer refuses is listed like any other refusal.
+  a_showcase_refusal_is_listed() {
+    const page = boot();
+    pick(page, "inline");
+    answerDraw(page, { refuse: "g" });
+    assert.equal(page.status(),
+                 "Drew 9 glyphs in 0.50 s; 1 could not be drawn at these settings (listed below).");
+    assert.match(page.els.problems.textContent, /“g” cannot be drawn/);
+    // grotesque drew g: its g does not stand in for the refused one
+    assert.ok(!page.preview().includes("grotesque"));
+  },
+
+  // The font is built by the renderer drawing, with its options, saved under
+  // the name the worker gives, and a slower renderer says so.
+  a_font_is_built_by_the_renderer_drawing() {
+    const page = boot();
+    const { els } = page;
+    assert.equal(els.buildNote.textContent, "A full build takes about ten seconds or more.");
+    pick(page, "inline");
+    assert.match(els.buildNote.textContent, /With the inline renderer it takes about twice as long\./);
+    answerDraw(page);
+    slideOption(page, "inline_width", 0.25);
+    els.build.click();
+    const req = page.last("font");
+    assert.equal(req.renderer, "inline");
+    assert.deepEqual(req.options, { inline_width: 0.25 });
+    assert.match(els.buildNote.textContent, /takes about twice as long as the standard one/);
+    pick(page, "grotesque");                  // while it builds: the note stays
+    assert.match(els.buildNote.textContent, /twice as long/);
+    page.reply({ type: "font", id: req.id, bytes: new ArrayBuffer(4), omitted: [],
+                 file: "PheneType-neutral-grotesque-inline-custom.otf", seconds: 20 });
+    assert.equal(page.saved().download, "PheneType-neutral-grotesque-inline-custom.otf");
+    assert.equal(els.buildNote.textContent, "Built in 20.0 s.");
   },
 
   // Refusals are counted in the status line, which is announced; the list

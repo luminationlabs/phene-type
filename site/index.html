@@ -46,6 +46,16 @@
       <select id="style" disabled></select>
       <p class="hint" id="style-hint"></p>
     </div>
+    <div class="field">
+      <label for="renderer">Renderer</label>
+      <select id="renderer" disabled aria-describedby="renderer-hint"></select>
+      <p class="hint" id="renderer-hint">Any style can be drawn by any renderer.</p>
+    </div>
+    <div class="renderer-options" id="renderer-options" role="group"
+         aria-labelledby="renderer-options-label" hidden>
+      <span class="renderer-options-label" id="renderer-options-label">Renderer options</span>
+      <div id="renderer-option-rows"></div>
+    </div>
     <div id="knobs" class="knobs"></div>
     <div class="shuffle" role="group" aria-labelledby="shuffle-label">
       <span class="shuffle-label" id="shuffle-label">Randomize</span>
@@ -54,8 +64,9 @@
     </div>
     <p class="hint">Nudge moves every letter-shape dial a little from where it
     is, staying inside the measured band; Surprise me picks anywhere on each
-    slider, and the engine may refuse a glyph or two. Spacing, kerning and the
-    tunables stay as they are. Reset brings back the style.</p>
+    slider, and the engine may refuse a glyph or two. Spacing, kerning, the
+    tunables and the renderer stay as they are. Reset brings back the style
+    and the renderer's own options.</p>
     <div class="dial-head">
       <h2>All dials</h2>
       <button id="reset" type="button" class="link" disabled>Reset</button>

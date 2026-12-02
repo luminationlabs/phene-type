@@ -538,3 +538,157 @@ def test_the_page_offers_both_ways_as_buttons_the_worker_answers():
     assert 'randomize("nudge")' in app and 'randomize("surprise")' in app
     worker = (SITE / "worker.js").read_text(encoding="utf-8")
     assert 'call("randomize", msg.style, msg.params, msg.how, msg.seed)' in worker
+
+
+# ---------------------------------------------------------------------------
+# renderers
+# ---------------------------------------------------------------------------
+
+def _offered() -> dict[str, dict]:
+    return {r["name"]: r for r in playground.renderers()}
+
+
+def test_the_renderers_are_the_standard_one_then_every_showcase_one():
+    """grotesque first, as the default; then every showcase renderer the
+    engine registers, so a new one is not left off the page unnoticed.
+    monoline (a skeleton check) and serif (written for the serif preview,
+    which the page does not list) are not offered."""
+    offered = playground.renderers()
+    names = [r["name"] for r in offered]
+    assert names[0] == playground.RENDERER == "grotesque"
+    assert names[1:] == list(api.renderers.showcase())
+    for renderer in offered:
+        assert renderer["tier"] == api.renderers.describe(renderer["name"]).tier
+        assert renderer["doc"] and renderer["label"]
+    assert offered[0]["tier"] == "standard" and offered[0]["options"] == []
+    assert "monoline" not in names and "serif" not in names
+
+
+def test_each_renderers_options_are_its_own_with_its_own_defaults():
+    """Every option a showcase renderer reads is offered, with the default
+    and the lower limit the renderer module states."""
+    from phene_type.render import broadnib, handdrawn, inline, stencil
+    modules = {"broadnib": broadnib, "handdrawn": handdrawn,
+               "inline": inline, "stencil": stencil}
+    offered = _offered()
+    for name, module in modules.items():
+        options = {o["key"]: o for o in offered[name]["options"]}
+        assert tuple(options) == module.OPTIONS, name
+        for option in options.values():
+            assert option["label"] and option["doc"], option
+            if option["kind"] == "range":
+                assert option["min"] <= option["value"] <= option["max"], option
+                assert option["step"] > 0
+            elif option["kind"] == "seed":
+                assert (option["min"], option["max"]) == module.SEED_RANGE
+    defaults = {(name, o["key"]): o for name, r in offered.items()
+                for o in r["options"]}
+    assert defaults[("broadnib", "nib_width")]["value"] == broadnib.NIB_WIDTH_STEMS
+    assert defaults[("broadnib", "nib_thickness")]["value"] == broadnib.NIB_THICKNESS_STEMS
+    assert defaults[("broadnib", "nib_angle")]["value"] == broadnib.NIB_ANGLE
+    assert defaults[("handdrawn", "wobble")]["value"] == handdrawn.DEFAULT_WOBBLE
+    assert defaults[("handdrawn", "seed")]["value"] == 0
+    assert defaults[("inline", "inline_width")]["value"] == inline.INLINE_WIDTH
+    assert defaults[("inline", "end_gap")]["value"] == inline.END_GAP
+    assert defaults[("inline", "min_weight")]["value"] == inline.MIN_WEIGHT
+    assert defaults[("inline", "min_span")]["value"] == inline.MIN_SPAN
+    assert defaults[("stencil", "bridge")]["value"] == stencil.BRIDGE_STEMS
+    assert defaults[("stencil", "bridge")]["min"] >= stencil.BRIDGE_MIN_STEMS
+    bridges = defaults[("stencil", "bridges")]
+    assert [c[0] for c in bridges["choices"]] == list(stencil.BRIDGES)
+    assert bridges["value"] == "both"
+
+
+def test_every_slider_end_is_a_value_its_renderer_accepts():
+    """Both ends of every option's slider, every choice and both ends of the
+    seed pass the renderer's own checks: a glyph may be refused there for
+    its shape, never for the value (an n of neutral-grotesque)."""
+    for renderer in playground.renderers():
+        for option in renderer["options"]:
+            if option["kind"] == "choice":
+                ends = [c[0] for c in option["choices"]]
+            else:
+                ends = [option["min"], option["max"]]
+            for end in ends:
+                drawn = playground.draw("neutral-grotesque", {}, "n",
+                                        renderer["name"], {option["key"]: end})
+                error = drawn["glyphs"][0].get("error", "")
+                assert "must be" not in error and "option" not in error, (
+                    renderer["name"], option["key"], end, error)
+
+
+#: A moved option per showcase renderer, as the page sends it.
+MOVED = {"broadnib": {"nib_angle": 60.0}, "handdrawn": {"seed": 3},
+         "inline": {"inline_width": 0.3}, "stencil": {"bridges": "top"}}
+
+
+@pytest.mark.parametrize("renderer", sorted(MOVED))
+def test_a_showcase_renderer_draws_the_specimen_and_its_option_moves_it(renderer):
+    """Handgloves in neutral-grotesque (seed 0): every glyph drawn, unlike
+    grotesque's drawing, and moved again by the option."""
+    plain = playground.draw("neutral-grotesque", {}, "Handgloves")
+    drawn = playground.draw("neutral-grotesque", {}, "Handgloves", renderer)
+    moved = playground.draw("neutral-grotesque", {}, "Handgloves", renderer,
+                            MOVED[renderer])
+    for result in (drawn, moved):
+        assert [g["char"] for g in result["glyphs"] if "error" in g] == []
+    assert [g["d"] for g in drawn["glyphs"]] != [g["d"] for g in plain["glyphs"]]
+    assert [g["d"] for g in moved["glyphs"]] != [g["d"] for g in drawn["glyphs"]]
+
+
+@pytest.mark.parametrize("renderer", sorted(MOVED))
+def test_a_showcase_font_is_whole_and_named_for_its_renderer(renderer):
+    report = playground.font_report("neutral-grotesque", {}, renderer,
+                                    MOVED[renderer])
+    assert report["omitted"] == []
+    font = TTFont(io.BytesIO(report["bytes"]))
+    assert len(font.getGlyphOrder()) == 102
+    family = f"PheneType neutral-grotesque {renderer.capitalize()} Custom"
+    assert font["name"].getDebugName(1) == family == report["family"]
+    assert report["file"] == f"PheneType-neutral-grotesque-{renderer}-custom.otf"
+
+
+def test_the_standard_renderer_keeps_the_plain_name():
+    report = playground.font_report("neutral-grotesque", {}, "grotesque", {})
+    assert report["family"] == "PheneType neutral-grotesque Custom"
+    assert report["file"] == "PheneType-neutral-grotesque-custom.otf"
+
+
+def test_a_nib_in_stems_is_the_engines_own_default_and_follows_the_weight():
+    """The page sizes the nib in stems; at the default it draws exactly what
+    the engine's own default draws, at the style's weight and at another."""
+    for params in ({}, {"playground.weight": 1.2}):
+        own = playground.draw("neutral-grotesque", params, "n", "broadnib")
+        said = playground.draw("neutral-grotesque", params, "n", "broadnib",
+                               {"nib_width": 1.25, "nib_thickness": 0.08})
+        assert said["glyphs"][0]["d"] == own["glyphs"][0]["d"], params
+
+
+@pytest.mark.parametrize("renderer, options", [
+    ("monoline", {}), ("no-such-renderer", {}),
+    ("stencil", {"bridgez": 1.0}), ("grotesque", {"bridge": 1.0}),
+    ("stencil", {"bridges": "middle"}), ("broadnib", {"nib_width": 0.0}),
+    ("handdrawn", {"seed": 2.5}), ("handdrawn", {"wobble": 2.0}),
+    ("inline", {"inline_width": "wide"}),
+])
+def test_an_unknown_renderer_or_a_bad_option_is_refused_cleanly(renderer, options):
+    """Each glyph says why; the font build raises a ValueError."""
+    drawn = playground.draw("neutral-grotesque", {}, "Hn", renderer, options)
+    assert [set(g) for g in drawn["glyphs"]] == [{"char", "name", "error"}] * 2
+    assert all(g["error"] for g in drawn["glyphs"])
+    with pytest.raises(ValueError):
+        playground.font_report("neutral-grotesque", {}, renderer, options)
+
+
+def test_the_page_offers_the_renderer_as_a_second_menu_the_worker_passes_on():
+    page = (SITE / "index.html").read_text(encoding="utf-8")
+    assert re.search(r'<label for="renderer">Renderer</label>\s*'
+                     r'<select id="renderer" disabled aria-describedby="renderer-hint">',
+                     page)
+    assert 'id="renderer-hint"' in page
+    assert re.search(r'id="renderer-options" role="group"\s+'
+                     r'aria-labelledby="renderer-options-label" hidden', page)
+    worker = (SITE / "worker.js").read_text(encoding="utf-8")
+    assert 'call("draw", msg.style, msg.params, ch, msg.renderer, msg.options)' in worker
+    assert 'call("renderers", "[]")' in worker
+    assert "playground.font_report(style, json.loads(params), renderer," in worker
