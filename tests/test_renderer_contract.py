@@ -358,6 +358,61 @@ def test_a_glyph_with_strokes_that_draws_nothing_is_refused(corpus, genome):
 
 
 # ---------------------------------------------------------------------------
+# C. the centreline term of the reach box
+# ---------------------------------------------------------------------------
+
+def _synthetic(*centrelines):
+    """A hand-built resolved glyph: frame 0..400 by -200..700, stem 80."""
+    from phene_type.model.frames import Frame
+    from phene_type.model.resolved import ResolvedGlyph, Segment, StyleSlice
+
+    frame = Frame(upm=1000, baseline=0.0, x_height=500.0, cap_height=700.0,
+                  ascender=700.0, descender=-200.0, overshoot=10.0,
+                  body_left=0.0, body_right=400.0)
+    style = StyleSlice(stem_width=80.0, contrast=0.0, params={}, counters={},
+                       renderer_params={})
+    segments = tuple(
+        Segment(id=f"x.e{i}", parent_edge=f"e{i}", role="stem", form="line",
+                centerline=line, start="a", end="b", style={}, order=i)
+        for i, line in enumerate(centrelines))
+    return ResolvedGlyph(name="x", codepoint=None, frame=frame,
+                         segments=segments, junctions=(), terminals=(),
+                         counters=(), style=style)
+
+
+#: Ends at x = 350, inside the frame; handles at x = 650.  Its right extreme
+#: is the interior turning point at t = 1/2, x = 350/4 + 3 x 650/4 = 575 --
+#: past the frame (400), short of the handles.
+_BULGE = (((350.0, 0.0), (650.0, 100.0), (650.0, 400.0), (350.0, 500.0)),)
+#: A straight run whose far end sits outside the frame on the left and above.
+_REACH = (((100.0, 600.0), (50.0, 650.0), (0.0, 700.0), (-50.0, 760.0)),)
+
+
+def test_the_frame_box_holds_the_centrelines_where_they_leave_the_frame():
+    glyph = _synthetic(_BULGE, _REACH)
+    assert frame_box(glyph) == pytest.approx((-50.0, -200.0, 575.0, 760.0))
+
+
+def test_a_centreline_is_bounded_at_its_turning_points_not_its_handles():
+    """Ends alone would give 400 (the frame); handles would give 650."""
+    xmax = frame_box(_synthetic(_BULGE))[2]
+    assert xmax == pytest.approx(575.0)
+
+
+def test_ink_on_a_centreline_outside_the_frame_is_inside_its_reach():
+    """A stroke drawn on the bulge's extreme passes; one stem past it fails."""
+    glyph = _synthetic(_BULGE)
+    stem = glyph.style.stem_width
+    edge = 575.0 + 0.5 * stem                       # half a stroke past it
+    check_frame((_square(300.0, 200.0, edge, 300.0),), glyph)
+    over = ink_overflow((_square(300.0, 200.0, edge, 300.0),), glyph)
+    assert over["right"] == pytest.approx(0.5 * stem)
+    beyond = 575.0 + 1.5 * stem
+    with pytest.raises(api.FrameError, match="right of its reach box"):
+        check_frame((_square(300.0, 200.0, beyond, 300.0),), glyph)
+
+
+# ---------------------------------------------------------------------------
 # E. the renderer tier
 # ---------------------------------------------------------------------------
 
