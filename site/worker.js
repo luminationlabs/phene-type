@@ -9,7 +9,8 @@
 //                                               one build per character; a newer
 //                                               draw abandons an older one
 //   {type: "font", id, style, params, renderer, options}
-//   {type: "randomize", id, style, params, how, seed}   abandons a running draw
+//   {type: "randomize", id, style, params, how, seed, strength}
+//                                               abandons a running draw
 // Messages out:
 //   {type: "status", text}                      loading progress
 //   {type: "ready", styles, renderers, version}
@@ -196,7 +197,8 @@ async function handle(msg) {
       runFont(msg);
     } else if (msg.type === "randomize") {
       postMessage({ type: "randomized", id: msg.id, style: msg.style,
-                    params: call("randomize", msg.style, msg.params, msg.how, msg.seed) });
+                    params: call("randomize", msg.style, msg.params, msg.how, msg.seed,
+                                 msg.strength ?? 1) });
     }
   } catch (err) {
     postMessage({ type: "error", id: msg.id, request: msg.type, message: pyMessage(err) });

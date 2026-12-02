@@ -89,6 +89,56 @@ RANDOMIZED = ("weights", "metrics", "widths", "roles", "cap_roles", "counters")
 #: (of its slider, where it has no band) either way.
 NUDGE = 0.15
 
+#: Where "surprise" draws each main knob from.  The weight knob and
+#: ``widths.scale`` are multipliers and an axis runs from 0 to 1, so each is
+#: given as it is; the x-height as a share of the style's own.  Turned alone,
+#: each knob draws all 71 letters, figures and ``&?!@()%$#`` across its whole
+#: slider on every shipped style (renderer grotesque); turned together, the
+#: corners of the whole sliders refuse an @ or an s once the weight reaches
+#: 1.3.  At the corners of these spans only the heaviest refuses, and only
+#: an @ (demo-contrast, narrow, full contrast) or an s (humanist, wide, short
+#: x-height): rare, and the page eases a refused surprise back.  The weight
+#: is centred a little under the style's own so a press is as likely to be
+#: bolder as lighter to the eye.  Each span is wide enough that a press
+#: changes the colour, the width and the proportions at a glance.
+SURPRISE_KNOBS = {
+    WEIGHT: (0.6, 1.3),
+    "widths.scale": (0.75, 1.25),
+    "metrics.x_height": (0.8, 1.2),
+    "axes.": (0.0, 1.0),
+}
+
+#: Where "surprise" draws a dial with a measured band: inside the band, and
+#: within this share of the band's width either side of the style's own
+#: value.  Across the whole band the engine refuses or misdraws letters on
+#: one side or the other of several bands (an m refused once the shoulder
+#: springs past about 0.72; an a refused at the bowl's lightest entry).
+SURPRISE_BAND_REACH = 0.25
+
+#: Where "surprise" draws a dial the ledger gives no band for: within this
+#: share of its slider's span either side of the style's own value (about
+#: 7 per cent of the value, for most).  Sliders of such dials reach 30 to 50
+#: per cent either side of the style, far past where their letters still
+#: look like each other.
+SURPRISE_UNBANDED = 0.075
+
+#: Dials "surprise" leaves where they are, because the engine draws broken
+#: letters, without refusing them, close to the style's own value: an
+#: aperture any less open than the style's cuts the terminals of s and S
+#: off as separate pieces, and a bowl attached about 0.38 to 0.43 in from
+#: the stem's end draws the stems of b, d, p and q past their line (and
+#: refuses them up to about 0.49).  Take a dial off this list once the
+#: engine draws it cleanly.
+SURPRISE_HELD = frozenset({"roles.aperture.openness", "roles.bowl.attach_inset"})
+
+#: The widths of single letters move together: one factor for all of them,
+#: within :data:`SURPRISE_WIDTHS_TOGETHER` of the style's own width either
+#: way, and each letter its own small difference on top, within
+#: :data:`SURPRISE_WIDTHS_ALONE`.  Drawn one by one they come out a wide a
+#: beside a pinched n, and the letters stop belonging to one typeface.
+SURPRISE_WIDTHS_TOGETHER = 0.08
+SURPRISE_WIDTHS_ALONE = 0.02
+
 #: Family name of a downloaded font: the visitor's own build of a style.
 #: ``{drawn}`` is empty for the default renderer, else the renderer's name,
 #: capitalised, and a space: ``PheneType humanist Stencil Custom``.
@@ -373,22 +423,94 @@ def _on_grid(value: float, low: float, high: float, step: float) -> float:
     return round(index * step, places)
 
 
-def randomize(style: str, params, how: str, seed) -> dict:
+def _surprise_span(dial: dict) -> tuple[float, float]:
+    """Where "surprise" draws ``dial`` from, before :func:`_on_grid`: see
+    :data:`SURPRISE_KNOBS`, :data:`SURPRISE_UNBANDED` and the band."""
+    path, value = dial["path"], dial["value"]
+    knob = SURPRISE_KNOBS.get("axes." if path.startswith("axes.") else path)
+    band = _band(dial)
+    if path == "metrics.x_height":
+        low, high = value * knob[0], value * knob[1]
+    elif knob is not None:
+        low, high = knob
+    elif band:
+        reach = SURPRISE_BAND_REACH * (band[1] - band[0])
+        low, high = max(band[0], value - reach), min(band[1], value + reach)
+        if low > high:              # the style itself sits outside its band
+            low = high = value
+    else:
+        reach = SURPRISE_UNBANDED * (dial["max"] - dial["min"])
+        low, high = value - reach, value + reach
+    return max(low, dial["min"]), min(high, dial["max"])
+
+
+def _together(path: str) -> bool:
+    """A width of single letters (or of a class of capitals), which surprise
+    moves with the others: every width but ``widths.scale``."""
+    return path.startswith("widths.") and path != "widths.scale"
+
+
+def _surprise_target(dial: dict, seed) -> float:
+    """The value a full-strength surprise gives ``dial``, before
+    :func:`_on_grid`."""
+    path, value = dial["path"], dial["value"]
+    if _together(path) and not _band(dial):
+        shared = 2.0 * _uniform(seed, "widths, together") - 1.0
+        alone = 2.0 * _uniform(seed, path) - 1.0
+        target = value * (1.0 + SURPRISE_WIDTHS_TOGETHER * shared
+                          + SURPRISE_WIDTHS_ALONE * alone)
+        return min(max(target, dial["min"]), dial["max"])
+    low, high = _surprise_span(dial)
+    return low + _uniform(seed, path) * (high - low)
+
+
+def _toward(own: float, target: float, strength: float, low: float,
+            high: float, step: float) -> float:
+    """``strength`` of the way from ``own`` to ``target``, on the slider's
+    step grid between ``low`` and ``high``.  A position that rounds past
+    ``own`` -- the wrong side of the style's own value -- is ``own`` itself,
+    so a smaller strength never lands further from the style."""
+    if strength <= 0.0:
+        return own
+    value = _on_grid(own + strength * (target - own), low, high, step)
+    if (value - own) * (target - own) < 0:
+        return own
+    return value
+
+
+def randomize(style: str, params, how: str, seed, strength: float = 1.0) -> dict:
     """New settings for many dials at once: ``params`` with the randomized
     dials replaced.
 
     ``how`` is ``"nudge"`` -- each dial moves at most :data:`NUDGE` of its
     measured band from where it is now, and stays inside the band where it
     has one (or between the band and its current value, if it is already
-    outside) -- or ``"surprise"``, a value drawn anywhere on the dial's
-    slider.  ``seed`` fixes the draw: the same seed gives the same settings.
+    outside) -- or ``"surprise"``, a new typeface drawn around the style:
+
+    * the main knobs anywhere in :data:`SURPRISE_KNOBS`, spans measured
+      across the shipped styles to keep nearly every glyph drawable;
+    * every other dial with a measured band inside the band, near the
+      style's own value (:data:`SURPRISE_BAND_REACH`);
+    * the widths of single letters by one shared factor and a small
+      difference each (:data:`SURPRISE_WIDTHS_TOGETHER`,
+      :data:`SURPRISE_WIDTHS_ALONE`), so the letters stay related;
+    * any other dial within :data:`SURPRISE_UNBANDED` of its slider either
+      side of the style's own value;
+    * none of :data:`SURPRISE_HELD`, which keep the value ``params`` gives.
+
+    ``seed`` fixes the draw: the same seed gives the same settings.
+    ``strength``, from 0 to 1, is how far a surprise goes from the style's own
+    value toward that draw: 0.5 is half way, and 0 is the style itself (with
+    the dials a surprise leaves alone as ``params`` gives them).  The page
+    asks again at a smaller strength, with the same seed, when the engine
+    refuses a glyph.  A nudge reads it as the share of its move it makes.
     Every value returned is a position on the dial's slider: a multiple of
     its ``step``.
 
     A dial typed in beyond its slider's range is treated as one outside its
     band: a nudge leaves it where it is or brings it back toward the slider,
     never further than :data:`NUDGE` of the band and never further out.  A
-    surprise puts it back on the slider.
+    surprise starts from the style, so it puts it back on the slider.
 
     The dials moved are the main knobs and every dial in :data:`RANDOMIZED`,
     except those something else drives, which are treated as the page treats
@@ -403,6 +525,9 @@ def randomize(style: str, params, how: str, seed) -> dict:
     """
     if how not in ("nudge", "surprise"):
         raise ValueError(f"how must be 'nudge' or 'surprise', not {how!r}")
+    strength = float(strength)
+    if not 0.0 <= strength <= 1.0:
+        raise ValueError(f"strength must be from 0 to 1, not {strength:g}")
     info = describe(style)
     dials = info["knobs"] + [d for g in info["groups"] for d in g["dials"]]
     known = {dial["path"] for dial in dials}
@@ -418,20 +543,23 @@ def randomize(style: str, params, how: str, seed) -> dict:
             continue
         if path not in knobs and path.split(".", 1)[0] not in RANDOMIZED:
             continue
+        if how == "surprise" and path in SURPRISE_HELD:
+            continue
         low, high, step = dial["min"], dial["max"], dial["step"]
         now = current.get(path, dial["value"])
-        unit = 2.0 * _uniform(seed, path) - 1.0           # in [-1, 1)
         if how == "nudge":
+            unit = 2.0 * _uniform(seed, path) - 1.0       # in [-1, 1)
             band = _band(dial)
             reach = NUDGE * ((band[1] - band[0]) if band else (high - low))
             if band:
                 low, high = max(low, band[0]), min(high, band[1])
             low, high = min(low, now), max(high, now)
             low, high = max(low, now - reach), min(high, now + reach)
-            value = min(max(now + unit * reach, low), high)
+            value = min(max(now + strength * unit * reach, low), high)
+            value = _on_grid(value, low, high, step)
         else:
-            value = low + (unit + 1.0) / 2.0 * (high - low)
-        value = _on_grid(value, low, high, step)
+            value = _toward(dial["value"], _surprise_target(dial, seed),
+                            strength, low, high, step)
         if abs(value - dial["value"]) < step / 2:
             out.pop(path, None)
         else:

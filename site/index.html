@@ -63,10 +63,13 @@
       <button id="surprise" type="button" disabled>Surprise me</button>
     </div>
     <p class="hint">Nudge moves every letter-shape dial a little from where it
-    is, staying inside the measured band; Surprise me picks anywhere on each
-    slider, and the engine may refuse a glyph or two. Spacing, kerning, the
-    tunables and the renderer stay as they are. Reset brings back the style
-    and the renderer's own options.</p>
+    is, staying inside the measured band. Surprise me makes a new typeface
+    from the style: a different weight, width and x-height, the letters'
+    widths moved together, and the other dials near the style's own. If the
+    engine cannot draw a glyph of the specimen, it eases the surprise back
+    toward the style, at most twice. Spacing, kerning, the tunables and the
+    renderer stay as they are. Reset brings back the style and the
+    renderer's own options.</p>
     <div class="dial-head">
       <h2>All dials</h2>
       <button id="reset" type="button" class="link" disabled>Reset</button>

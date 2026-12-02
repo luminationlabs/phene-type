@@ -469,21 +469,143 @@ def test_randomize_drops_a_path_the_style_has_no_dial_for():
     assert "error" not in drawn["glyphs"][0]
 
 
-def test_surprise_draws_across_each_whole_slider():
+def _span(lo_hi, dial):
+    """A surprise span as the dial's own values, widened by half a step for
+    the slider's grid."""
+    low, high = lo_hi
+    if dial["path"] == "metrics.x_height":
+        low, high = low * dial["value"], high * dial["value"]
+    return low - dial["step"] / 2, high + dial["step"] / 2
+
+
+def test_surprise_draws_the_main_knobs_across_their_measured_spans():
+    """Each main knob lands inside its span in SURPRISE_KNOBS, and over 40
+    presses it reaches into both outer fifths of it: the boldness is there."""
+    for style in ("neutral-grotesque", "demo-contrast"):
+        dials = _dials(style)
+        knobs = [d["path"] for d in playground.describe(style)["knobs"]]
+        seen = {path: [] for path in knobs}
+        for seed in range(40):
+            out = playground.randomize(style, {}, "surprise", seed)
+            for path in knobs:
+                seen[path].append(out.get(path, dials[path]["value"]))
+        for path, values in seen.items():
+            key = "axes." if path.startswith("axes.") else path
+            low, high = _span(playground.SURPRISE_KNOBS[key], dials[path])
+            assert all(low <= v <= high for v in values), (style, path)
+            fifth = (high - low) / 5
+            assert min(values) < low + fifth and max(values) > high - fifth, (style, path)
+
+
+def test_surprise_draws_a_banded_dial_inside_its_band_near_the_style():
+    """A dial with a measured band stays inside it, within SURPRISE_BAND_REACH
+    of the band's width from the style's own value; one without a band (other
+    than a width) within SURPRISE_UNBANDED of its slider; a held dial keeps
+    the value it was given."""
     style = "neutral-grotesque"
     dials = _dials(style)
-    nudged = playground.randomize(style, {}, "nudge", 5)
-    bold = playground.randomize(style, {}, "surprise", 5)
-    assert bold != playground.randomize(style, {}, "surprise", 6)
+    knobs = {d["path"] for d in playground.describe(style)["knobs"]}
+    held = sorted(playground.SURPRISE_HELD)
+    given = {path: dials[path]["value"] + 2 * dials[path]["step"] for path in held}
+    banded = 0
+    for seed in range(12):
+        out = playground.randomize(style, given, "surprise", seed)
+        for path in held:
+            assert out[path] == given[path], path
+        for path, value in out.items():
+            dial = dials[path]
+            if path in knobs or path in held or playground._together(path):
+                continue
+            own, step = dial["value"], dial["step"]
+            band = playground._band(dial)
+            if band:
+                banded += 1
+                reach = playground.SURPRISE_BAND_REACH * (band[1] - band[0])
+                assert band[0] - step <= value <= band[1] + step, (path, value)
+                assert abs(value - own) <= reach + step, (path, value)
+            else:
+                reach = playground.SURPRISE_UNBANDED * (dial["max"] - dial["min"])
+                assert abs(value - own) <= reach + step, (path, value)
+    assert banded > 50
 
-    def reach(params):
-        return sum(abs(v - dials[p]["value"]) / (dials[p]["max"] - dials[p]["min"])
-                   for p, v in params.items()) / len(params)
 
-    for path, value in bold.items():
-        assert _randomized(path, dials), path
-        assert dials[path]["min"] <= value <= dials[path]["max"], path
-    assert reach(bold) > 2 * reach(nudged)
+def test_surprise_moves_the_widths_of_single_letters_together():
+    """Every width of a single letter moves by one shared factor and a small
+    difference of its own: the ratios between two letters' widths stay within
+    twice SURPRISE_WIDTHS_ALONE of the style's, and over presses the shared
+    factor goes both ways."""
+    style = "neutral-grotesque"
+    dials = _dials(style)
+    widths = [p for p, d in dials.items() if playground._together(p)
+              and _randomized(p, dials)]
+    assert len(widths) > 20
+    alone = playground.SURPRISE_WIDTHS_ALONE
+    shared = []
+    for seed in range(10):
+        out = playground.randomize(style, {}, "surprise", seed)
+        factors = [out.get(p, dials[p]["value"]) / dials[p]["value"] for p in widths
+                   if dials[p]["value"] > 0.3]        # where a step is a small share
+        assert max(factors) / min(factors) < (1 + alone) / (1 - alone) + 0.02, seed
+        shared.append(sum(factors) / len(factors))
+    assert min(shared) < 0.99 and max(shared) > 1.01
+
+
+def test_a_surprise_eased_back_comes_toward_the_style_on_the_slider_grid():
+    """Strength scales a surprise's distance from the style: every dial is no
+    further from the style's own value at a smaller strength, on the same
+    side of it, on its step grid, and strength 0 is the style itself."""
+    for style in ("neutral-grotesque", "demo-contrast"):
+        dials = _dials(style)
+        for seed in (0, 3, 11):
+            ladder = [playground.randomize(style, {}, "surprise", seed, s)
+                      for s in (1.0, 0.5, 0.25, 0.0)]
+            assert ladder[0] == playground.randomize(style, {}, "surprise", seed)
+            assert ladder[1] == playground.randomize(style, {}, "surprise", seed, 0.5)
+            assert ladder[-1] == {}
+            for path in ladder[0]:
+                own, step = dials[path]["value"], dials[path]["step"]
+                moves = [s.get(path, own) - own for s in ladder]
+                for bigger, smaller in zip(moves, moves[1:]):
+                    assert abs(smaller) <= abs(bigger) + 1e-9, (style, seed, path, moves)
+                    assert smaller * bigger >= 0, (style, seed, path, moves)
+                for s in ladder:
+                    if path in s:
+                        assert _on_step(s[path], step), (style, path, s[path])
+            half = sum(abs(ladder[1].get(p, dials[p]["value"]) - dials[p]["value"])
+                       / (dials[p]["max"] - dials[p]["min"]) for p in ladder[0])
+            full = sum(abs(ladder[0][p] - dials[p]["value"])
+                       / (dials[p]["max"] - dials[p]["min"]) for p in ladder[0])
+            assert 0.35 * full < half < 0.65 * full
+
+
+def test_strength_zero_keeps_what_a_surprise_leaves_alone():
+    area = _dials("neutral-grotesque")["spacing.area"]
+    kept = {"spacing.area": area["value"] + 3 * area["step"]}
+    assert playground.randomize("neutral-grotesque", kept, "surprise", 4, 0.0) == kept
+
+
+@pytest.mark.parametrize("strength", (-0.1, 1.5))
+def test_a_strength_outside_0_to_1_is_refused(strength):
+    with pytest.raises(ValueError):
+        playground.randomize("neutral-grotesque", {}, "surprise", 0, strength)
+
+
+def test_a_surprise_eased_back_as_the_page_does_draws_the_specimen():
+    """The page's back-off -- strength 1, then halved while a glyph of the
+    specimen is refused, at most twice -- ends with every glyph of
+    Handgloves drawn (renderer grotesque, neutral-grotesque at seed 0,
+    randomize seeds 0-3)."""
+    for seed in range(4):
+        strength = 1.0
+        for _ in range(3):
+            params = playground.randomize("neutral-grotesque", {}, "surprise", seed,
+                                          strength)
+            drawn = playground.draw("neutral-grotesque", params, "Handgloves")
+            refused = [g["char"] for g in drawn["glyphs"] if "error" in g]
+            if not refused:
+                break
+            strength /= 2
+        assert refused == [], seed
 
 
 def test_randomize_leaves_driven_dials_to_what_drives_them():
@@ -537,7 +659,8 @@ def test_the_page_offers_both_ways_as_buttons_the_worker_answers():
     app = (SITE / "app.js").read_text(encoding="utf-8")
     assert 'randomize("nudge")' in app and 'randomize("surprise")' in app
     worker = (SITE / "worker.js").read_text(encoding="utf-8")
-    assert 'call("randomize", msg.style, msg.params, msg.how, msg.seed)' in worker
+    assert re.search(r'call\("randomize", msg\.style, msg\.params, msg\.how, msg\.seed,'
+                     r'\s+msg\.strength \?\? 1\)', worker)
 
 
 # ---------------------------------------------------------------------------

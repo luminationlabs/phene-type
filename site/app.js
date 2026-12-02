@@ -5,6 +5,9 @@
 const DEFAULT_STYLE = "neutral-grotesque";
 const SVG_NS = "http://www.w3.org/2000/svg";
 const BUILD_NOTE = "A full build takes about ten seconds or more.";
+// How many times a surprise the engine partly refuses is eased back toward
+// the style, each time half as far from it, before what is left is shown.
+const EASE_LIMIT = 2;
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -41,6 +44,9 @@ const state = {
   drawKeys: new Map(), // draw request id -> {key, renderer} it was drawn for
   fontId: 0,
   randomizeId: 0,      // the randomize request still awaited, else 0
+  // A surprise not yet settled: from the click until its settings draw every
+  // glyph of the specimen or have been eased back EASE_LIMIT times.
+  surprise: null,      // {params, seed, strength, eased}, else null
   inputs: new Map(),   // path -> {range, number, row, dial}, current style only
   dead: false,         // the worker has stopped; nothing more will come back
 };
@@ -103,16 +109,20 @@ function requestDraw() {
   const chars = distinct(els.specimen.value)
     .filter((ch) => !have.has(ch) && !state.missing.has(ch));
   render();
-  // While new settings are awaited the status line keeps saying so.
+  // While new settings are awaited, or a surprise is being settled, the
+  // status line keeps saying so: it is a live region, and a surprise eased
+  // back twice must not be announced three times.
   if (!chars.length) {
-    if (!state.randomizeId) setStatus(shownStatus());
+    if (state.randomizeId) return;
+    if (state.surprise) settleSurprise();
+    else setStatus(shownStatus());
     return;
   }
   state.drawId = send({ type: "draw", style: state.style,
                         params: { ...state.params }, renderer: state.renderer,
                         options: { ...optionsOf() }, chars });
   state.drawKeys.set(state.drawId, { key: settingsKey(), renderer: state.renderer });
-  if (!state.randomizeId) setStatus("Drawing…");
+  if (!state.randomizeId && !state.surprise) setStatus("Drawing…");
 }
 
 // The characters of the specimen the engine refused at a settings key.
@@ -153,6 +163,7 @@ function selectStyle(style) {
   }
   state.inputs.clear();
   state.randomizeId = 0;
+  state.surprise = null;
   state.style = style;
   state.params = {};
   state.info = null;
@@ -192,7 +203,9 @@ worker.onmessage = (event) => {
       // A change made since the click has already set randomizeId to 0.
       if (msg.id !== state.randomizeId) break;
       state.randomizeId = 0;
-      shuffleBusy(false);
+      // A surprise keeps the buttons busy until its settings are drawn and
+      // settled (settleSurprise).
+      if (!state.surprise) shuffleBusy(false);
       if (msg.style === state.style && state.info) applyParams(msg.params);
       break;
     case "glyph": {
@@ -215,6 +228,7 @@ worker.onmessage = (event) => {
       // A draw for settings since left (a Reset to settings already drawn
       // sends none) says nothing about what is shown.
       if (state.randomizeId || key !== settingsKey()) break;
+      if (state.surprise) { settleSurprise(); break; }
       setStatus(`Drew ${msg.count} glyph${msg.count === 1 ? "" : "s"} in ` +
                 `${msg.seconds.toFixed(2)} s${refusedNote(key)}.`);
       break;
@@ -233,6 +247,7 @@ worker.onmessage = (event) => {
         fontBusy(false, "The font could not be built: " + msg.message);
       } else if (msg.request === "randomize" && msg.id === state.randomizeId) {
         state.randomizeId = 0;
+        state.surprise = null;
         shuffleBusy(false);
         // The request stopped whatever draw was running; draw what is left.
         requestDraw();
@@ -264,6 +279,7 @@ function stop(text) {
   worker.terminate();
   const building = els.build.classList.contains("busy");
   state.randomizeId = state.fontId = 0;
+  state.surprise = null;
   fontBusy(false, building ? "The font could not be built: the engine stopped." : "");
   shuffleBusy(false);
   els.style.disabled = els.renderer.disabled = els.reset.disabled = true;
@@ -695,25 +711,60 @@ function shuffleBusy(busy) {
 }
 
 // Any change the visitor makes to the settings after asking for new ones --
-// Reset, a slider, a number, a knob -- wins: the new settings, built from the
-// old ones, are dropped when they come.  The status line is set again by the
-// draw the change asks for.
+// Reset, a slider, a number, a knob, the renderer or one of its options --
+// wins: the new settings, built from the old ones, are dropped when they
+// come, and a surprise being eased back is eased no further.  The status
+// line is set again by the draw the change asks for.
 function cancelRandomize() {
-  if (!state.randomizeId) return;
+  if (!state.randomizeId && !state.surprise) return;
   state.randomizeId = 0;
+  state.surprise = null;
   shuffleBusy(false);
 }
 
 // The worker picks the settings (playground.randomize, which knows which
-// dials an axis or the weight knob drives); the page only supplies the seed.
+// dials an axis or the weight knob drives); the page only supplies the seed,
+// and for a surprise eased back, how far from the style to go.
 function randomize(how) {
   if (!state.ready || !state.info || state.shuffling || state.dead) return;
   shuffleBusy(true);
-  state.randomizeId = send({
-    type: "randomize", style: state.style, params: { ...state.params }, how,
-    seed: Math.floor(Math.random() * 2 ** 32),
-  });
+  const params = { ...state.params };
+  const seed = Math.floor(Math.random() * 2 ** 32);
+  state.surprise = how === "surprise" ? { params, seed, strength: 1, eased: 0 } : null;
+  state.randomizeId = send({ type: "randomize", style: state.style, params: { ...params },
+                             how, seed, strength: 1 });
   setStatus(how === "nudge" ? "Nudging the dials…" : "Picking new settings…");
+}
+
+// A surprise's settings are drawn, as far as the specimen goes.  If the
+// engine refused a glyph of it, the same surprise is asked for again half as
+// far from the style (each dial it moved comes half way back), up to
+// EASE_LIMIT times; then the status line says, once, what happened, and the
+// list under the preview names anything still refused.
+function settleSurprise() {
+  const surprise = state.surprise;
+  const refusedNow = refused().length;
+  if (refusedNow && surprise.eased < EASE_LIMIT) {
+    surprise.eased += 1;
+    surprise.strength /= 2;
+    state.randomizeId = send({ type: "randomize", style: state.style,
+                               params: { ...surprise.params }, how: "surprise",
+                               seed: surprise.seed, strength: surprise.strength });
+    return;
+  }
+  state.surprise = null;
+  shuffleBusy(false);
+  setStatus(surprise.eased ? easedStatus(surprise.eased) : shownStatus());
+}
+
+function easedStatus(eased) {
+  const chars = distinct(els.specimen.value).filter((ch) => !state.missing.has(ch));
+  const left = refused().length;
+  const n = chars.length - left;
+  const back = `eased back toward the style${eased > 1 ? " twice" : ""}`;
+  return `${n} glyph${n === 1 ? "" : "s"} drawn; ` + (left
+    ? `${back}, but ${left} still could not be drawn (listed below).`
+    : `the surprise was ${back} so that every glyph draws.`);
 }
 
 // --- download ---------------------------------------------------------------

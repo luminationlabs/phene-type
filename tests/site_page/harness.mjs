@@ -47,12 +47,17 @@ class Element {
     this.value = "";
     this._text = "";
     this._html = "";
+    this.writes = [];
   }
   get className() { return [...this.classList.set].join(" "); }
   set className(text) { this.classList.set = new Set(text.split(/\s+/).filter(Boolean)); }
   get firstChild() { return this.children[0] || null; }
   get textContent() { return this._text + this.children.map((c) => c.textContent).join(""); }
-  set textContent(text) { this.children = []; this._text = String(text); }
+  set textContent(text) {
+    this.children = [];
+    this._text = String(text);
+    this.writes.push(this._text);       // what a live region was told, in order
+  }
   // Enough for the empty elements app.js writes (`<span class="x"></span>`);
   // anything else (the preview's SVG) is kept as text.
   set innerHTML(html) {
@@ -308,7 +313,202 @@ function slideOption(page, key, value) {
 
 // --- scenarios --------------------------------------------------------------
 
+// Click Surprise me and answer its first request with `params`.
+function surprise(page, params) {
+  page.els.surprise.click();
+  const req = page.last("randomize");
+  assert.equal(req.how, "surprise");
+  assert.equal(req.strength, 1);
+  page.reply({ type: "randomized", id: req.id, style: req.style, params });
+  return req;
+}
+
+// The page asks for the same surprise again, eased: same seed and starting
+// settings, half the strength.  Answer it with `params`.
+function eased(page, first, strength, params) {
+  const req = page.last("randomize");
+  assert.notEqual(req.id, first.id, "a second request was sent");
+  assert.equal(req.how, "surprise");
+  assert.equal(req.seed, first.seed);
+  assert.deepEqual(req.params, first.params);
+  assert.equal(req.strength, strength);
+  if (params) page.reply({ type: "randomized", id: req.id, style: req.style, params });
+  return req;
+}
+
 const scenarios = {
+  // A surprise the engine partly refuses is asked for again half as far
+  // from the style, and the status line speaks once, at the end.
+  a_refused_surprise_is_eased_back_until_every_glyph_draws() {
+    const page = boot();
+    const { els, state } = page;
+    const writes = els.status.writes.length;
+    const first = surprise(page, { "metrics.x_height": 640, "playground.weight": 1.3 });
+    assert.ok(busy(els.surprise), "busy while the surprise is settled");
+    answerDraw(page, { refuse: "g" });
+    eased(page, first, 0.5, { "metrics.x_height": 580, "playground.weight": 1.16 });
+    assert.deepEqual({ ...state.params }, { "metrics.x_height": 580, "playground.weight": 1.16 });
+    assert.ok(busy(els.surprise));
+    answerDraw(page);
+    assert.ok(!busy(els.surprise) && !busy(els.nudge));
+    assert.equal(page.status(), "10 glyphs drawn; the surprise was eased back toward " +
+                 "the style so that every glyph draws.");
+    assert.ok(els.problems.hidden, "nothing is left to list");
+    assert.deepEqual(els.status.writes.slice(writes),
+                     ["Picking new settings…", page.status()], "two writes, one result");
+    assert.equal(page.sent("randomize").length, 2);
+  },
+
+  // A surprise that draws at once is shown as any draw is, and not eased.
+  a_surprise_that_draws_is_not_eased() {
+    const page = boot();
+    surprise(page, { "metrics.x_height": 600 });
+    answerDraw(page);
+    assert.equal(page.sent("randomize").length, 1);
+    assert.equal(page.status(), "10 glyphs drawn.");
+    assert.ok(!busy(page.els.surprise));
+  },
+
+  // Refused three times: eased twice, then what is left is shown and listed.
+  a_surprise_refused_after_two_easings_lists_what_is_left() {
+    const page = boot();
+    const { els } = page;
+    const writes = els.status.writes.length;
+    const first = surprise(page, { "metrics.x_height": 640 });
+    answerDraw(page, { refuse: "gd" });
+    eased(page, first, 0.5, { "metrics.x_height": 600 });
+    answerDraw(page, { refuse: "gd" });
+    eased(page, first, 0.25, { "metrics.x_height": 560 });
+    answerDraw(page, { refuse: "g" });
+    assert.equal(page.sent("randomize").length, 3, "no third easing");
+    assert.ok(!busy(els.surprise));
+    assert.equal(page.status(), "9 glyphs drawn; eased back toward the style twice, " +
+                 "but 1 still could not be drawn (listed below).");
+    assert.equal(els.problems.hidden, false);
+    assert.match(els.problems.textContent, /“g” cannot be drawn/);
+    assert.equal(els.status.writes.length - writes, 2);
+  },
+
+  // Settings the eased request comes back with that are drawn already
+  // settle at once, with no draw.
+  an_eased_surprise_already_drawn_settles_without_a_draw() {
+    const page = boot();
+    slide(page, "metrics.x_height", 600);
+    page.frame();
+    answerDraw(page);
+    page.els.reset.click();
+    const first = surprise(page, { "metrics.x_height": 640 });
+    answerDraw(page, { refuse: "o" });
+    const draws = page.sent("draw").length;
+    eased(page, first, 0.5, { "metrics.x_height": 600 });
+    assert.equal(page.sent("draw").length, draws, "600 was drawn already");
+    assert.equal(page.status(), "10 glyphs drawn; the surprise was eased back toward " +
+                 "the style so that every glyph draws.");
+    assert.ok(!busy(page.els.surprise));
+  },
+
+  // The visitor's own change wins over an easing: made while the eased
+  // settings are awaited, or while they are being drawn.
+  a_change_during_the_easing_cancels_it() {
+    for (const when of ["awaited", "drawing"]) {
+      for (const change of [
+        (page) => slide(page, "metrics.x_height", 500),
+        (page) => page.els.reset.click(),
+      ]) {
+        const page = boot();
+        const { els, state } = page;
+        const first = surprise(page, { "metrics.x_height": 640 });
+        answerDraw(page, { refuse: "g" });
+        const second = eased(page, first, 0.5, when === "drawing"
+          ? { "metrics.x_height": 600 } : null);
+        change(page);
+        page.frame();
+        const mine = { ...state.params };
+        assert.ok(!busy(els.surprise), when);
+        assert.equal(state.surprise, null);
+        if (when === "awaited") {
+          page.reply({ type: "randomized", id: second.id, style: "neutral-grotesque",
+                       params: { "metrics.x_height": 600 } });
+          assert.deepEqual({ ...state.params }, mine, "the eased settings are dropped");
+        }
+        // whatever the draw now running refuses, nothing more is asked for
+        answerDraw(page, { refuse: "g" });
+        assert.equal(page.sent("randomize").length, 2, when);
+        assert.match(page.status(), /^(Drew|\d+ glyphs drawn)/, when);
+        assert.doesNotMatch(page.status(), /eased/);
+      }
+    }
+  },
+
+  // A renderer picked, or a style chosen, during the easing ends it; the
+  // renderer's own draw is announced as usual.
+  a_renderer_or_style_switch_during_the_easing_ends_it() {
+    let page = boot();
+    let first = surprise(page, { "metrics.x_height": 640 });
+    answerDraw(page, { refuse: "g" });
+    const second = eased(page, first, 0.5);
+    pick(page, "stencil");
+    assert.ok(!busy(page.els.surprise));
+    page.reply({ type: "randomized", id: second.id, style: "neutral-grotesque",
+                 params: { "metrics.x_height": 600 } });
+    assert.deepEqual({ ...page.state.params }, { "metrics.x_height": 640 },
+                     "the stencil draws the surprise as it came");
+    assert.equal(page.last("draw").renderer, "stencil");
+    answerDraw(page, { refuse: "g" });
+    assert.equal(page.sent("randomize").length, 2, "and is not eased again");
+    assert.match(page.status(), /^Drew 9 glyphs.*1 could not be drawn/);
+
+    // a showcase renderer's refusal eases a surprise like any other
+    first = surprise(page, { "metrics.x_height": 620 });
+    answerDraw(page, { refuse: "a" });
+    eased(page, first, 0.5, { "metrics.x_height": 570 });
+    assert.equal(page.last("draw").renderer, "stencil");
+    answerDraw(page);
+    assert.match(page.status(), /eased back toward the style/);
+
+    page = boot();
+    first = surprise(page, { "metrics.x_height": 640 });
+    answerDraw(page, { refuse: "g" });
+    eased(page, first, 0.5, { "metrics.x_height": 600 });
+    page.els.style.value = "demo-contrast";
+    page.els.style.dispatch("change");
+    answerDraw(page, { refuse: "g" });                // the old style's draw ends
+    assert.equal(page.sent("randomize").length, 2);
+    assert.match(page.status(), /^Reading the dials/);
+    page.reply({ type: "described", id: page.last("describe").id,
+                 data: described("demo-contrast") });
+    assert.ok(!busy(page.els.surprise));
+    assert.deepEqual(page.last("draw").params, {});
+    answerDraw(page);
+    assert.match(page.status(), /^Drew 10 glyphs/);
+  },
+
+  // The worker dying mid-easing leaves nothing busy and asks for nothing.
+  a_dead_worker_during_the_easing_leaves_nothing_busy() {
+    const page = boot();
+    const first = surprise(page, { "metrics.x_height": 640 });
+    answerDraw(page, { refuse: "g" });
+    eased(page, first, 0.5, { "metrics.x_height": 600 });
+    page.worker.onerror({ message: "out of memory" });
+    assert.equal(page.state.surprise, null);
+    assert.ok(page.els.surprise.disabled);
+    assert.equal(page.els.surprise.getAttribute("aria-disabled"), "false");
+    assert.equal(page.status(),
+                 "The engine stopped: out of memory. Reload the page to start it again.");
+  },
+
+  // A failed eased request is said like any failed randomize.
+  a_failed_easing_says_so_and_frees_the_buttons() {
+    const page = boot();
+    const first = surprise(page, { "metrics.x_height": 640 });
+    answerDraw(page, { refuse: "g" });
+    const second = eased(page, first, 0.5);
+    page.reply({ type: "error", id: second.id, request: "randomize", message: "boom" });
+    assert.equal(page.state.surprise, null);
+    assert.ok(!busy(page.els.surprise));
+    assert.equal(page.status(), "New settings could not be picked: boom.");
+  },
+
   // a Reset made while a nudge waits behind a font build wins.
   reset_cancels_a_pending_randomize() {
     const page = boot();
@@ -742,8 +942,9 @@ const scenarios = {
                  "Drew 9 glyphs in 0.50 s; 1 could not be drawn at these settings (listed below).");
     assert.equal(page.els.problems.hidden, false);
     assert.match(page.els.problems.textContent, /“g” cannot be drawn/);
-    // a surprise whose settings the engine partly refuses says so when drawn
-    page.els.surprise.click();
+    // a nudge whose settings the engine partly refuses says so when drawn
+    // (a surprise is eased back first: see the easing scenarios)
+    page.els.nudge.click();
     page.reply({ type: "randomized", id: page.last("randomize").id,
                  style: "neutral-grotesque", params: { "metrics.x_height": 640 } });
     answerDraw(page, { refuse: "go" });
