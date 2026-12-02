@@ -298,6 +298,19 @@ def _band(dial: dict) -> tuple[float, float] | None:
     return low, high
 
 
+def _on_grid(value: float, low: float, high: float, step: float) -> float:
+    """``value`` moved to the nearest multiple of ``step`` between ``low``
+    and ``high`` -- a position the dial's slider can show.  Its range starts
+    on a multiple of the step, so the slider's positions are exactly those
+    multiples.  Should no multiple lie between the two, the nearest one."""
+    places = _decimals(step)
+    first, last = math.ceil(low / step - 1e-9), math.floor(high / step + 1e-9)
+    index = round(value / step)
+    if first <= last:
+        index = min(max(index, first), last)
+    return round(index * step, places)
+
+
 def randomize(style: str, params, how: str, seed) -> dict:
     """New settings for many dials at once: ``params`` with the randomized
     dials replaced.
@@ -307,6 +320,13 @@ def randomize(style: str, params, how: str, seed) -> dict:
     has one (or between the band and its current value, if it is already
     outside) -- or ``"surprise"``, a value drawn anywhere on the dial's
     slider.  ``seed`` fixes the draw: the same seed gives the same settings.
+    Every value returned is a position on the dial's slider: a multiple of
+    its ``step``.
+
+    A dial typed in beyond its slider's range is treated as one outside its
+    band: a nudge leaves it where it is or brings it back toward the slider,
+    never further than :data:`NUDGE` of the band and never further out.  A
+    surprise puts it back on the slider.
 
     The dials moved are the main knobs and every dial in :data:`RANDOMIZED`,
     except those something else drives, which are treated as the page treats
@@ -315,13 +335,17 @@ def randomize(style: str, params, how: str, seed) -> dict:
     follows again), and the two stem weights are left to the page's own
     weight knob, which is randomized in their place.  Other dials keep the
     value ``params`` gives them.  A value that comes to the style's own is
-    left out, as the page leaves out a slider moved back to it.
+    left out, as the page leaves out a slider moved back to it.  A path the
+    style has no dial for is dropped: it can only be left over from another
+    style, and every glyph would be refused with it.
     """
     if how not in ("nudge", "surprise"):
         raise ValueError(f"how must be 'nudge' or 'surprise', not {how!r}")
     info = describe(style)
-    current = {str(k): float(v) for k, v in dict(params or {}).items()}
     dials = info["knobs"] + [d for g in info["groups"] for d in g["dials"]]
+    known = {dial["path"] for dial in dials}
+    current = {str(k): float(v) for k, v in dict(params or {}).items()
+               if str(k) in known}
     driven = set(WEIGHT_DRIVES)
     knobs = {dial["path"] for dial in info["knobs"]}
     out = dict(current)
@@ -339,13 +363,13 @@ def randomize(style: str, params, how: str, seed) -> dict:
             band = _band(dial)
             reach = NUDGE * ((band[1] - band[0]) if band else (high - low))
             if band:
-                low = max(low, min(band[0], now))
-                high = min(high, max(band[1], now))
+                low, high = max(low, band[0]), min(high, band[1])
+            low, high = min(low, now), max(high, now)
+            low, high = max(low, now - reach), min(high, now + reach)
             value = min(max(now + unit * reach, low), high)
         else:
             value = low + (unit + 1.0) / 2.0 * (high - low)
-        value = round(round(value / step) * step, _decimals(step))
-        value = min(max(value, low), high)
+        value = _on_grid(value, low, high, step)
         if abs(value - dial["value"]) < step / 2:
             out.pop(path, None)
         else:

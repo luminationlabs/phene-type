@@ -368,6 +368,64 @@ def test_a_nudge_starts_from_the_current_settings():
     assert abs(moved.get(path, dials[path]["value"]) - start) <= reach + dials[path]["step"]
 
 
+def _on_step(value: float, step: float) -> bool:
+    return abs(value / step - round(value / step)) < 1e-6
+
+
+def test_every_randomized_value_is_a_position_its_slider_can_show():
+    """A value off the slider's step grid puts the thumb and the number box
+    at odds; a nudge clamped to a band edge used to land there (every shipped
+    style, randomize seeds 0-9, both ways)."""
+    for style in playground.styles():
+        dials = _dials(style)
+        for seed in range(10):
+            for how in ("nudge", "surprise"):
+                for path, value in playground.randomize(style, {}, how, seed).items():
+                    dial = dials[path]
+                    assert _on_step(value, dial["step"]), (style, how, seed, path, value)
+                    assert dial["min"] <= value <= dial["max"], (style, path, value)
+
+
+def test_a_nudge_from_beyond_the_slider_moves_no_further_than_its_reach():
+    """A number typed past the slider's end stays where it is or comes back
+    toward the slider by at most the nudge's reach; it never jumps to the
+    slider's end and never moves further out.  A surprise puts it back on
+    the slider."""
+    style = "neutral-grotesque"
+    dials = _dials(style)
+    path = "metrics.x_height"
+    dial = dials[path]
+    band = playground._band(dial)
+    reach = playground.NUDGE * ((band[1] - band[0]) if band
+                                else dial["max"] - dial["min"])
+    for start in (dial["max"] + 200.0, dial["min"] - 200.0):
+        for seed in range(12):
+            moved = playground.randomize(style, {path: start}, "nudge", seed)[path]
+            assert abs(moved - start) <= reach + 1e-9, (start, seed, moved)
+            assert _on_step(moved, dial["step"])
+            if start > dial["max"]:
+                assert moved <= start
+            else:
+                assert moved >= start
+        bold = playground.randomize(style, {path: start}, "surprise", 0)
+        assert dial["min"] <= bold.get(path, dial["value"]) <= dial["max"]
+
+
+def test_randomize_drops_a_path_the_style_has_no_dial_for():
+    """A path left over from another style would make every glyph refused
+    ("genome ... has no dial ..."); randomize does not carry it into the new
+    settings, and keeps the paths the style does have."""
+    area = _dials("neutral-grotesque")["spacing.area"]
+    kept = area["value"] + 3 * area["step"]
+    out = playground.randomize("neutral-grotesque",
+                               {"axes.contrast": 0.9, "no.such.dial": 1.0,
+                                "spacing.area": kept}, "nudge", 1)
+    assert "axes.contrast" not in out and "no.such.dial" not in out
+    assert out["spacing.area"] == kept
+    drawn = playground.draw("neutral-grotesque", out, "n")
+    assert "error" not in drawn["glyphs"][0]
+
+
 def test_surprise_draws_across_each_whole_slider():
     style = "neutral-grotesque"
     dials = _dials(style)

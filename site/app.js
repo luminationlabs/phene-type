@@ -28,8 +28,9 @@ const state = {
   drawId: 0,
   drawKeys: new Map(), // draw request id -> settings key it was drawn for
   fontId: 0,
-  randomizeId: 0,
-  inputs: new Map(),   // path -> {range, number, row}
+  randomizeId: 0,      // the randomize request still awaited, else 0
+  inputs: new Map(),   // path -> {range, number, row, dial}, current style only
+  dead: false,         // the worker has stopped; nothing more will come back
 };
 
 const worker = new Worker("worker.js", { type: "module" });
@@ -41,6 +42,8 @@ function send(msg) {
 }
 
 function setStatus(text) { els.status.textContent = text; }
+
+function sentence(text) { return /[.!?…]$/.test(text) ? text : text + "."; }
 
 // --- settings ---------------------------------------------------------------
 
@@ -68,11 +71,30 @@ function requestDraw() {
   const chars = distinct(els.specimen.value)
     .filter((ch) => !have.has(ch) && !state.missing.has(ch));
   render();
-  if (!chars.length) return;
+  // While new settings are awaited the status line keeps saying so.
+  if (!chars.length) {
+    if (!state.randomizeId) setStatus(shownStatus());
+    return;
+  }
   state.drawId = send({ type: "draw", style: state.style,
                         params: { ...state.params }, chars });
   state.drawKeys.set(state.drawId, settingsKey());
-  setStatus("Drawing…");
+  if (!state.randomizeId) setStatus("Drawing…");
+}
+
+// The characters of the specimen the engine refused at a settings key.
+function refused(key = settingsKey()) {
+  const glyphs = glyphsFor(key);
+  return distinct(els.specimen.value).filter((ch) => glyphs.get(ch)?.error);
+}
+
+// The status once everything the specimen needs is drawn or known missing.
+function shownStatus() {
+  const chars = distinct(els.specimen.value).filter((ch) => !state.missing.has(ch));
+  if (!els.specimen.value) return "Type some text to see it drawn.";
+  if (!chars.length) return "None of these characters is in the character set.";
+  const n = chars.length - refused().length;
+  return `${n} glyph${n === 1 ? "" : "s"} drawn.`;
 }
 
 let drawQueued = false;
@@ -83,6 +105,13 @@ function scheduleDraw() {            // at most one request per animation frame
 }
 
 function selectStyle(style) {
+  // The old style's controls stay on the page until the new ones are read;
+  // they must not write a dial the new style may not have.
+  for (const { range, number } of state.inputs.values()) {
+    range.disabled = number.disabled = true;
+  }
+  state.inputs.clear();
+  state.randomizeId = 0;
   state.style = style;
   state.params = {};
   state.info = null;
@@ -117,7 +146,9 @@ worker.onmessage = (event) => {
       requestDraw();
       break;
     case "randomized":
+      // A change made since the click has already set randomizeId to 0.
       if (msg.id !== state.randomizeId) break;
+      state.randomizeId = 0;
       shuffleBusy(false);
       if (msg.style === state.style && state.info) applyParams(msg.params);
       break;
@@ -132,14 +163,19 @@ worker.onmessage = (event) => {
       render();
       break;
     }
-    case "drawn":
+    case "drawn": {
+      const key = state.drawKeys.get(msg.id);
       state.drawKeys.delete(msg.id);
-      if (msg.id !== state.drawId) break;
       msg.missing.forEach((ch) => state.missing.add(ch));
+      if (msg.id !== state.drawId) break;
+      render();
+      // A draw for settings since left (a Reset to settings already drawn
+      // sends none) says nothing about what is shown.
+      if (state.randomizeId || key !== settingsKey()) break;
       setStatus(`Drew ${msg.count} glyph${msg.count === 1 ? "" : "s"} in ` +
                 `${msg.seconds.toFixed(2)} s.`);
-      render();
       break;
+    }
     case "font":
       if (msg.id !== state.fontId) break;
       download(msg.bytes);
@@ -153,21 +189,46 @@ worker.onmessage = (event) => {
       if (msg.request === "font" && msg.id === state.fontId) {
         fontBusy(false, "The font could not be built: " + msg.message);
       } else if (msg.request === "randomize" && msg.id === state.randomizeId) {
+        state.randomizeId = 0;
         shuffleBusy(false);
-        setStatus("New settings could not be picked: " + msg.message);
+        // The request stopped whatever draw was running; draw what is left.
+        requestDraw();
+        setStatus(sentence("New settings could not be picked: " + msg.message));
+      } else if (msg.request === "randomize") {
+        requestDraw();                 // abandoned, but it still stopped a draw
       } else {
         setStatus("Error: " + msg.message);
       }
       break;
     case "fatal":
-      setStatus("The engine could not start: " + msg.message);
+      stop("The engine could not start: " + msg.message);
       break;
   }
 };
 
 worker.onerror = (event) => {
-  setStatus("The engine could not start: " + (event.message || "worker error"));
+  stop((state.ready ? "The engine stopped: " : "The engine could not start: ") +
+       (event.message || "worker error"));
 };
+
+// The worker is gone: say so once, and leave nothing that looks as if it
+// could still answer.  Every control that would send it a request is
+// disabled, a build in progress is reported as failed, and nothing is busy.
+function stop(text) {
+  if (state.dead) return;
+  state.dead = true;
+  state.ready = false;
+  worker.terminate();
+  const building = els.build.classList.contains("busy");
+  state.randomizeId = state.fontId = 0;
+  fontBusy(false, building ? "The font could not be built: the engine stopped." : "");
+  shuffleBusy(false);
+  els.style.disabled = els.reset.disabled = true;
+  for (const { range, number } of state.inputs.values()) {
+    range.disabled = number.disabled = true;
+  }
+  setStatus(sentence(text) + " Reload the page to start it again.");
+}
 
 // --- the preview ------------------------------------------------------------
 
@@ -333,8 +394,10 @@ function dialRow(dial) {
   }
 
   const set = (value, from) => {
+    if (state.inputs.get(dial.path)?.range !== range) return;   // a stale row
     const v = Number(value);
     if (!Number.isFinite(v)) return;
+    cancelRandomize();
     if (from !== range) range.value = v;
     if (from !== number) number.value = format(dial, v);
     if (Math.abs(v - dial.value) < dial.step / 2) delete state.params[dial.path];
@@ -401,7 +464,10 @@ function applyParams(params) {
   requestDraw();
 }
 
-function reset() { applyParams({}); }
+function reset() {
+  cancelRandomize();
+  applyParams({});
+}
 
 // --- randomize --------------------------------------------------------------
 
@@ -411,15 +477,25 @@ function reset() { applyParams({}); }
 function shuffleBusy(busy) {
   state.shuffling = busy;
   for (const button of [els.nudge, els.surprise]) {
-    button.disabled = !state.info;
-    button.setAttribute("aria-disabled", busy ? "true" : "false");
+    button.disabled = !state.info || state.dead;
+    button.setAttribute("aria-disabled", busy && !button.disabled ? "true" : "false");
   }
+}
+
+// Any change the visitor makes to the settings after asking for new ones --
+// Reset, a slider, a number, a knob -- wins: the new settings, built from the
+// old ones, are dropped when they come.  The status line is set again by the
+// draw the change asks for.
+function cancelRandomize() {
+  if (!state.randomizeId) return;
+  state.randomizeId = 0;
+  shuffleBusy(false);
 }
 
 // The worker picks the settings (playground.randomize, which knows which
 // dials an axis or the weight knob drives); the page only supplies the seed.
 function randomize(how) {
-  if (!state.ready || !state.info || state.shuffling) return;
+  if (!state.ready || !state.info || state.shuffling || state.dead) return;
   shuffleBusy(true);
   state.randomizeId = send({
     type: "randomize", style: state.style, params: { ...state.params }, how,
@@ -431,7 +507,7 @@ function randomize(how) {
 // --- download ---------------------------------------------------------------
 
 function fontBusy(busy, note) {
-  els.build.disabled = busy;
+  els.build.disabled = busy || state.dead;
   els.build.classList.toggle("busy", busy);
   els.build.textContent = busy ? "Building the font…" : "Build font and download (.otf)";
   els.build.setAttribute("aria-busy", busy ? "true" : "false");
