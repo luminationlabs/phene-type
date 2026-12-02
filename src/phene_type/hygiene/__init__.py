@@ -35,6 +35,7 @@ document is the contract.
 from __future__ import annotations
 
 import math
+from functools import partial
 from typing import Iterable, Sequence
 
 import numpy as np
@@ -176,6 +177,93 @@ def _covers(result: Sequence[Contour], inputs: Sequence[Contour]) -> bool:
             and inner[3] >= outer[3] - _UNION_TOLERANCE)
 
 
+#: How far either side of an outline the fill-agreement check reads, font
+#: units: under half a unit, well clear of the boolean's own precision and
+#: far inside any piece of ink a glyph draws.  Irrational, as are the
+#: parameters below, so that no point read lands exactly on another line
+#: of an outline whose points sit on the integer grid -- a point on a
+#: boundary is inside or outside as the rounding falls, and the answer and
+#: its operands may round it differently.
+_PROBE_OFFSET = 1.0 / math.sqrt(5.0)
+#: Where along each piece of an outline the check reads.
+_PROBE_PARAMETERS = (1.0 - 1.0 / math.sqrt(2.0), 1.0 / math.sqrt(3.0),
+                     1.0 / math.sqrt(2.0))
+
+
+
+
+def _probe_points(contours: Sequence[Contour]) -> list[Point]:
+    """Points :data:`_PROBE_OFFSET` either side of every piece of ``contours``.
+
+    One pair at each of :data:`_PROBE_PARAMETERS` along each cubic, offset
+    along its normal.  An answer whose boundary is wrong anywhere -- a chord
+    drawn across a counter, a sliver missing between two strokes -- has a
+    piece of outline there, and a point just beside it lands on the wrong
+    side; a piece of an operand the answer lost entirely has the operand's
+    own outline there."""
+    points: list[Point] = []
+    for contour in contours:
+        for cubic in contour:
+            (x0, y0), (x1, y1), (x2, y2), (x3, y3) = cubic
+            if max(math.dist(cubic[0], point) for point in cubic[1:]) \
+                    < _PROBE_OFFSET:
+                # a piece shorter than the reach has no direction to read
+                # across: a point beside it lands on its neighbours' lines
+                continue
+            for t in _PROBE_PARAMETERS:
+                s = 1.0 - t
+                dx = (3.0 * s * s * (x1 - x0) + 6.0 * s * t * (x2 - x1)
+                      + 3.0 * t * t * (x3 - x2))
+                dy = (3.0 * s * s * (y1 - y0) + 6.0 * s * t * (y2 - y1)
+                      + 3.0 * t * t * (y3 - y2))
+                length = math.hypot(dx, dy)
+                if length <= _EPS:
+                    continue
+                x, y = _sample(cubic, t)
+                nx = -dy / length * _PROBE_OFFSET
+                ny = dx / length * _PROBE_OFFSET
+                points.append((x + nx, y + ny))
+                points.append((x - nx, y - ny))
+    return points
+
+
+def _whole(contours: Iterable[Contour]) -> pathops.Path:
+    """Every contour in one path, filled by the nonzero rule -- the fill skia's
+    own booleans give each operand."""
+    path = pathops.Path()
+    pen = path.getPen()
+    for contour in contours:
+        if contour:
+            _to_path(contour).draw(pen)
+    return path
+
+
+def _fill_agrees(result: Sequence[Contour], operands: Sequence[Contour],
+                 inside) -> bool:
+    """Is ``result`` ink exactly where ``inside`` says the operation's ink is?
+
+    Read at :func:`_probe_points` beside every piece of the result and of the
+    operands.  ``inside(points)`` is the answer at each point by the winding
+    rule on the operands themselves (``pathops.Path.contains``, which counts
+    crossings and shares nothing with the boolean engine), so the check is
+    independent of the boolean it judges.  An area comparison cannot do this: a union
+    that draws a chord across a counter and drops a sliver elsewhere can come
+    out within a percent of the right area.
+    """
+    points = _probe_points(tuple(result) + tuple(operands))
+    return _inside(_whole(result), points) == inside(points)
+
+
+def _inside(path: pathops.Path, points: Sequence[Point]) -> list[bool]:
+    """``path.contains`` at every point.  The playground's pathops port
+    answers a whole list in one call (``contains_each``, which skia-pathops
+    does not have); skia-pathops is asked one point at a time."""
+    each = getattr(path, "contains_each", None)
+    if each is not None:
+        return list(each(points))
+    return [path.contains(point) for point in points]
+
+
 def _to_path(contour: Contour) -> pathops.Path:
     path = pathops.Path()
     pen = path.getPen()
@@ -278,6 +366,21 @@ def union(contours: Iterable[Contour]) -> tuple[Contour, ...]:
     never a per-letter branch.  If both windings
     raise, the error propagates: that would be a real defect and must not be
     swallowed.
+
+    **Bounds and area are not enough: the answer's fill is read too.**  Two
+    rings that touch at one point, each stroked as two halves, present four
+    butt ends on one line where the rings meet (the eight's waist).  skia
+    can answer that with an outline that keeps its bounds and its largest
+    operand's area and is still wrong: under surprise dials on the neutral
+    grotesque it drew a chord across the upper counter and filled it (seed
+    28), or dropped a sliver of ink beside the waist and opened a third
+    counter (seed 13), and the build refused the eight.  So an answer that
+    passes :func:`_covers` must also agree, beside every piece of its own
+    outline and of its operands, with the operands' own fill by the winding
+    rule (:func:`_fill_agrees`); where it does not, the reversed winding is
+    tried and taken only if it agrees.  Where neither agrees the first
+    answer stands, as it did before the check, and the caller's sanity pass
+    reports it.
     """
     kept = [contour for contour in contours if contour]
     if not kept:
@@ -289,6 +392,15 @@ def union(contours: Iterable[Contour]) -> tuple[Contour, ...]:
         pass
     else:
         if _covers(out, kept):
+            inside = partial(_inside, _whole(kept))
+            if _fill_agrees(out, kept, inside):
+                return out
+            try:
+                other = _skia_union(kept, reverse=True)
+            except pathops.PathOpsError:
+                return out
+            if _covers(other, kept) and _fill_agrees(other, kept, inside):
+                return other
             return out
     other = _skia_union(kept, reverse=True)
     if out is None or _covers(other, kept):

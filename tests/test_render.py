@@ -599,6 +599,72 @@ def test_union_recovers_when_skia_drops_a_coincident_piece(neutral):
         assert hygiene._covers(merged, [c for c in raw if c]), name
 
 
+#: Two dial sets inside the playground's sliders under which the grotesque
+#: renderer's union drew two touching rings wrongly on the neutral
+#: grotesque: a chord across the upper counter, filled (one enclosed region
+#: where two are declared), and a sliver of ink missing beside the waist
+#: (three).
+TOUCHING_RING_DIALS = (
+    {"widths.scale": 0.87, "weights.contrast": 0.875,
+     "metrics.cap_height": 684.0, "widths.E@width": 0.445,
+     "roles.bowl.squareness": 0.067, "counters.area": 0.925},
+    {"weights.stem": 69.7, "weights.cap_stem": 73.8,
+     "widths.scale": 0.84, "weights.contrast": 0.84,
+     "metrics.cap_height": 690.0, "roles.bowl.squareness": 0.0995,
+     "roles.bowl.weight": 1.047, "counters.area": 0.975},
+)
+
+
+@pytest.mark.parametrize("dials", TOUCHING_RING_DIALS)
+def test_two_touching_rings_union_into_their_own_counters(corpus, neutral,
+                                                          dials):
+    """Two closed rings with no junction between them (chosen by structure)
+    touch where their centrelines meet, and each is stroked as two halves,
+    so four butt ends lie on one line there.  skia's union answered that
+    with outlines that kept their bounds and their largest operand's area
+    and were still wrong, and the build refused the glyph; the union now
+    reads its answer's fill against the operands' and retries."""
+    from phene_type import api
+
+    names = [name for name, glyph in sorted(neutral.items())
+             if sum(1 for s in glyph.segments if s.start is None) >= 2
+             and not glyph.junctions
+             and sum(1 for c in glyph.counters if c.type == "closed") == 2]
+    assert names
+    genome = api.load_genome("neutral-grotesque").with_params(dials)
+    result = api.build(corpus, genome, renderer="grotesque", seed=7, epoch=0,
+                       glyphs=names)
+    for name in names:
+        assert hygiene.count_enclosed_regions(result.outlines[name]) == 2, name
+
+
+def test_union_refuses_an_answer_whose_fill_is_wrong():
+    """The guard's own behaviour, with the boolean forced to misbehave.
+
+    Two overlapping squares; the first answer is their bounding box, which
+    covers both inputs' bounds and more than the larger's area -- what the
+    bounds-and-area check alone accepts -- but fills the two corners no
+    square reaches.  The reversed winding answers honestly and is taken."""
+    def square(x0, y0, x1, y1):
+        return geom.orient_ccw(tuple(geom.line_cubic(a, b) for a, b in (
+            ((x0, y0), (x1, y0)), ((x1, y0), (x1, y1)),
+            ((x1, y1), (x0, y1)), ((x0, y1), (x0, y0)))))
+
+    a, b = square(0.0, 0.0, 100.0, 100.0), square(50.0, 50.0, 150.0, 150.0)
+    honest = hygiene.union([a, b])
+    box = (square(0.0, 0.0, 150.0, 150.0),)
+    assert hygiene._covers(box, [a, b])
+
+    real = hygiene._skia_union
+    hygiene._skia_union = lambda kept, *, reverse: (
+        real(kept, reverse=True) if reverse else box)
+    try:
+        assert hygiene.union([a, b]) == real([a, b], reverse=True)
+    finally:
+        hygiene._skia_union = real
+    assert 17000.0 < hygiene._total_area(honest) < 17600.0
+
+
 def test_hygiene_reaches_a_fixed_point_in_one_call(neutral):
     """``clean`` is idempotent because passes 4 and 5 are run to a fixed point.
 

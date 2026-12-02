@@ -51,7 +51,7 @@ async function fetchOk(url, as) {
   return as === "text" ? response.text() : new Uint8Array(await response.arrayBuffer());
 }
 
-// The four raw Skia calls the pathops port needs, over CanvasKit's flat
+// The five raw Skia calls the pathops port needs, over CanvasKit's flat
 // command arrays ([verb, x, y, ...]).  Fill type 0 is winding, 1 even-odd.
 async function installSkop() {
   // canvaskit.js is a classic script with no module export, and a module
@@ -99,6 +99,15 @@ async function installSkop() {
       }
       a.delete();
       return ok;
+    },
+    containsEach(cmds, fill, pts) {
+      const a = make(cmds, fill);
+      const out = new Uint8Array(pts.length / 2);
+      for (let i = 0; i < pts.length; i += 2) {
+        out[i / 2] = a.contains(pts[i], pts[i + 1]) ? 1 : 0;
+      }
+      a.delete();
+      return out;
     },
   };
 }

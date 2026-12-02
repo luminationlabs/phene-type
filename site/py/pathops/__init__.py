@@ -6,14 +6,14 @@ skia-pathops, so the playground puts this directory on ``sys.path`` and the
 unmodified engine imports it instead.
 
 The boolean operations themselves are not reimplemented.  They are Skia's,
-reached through a *backend* with four raw calls -- ``simplify``, ``op``,
-``bounds`` and ``contains_all`` -- that take and return flat verb and point
-lists:
+reached through a *backend* with five raw calls -- ``simplify``, ``op``,
+``bounds``, ``contains_all`` and ``contains_each`` -- that take and return
+flat verb and point lists:
 
 * in the browser, ``_CanvasKitBackend``: CanvasKit (Skia compiled to
   WebAssembly) through the JavaScript helpers ``site/worker.js`` installs as
   ``globalThis.skop``;
-* natively, for the test that guards this port, any object with the same four
+* natively, for the test that guards this port, any object with the same five
   methods, installed with ``_set_backend`` (``tests/test_site.py`` passes one
   over real skia-pathops' raw operations).
 
@@ -25,10 +25,11 @@ iterator (closing-line elision, implied-on-curve quadratic joining),
 stored rounded to float32, as SkScalar stores them.
 
 Surface implemented: Path (getPen, draw, segments, firstPoints, contours,
-simplify, moveTo/lineTo/quadTo/cubicTo/close), PathPen, PathOp, FillType,
-PathVerb, PathOpsError, UnsupportedVerbError, op, simplify, union,
+contains, simplify, moveTo/lineTo/quadTo/cubicTo/close), PathPen, PathOp,
+FillType, PathVerb, PathOpsError, UnsupportedVerbError, op, simplify, union,
 intersection, difference, xor, reverse_difference.  Conic verbs are not
-supported, and nothing in the engine produces one.
+supported, and nothing in the engine produces one.  One addition is not
+skia-pathops': ``Path.contains_each``, many points in one backend call.
 
 Derived from skia-pathops (https://github.com/fonttools/skia-pathops), which
 is distributed under the following licence:
@@ -238,6 +239,11 @@ class _CanvasKitBackend:
         return bool(self._skop.containsAll(self._to_js(_encode(v, p)), fill,
                                            self._to_js(flat)))
 
+    def contains_each(self, v, p, fill, pts):
+        flat = [c for pt in pts for c in pt]
+        return [bool(x) for x in self._skop.containsEach(
+            self._to_js(_encode(v, p)), fill, self._to_js(flat)).to_py()]
+
 
 # ---------------------------------------------------------------------------
 # Path
@@ -387,6 +393,30 @@ class Path:
             winding_from_even_odd(self, clockwise)
         if keep_starting_points:
             restore_starting_points(self, first_points)
+
+    def contains(self, point):
+        """Whether ``point`` is inside the path by its fill rule
+        (``SkPath::contains``); a point outside the tight bounds of a
+        non-inverse fill is not, and costs no backend call."""
+        x, y = _f32pt(*point)
+        if self.fillType in (FillType.WINDING, FillType.EVEN_ODD):
+            box = self._tight_bounds()
+            if box is None or not (box[0] <= x <= box[2] and box[1] <= y <= box[3]):
+                return False
+        return _get_backend().contains_all(self._v, self._p, int(self.fillType),
+                                           [(x, y)])
+
+    def contains_each(self, points):
+        """:meth:`contains` at every point of ``points``, in one backend call.
+
+        Not part of skia-pathops: ``phene_type.hygiene`` asks for it where the
+        module offers it, and otherwise asks skia-pathops one point at a
+        time, so the engine reads the same answers either way."""
+        pts = [_f32pt(*point) for point in points]
+        if not pts:
+            return []
+        return _get_backend().contains_each(self._v, self._p,
+                                            int(self.fillType), pts)
 
     def _tight_bounds(self):
         if self._bounds is None:

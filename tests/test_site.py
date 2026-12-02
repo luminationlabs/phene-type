@@ -106,6 +106,10 @@ class RealSkiaBackend:
         path = self._path(verbs, points, fill)
         return all(path.contains(tuple(p)) for p in pts)
 
+    def contains_each(self, verbs, points, fill, pts):
+        path = self._path(verbs, points, fill)
+        return [path.contains(tuple(p)) for p in pts]
+
 
 @lru_cache(maxsize=None)
 def corpus():
