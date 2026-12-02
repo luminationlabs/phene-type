@@ -317,6 +317,38 @@ def test_the_preview_its_status_and_its_problems_stay_in_view_together():
     assert "position: sticky" in rules[".viewer"]
 
 
+class _Tags(HTMLParser):
+    """Each element with an id or a class: its tag and its attributes."""
+
+    def __init__(self):
+        super().__init__()
+        self.by_class: dict[str, list[tuple[str, dict]]] = {}
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        for name in (attrs.get("class") or "").split():
+            self.by_class.setdefault(name, []).append((tag, attrs))
+
+
+def test_no_landmark_or_live_region_depends_on_display_contents():
+    """On a narrow screen the stage is ``display: contents``, which older
+    WebKit and Chromium drop from the accessibility tree with whatever role
+    or label it carries.  So the stage is a plain div, and the labelled
+    region is the preview (the viewer), which is never ``display: contents``.
+    """
+    css = (SITE / "style.css").read_text(encoding="utf-8")
+    hidden = set(re.findall(r"([.#][\w-]+)\s*\{[^}]*display:\s*contents", css))
+    assert hidden == {".stage"}
+    tags = _Tags()
+    tags.feed((SITE / "index.html").read_text(encoding="utf-8"))
+    [(tag, attrs)] = tags.by_class["stage"]
+    assert tag == "div" and not {"role", "aria-label", "aria-labelledby"} & set(attrs)
+    [(tag, attrs)] = tags.by_class["viewer"]
+    assert tag == "section" and attrs.get("aria-label")
+    [(tag, attrs)] = tags.by_class["status"]
+    assert attrs.get("role") == "status"
+
+
 # ---------------------------------------------------------------------------
 # randomize
 # ---------------------------------------------------------------------------

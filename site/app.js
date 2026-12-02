@@ -88,13 +88,21 @@ function refused(key = settingsKey()) {
   return distinct(els.specimen.value).filter((ch) => glyphs.get(ch)?.error);
 }
 
+// A refusal is said in the status line, which is a live region, as a count
+// at the end of a draw; the list under the preview says which glyphs and why
+// and is not itself live, so a redraw does not read every message out again.
+function refusedNote(key) {
+  const n = refused(key).length;
+  return n ? `; ${n} could not be drawn at these settings (listed below)` : "";
+}
+
 // The status once everything the specimen needs is drawn or known missing.
 function shownStatus() {
   const chars = distinct(els.specimen.value).filter((ch) => !state.missing.has(ch));
   if (!els.specimen.value) return "Type some text to see it drawn.";
   if (!chars.length) return "None of these characters is in the character set.";
   const n = chars.length - refused().length;
-  return `${n} glyph${n === 1 ? "" : "s"} drawn.`;
+  return `${n} glyph${n === 1 ? "" : "s"} drawn${refusedNote()}.`;
 }
 
 let drawQueued = false;
@@ -173,7 +181,7 @@ worker.onmessage = (event) => {
       // sends none) says nothing about what is shown.
       if (state.randomizeId || key !== settingsKey()) break;
       setStatus(`Drew ${msg.count} glyph${msg.count === 1 ? "" : "s"} in ` +
-                `${msg.seconds.toFixed(2)} s.`);
+                `${msg.seconds.toFixed(2)} s${refusedNote(key)}.`);
       break;
     }
     case "font":

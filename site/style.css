@@ -272,7 +272,10 @@ input[type="range"] {
     gap: 16px;
   }
   /* The stage's three parts become rows of the page, so the preview alone
-     can stick: a compact bar across the top while the dials scroll under it. */
+     can stick: a compact bar across the top while the dials scroll under it.
+     The stage is a plain div with no role for this to hide: older WebKit and
+     Chromium drop an element with display: contents from the accessibility
+     tree, so the labelled region is the preview itself. */
   .stage { display: contents; }
   .specimen-field { grid-area: specimen; }
   .stage-foot { grid-area: foot; }

@@ -434,6 +434,32 @@ const scenarios = {
                  "The engine could not start: no network. Reload the page to start it again.");
     assert.ok(page.worker.terminated && page.els.nudge.disabled && page.els.build.disabled);
   },
+
+  // Refusals are counted in the status line, which is announced; the list
+  // that names them is not live.
+  refused_glyphs_are_announced() {
+    const page = boot({ draw: false });
+    answerDraw(page, { refuse: "g" });
+    assert.equal(page.status(),
+                 "Drew 9 glyphs in 0.50 s; 1 could not be drawn at these settings (listed below).");
+    assert.equal(page.els.problems.hidden, false);
+    assert.match(page.els.problems.textContent, /“g” cannot be drawn/);
+    // a surprise whose settings the engine partly refuses says so when drawn
+    page.els.surprise.click();
+    page.reply({ type: "randomized", id: page.last("randomize").id,
+                 style: "neutral-grotesque", params: { "metrics.x_height": 640 } });
+    answerDraw(page, { refuse: "go" });
+    assert.match(page.status(), /; 2 could not be drawn at these settings/);
+    // back at settings already drawn, the count is still given
+    page.els.reset.click();
+    assert.equal(page.status(),
+                 "9 glyphs drawn; 1 could not be drawn at these settings (listed below).");
+    // and a draw with no refusal says nothing about them
+    slide(page, "metrics.x_height", 600);
+    page.frame();
+    answerDraw(page);
+    assert.equal(page.status(), "Drew 10 glyphs in 0.50 s.");
+  },
 };
 
 const name = process.argv[2];

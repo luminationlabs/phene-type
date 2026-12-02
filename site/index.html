@@ -17,19 +17,19 @@
 </header>
 
 <main class="layout">
-  <section class="stage" aria-label="Specimen">
+  <div class="stage" id="stage">
     <div class="specimen-field">
       <label class="specimen-label" for="specimen">Specimen text</label>
       <input id="specimen" class="specimen" type="text" value="Handgloves"
              spellcheck="false" autocomplete="off" maxlength="60">
     </div>
-    <div class="viewer" id="viewer">
+    <section class="viewer" id="viewer" aria-label="Preview">
       <figure class="preview" id="preview" aria-live="off">
         <svg id="canvas" role="img" aria-label="Preview of the specimen text"></svg>
       </figure>
       <p class="status" id="status" role="status">Starting…</p>
-      <ul class="problems" id="problems" hidden></ul>
-    </div>
+      <ul class="problems" id="problems" aria-label="Characters not drawn" hidden></ul>
+    </section>
     <div class="stage-foot">
       <p class="note">The preview sets each glyph on its own advance width, without
       kerning. The downloaded font is kerned.</p>
@@ -38,7 +38,7 @@
         <span class="download-note" id="build-note">A full build takes about ten seconds or more.</span>
       </div>
     </div>
-  </section>
+  </div>
 
   <aside class="controls" aria-label="Controls">
     <div class="field">
