@@ -1269,6 +1269,15 @@
    "space": "ink",
    "subject": "S"
   },
+  "S_halves_offset_over_ink_width": {
+   "axis": "h",
+   "cross_subject": false,
+   "domain": "h-offset",
+   "note": "the middle of the upper half's ink extent less the lower half's, over the ink width; positive leans forward",
+   "reference": "own ink width",
+   "space": "ink",
+   "subject": "S"
+  },
   "S_ink_width_over_cap_height": {
    "axis": "v",
    "cross_subject": false,
@@ -8363,6 +8372,15 @@
    "cross_subject": false,
    "domain": "stroke-thickness",
    "reference": "cap height (uppercase) / x-height (lowercase)",
+   "space": "ink",
+   "subject": "s"
+  },
+  "s_halves_offset_over_ink_width": {
+   "axis": "h",
+   "cross_subject": false,
+   "domain": "h-offset",
+   "note": "the middle of the upper half's ink extent less the lower half's, over the ink width; positive leans forward",
+   "reference": "own ink width",
    "space": "ink",
    "subject": "s"
   },

@@ -712,6 +712,9 @@ PROBES: Tuple[Spec, ...] = (
          "how full the S's and s's bowls are: the superellipse exponent of "
          "the spine centreline's crown and base quadrants, the quantity "
          "spine.tension names through kappa(n)"),
+    Spec("measure_spine_lean", ("spine-lean",),
+         "how far the S's and s's upper half stands over its lower: the "
+         "offset between the two halves' ink extents, the letter's lean"),
     Spec("measure_two_shoulder", ("two-shoulder",),
          "how the 2's head turns into its diagonal: the sharpest turn of the "
          "centreline between the head's right side and the diagonal, and "
