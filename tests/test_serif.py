@@ -621,17 +621,19 @@ def test_serif_is_registered_and_the_shipped_names_are_untouched():
 #: And the s, the S and the dollar sign on every build when the s's upper
 #: side came to stand on its ink row, holding the letter upright at every
 #: weight and width (2026-12-02).
+#: And the five on every build when its bowl's right extreme came to
+#: stand at the population's skeleton reading of that extreme (2026-12-02).
 SHIPPED_CHARSTRINGS = {
     "demo-contrast":
-        "e91b38381a10aeb8bc76c64c82a3bd2683d1a4336afc9182161475d49d49fd1b",
+        "446fd1cb49cde5c7deb70606ee07733731afa87e42e03ff75f1a05641ecbcb71",
     "humanist":
-        "e68cac2ab53cd4bfc5494eb2344c0fd0fbb371f655559ba58b95e22ade555d37",
+        "9ec7a1e58c08af93b3dbbc9d16a78bf99347540b708b2a357a71c93c76aaf211",
     "neutral-grotesque":
-        "30932b1c098a35bdba7e5192b834c1c46f3dbec8162354ed7dab3bb55089029e",
+        "b10572159c2327cfcef270e5bf9f239eff049c1c02f6234705c6e0407e45205e",
     "test-double-storey":
-        "097aee04467587189600ef0398c856350abd6f69cabecf522c669419b5ad805c",
+        "fd3c393d4d815ee0b60eec1cb84a2f5f0a3b43a31c4030c6f1451e68369ce606",
     "test-single-storey":
-        "c478ce16e80d9f34bdb18b00c79b0e98a73ac0551fc46d58639dcb67ba865911",
+        "7a57c46eee5d64e6c22533a6437407a5c7db8943a0b9ae6342271b77ccc09595",
 }
 
 

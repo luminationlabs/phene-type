@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-12-01. Every row below is a reading, not a target: run the command and the tree says it again.
+Last updated: 2026-12-02. Every row below is a reading, not a target: run the command and the tree says it again.
 
 | what | reading | command |
 |---|---|---|
@@ -13,8 +13,8 @@ Last updated: 2026-12-01. Every row below is a reading, not a target: run the co
 | renderers | 7: 3 standard, 4 showcase (`broadnib`, `handdrawn`, `inline`, `stencil`; built and checked, not scored) | `python -c "from phene_type import api; print(api.renderers(), api.renderers.showcase())"` |
 | reference fonts in place | 78 of 78 | `phene-type fonts check` |
 | files naming a reference font outside `refdata/fonts.yaml` | 0 | `pytest tests/test_face_names.py` |
-| fast suite | 2,078 tests | `pytest --collect-only -q` |
-| specimen sign-off | 5 of 5 shipped builds signed on their current outlines (the owner, 2026-11-30) | `python tools/specimen_signoff.py --check` |
+| fast suite | 2,116 tests | `pytest --collect-only -q` |
+| specimen sign-off | 0 of 5 shipped builds signed on their current outlines (all 5 last signed by the owner, 2026-11-30, before the s, S, dollar sign and five moved) | `python tools/specimen_signoff.py --check` |
 | regeneration runner | 5 default stages, 8 with `--full --suite` | `python tools/regenerate_all.py --list` |
 
 ## The documentation, in reading order

@@ -1009,17 +1009,8 @@ observations:
       ledger number"
   five_bowl_right_control:
     kind: control
-    pending: "five_bowl_right_skeleton_v_over_ink_height -- the arc control's
-      height against the ink extreme's; the control rides above what it
-      renders and the population can say by how much"
-    value: 0.45
+    derive: row(five_bowl_right_skeleton_v_over_ink_height)
     aims_at: five_bowl_right_extreme_v_over_ink_height
-    refused: {row: five_bowl_right_skeleton_v_over_ink_height, read: 0.3275,
-              reason: "false derivation: this control is a Bezier HANDLE
-                and the population has no such point -- the centreline peak
-                sits where the ink peak sits, offset -0.0072 -- so what
-                would close it is a reading of our own arc's handle-to-peak
-                step"}
   five_corner_control:
     kind: control
     pending: "five_drop_skeleton_slope_h_over_v -- the drop's slope taken on

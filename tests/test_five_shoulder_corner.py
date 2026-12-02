@@ -233,3 +233,33 @@ def test_fc_the_references_read_the_old_value_at_the_inner_corner(probe, wide):
     snapshot("population median inner corner", round(population_inner, 4),
              tol=1e-3)
     assert abs(population_inner - old_value) < 0.02
+
+
+# ---------------------------------------------------------------------------
+# the bowl's right extreme
+# ---------------------------------------------------------------------------
+
+@pytest.mark.parametrize("genome", ["neutral-grotesque", "humanist",
+                                    "demo-contrast"])
+def test_fc_the_bowls_right_waypoint_is_its_centreline_extreme(genome, ledger):
+    """The bowl passes through its `h: right` waypoint with an upright
+    tangent, so that waypoint IS the centreline's right extreme, and its
+    height is the population's skeleton reading of that extreme
+    (`five_bowl_right_skeleton_v_over_ink_height`, 0.327; ink twin 0.335,
+    sd 0.021) -- not a hand value riding above it.  At the 0.45 it was the
+    bowl turned from its shoulder into the upright in 65 units and its inner
+    edge closed to a near corner (largest curvature 9.8 / stem against the
+    grotesque class's 0.73)."""
+    from phene_type import api
+    from phene_type.resolver.geometry import cubic_point
+
+    glyph = api.resolve(load_corpus(), api.load_genome(genome),
+                        seed=7).glyphs["five"]
+    path = [cubic_point(cubic, step / 64.0)
+            for segment in glyph.segments if segment.parent_edge == "bowl"
+            for cubic in segment.centerline for step in range(65)]
+    right = max(path, key=lambda p: p[0])
+    cap = glyph.frame.cap_height
+    row = ledger.rows["five_bowl_right_control"]
+    assert row.derive == "row(five_bowl_right_skeleton_v_over_ink_height)"
+    assert right[1] / cap == pytest.approx(float(row.value), abs=0.01)

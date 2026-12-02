@@ -1326,14 +1326,18 @@ def test_the_computed_census_is_the_committed_one(corpus):
     # (`s_upper_bowl_inboard_over_ink_width`, a row-read neutral), and
     # `s_side_control`, which derived the side's centreline from the
     # skeleton row, places nothing any more
-    assert len(ledger.derived_controls()) == 30
+    # 30 -> 31 (and pending 15 -> 14): the 5's bowl's right extreme reads
+    # its skeleton row; the arc passes through that waypoint with an upright
+    # tangent, so the waypoint is the centreline's extreme and not a handle
+    assert len(ledger.derived_controls()) == 31
     # a pending control names the probe that would let it derive.  17 -> 16
     # when the a's spur left the stem's foot: `a_spur_control`, pending on
     # the spur's skeleton apex row, placed a node that no longer exists.
     # 16 -> 15 when the f's hook end came to stand level with its crown:
-    # `f_hook_end_control`, pending on the end's skeleton row, went with it
+    # `f_hook_end_control`, pending on the end's skeleton row, went with it.
+    # 15 -> 14 when `five_bowl_right_control` derived (above)
     assert len([k for k, r in ledger.rows.items()
-                if r.kind == "control" and r.pending]) == 15
+                if r.kind == "control" and r.pending]) == 14
     # genome-owed: the correction term is a genome dial or a frame limit
     assert len(ledger.genome_owed_controls()) == 5
     assert ledger.derive_discrepancies() == ()
@@ -1478,7 +1482,8 @@ def test_an_authored_row_with_no_refusal_counts_as_untried(tmp_path):
 def test_the_shipped_ledger_is_all_refused_and_none_untried(corpus):
     """Every authored row was tried against the population, pinned.
 
-    32 authored rows -- 12 seeds and the 20 controls with no `derive:` (21
+    31 authored rows -- 12 seeds and the 19 controls with no `derive:` (20
+    until the 5's bowl's right extreme derived from its skeleton row; 21
     until the f's hook end came to stand level with its crown and
     `f_hook_end_control` went; 22 until the a's spur left the stem's foot and its height control went; 23
     until t's foot control derived, with the t's onward tail end; 14 seeds
@@ -1494,9 +1499,11 @@ def test_the_shipped_ledger_is_all_refused_and_none_untried(corpus):
     # the a's spur leaves the stem's foot as a corner, so `a_spur_control`,
     # the freedom that placed it part-way up the stem, is gone.  33 -> 32:
     # the f's hook end stands level with its crown, so `f_hook_end_control`,
-    # which placed it below, is gone
-    assert len(ledger.authored_rows()) == 32
-    assert len(ledger.refused_rows()) == 32
+    # which placed it below, is gone.  32 -> 31: the 5's bowl's right
+    # extreme derives from its skeleton row, its refusal (a Bezier handle,
+    # no population point) false of an arc that passes through its waypoint
+    assert len(ledger.authored_rows()) == 31
+    assert len(ledger.refused_rows()) == 31
     assert ledger.untried_rows() == ()
     seeds = [k for k, r in ledger.rows.items() if r.kind == "seed"]
     assert len(seeds) == 12
