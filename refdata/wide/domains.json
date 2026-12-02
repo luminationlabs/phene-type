@@ -5497,6 +5497,15 @@
    "space": "ink",
    "subject": "g"
   },
+  "g_tail_outer_inset_mid_over_turn_width": {
+   "axis": "h",
+   "cross_subject": false,
+   "domain": "h-position",
+   "note": "how far the stem's and tail's outer edge has left the stem's plumb edge at half the g's ink depth, over the plumb edge less the tail's bottom column: 0 still plumb, 1 at the bottom's column",
+   "reference": "the turn's own width",
+   "space": "ink",
+   "subject": "g"
+  },
   "g_tail_terminal_centre_over_ink_width": {
    "axis": "h",
    "cross_subject": false,
@@ -5513,6 +5522,15 @@
    "note": "over the FACE's descender, the reference V2 \u00a72.6's `times: 0.25 of descender` form is stated in",
    "reference": "descender depth",
    "space": "ink",
+   "subject": "g"
+  },
+  "g_tail_turn_over_descender": {
+   "axis": "v",
+   "cross_subject": false,
+   "domain": "v-position",
+   "note": "where the single-storey g's tail turns off its stem: the top of the superellipse quadrant fitted to the stem's and tail's outer edge, positive downward from the baseline, in descenders.  The quadrant's top on the edge stands where the centreline's turn does, so it is the height g.yaml's `turn` node states",
+   "reference": "descender depth",
+   "space": "centreline",
    "subject": "g"
   },
   "grave_axis_foot_h_over_ink_width": {

@@ -747,6 +747,9 @@ PROBES: Tuple[Spec, ...] = (
          "how a bowl enters its stem at the stem's free end: where its "
          "centreline crosses the edge, at what angle, how thin it is there "
          "and over how long a stretch it recovers"),
+    Spec("measure_g_tail", ("g-tail",),
+         "where the single-storey g's tail turns off its stem: the top of "
+         "the superellipse quadrant fitted to its outer edge"),
 )
 
 

@@ -35911,6 +35911,63 @@
   "corpus": "wide2"
  },
  {
+  "measure": "g_tail_outer_inset_mid_over_turn_width",
+  "unit": "frac",
+  "tol": 0.03,
+  "n": 26,
+  "min": 0.0581,
+  "max": 0.1428,
+  "mean": 0.11043076923076924,
+  "sd": 0.020012211656501522,
+  "range": 0.08470000000000001,
+  "cv": 0.18121952600621327,
+  "eta2": 0.2728953113427598,
+  "max_class_dev": 0.16056004458066314,
+  "max_class_gap": 0.028700000000000003,
+  "within_sd": 0.01603053858482829,
+  "classes": {
+   "sans/grotesque": {
+    "n": 8,
+    "mean": 0.11128750000000001,
+    "sd": 0.015256515001795137,
+    "min": 0.0802,
+    "max": 0.1287
+   },
+   "sans/humanist": {
+    "n": 5,
+    "mean": 0.0927,
+    "sd": 0.031361521009032715,
+    "min": 0.0581,
+    "max": 0.1413
+   },
+   "sans/geometric": {
+    "n": 9,
+    "mean": 0.12140000000000001,
+    "sd": 0.0145342698475018,
+    "min": 0.1004,
+    "max": 0.1428
+   },
+   "serif": {
+    "n": 4,
+    "mean": 0.10620000000000002,
+    "sd": 0.0029698484809835006,
+    "min": 0.1034,
+    "max": 0.1097
+   }
+  },
+  "verdict": "FREE",
+  "flags": [],
+  "narrow": null,
+  "serif": {
+   "sans_range": 0.08470000000000001,
+   "sans_mean": 0.11120000000000001,
+   "serif_mean": 0.10620000000000002,
+   "gap": -0.0049999999999999906
+  },
+  "batch": "g-tail",
+  "corpus": "wide2"
+ },
+ {
   "measure": "g_tail_terminal_centre_over_ink_width",
   "unit": "frac",
   "tol": 0.03,
@@ -36032,6 +36089,63 @@
   "argmax": "face-39",
   "batch": "0b",
   "population": "faces on which the probe found its feature",
+  "corpus": "wide2"
+ },
+ {
+  "measure": "g_tail_turn_over_descender",
+  "unit": "frac",
+  "tol": 0.03,
+  "n": 26,
+  "min": -0.369,
+  "max": 0.1,
+  "mean": -0.0828076923076923,
+  "sd": 0.1254964602626765,
+  "range": 0.469,
+  "cv": 1.515516937682113,
+  "eta2": 0.02567307490364688,
+  "max_class_dev": 0.34196470041802146,
+  "max_class_gap": 0.053125000000000006,
+  "within_sd": 0.11621396751427517,
+  "classes": {
+   "sans/grotesque": {
+    "n": 8,
+    "mean": -0.111125,
+    "sd": 0.14755864451609935,
+    "min": -0.369,
+    "max": 0.1
+   },
+   "sans/humanist": {
+    "n": 5,
+    "mean": -0.07680000000000001,
+    "sd": 0.16812108731506586,
+    "min": -0.36,
+    "max": 0.079
+   },
+   "sans/geometric": {
+    "n": 9,
+    "mean": -0.07200000000000001,
+    "sd": 0.1202279085736752,
+    "min": -0.301,
+    "max": 0.08
+   },
+   "serif": {
+    "n": 4,
+    "mean": -0.057999999999999996,
+    "sd": 0.02894822965226025,
+    "min": -0.09,
+    "max": -0.033
+   }
+  },
+  "verdict": "FREE",
+  "flags": [],
+  "narrow": null,
+  "serif": {
+   "sans_range": 0.469,
+   "sans_mean": -0.08731818181818181,
+   "serif_mean": -0.057999999999999996,
+   "gap": 0.029318181818181813
+  },
+  "batch": "g-tail",
   "corpus": "wide2"
  },
  {

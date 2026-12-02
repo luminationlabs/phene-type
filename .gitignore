@@ -133,6 +133,7 @@ refdata/wide/g_link.json
 refdata/wide/join_nick.json
 refdata/wide/stem_past_bowl.json
 refdata/wide/bowl_entry.json
+refdata/wide/g_tail.json
 # per-font tables, regenerated locally by their probe.
 refdata/wide/corner-orientation.json
 refdata/wide/terminal-cut.json
