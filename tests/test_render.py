@@ -665,6 +665,29 @@ def test_union_refuses_an_answer_whose_fill_is_wrong():
     assert 17000.0 < hygiene._total_area(honest) < 17600.0
 
 
+def test_union_refuses_two_contours_laid_over_each_other():
+    """The guard's own behaviour: the first answer is the two squares
+    themselves, unmerged -- ink exactly where the operands are, so the fill
+    agrees, but the overlap is inked twice and the outline draws one
+    square's edge across the other's ink.  The reversed winding's honest
+    answer is taken."""
+    def square(x0, y0, x1, y1):
+        return geom.orient_ccw(tuple(geom.line_cubic(a, b) for a, b in (
+            ((x0, y0), (x1, y0)), ((x1, y0), (x1, y1)),
+            ((x1, y1), (x0, y1)), ((x0, y1), (x0, y0)))))
+
+    a, b = square(0.0, 0.0, 100.0, 100.0), square(50.0, 50.0, 150.0, 150.0)
+    real = hygiene._skia_union
+    hygiene._skia_union = lambda kept, *, reverse: (
+        real(kept, reverse=True) if reverse else (a, b))
+    try:
+        merged = hygiene.union([a, b])
+    finally:
+        hygiene._skia_union = real
+    assert len(merged) == 1
+    assert hygiene._total_area(merged) == pytest.approx(17500.0, abs=1.0)
+
+
 def test_hygiene_reaches_a_fixed_point_in_one_call(neutral):
     """``clean`` is idempotent because passes 4 and 5 are run to a fixed point.
 

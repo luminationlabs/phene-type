@@ -299,11 +299,7 @@ def test_the_deformed_corpus_renders_and_cleans(glyphs, field):
     """genome neutral-grotesque, seed 7, renderer monoline: every glyph,
     deformed, strokes and passes hygiene's checks against its own record.
 
-    The wave is gentler than it might be for a reason outside this module: at
-    12 units across and 8 up, monoline's D still draws its counter (the
-    contours enclose one region) but skia's union of the stem and the bowl,
-    whose round caps are arcs of one circle about each corner, drops it -- the
-    coincident-arc degeneracy ``hygiene.union`` documents.
+    A stronger wave is the next test's.
     """
     renderer = MonolineRenderer()
     for glyph in glyphs.values():
@@ -312,6 +308,24 @@ def test_the_deformed_corpus_renders_and_cleans(glyphs, field):
         cleaned = hygiene.clean(drawn.contours, glyph=moved)
         if glyph.segments:
             assert cleaned, glyph.name
+
+
+def test_a_strong_wave_keeps_the_monoline_d_counter(glyphs):
+    """genome neutral-grotesque, seed 7, renderer monoline: at 12 units
+    across and 8 up the D's stem and bowl, each capped about its corners by
+    arcs of one radius that the wave moves a fraction of a unit apart, came
+    back from skia's union with the counter joined to the outside by a slit
+    at a corner, whichever way they were wound.  ``hygiene.union`` snaps
+    such operands to a fine grid and unions them again."""
+    def strong(p):
+        x, y = p
+        return (x + 12.0 * math.sin(2.0 * math.pi * y / 700.0),
+                y + 8.0 * math.sin(2.0 * math.pi * x / 600.0))
+
+    moved = deform(glyphs["D"], strong)
+    cleaned = hygiene.clean(MonolineRenderer().render(moved).contours,
+                            glyph=moved)
+    assert hygiene.count_enclosed_regions(cleaned) == 1
 
 
 # -- the worked example in docs/RENDERERS.md §8 --------------------------------

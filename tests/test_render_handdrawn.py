@@ -196,15 +196,16 @@ _PLAIN = ["n", "h", "o", "B", "k", "A", "e", "S"]
 
 def test_no_wobble_is_a_plain_round_capped_stroke_of_the_skeleton(glyphs):
     """Every sample of the unioned outline lies on the plain stroke's
-    boundary.  The one allowance is where two round ends of one radius meet
-    at one node (the A's apex): the union rounds that join off by under a
-    tenth of a stem, the near-coincident-arc behaviour hygiene documents."""
+    boundary, within half a unit.  Where two round ends of one radius meet
+    at one node the union used to round the join off (the A's apex, by 4
+    units) or leave two strokes laid over each other (the N, its diagonal's
+    edge 7 units inside the stem's ink); ``hygiene.union`` reads its
+    answer's fill and retries."""
     renderer = HandDrawnRenderer(wobble=0.0)
-    for char in _PLAIN + ["i", "j"]:
+    for char in _PLAIN + ["i", "j", "N"]:
         glyph = _by_char(glyphs, char)
         deviation = sorted(_deviation(glyph, renderer.render(glyph).contours))
-        assert sum(d > 0.5 for d in deviation) <= 3, char
-        assert deviation[-1] < 0.1 * glyph.style.stem_width, char
+        assert deviation[-1] < 0.5, char
 
 
 def test_more_wobble_moves_the_outline_further(glyphs):

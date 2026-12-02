@@ -714,7 +714,7 @@ Input: RenderedGlyph contours (possibly overlapping, arbitrary direction). Outpu
 
 Ordered passes:
 
-1. **Boolean union** via `skia-pathops` (stack addition; decision 10). Its answer is checked against its operands -- its bounds, the largest operand's area, and its fill just under half a unit either side of every piece of its own outline and of the operands', read by the winding rule on the operands themselves -- and the reversed winding is taken where only that answer agrees (`hygiene.union`). Coincident geometry (two equal round caps at one node, four butt ends where two rings touch) is where skia's answer can keep its bounds and area and still be wrong.
+1. **Boolean union** via `skia-pathops` (stack addition; decision 10). Its answer is checked against its operands -- its bounds, the largest operand's area, and its fill just under half a unit either side of every piece of its own outline and of the operands', read by the winding rule on the operands themselves -- and the reversed winding is taken where only that answer agrees (`hygiene.union`). Coincident geometry (two equal round caps at one node, four butt ends where two rings touch) is where skia's answer can keep its bounds and area and still be wrong. An answer must also ink no point twice (its even-odd and nonzero fills agree); where neither winding gives an answer that passes, the operands are snapped to a 1/64-unit grid, where nearly coincident arcs coincide or stand apart, and unioned both ways again.
 2. **Direction normalization**: outer counter-clockwise, holes clockwise.
 3. **Extrema insertion**: on-curve points at x/y extrema.
 4. **Point reduction**: merge collinear/coincident points, drop degenerate segments; tolerance 0.5 units; never moves the outline more than that.

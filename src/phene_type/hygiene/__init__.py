@@ -225,10 +225,11 @@ def _probe_points(contours: Sequence[Contour]) -> list[Point]:
     return points
 
 
-def _whole(contours: Iterable[Contour]) -> pathops.Path:
+def _whole(contours: Iterable[Contour],
+           fill: "pathops.FillType" = pathops.FillType.WINDING) -> pathops.Path:
     """Every contour in one path, filled by the nonzero rule -- the fill skia's
-    own booleans give each operand."""
-    path = pathops.Path()
+    own booleans give each operand -- or by ``fill``."""
+    path = pathops.Path(fillType=fill)
     pen = path.getPen()
     for contour in contours:
         if contour:
@@ -249,7 +250,14 @@ def _fill_agrees(result: Sequence[Contour], operands: Sequence[Contour],
     out within a percent of the right area.
     """
     points = _probe_points(tuple(result) + tuple(operands))
-    return _inside(_whole(result), points) == inside(points)
+    drawn = _inside(_whole(result), points)
+    if drawn != inside(points):
+        return False
+    # and no point is inked twice: two answer contours laid over each other
+    # fill the right ink and are still no outline (a stroke left unjoined
+    # to the next, its edge drawn across the ink), and only there do the
+    # even-odd and nonzero fills of the answer part
+    return drawn == _inside(_whole(result, pathops.FillType.EVEN_ODD), points)
 
 
 def _inside(path: pathops.Path, points: Sequence[Point]) -> list[bool]:
@@ -376,9 +384,24 @@ def union(contours: Iterable[Contour]) -> tuple[Contour, ...]:
     passes :func:`_covers` must also agree, beside every piece of its own
     outline and of its operands, with the operands' own fill by the winding
     rule (:func:`_fill_agrees`); where it does not, the reversed winding is
-    tried and taken only if it agrees.  Where neither agrees the first
-    answer stands, as it did before the check, and the caller's sanity pass
-    reports it.
+    tried and taken only if it agrees.
+
+    **Near-coincident arcs.**  Two round caps of one radius about one node,
+    moved a fraction of a unit apart, are the other input skia answers
+    wrongly, and the reversed winding does not mend it: the monoline D
+    under a wave about 12 units across and 8 up came back with its counter
+    joined to the outside by a slit at a corner (reversed, a notch and a 7
+    unit² sliver there), and the handdrawn N at no wobble as two contours
+    laid over each other, the right ink but its diagonal's edge drawn
+    across the stem, 7 units inside the stroke's boundary.  So an answer
+    must also ink no point twice (its even-odd and nonzero fills agree at
+    every read: a zero-width slit skia leaves where two halves meet, which
+    the later passes remove, changes neither), and after the reversed
+    winding the operands are snapped to a 1/64-unit grid
+    (:func:`_snapped`), where nearly coincident arcs either coincide or
+    stand apart, and unioned both ways; the first answer that agrees is
+    taken.  Where none agrees the first answer stands, as it did before the
+    check, and the caller's sanity pass reports it.
     """
     kept = [contour for contour in contours if contour]
     if not kept:
@@ -393,17 +416,32 @@ def union(contours: Iterable[Contour]) -> tuple[Contour, ...]:
             inside = partial(_inside, _whole(kept))
             if _fill_agrees(out, kept, inside):
                 return out
-            try:
-                other = _skia_union(kept, reverse=True)
-            except pathops.PathOpsError:
-                return out
-            if _covers(other, kept) and _fill_agrees(other, kept, inside):
-                return other
+            snapped = [_snapped(contour) for contour in kept]
+            for operands, reverse in ((kept, True), (snapped, False),
+                                      (snapped, True)):
+                try:
+                    other = _skia_union(operands, reverse=reverse)
+                except pathops.PathOpsError:
+                    continue
+                if _covers(other, kept) and _fill_agrees(other, kept, inside):
+                    return other
             return out
     other = _skia_union(kept, reverse=True)
     if out is None or _covers(other, kept):
         return other
     return other if _total_area(other) > _total_area(out) else out
+
+
+#: The grid a union's operands are snapped to on its last retries, font
+#: units: a sixty-fourth, far under the unit pass 5 rounds an outline to.
+_SNAP = 1.0 / 64.0
+
+
+def _snapped(contour: Contour) -> Contour:
+    """``contour`` with every point on the :data:`_SNAP` grid, where two
+    arcs that nearly coincide either coincide or stand apart."""
+    return tuple(tuple((round(x / _SNAP) * _SNAP, round(y / _SNAP) * _SNAP)
+                       for x, y in cubic) for cubic in contour)
 
 
 def union_with_pieces(operands: Sequence[Contour], pieces: Sequence[Contour]
