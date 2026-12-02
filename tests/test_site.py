@@ -305,16 +305,27 @@ def _rules() -> dict[str, str]:
 def test_the_preview_its_status_and_its_problems_stay_in_view_together():
     """The preview, the status line under it and the problems list share one
     element, and the style sheet keeps it on screen while the dials scroll:
-    the whole stage column sticks on a wide screen, that element alone on a
-    narrow one."""
+    that element sticks, or on a wide screen the whole stage column does
+    while it fits in the window (app.js puts ``stage-fits`` on the root).
+    Neither is a scroll container of its own, which would take the wheel
+    from the page and clip the build button's focus ring, and on paper
+    nothing sticks."""
     within = _page().within
     for part in ("canvas", "status", "problems"):
         assert "viewer" in within[part], part
     for part in ("specimen", "build"):
         assert "viewer" not in within[part], part
     rules = _rules()
-    assert "position: sticky" in rules[".stage"]
     assert "position: sticky" in rules[".viewer"]
+    for selector in (".stage", ".viewer"):
+        assert "overflow" not in rules[selector] and "max-height" not in rules[selector]
+    css = (SITE / "style.css").read_text(encoding="utf-8")
+    assert re.search(r"\.stage-fits \.stage\s*\{[^}]*position:\s*sticky", css)
+    assert re.search(r"\.stage-fits \.viewer\s*\{[^}]*position:\s*static", css)
+    printed = css.split("@media print", 1)[1]
+    assert re.search(r"\.stage-fits \.stage[^{]*\{[^}]*position:\s*static", printed)
+    app = (SITE / "app.js").read_text(encoding="utf-8")
+    assert 'toggle("stage-fits"' in app
 
 
 class _Tags(HTMLParser):

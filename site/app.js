@@ -12,6 +12,7 @@ const els = {
   canvas: $("canvas"), status: $("status"), problems: $("problems"),
   build: $("build"), buildNote: $("build-note"), viewer: $("viewer"),
   nudge: $("nudge"), surprise: $("surprise"),
+  stage: $("stage"), specimenField: $("specimen-field"), stageFoot: $("stage-foot"),
 };
 
 const state = {
@@ -545,6 +546,20 @@ els.nudge.addEventListener("click", () => randomize("nudge"));
 els.surprise.addEventListener("click", () => randomize("surprise"));
 els.specimen.addEventListener("input", scheduleDraw);
 
+// On a wide screen the whole stage column sticks to the top of the window
+// only while it fits there (style.css, .stage-fits); otherwise the preview
+// alone sticks, so the column never needs a scroll of its own.  Its height is
+// read from where its first and last parts lie in the flow, which neither
+// way of sticking moves.
+function fitStage() {
+  const top = els.specimenField.getBoundingClientRect().top;
+  const bottom = els.stageFoot.getBoundingClientRect().bottom;
+  const pad = getComputedStyle(els.stage);
+  const height = bottom - top + parseFloat(pad.paddingTop) + parseFloat(pad.paddingBottom);
+  const root = document.documentElement;
+  root.classList.toggle("stage-fits", height <= root.clientHeight);
+}
+
 // On a narrow screen the preview is a bar stuck to the top of the window; the
 // page keeps its height in --viewer-height so that a control reached by
 // keyboard scrolls into view below the bar (style.css, scroll-padding-top).
@@ -553,4 +568,8 @@ if ("ResizeObserver" in window) {
     document.documentElement.style.setProperty(
       "--viewer-height", `${Math.ceil(entry.borderBoxSize?.[0]?.blockSize ?? entry.target.offsetHeight)}px`);
   }).observe(els.viewer);
+  const stageParts = new ResizeObserver(fitStage);
+  for (const part of [els.specimenField, els.viewer, els.stageFoot]) stageParts.observe(part);
 }
+window.addEventListener("resize", fitStage);
+fitStage();

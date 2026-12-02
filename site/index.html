@@ -18,7 +18,7 @@
 
 <main class="layout">
   <div class="stage" id="stage">
-    <div class="specimen-field">
+    <div class="specimen-field" id="specimen-field">
       <label class="specimen-label" for="specimen">Specimen text</label>
       <input id="specimen" class="specimen" type="text" value="Handgloves"
              spellcheck="false" autocomplete="off" maxlength="60">
@@ -30,7 +30,7 @@
       <p class="status" id="status" role="status">Starting…</p>
       <ul class="problems" id="problems" aria-label="Characters not drawn" hidden></ul>
     </section>
-    <div class="stage-foot">
+    <div class="stage-foot" id="stage-foot">
       <p class="note">The preview sets each glyph on its own advance width, without
       kerning. The downloaded font is kerned.</p>
       <div class="download">

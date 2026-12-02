@@ -112,7 +112,8 @@ class Element {
     return out;
   }
   querySelector(selector) { return this.querySelectorAll(selector)[0] || null; }
-  getBoundingClientRect() { return { top: 0, bottom: 0, height: 0 }; }
+  // A scenario places an element by setting its `rect`.
+  getBoundingClientRect() { return this.rect || { top: 0, bottom: 0, height: 0 }; }
 }
 
 function makePage() {
@@ -127,6 +128,7 @@ function makePage() {
     documentElement: new Element("html"),
   };
   document.getElementById("specimen").value = "Handgloves";
+  document.documentElement.clientHeight = 800;
   return document;
 }
 
@@ -150,6 +152,7 @@ class FakeWorker {
 function load() {
   const document = makePage();
   const frames = [];
+  const listeners = [];
   const context = {
     document,
     Worker: FakeWorker,
@@ -159,6 +162,8 @@ function load() {
     URL: { createObjectURL: () => "blob:x", revokeObjectURL() {} },
     console,
     structuredClone,
+    addEventListener: (type, fn) => listeners.push([type, fn]),
+    getComputedStyle: () => ({ paddingTop: "12px", paddingBottom: "16px" }),
   };
   context.window = context;
   vm.createContext(context);
@@ -175,6 +180,12 @@ function load() {
     sent: (type) => worker.sent.filter((m) => m.type === type),
     last(type) { const all = page.sent(type); return all[all.length - 1]; },
     status: () => app.els.status.textContent,
+    root: document.documentElement,
+    // The window's height changes to `height`.
+    resize(height) {
+      document.documentElement.clientHeight = height;
+      listeners.filter(([type]) => type === "resize").forEach(([, fn]) => fn());
+    },
   };
   return page;
 }
@@ -433,6 +444,24 @@ const scenarios = {
     assert.equal(page.status(),
                  "The engine could not start: no network. Reload the page to start it again.");
     assert.ok(page.worker.terminated && page.els.nudge.disabled && page.els.build.disabled);
+  },
+
+  // On a wide screen the whole stage column sticks only while it fits in the
+  // window; otherwise the preview alone does (style.css, .stage-fits).
+  the_whole_stage_sticks_only_when_it_fits() {
+    const page = boot();
+    const { els, root } = page;
+    els.specimenField.rect = { top: 100, bottom: 160 };
+    els.stageFoot.rect = { top: 500, bottom: 640 };   // 540 tall, 568 padded
+    page.resize(600);
+    assert.ok(root.classList.contains("stage-fits"));
+    page.resize(567);
+    assert.ok(!root.classList.contains("stage-fits"));
+    page.resize(568);
+    assert.ok(root.classList.contains("stage-fits"), "exactly the window's height fits");
+    els.stageFoot.rect = { top: 560, bottom: 700 };   // a list of problems appeared
+    page.resize(568);
+    assert.ok(!root.classList.contains("stage-fits"));
   },
 
   // Refusals are counted in the status line, which is announced; the list
