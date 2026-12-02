@@ -700,6 +700,7 @@ v0 renderers:
 - `monoline` (M1): strokes centerlines at uniform `stem_width`, cut or round caps, naive junction overlap (hygiene unions). Exists to prove descriptions are renderer-agnostic and to expose skeletons (TEST-PLAN §f2 measures spring positions on monoline builds; ).
 - `grotesque` (M2): two-sided construction per the obligations above.
 - `broadnib` (showcase): sweeps a rectangular broad nib at a fixed angle along every centreline; thickness from the pen, not the weight law (`docs/RENDERERS.md` §11).
+- `inline` (showcase tier): the `grotesque` letter with a white line cut down every stroke; declares its counters (`docs/RENDERERS.md` §11).
 
 Registration: `render.registry` maps name → class; third-party renderers via the `phene_type.renderers` entry-point group.
 

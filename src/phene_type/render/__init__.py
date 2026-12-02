@@ -14,6 +14,8 @@ renderer that wants irregularity without reading which glyph it draws.
 pen.  ``deform`` redraws a resolved skeleton through one point mapping, keeping
 every record consistent, for a renderer that moves the skeleton before it
 strokes it.
+``inline`` is a showcase renderer: the ``grotesque`` letter with a white line
+engraved down every stroke.
 
 Importing this package registers every renderer shipped with PheneType, so
 ``render.base.get("monoline")`` works without the caller naming the module.
@@ -22,8 +24,8 @@ Importing this package registers every renderer shipped with PheneType, so
 from __future__ import annotations
 
 from phene_type.render import (  # noqa: F401
-    base, broadnib, deform, geom, grotesque, monoline, noise, profiles,
-    serif,
+    base, broadnib, deform, geom, grotesque, inline, monoline, noise,
+    profiles, serif,
 )
 from phene_type.render.base import (
     Contour,
@@ -49,6 +51,7 @@ __all__ = [
     "deform",
     "geom",
     "grotesque",
+    "inline",
     "monoline",
     "noise",
     "profiles",

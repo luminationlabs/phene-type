@@ -300,3 +300,12 @@ The rule: the nib is a rectangle `nib_width` long and `nib_thickness` thick at `
 It declares nothing. Counters are preserved on every shipped genome at the defaults, and the pen reaches at most 0.57 stems past the frame box (seed 7, all five shipped genomes), inside the one stem every renderer is allowed.
 
 Options, from `renderer_params["broadnib"]` or constructor keywords (which win): `nib_width` and `nib_thickness` in font units, defaulting to 1.25 and 0.08 lowercase stems so the whole font is written with one pen, and `nib_angle` in degrees, default 30.
+
+### `inline`
+
+An inline display face: the `grotesque` letter with a thin white line cut down the middle of every stroke, stopped short of the stroke's free ends so it stays enclosed in ink, and carried unbroken through every junction.
+
+* **Where the line goes.** Its edges are the grotesque body's two rails interpolated `(1 ± inline_width) / 2` of the way across, so it is `inline_width` × the local weight wide and centred in the drawn stroke even where the body displaces its centreline for overshoot or thins it at a junction. Lines meeting at a junction run to one point and a round disc joins them; the point is the junction's node unless that is too near the outline (a joint drawn at the letter's edge), and then it moves into the ink along the members' mean direction. A line end too near the outline is drawn back along the stroke.
+* **Which strokes get one.** A stroke is lined when at least `min_span` stems of it remain after each free end is pulled back by `end_gap` × its weight, and it stays at least `min_weight` stems heavy along that span, read clear of its junctions. A dot is too short by that rule and stays solid, as do the dollar's short stem pieces and the spur of a double-storey a.
+* **What it declares.** `Relaxations(topology="declared")`: every separate line is an extra enclosed region. The number it states on each glyph comes from the skeleton, not from its own drawing — the description's closed counters plus the connected components of the lined strokes, joined through shared junctions and wherever two strokes' lines overlap without one (the two rings of an eight). The build's raster count then checks the drawing against that claim independently. The ink never leaves the grotesque body, so no `ink_reach` is declared.
+* **Options** (`renderer_params.inline` or the constructor): `inline_width` (0.2; 0 reproduces `grotesque` exactly), `end_gap` (1.0 weights), `min_weight` (0.35 stems), `min_span` (0.5 stems).
