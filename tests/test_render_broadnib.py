@@ -26,6 +26,7 @@ from phene_type.render import frame as render_frame
 from phene_type.render.broadnib import (
     NIB_ANGLE, NIB_THICKNESS_STEMS, NIB_WIDTH_STEMS, BroadNibRenderer, render,
 )
+from renaming import assert_identity_blind
 
 TESTS = Path(__file__).resolve().parent
 SRC = TESTS.parent / "src"
@@ -110,27 +111,11 @@ def test_two_builds_and_another_hash_seed_agree(corpus):
 
 # --- identity blindness ----------------------------------------------------
 
-def _renamed(glyph: ResolvedGlyph) -> ResolvedGlyph:
-    """The same drawing under another name, codepoint and segment ids."""
-    new_id = {s.id: f"renamed.edge{s.order}" for s in glyph.segments}
-    return dataclasses.replace(
-        glyph, name="renamed", codepoint=None,
-        segments=tuple(dataclasses.replace(s, id=new_id[s.id],
-                                           parent_edge=f"edge{s.order}")
-                       for s in glyph.segments),
-        terminals=tuple(dataclasses.replace(t, segment=new_id.get(
-            t.segment, t.segment)) for t in glyph.terminals),
-        junctions=tuple(dataclasses.replace(j, members=tuple(
-            dataclasses.replace(m, segment=new_id.get(m.segment, m.segment))
-            for m in j.members)) for j in glyph.junctions))
-
-
 def test_renaming_a_glyph_changes_nothing_drawn(corpus):
+    """Every glyph of the corpus, every spelling renamed (tests/renaming.py)."""
     glyphs = api.resolve(corpus, api.load_genome("neutral-grotesque"),
                          seed=SEED).glyphs
-    for name in ("a", "g", "B", "eight", "dollar", "i", "M"):
-        glyph = glyphs[name]
-        assert render(_renamed(glyph)).contours == render(glyph).contours, name
+    assert_identity_blind(render, [glyphs[name] for name in sorted(glyphs)])
 
 
 # --- the pen ---------------------------------------------------------------

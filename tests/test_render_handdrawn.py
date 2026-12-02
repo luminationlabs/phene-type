@@ -24,6 +24,7 @@ import pytest
 from phene_type import api
 from phene_type.render.handdrawn import HandDrawnRenderer
 from phene_type.resolver.geometry import cubic_point
+from renaming import assert_identity_blind
 
 TESTS = Path(__file__).resolve().parent
 SRC = TESTS.parent / "src"
@@ -115,32 +116,10 @@ def test_two_builds_and_two_processes_draw_the_same_outlines(corpus,
 
 # --- identity blindness ----------------------------------------------------
 
-def _renamed(glyph):
-    """``glyph`` with its name, codepoint, segment ids and parent edges
-    renamed, every record that refers to a segment kept consistent."""
-    new = {s.id: f"renamed.stroke{s.order}" for s in glyph.segments}
-    return dataclasses.replace(
-        glyph, name="renamed", codepoint=None,
-        segments=tuple(dataclasses.replace(s, id=new[s.id],
-                                           parent_edge=f"stroke{s.order}")
-                       for s in glyph.segments),
-        junctions=tuple(dataclasses.replace(j, members=tuple(
-            dataclasses.replace(m, segment=new.get(m.segment, m.segment))
-            for m in j.members)) for j in glyph.junctions),
-        terminals=tuple(dataclasses.replace(
-            t, segment=new.get(t.segment, t.segment))
-            for t in glyph.terminals),
-        counters=tuple(dataclasses.replace(c, boundary=tuple(
-            dataclasses.replace(b, segment=new.get(b.segment, b.segment))
-            for b in c.boundary)) for c in glyph.counters))
-
-
-@pytest.mark.parametrize("char", ["n", "a", "B", "8", "i"])
-def test_renaming_a_glyph_changes_nothing_it_draws(glyphs, char):
-    glyph = _by_char(glyphs, char)
-    renderer = HandDrawnRenderer()
-    assert renderer.render(_renamed(glyph)).contours \
-        == renderer.render(glyph).contours
+def test_renaming_a_glyph_changes_nothing_it_draws(glyphs):
+    """Every glyph of the corpus, every spelling renamed (tests/renaming.py)."""
+    assert_identity_blind(HandDrawnRenderer().render,
+                          [glyphs[name] for name in sorted(glyphs)])
 
 
 # --- the style -------------------------------------------------------------

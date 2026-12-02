@@ -166,6 +166,7 @@ The example also dodges, deliberately: `taper`, `contrast`, the terminal taxonom
 * The frame check raises nothing, or you have declared the `ink_reach` your style needs (§8) and no more.
 * `api.evaluate(result)` runs — unless your renderer is a showcase (§8), which is not scored. §a needs reference faces you probably do not have — that is expected and documented in `docs/API.md` §4 — but §b (junction density) and the structural checks score without them.
 * No per-character special case anywhere in your code. If you needed one, the description language is missing something; say so.
+* Every glyph draws the same with every spelling renamed — name, codepoint, segment, edge, node, junction, terminal and counter ids. The shipped renderers' tests check it over the whole corpus with one helper, `tests/renaming.py`, which a renderer keyed on any of those spellings fails.
 
 ## 7. What this contract does **not** carry
 

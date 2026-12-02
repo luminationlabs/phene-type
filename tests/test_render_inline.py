@@ -26,6 +26,7 @@ from phene_type.model.errors import PheneTypeError
 from phene_type.render import base as render_base
 from phene_type.render import grotesque
 from phene_type.render.inline import InlineRenderer, inline_components
+from renaming import assert_identity_blind
 
 TESTS = Path(__file__).resolve().parent
 SRC = TESTS.parent / "src"
@@ -145,39 +146,11 @@ def test_two_builds_and_two_processes_agree(corpus, tmp_path):
 
 # --- identity blindness ------------------------------------------------------
 
-def _renamed(glyph):
-    """The same skeleton with its name, codepoint, segment ids and node ids
-    spelt differently, every cross-reference kept in step."""
-    seg = {s.id: f"x{s.order}" for s in glyph.segments}
-    nodes = sorted({n for s in glyph.segments for n in (s.start, s.end)
-                    if n is not None} | {j.id for j in glyph.junctions}
-                   | {t.id for t in glyph.terminals})
-    node = {n: f"n{i}" for i, n in enumerate(nodes)}
-    return dataclasses.replace(
-        glyph, name="renamed", codepoint=None,
-        segments=tuple(dataclasses.replace(
-            s, id=seg[s.id], parent_edge=f"edge{s.order}",
-            start=node.get(s.start), end=node.get(s.end))
-            for s in glyph.segments),
-        junctions=tuple(dataclasses.replace(
-            j, id=node[j.id], members=tuple(
-                dataclasses.replace(m, segment=seg[m.segment])
-                for m in j.members)) for j in glyph.junctions),
-        terminals=tuple(dataclasses.replace(
-            t, id=node[t.id], segment=seg[t.segment])
-            for t in glyph.terminals),
-        counters=tuple(dataclasses.replace(
-            c, boundary=tuple(dataclasses.replace(b, segment=seg[b.segment])
-                              for b in c.boundary))
-            for c in glyph.counters))
-
-
-def test_renaming_a_glyph_changes_nothing_drawn(structural_picks):
-    renderer = InlineRenderer()
-    for glyph in structural_picks:
-        a, b = renderer.render(glyph), renderer.render(_renamed(glyph))
-        assert a.contours == b.contours
-        assert a.closed_counters == b.closed_counters
+def test_renaming_a_glyph_changes_nothing_drawn(resolved):
+    """Every glyph of the corpus, every spelling renamed (tests/renaming.py):
+    the same contours and the same declared number."""
+    assert_identity_blind(InlineRenderer().render,
+                          [resolved[name] for name in sorted(resolved)])
 
 
 # --- the style ---------------------------------------------------------------

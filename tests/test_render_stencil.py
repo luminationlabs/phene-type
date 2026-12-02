@@ -23,6 +23,7 @@ from phene_type import api, hygiene
 from phene_type.evaluate.raster import flatten_contours
 from phene_type.render.grotesque import GrotesqueRenderer
 from phene_type.render.stencil import StencilRenderer
+from renaming import assert_identity_blind
 
 SRC = Path(__file__).resolve().parent.parent / "src"
 SEED = 7
@@ -148,38 +149,10 @@ def test_deterministic_in_process_and_across_hash_seeds(corpus, tmp_path):
     assert run.stdout.strip() == _digest(first.outlines)
 
 
-def _anonymised(glyph):
-    """The same glyph under another name, codepoint, segment ids and edge
-    names -- renamed consistently, so the pieces of one edge stay one edge."""
-    rename = {segment.id: f"s{index}" for index, segment
-              in enumerate(glyph.segments)}
-    edges: dict[str, str] = {}
-    for segment in glyph.segments:
-        edges.setdefault(segment.parent_edge, f"edge{len(edges)}")
-    segments = tuple(dataclasses.replace(segment, id=rename[segment.id],
-                                         parent_edge=edges[segment.parent_edge])
-                     for segment in glyph.segments)
-    junctions = tuple(dataclasses.replace(
-        junction, members=tuple(dataclasses.replace(
-            member, segment=rename[member.segment])
-            for member in junction.members)) for junction in glyph.junctions)
-    terminals = tuple(dataclasses.replace(terminal,
-                                          segment=rename[terminal.segment])
-                      for terminal in glyph.terminals)
-    counters = tuple(dataclasses.replace(counter, boundary=tuple(
-        dataclasses.replace(span, segment=rename[span.segment])
-        for span in counter.boundary)) for counter in glyph.counters)
-    return dataclasses.replace(glyph, name="anon", codepoint=None,
-                               segments=segments, junctions=junctions,
-                               terminals=terminals, counters=counters)
-
-
-@pytest.mark.parametrize("name", GLYPHS)
-def test_blind_to_the_glyph_s_identity(resolved, name):
-    renderer = StencilRenderer()
-    glyph = resolved[name]
-    assert renderer.render(_anonymised(glyph)).contours \
-        == renderer.render(glyph).contours
+def test_blind_to_the_glyph_s_identity(resolved):
+    """Every glyph of the corpus, every spelling renamed (tests/renaming.py)."""
+    assert_identity_blind(StencilRenderer().render,
+                          [resolved[name] for name in sorted(resolved)])
 
 
 # --- the style: what the bridges do -------------------------------------------
