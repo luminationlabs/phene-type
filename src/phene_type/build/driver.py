@@ -118,7 +118,9 @@ def render_glyphs(resolved: Mapping[str, ResolvedGlyph], genome: Genome, *,
     handed over, and raises :class:`~phene_type.render.base.FrameError`.
     The declaration is read off the engine's class; an engine instance that
     sets its own ``relaxes`` or ``tier`` is a
-    :class:`~phene_type.render.base.ContractError`.
+    :class:`~phene_type.render.base.ContractError`.  So is a glyph with
+    stroke segments whose cleaned outline is empty, which neither the
+    counter check nor the frame check would otherwise catch.
     """
     engine = renderer_engine(renderer)
     relaxes = render_base.declarations(engine)
@@ -136,6 +138,13 @@ def render_glyphs(resolved: Mapping[str, ResolvedGlyph], genome: Genome, *,
         outlines[name] = hygiene.clean(
             drawing.contours, glyph=glyph,
             closed_counters=_closed_counters(drawing, relaxes, name))
+        if glyph.segments and not outlines[name]:
+            # nothing to count and nothing to reach: both checks would pass
+            # an empty outline, so it is refused here instead
+            raise render_base.ContractError(
+                f"{name}: the renderer drew no ink for a glyph with "
+                f"{len(glyph.segments)} stroke segment(s); its cleaned "
+                f"outline is empty")
         check_frame(outlines[name], glyph, relaxes)
     return rendered, outlines
 
@@ -250,7 +259,7 @@ def build(corpus: Corpus, genome: Genome, *,
             advance=word_space_advance(genome), left_sidebearing=0))
     for name in sorted(resolved):
         glyph = resolved[name]
-        if _metrics_only(glyph) or not outlines[name]:
+        if _metrics_only(glyph):
             compiled.append(CompiledGlyph(
                 name=name, codepoint=glyph.codepoint, contours=(),
                 advance=word_space_advance(genome), left_sidebearing=0))

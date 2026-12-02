@@ -332,6 +332,31 @@ def test_an_unknown_topology_is_refused():
         api.renderers.Relaxations(topology="free")
 
 
+class _Blank(render_base.Renderer):
+    """``monoline``'s record with every contour dropped: no ink at all."""
+
+    says = None
+
+    def render(self, glyph):
+        drawing = render_base.get("monoline")().render(glyph)
+        return replace(drawing, contours=(), closed_counters=self.says)
+
+
+def test_a_glyph_with_strokes_that_draws_nothing_is_refused(corpus, genome):
+    """An empty outline would pass the counter check (nothing to count) and
+    the frame check (nothing to reach); the build refuses it instead, under
+    either topology and whatever number is declared."""
+
+    class Declared(_Blank):
+        relaxes = _DECLARED
+        says = 5
+
+    for engine in (_Blank(), Declared()):
+        with pytest.raises(api.ContractError,
+                           match="o: the renderer drew no ink"):
+            _build_o(corpus, genome, engine)
+
+
 # ---------------------------------------------------------------------------
 # E. the renderer tier
 # ---------------------------------------------------------------------------

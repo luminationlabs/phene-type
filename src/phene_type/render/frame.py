@@ -121,7 +121,9 @@ def check_frame(outline: Sequence[Contour], glyph: ResolvedGlyph,
                 name: str | None = None) -> None:
     """Raise :class:`FrameError` when the outline leaves its reach box.
 
-    A glyph with no segments, or an empty outline, has nothing to check.
+    A glyph with no segments, or an empty outline, has nothing to check
+    here; the build driver refuses an empty outline for a glyph that has
+    segments before it gets this far.
     """
     if not glyph.segments or not outline:
         return
