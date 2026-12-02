@@ -80,18 +80,50 @@ METHOD: Dict[str, str] = {
         "genome's `$terminal.angle` under `shear_reference: perpendicular` "
         "read back out of the ink.  A face whose weighted length is under a "
         "third of a stem (a ball, a round end) is no reading of the cut."),
+    "the r's arm": (
+        "Added 2026-12-02, before its first run.  Everything is read off "
+        "the arm's OUTER edge and its outline, by exact scanlines.  The "
+        "arm's span runs from the stem's right flank (the right end of the "
+        "leftmost run at 0.25 x-heights) to the arm's rightmost ink over "
+        "0.30-1.05 x-heights; its outer edge is the top of the topmost ink "
+        "run in each of forty columns evenly over that span, the last a "
+        "thousandth of the ink width inside it, and the polyline through "
+        "those heights.  `r_arm_end_deg` is the heading of that edge's "
+        "chord over the last eighth of the span (its last six columns), "
+        "signed from the horizontal: 0 runs level into the end, -90 drops "
+        "straight down into it.  `r_arm_late_turn_fraction` is the share of "
+        "the polyline's whole turn (the sum of the absolute changes of "
+        "heading at its interior points) that falls at points in the last "
+        "quarter of the span: an arm that turns evenly from the stem reads "
+        "about a quarter, one that runs straight and hooks over at its end "
+        "most of one.  `r_arm_cut_face_deg` is the face that ends the "
+        "stroke, by the a's face reader round the TIP -- the middle of the "
+        "heights at which the rightmost ink is held within measure_samples' "
+        "plateau (`_extreme_at`) -- weighted along the end heading, folded "
+        "into 0-90 (90: a vertical cut); a face under a third of a stem is "
+        "no reading.  `r_arm_drop_over_x_height` is the glyph's ink top less "
+        "the lowest ink of the topmost run over the columns within half a "
+        "stem of the rightmost ink, over the x-height: how far the "
+        "terminal's lower corner hangs below the crown."),
     "the decision rule": (
         "Fixed before the first run.  The reach is a placement row: a build "
         "honours it when its own reading, by this instrument, lies within "
         "its class's standard deviation of the class mean.  The cut rows are "
         "evidence: a genome's cut moves on them only where the class's "
-        "spread is narrower than the difference from ours."),
+        "spread is narrower than the difference from ours.  The r's four "
+        "rows are shape rows: a build honours one when its own reading, "
+        "by this instrument, lies within its class's standard deviation "
+        "of the class mean."),
 }
 
 LANDED: Tuple[str, ...] = (
     "a_hook_tip_inset_over_ink_width",
     "a_hook_cut_face_deg",
     "a_hook_cut_tilt_deg",
+    "r_arm_end_deg",
+    "r_arm_cut_face_deg",
+    "r_arm_drop_over_x_height",
+    "r_arm_late_turn_fraction",
 )
 
 _NOTES = {
@@ -107,13 +139,33 @@ _NOTES = {
     "a_hook_cut_tilt_deg": (
         "angle", "square to the stroke",
         "the hook's cut face from the plane square to the stroke, signed"),
+    "r_arm_end_deg": (
+        "angle", "horizontal",
+        "the heading of the r's arm's outer edge over the last eighth of its "
+        "span, signed from the horizontal (negative descending)"),
+    "r_arm_cut_face_deg": (
+        "angle", "horizontal",
+        "the r's arm's cut face from the horizontal, folded 0-90"),
+    "r_arm_drop_over_x_height": (
+        "length", "x-height",
+        "how far the r's arm terminal's lowest ink hangs below the glyph's "
+        "ink top"),
+    "r_arm_late_turn_fraction": (
+        "fraction", "the arm's whole turn",
+        "the share of the turn of the r's arm's outer edge spent over the "
+        "last quarter of its span from the stem's flank to its tip"),
 }
 
+_SUBJECT = {m: ("r" if m.startswith("r_") else "a") for m in _NOTES}
+_AXIS = {"width": "h", "length": "v"}
+
 DOMAINS: Dict[str, Dict[str, object]] = {
-    measure: {"axis": "h" if kind == "width" else "none",
+    measure: {"axis": _AXIS.get(kind, "none"),
               "cross_subject": False,
-              "domain": "length" if kind == "width" else "angle",
-              "space": "ink", "reference": ref, "subject": "a", "note": note}
+              "domain": {"width": "length", "length": "length",
+                         "fraction": "ratio"}.get(kind, "angle"),
+              "space": "ink", "reference": ref, "subject": _SUBJECT[measure],
+              "note": note}
     for measure, (kind, ref, note) in _NOTES.items()
 }
 
@@ -132,7 +184,23 @@ EXPECTED: Dict[str, Dict[str, float]] = {
         'serif-representative': 0.0249},
     'a_hook_tip_inset_over_ink_width': {'grotesque-representative': 0.0356,
                                         'humanist-representative': 0.0631,
-                                        'serif-representative': 0.0249}}
+                                        'serif-representative': 0.0249},
+    'r_arm_cut_face_deg': {'geometric-representative': 89.0656,
+                           'grotesque-representative': 89.8406,
+                           'humanist-representative': 79.1604,
+                           'serif-representative': 52.4534},
+    'r_arm_drop_over_x_height': {'geometric-representative': 0.1543,
+                                 'grotesque-representative': 0.1645,
+                                 'humanist-representative': 0.1846,
+                                 'serif-representative': 0.2412},
+    'r_arm_end_deg': {'geometric-representative': 1.6519,
+                      'grotesque-representative': -2.5584,
+                      'humanist-representative': -23.1265,
+                      'serif-representative': -48.7026},
+    'r_arm_late_turn_fraction': {'geometric-representative': 0.1778,
+                                 'grotesque-representative': 0.0701,
+                                 'humanist-representative': 0.3144,
+                                 'serif-representative': 0.4069}}
 
 #: the direction's two circles, the face's radius, all in stems, and the
 #: face's least weighted length
@@ -256,8 +324,93 @@ def _fold(deg: float) -> float:
     return deg
 
 
+#: the r's arm: its band in x-heights, the columns along its outer edge,
+#: how many of them the end heading spans, the late stretch's share of the
+#: span, and the terminal's columns in stems
+ARM_BAND, ARM_COLUMNS, ARM_END, ARM_LATE, ARM_FOOT = (0.30, 1.05), 40, 5, 0.75, 0.5
+
+
+def _top(g, x: float, floor: float) -> Optional[Tuple[float, float]]:
+    """The topmost ink run at column ``x`` above ``floor``, ``(lo, hi)``."""
+    runs = [r for r in g.v_runs(x) if r[1] > floor]
+    return max(runs, key=lambda r: r[1]) if runs else None
+
+
+def arm_edge(profile) -> Optional[Tuple[object, List[Tuple[float, float]], float, float]]:
+    """``(geometry, outer-edge polyline, flank, span)`` of the r's arm."""
+    g = profile.cg("r")
+    if g is None or g.bounds is None or not profile.xh:
+        return None
+    xh = profile.xh
+    floor = ARM_BAND[0] * xh
+    right = ms._extreme(g, floor, ARM_BAND[1] * xh, "right")
+    stem_runs = g.h_runs(0.25 * xh)
+    if right is None or not stem_runs:
+        return None
+    flank = stem_runs[0][1]
+    span = right[0] - flank
+    if span <= 0.0:
+        return None
+    w = g.bounds[2] - g.bounds[0]
+    pts = []
+    for i in range(1, ARM_COLUMNS + 1):
+        x = flank + span * i / ARM_COLUMNS - (1e-3 * w if i == ARM_COLUMNS else 0.0)
+        run = _top(g, x, floor)
+        if run is None:
+            return None
+        pts.append((x, run[1]))
+    return g, pts, flank, span
+
+
+def arm_readings(profile) -> Dict[str, float]:
+    """The r's arm's four readings (METHOD, "the r's arm")."""
+    out: Dict[str, float] = {}
+    got = arm_edge(profile)
+    if got is None or not profile.lc_stem:
+        return out
+    g, pts, flank, span = got
+    xh, stem = profile.xh, profile.lc_stem
+    x0, y0, x1, y1, w, _ = ms._bounds(g)
+    floor = ARM_BAND[0] * xh
+
+    def put(key, value):
+        if value is not None and math.isfinite(value):
+            out[key] = round(float(value), 6)
+
+    heads = [math.atan2(b[1] - a[1], b[0] - a[0]) for a, b in zip(pts, pts[1:])]
+    turns = [(pts[j + 1][0], abs(math.degrees(math.remainder(heads[j + 1] - heads[j],
+                                                              2 * math.pi))))
+             for j in range(len(heads) - 1)]
+    total = sum(t for _, t in turns)
+    if total > 0.0:
+        late = sum(t for x, t in turns if x >= flank + ARM_LATE * span)
+        put("r_arm_late_turn_fraction", late / total)
+    (ax, ay), (bx, by) = pts[-1 - ARM_END], pts[-1]
+    end = math.atan2(by - ay, bx - ax)
+    put("r_arm_end_deg", math.degrees(end))
+    tip = ms._extreme_at(g, floor, ARM_BAND[1] * xh, "right", w)
+    if tip is not None:
+        f = face(g, tip, (math.cos(end), math.sin(end)), stem)
+        if f is not None and f[1] >= FACE_MIN * stem:
+            put("r_arm_cut_face_deg", abs(_fold(f[0])))
+    right = pts[-1][0]
+    lows = [run[0] for k in range(13)
+            for run in [_top(g, right - ARM_FOOT * stem * k / 12.0, floor)]
+            if run is not None]
+    if lows:
+        put("r_arm_drop_over_x_height", (y1 - min(lows)) / xh)
+    return out
+
+
 def measure_face(profile) -> Dict[str, float]:
     """One face's readings, ``{measure: value}``."""
+    out = arm_readings(profile)
+    out.update(_hook_readings(profile))
+    return out
+
+
+def _hook_readings(profile) -> Dict[str, float]:
+    """The double-storey a's hook's readings."""
     out: Dict[str, float] = {}
     if not (profile.xh and profile.lc_stem):
         return out

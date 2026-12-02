@@ -1448,6 +1448,7 @@ OUT_OF_SCOPE: Mapping[str, str] = {
     "l_foot_left_over_lc_stem": "a terminal's ink footprint (serif) — tier 2's",
     "l_head_span_over_lc_stem": "a terminal's ink footprint (serif) — tier 2's",
     "T_arm_drop_over_cap_stem": "a terminal's ink footprint — tier 2's",
+    "r_arm_drop_over_x_height": "a terminal's ink footprint — tier 2's",
     "T_arm_end_over_cap_stem": "a terminal's ink footprint — tier 2's",
     # ... and the slab-site census's (tools/measure_slab_sites.py): the ink an
     # end grows over its stroke is the serif device's, which a skeleton with

@@ -8245,6 +8245,42 @@
    "space": "ink",
    "subject": "r"
   },
+  "r_arm_cut_face_deg": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "angle",
+   "note": "the r's arm's cut face from the horizontal, folded 0-90",
+   "reference": "horizontal",
+   "space": "ink",
+   "subject": "r"
+  },
+  "r_arm_drop_over_x_height": {
+   "axis": "v",
+   "cross_subject": false,
+   "domain": "length",
+   "note": "how far the r's arm terminal's lowest ink hangs below the glyph's ink top",
+   "reference": "x-height",
+   "space": "ink",
+   "subject": "r"
+  },
+  "r_arm_end_deg": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "angle",
+   "note": "the heading of the r's arm's outer edge over the last eighth of its span, signed from the horizontal (negative descending)",
+   "reference": "horizontal",
+   "space": "ink",
+   "subject": "r"
+  },
+  "r_arm_late_turn_fraction": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "the share of the turn of the r's arm's outer edge spent over the last quarter of its span from the stem's flank to its tip",
+   "reference": "the arm's whole turn",
+   "space": "ink",
+   "subject": "r"
+  },
   "r_arm_terminal_swell_over_lc_stem": {
    "axis": "none",
    "cross_subject": false,
