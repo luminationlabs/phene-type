@@ -42,6 +42,7 @@ __all__ = [
     "CubicSegment",
     "EdgeProfile",
     "FrameError",
+    "NotScoredError",
     "PROFILE_ROWS",
     "Point",
     "Relaxations",
@@ -99,6 +100,17 @@ class FrameError(ContractError):
     Raised by the build driver's frame check, which runs on every renderer.
     The declared way to draw further is :attr:`Renderer.relaxes`
     (``Relaxations(ink_reach=…)``).
+    """
+
+
+class NotScoredError(PheneTypeError):
+    """A build was handed to scoring that scoring refuses by design.
+
+    Raised by ``api.evaluate`` and ``phene-type eval`` for a build drawn by a
+    showcase renderer (``docs/RENDERERS.md`` §8), which is not scored against
+    the reference population.  Nothing is wrong with the build: every
+    build-time contract check has already passed on it, which is why this is
+    not a :class:`ContractError`.
     """
 
 

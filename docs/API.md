@@ -15,7 +15,7 @@ api.save_font(result.font, "phene_type.otf")
 
 ## 1. The surface
 
-**Forty names**: nineteen you call (one of them a base class you subclass), twenty types you need in order to write a signature, and `__version__`.  The groups are `docs/BOUNDARIES.md`'s data tiers read left to right: descriptions, observations and style in; a font out; measurements about it on the side.
+**Forty-one names**: nineteen you call (one of them a base class you subclass), twenty-one types you need in order to write a signature, and `__version__`.  The groups are `docs/BOUNDARIES.md`'s data tiers read left to right: descriptions, observations and style in; a font out; measurements about it on the side.
 
 ### Loading — descriptions, ledger and style in
 
@@ -111,7 +111,7 @@ A width that is a multiple of the stem is stated as one, stays one when the stem
 | `renderers.edge_profile(contours, glyph, *, band=…, rows=…)` | The exact ARCHITECTURE §10 edge profile a `RenderedGlyph` must carry |
 | `renderers.PROFILE_ROWS`, `renderers.DEFAULT_BAND` | The fixed row count of a profile, and the shipped neutral genome's spacing band in x-heights |
 | `renderers.Relaxations(ink_reach=0.0, topology="preserved")` | What a renderer declares it does differently from the default contract, set on the class as `relaxes`; the build's checks hold it to it (`docs/RENDERERS.md` §8) |
-| `renderers.describe(renderer)`, `renderers.showcase()` | What a renderer (name, class or instance) declares — a frozen record of `name`, `tier`, `relaxes` — and the registered names whose tier is `"showcase"` |
+| `renderers.describe(renderer)`, `renderers.showcase()` | What a renderer (name, class or instance) declares — a frozen `renderers.RendererInfo` of `name`, `tier`, `relaxes`, read off the class — and the registered names whose tier is `"showcase"` |
 | `renderers.geometry_seed(glyph, salt=0)`, `renderers.value_noise(seed, channel, t)`, `renderers.value_noise_2d(seed, channel, x, y)` | Deterministic noise for a renderer: a 64-bit seed read off the glyph's own centrelines (no name, no id), and smooth lattice noise in [-1, 1] from it. `docs/RENDERERS.md` §9 |
 | `renderers.deform(glyph, field, *, subdivide=4)` | A `ResolvedGlyph` redrawn through one point mapping, its junctions, terminals and counter mouths moved with its centrelines, for a renderer that reshapes the skeleton before stroking it (`docs/RENDERERS.md` §10) |
 
@@ -121,14 +121,14 @@ A width that is a multiple of the stem is stated as one, stays one when the stem
 
 | name | one line |
 |---|---|
-| `evaluate(result, *, refdata="refdata", references=None)` | TEST-PLAN §a (shape vs references) and §b (junction density), plus the structural checks. Refuses a build drawn by a showcase renderer (`docs/RENDERERS.md` §8) |
+| `evaluate(result, *, refdata="refdata", references=None)` | TEST-PLAN §a (shape vs references) and §b (junction density), plus the structural checks. Refuses a build drawn by a showcase renderer with `NotScoredError` (`docs/RENDERERS.md` §8) |
 | `evaluate_skeleton(resolved, *, genome=None)` | Tier 1 (`docs/research/EVALUATION-POPULATION.md` §2.2): the *resolved skeleton* against the wide corpus's population rows, renderer-free — a `SkeletonReport` of z-scores and band membership per measure, its headline the share of INVARIANT and BANDED measures the skeleton lands inside. Needs only the installed verdict artifacts, so it runs on a clean install |
 | `glyph_shape(result, name)` | One built glyph as a comparable shape: contours plus the font's x-height |
 | `compare_glyphs(a, b)` | Soft IoU, width-normalised soft IoU, HD95 and HD-max at matched x-height |
 
 ### Types
 
-`BuildResult`, `Contour`, `Corpus`, `CubicSegment`, `Diagnostic`, `Dial`, `EdgeProfile`, `GateReport`, `Genome`, `GlyphShape`, `Point`, `RenderedGlyph`, `ResolveResult`, `ResolvedGlyph`, `ShapeComparison`, `SkeletonReport`, `PheneTypeError`, `UnsupportedTerminal`, `ContractError`, `FrameError` — plus `__version__`.
+`BuildResult`, `Contour`, `Corpus`, `CubicSegment`, `Diagnostic`, `Dial`, `EdgeProfile`, `GateReport`, `Genome`, `GlyphShape`, `Point`, `RenderedGlyph`, `ResolveResult`, `ResolvedGlyph`, `ShapeComparison`, `SkeletonReport`, `PheneTypeError`, `UnsupportedTerminal`, `ContractError`, `FrameError`, `NotScoredError` — plus `__version__`. `NotScoredError` is what `evaluate` raises for a showcase build: a `PheneTypeError` but not a `ContractError`, so a caller can tell "not scored, by design" from a build that failed.
 
 ### Renamed this release: `Character`, `corpus.characters`
 

@@ -463,6 +463,12 @@ def test_an_unknown_tier_is_refused_at_definition_and_registration():
     assert "test-later" not in render_base.registry
 
 
+def test_the_record_describe_returns_is_a_public_type():
+    info = api.renderers.describe("grotesque")
+    assert isinstance(info, api.renderers.RendererInfo)
+    assert api.renderers.RendererInfo is render_base.RendererInfo
+
+
 def test_describe_and_showcase_name_a_showcase_renderer(showcase_renderer):
     assert "test-showcase-loud" in api.renderers.showcase()
     assert "grotesque" not in api.renderers.showcase()
@@ -483,8 +489,10 @@ def test_a_showcase_build_is_held_to_its_checks_and_not_scored(
     result = api.build(corpus, genome, renderer="test-showcase-loud",
                        seed=7, glyphs=["l"])
     assert result.renderer_tier == "showcase"
-    with pytest.raises(api.PheneTypeError, match="showcase renderer") as caught:
+    with pytest.raises(api.NotScoredError, match="showcase renderer") as caught:
         api.evaluate(result)
+    assert isinstance(caught.value, api.PheneTypeError)
+    assert not isinstance(caught.value, api.ContractError)
     message = str(caught.value)
     assert "exempt from the population-similarity gates" in message
     assert "frame check" in message and "closed-counter check" in message

@@ -49,6 +49,7 @@ PUBLIC_SURFACE = {
     "RenderedGlyph", "ResolveResult", "ResolvedGlyph", "ShapeComparison",
     "SkeletonReport",
     "PheneTypeError", "UnsupportedTerminal", "ContractError", "FrameError",
+    "NotScoredError",
     # constants
     "__version__",
 }

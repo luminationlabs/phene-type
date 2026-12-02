@@ -41,7 +41,9 @@ in five groups:
     :class:`UnsupportedTerminal`, :class:`ContractError`, :class:`FrameError`
 
 **Measuring (against the reference measurements, when they are present)**
-    :func:`evaluate`, :func:`glyph_shape`, :func:`compare_glyphs`
+    :func:`evaluate`, :func:`glyph_shape`, :func:`compare_glyphs`, and
+    :class:`NotScoredError`, which :func:`evaluate` raises for a showcase
+    build
 
 Default-path resolution is the only implicit behaviour, and it is documented
 per function: :func:`load_corpus` with no argument finds the shipped corpus
@@ -87,6 +89,7 @@ from phene_type.render.base import (
     CubicSegment,
     EdgeProfile,
     FrameError,
+    NotScoredError,
     Point,
     Relaxations as _Relaxations,
     RenderedGlyph,
@@ -147,6 +150,7 @@ __all__ = [
     "UnsupportedTerminal",
     "ContractError",
     "FrameError",
+    "NotScoredError",
     "__version__",
 ]
 
@@ -672,6 +676,8 @@ class _Renderers:
     ``describe(renderer)``, ``showcase()``
         what a renderer declares (name, tier, relaxations), and which
         registered renderers are showcase renderers.
+    ``RendererInfo``
+        the frozen record ``describe`` returns.
     ``geometry_seed(glyph, salt=0)``, ``value_noise(seed, channel, t)``,
     ``value_noise_2d(seed, channel, x, y)``
         deterministic noise seeded from the glyph's own centrelines, for a
@@ -694,10 +700,11 @@ class _Renderers:
     deform = staticmethod(_deform)
     register = staticmethod(_register_renderer)
     Relaxations = _Relaxations
+    RendererInfo = _render_base.RendererInfo
 
     @staticmethod
     def describe(renderer: str | Renderer | type[Renderer]
-                 ) -> "_render_base.RendererInfo":
+                 ) -> _render_base.RendererInfo:
         """What a renderer declares: ``name``, ``tier`` and ``relaxes``.
 
         ``renderer`` is a registered name, a class or an instance.  Raises
@@ -768,9 +775,9 @@ def __getattr__(name: str) -> object:
 # measuring — against the reference measurements, when they are present
 # ---------------------------------------------------------------------------
 
-def _showcase_refusal(name: str) -> PheneTypeError:
+def _showcase_refusal(name: str) -> NotScoredError:
     """The error :func:`evaluate` and ``phene-type eval`` raise for a showcase."""
-    return PheneTypeError(_render_base.showcase_exemption(name))
+    return NotScoredError(_render_base.showcase_exemption(name))
 
 
 def evaluate(result: BuildResult, *,
@@ -803,7 +810,7 @@ def evaluate(result: BuildResult, *,
     where ``refdata`` says.
 
     A build drawn by a **showcase** renderer is not scored: it raises
-    :class:`PheneTypeError` saying so, because a showcase renderer's purpose
+    :class:`NotScoredError` (a :class:`PheneTypeError`) saying so, because a showcase renderer's purpose
     is to look unlike the reference population (``docs/RENDERERS.md`` §8).
     Every build-time contract check has already run on it.
     """
