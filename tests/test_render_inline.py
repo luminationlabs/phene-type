@@ -293,7 +293,7 @@ def test_two_touching_rings_keep_the_ink_inside_each_line(corpus, resolved):
     each carry a ring of white line with a ring of ink inside it.  At
     demo-contrast with ``axes.contrast`` 0.4 the four overlapping halves of
     the two lines once went to the boolean as they were, and it returned the
-    upper ring's inner ink as paper and its counter as ink: 2 enclosed
+    lower ring's inner ink as paper and its counter as ink: 2 enclosed
     regions against 3 declared."""
     name = next(n for n in sorted(resolved)
                 if _closed(resolved[n]) == 2 and not resolved[n].junctions)
