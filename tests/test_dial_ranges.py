@@ -160,3 +160,65 @@ def test_every_aperture_draws_whole_across_the_openness_slider(corpus,
         if found:
             broken[openness] = found
     assert broken == {}
+
+
+def _band_glyphs(corpus, genome) -> list[str]:
+    """Every drawn glyph whose bowl springs from a band on its stem
+    (``meets: {at: 'band(<host>, inset: ...)'}``), its own or by
+    construction: the glyphs ``$bowl.attach_inset`` moves."""
+    drawn = set(api.resolve(corpus, genome, seed=SEED).glyphs)
+    return sorted(
+        name for name, character in corpus.characters.items()
+        if name in drawn and any(
+            getattr(block, "band", None) is not None
+            for alternate in character.alternates.values()
+            for edge in alternate.edges.values()
+            for block in (getattr(edge, "meets", ()) or ())))
+
+
+def _extent(contours) -> tuple[float, float]:
+    """The outline's lowest and highest on-curve points."""
+    ys = [point[1] for contour in contours for cubic in contour
+          for point in (cubic[0], cubic[3])]
+    return min(ys), max(ys)
+
+
+#: From 0.08 up to the band's top (0.5645).  Below about 0.07 the bowl
+#: crosses its stem's edge a sliver from its own extreme, and the stem is
+#: drawn thinned or refused (the counter check) on both styles: a separate
+#: defect with its own cause, recorded apart from this one.
+ATTACH_INSET = (0.08, 0.15, 0.25, 0.3, 0.35, 0.38, 0.41, 0.44, 0.47, 0.49,
+                0.5, 0.53, 0.5645)
+
+
+@pytest.mark.parametrize("genome_name", GENOMES)
+def test_every_band_bowl_draws_whole_up_the_attach_inset_band(corpus,
+                                                              genome_name):
+    """A band end's run-on to the stem's axis stops a stem width short of
+    the bowl's extreme: from an inset of about 0.38 it used to land past
+    the stem's own end and draw the stem past its line (the d's to
+    y = -187 at 0.41 on the neutral grotesque), and from about 0.43 to 0.49
+    the frame check refused b, d, p, q and g.  Every such glyph now draws,
+    in one piece per stroke, inside the vertical extent the style's own
+    value gives it."""
+    base = api.load_genome(genome_name)
+    names = _band_glyphs(corpus, base)
+    assert {"b", "d", "p", "q"} <= set(names)
+    own = api.build(corpus, base, renderer=RENDERER, seed=SEED, epoch=0,
+                    glyphs=names)
+    reach = {n: _extent(own.outlines[n]) for n in names}
+    problems = {}
+    for inset in ATTACH_INSET:
+        genome = base.with_params({"roles.bowl.attach_inset": inset})
+        result = api.build(corpus, genome, renderer=RENDERER, seed=SEED,
+                           epoch=0, glyphs=names)
+        found = _whole({n: (result.outlines[n], result.resolved[n])
+                        for n in names})
+        for name in names:
+            low, high = _extent(result.outlines[name])
+            if low < reach[name][0] - 1.0 or high > reach[name][1] + 1.0:
+                found.append(f"{name}: ink {low:.0f}..{high:.0f} against the "
+                             f"style's {reach[name][0]:.0f}..{reach[name][1]:.0f}")
+        if found:
+            problems[inset] = found
+    assert problems == {}

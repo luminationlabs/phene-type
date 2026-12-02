@@ -1662,13 +1662,95 @@ def _band_entry(glyph: _Glyph, edge: Edge, points: list[Point], limit_kinds):
         return None
 
     def build(exponent: float, via, onward) -> curves.Construction:
-        construction = curves.construct_arc(
-            cut, [k for k in _edge_points(glyph, edge)[1]], exponent, via=via,
-            start_level=levels.get("from"), end_level=levels.get("to"),
-            **onward)
+        def construct(aimed: Mapping[str, Point]) -> curves.Construction:
+            return curves.construct_arc(
+                cut, [k for k in _edge_points(glyph, edge)[1]], exponent,
+                via=via,
+                start_level=None if "from" in aimed else levels.get("from"),
+                end_level=None if "to" in aimed else levels.get("to"),
+                start_tangent=aimed.get("from"), end_tangent=aimed.get("to"),
+                **onward)
+        construction = construct({})
+        aimed = _aimed_inside(construction, levels, (top, along),
+                              (points[1], points[last - 1]), 2.0 * half)
+        if aimed:
+            construction = construct(aimed)
         return _run_on_to_axis(glyph, edge, construction, cut, levels,
                                (top, along))
     return build
+
+
+def _aimed_inside(construction: curves.Construction,
+                  levels: Mapping[str, float], axis: tuple[Point, Point],
+                  extremes: tuple[Point, Point], stem: float
+                  ) -> dict[str, Point]:
+    """The tangent each cut end takes so that its run-on lands inside its bowl.
+
+    **A band end's run-on lands on the stem's axis at least one stem width
+    inside the levels of the bowl's own extremes beside the stem** (b's top
+    and bottom).  A cut end lies strictly between its neighbouring extreme
+    and the level of the bowl's far extreme, and its quadrant runs on to an
+    extreme standing AT that level
+    (:func:`curves._level_extreme`), so the nearer the band comes to the
+    level the nearer the end's tangent turns to the stem's own direction,
+    and the straight run to the axis -- a half stem across over the tangent
+    of the angle between them -- grows without bound.  Crossing the band's
+    other end is harmless, since both runs lie inside the stem's ink; running
+    past the bowl is not.  Beyond the bowl's own extreme the run's ink is
+    covered by nothing but the stem, and its half weight leans out of the
+    stem's edge; further on it reaches the stem's own end, where the
+    junction re-splits the stem and draws it past its line with a slanted
+    cut (b, d, p and q on the neutral grotesque from an inset of about
+    0.38, refused by the frame check from about 0.43, until the band
+    reaches the level at 0.5 and the end is the bowl's own extreme).  So
+    an end whose own tangent would run on past a stem width short of the
+    bowl's extreme it runs toward is instead AIMED at the axis there: the
+    arc arrives at the edge along the line to that point and runs straight
+    on to it.  At the limit the two are one line, so the drawing moves
+    continuously with the dial; an end whose run stops short of the limit
+    -- every shipped style's -- is not touched, and so is one that crosses
+    the edge already beyond it (a band a sliver from the bowl's extreme,
+    whose run heads away from it).  A bowl less than two stem widths tall
+    has no inside to land in and is left as it is.
+
+    Returns ``{"from"|"to": tangent}`` in the arc's travel, for the ends
+    that need one.
+    """
+    origin, along = axis
+    normal = (-along[1], along[0])
+    spans = [(point[0] - origin[0]) * along[0] + (point[1] - origin[1]) * along[1]
+             for point in extremes]
+    low, high = min(spans) + stem, max(spans) - stem
+    cubics = construction.cubics
+    aimed: dict[str, Point] = {}
+    if low >= high:
+        return aimed
+    for which in sorted(levels):
+        at_end = which == "to"
+        cubic = cubics[-1] if at_end else cubics[0]
+        rail = cubic[3] if at_end else cubic[0]
+        travel = normalize(cubic_tangent(cubic, 1.0 if at_end else 0.0))
+        if not at_end:
+            travel = (-travel[0], -travel[1])
+        rate = travel[0] * normal[0] + travel[1] * normal[1]
+        if abs(rate) < 1e-9:
+            continue
+        reach = -((rail[0] - origin[0]) * normal[0]
+                  + (rail[1] - origin[1]) * normal[1]) / rate
+        landing = ((rail[0] + reach * travel[0] - origin[0]) * along[0]
+                   + (rail[1] + reach * travel[1] - origin[1]) * along[1])
+        start = ((rail[0] - origin[0]) * along[0]
+                 + (rail[1] - origin[1]) * along[1])
+        if start < high < landing:
+            stop = high
+        elif landing < low < start:
+            stop = low
+        else:
+            continue
+        target = (origin[0] + stop * along[0], origin[1] + stop * along[1])
+        aim = normalize((target[0] - rail[0], target[1] - rail[1]))
+        aimed[which] = aim if at_end else (-aim[0], -aim[1])
+    return aimed
 
 
 def _run_on_to_axis(glyph: _Glyph, edge: Edge, construction: curves.Construction,
