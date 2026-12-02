@@ -153,6 +153,28 @@ def test_channels_are_independent_streams():
     assert value_noise(7, 0, 0.5) != value_noise_2d(7, 0, 0.5, 0.0)
 
 
+@pytest.mark.parametrize("call", [
+    lambda: value_noise(1, 0, 1e300),
+    lambda: value_noise(1, 2 ** 130, 0.5),
+    lambda: value_noise_2d(2 ** 200, 0, 0.5, 0.5),
+    lambda: geometry_seed(SYNTHETIC, salt=-(2 ** 130)),
+], ids=["huge t", "huge channel", "huge seed", "huge salt"])
+def test_an_input_too_large_to_hash_is_a_value_error(call):
+    with pytest.raises(ValueError, match="does not fit"):
+        call()
+
+
+@pytest.mark.parametrize("call", [
+    lambda: value_noise(True, 0, 0.5),
+    lambda: value_noise(1, False, 0.5),
+    lambda: value_noise_2d(1, True, 0.5, 0.5),
+    lambda: geometry_seed(SYNTHETIC, salt=True),
+], ids=["seed", "channel", "2-D channel", "salt"])
+def test_a_bool_is_not_a_seed_a_channel_or_a_salt(call):
+    with pytest.raises(TypeError, match="not a bool"):
+        call()
+
+
 def test_non_finite_input_is_refused():
     with pytest.raises(ValueError):
         value_noise(1, 0, math.nan)
@@ -193,6 +215,54 @@ def test_a_tiny_perturbation_leaves_the_seed(n_and_h):
                 for cubic in s.centerline))
             for s in glyph.segments))
         assert geometry_seed(nudged) == geometry_seed(glyph)
+
+
+def _nudged(glyph, direction):
+    """``glyph`` with every centreline coordinate moved one ulp."""
+    return dataclasses.replace(glyph, segments=tuple(
+        dataclasses.replace(s, centerline=tuple(
+            tuple((math.nextafter(x, direction), math.nextafter(y, direction))
+                  for x, y in cubic)
+            for cubic in s.centerline))
+        for s in glyph.segments))
+
+
+@pytest.mark.parametrize("genome_name", ["neutral-grotesque", "demo-contrast"])
+def test_a_one_ulp_wobble_in_any_resolved_coordinate_leaves_every_seed(
+        genome_name):
+    """Every coordinate of every glyph, one ulp up and one ulp down.
+
+    Resolved coordinates sit on a six-decimal grid, which includes the odd
+    eighths where cells centred on quarter units meet; the cells are shifted
+    so that no grid value lies within half a grid step of a cell edge.  Each
+    coordinate is quantised on its own, so moving all of them one way at
+    once covers every one of them moving that way.  genome as named, seed 7.
+    """
+    corpus = api.load_corpus()
+    glyphs = api.resolve(corpus, api.load_genome(genome_name),
+                         seed=7).glyphs
+    on_an_odd_eighth = 0
+    for glyph in glyphs.values():
+        seed = geometry_seed(glyph)
+        assert geometry_seed(_nudged(glyph, math.inf)) == seed, glyph.name
+        assert geometry_seed(_nudged(glyph, -math.inf)) == seed, glyph.name
+        on_an_odd_eighth += sum(
+            (v * 8) % 2 == 1 for s in glyph.segments for c in s.centerline
+            for p in c for v in p)
+    assert on_an_odd_eighth, "the corpus should exercise the old cell edges"
+
+
+def test_the_cell_edges_sit_between_two_six_decimal_values():
+    """An odd eighth (100.125) shares a cell with the quarter above it; the
+    six-decimal value just below it is in the cell beneath.  The edge lies
+    halfway between, at 100.1249995."""
+    def seed_at(x):
+        return geometry_seed(_glyph([_segment(0, (((x, 0.0), (x, 1.0),
+                                                   (x, 2.0), (x, 3.0)),))]))
+
+    assert seed_at(100.125) == seed_at(100.25) == seed_at(100.3749985)
+    assert seed_at(100.124999) == seed_at(100.0) != seed_at(100.125)
+    assert seed_at(100.375) != seed_at(100.3749985)
 
 
 def test_moving_the_skeleton_reshuffles_the_seed():
