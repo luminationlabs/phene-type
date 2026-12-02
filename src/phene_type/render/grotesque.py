@@ -1269,6 +1269,34 @@ def _cut_lobe(stroke: _Stroke, at_end: bool, node: Point, cut: Point,
     return along, beyond_reach
 
 
+def _cap_corner_reach(stroke: _Stroke, u: float, at_end: bool,
+                      terminal: Terminal, node: Point, travel: Point,
+                      cut: Point) -> float:
+    """How far along its plane this end's own cut cap reaches from the node.
+
+    :func:`_cap` closes a sheared end with two corners ON the plane, each
+    where its rail, run on or cut back along the travel, meets it: a
+    half-weight over the sine of the angle between the plane and the
+    stroke from the node, which is more than the half-weight
+    :func:`_cut_lobe` bounds the ink by whenever the plane is not square to
+    the stroke.  A trim that stops short of a corner leaves the tip of the
+    ink between the rail's end and that corner standing beyond the plane as
+    a separate sliver (S at an aperture opened 1.05 on the neutral
+    grotesque: a 10-unit triangle under its lower terminal), so the trim
+    reaches at least to both corners.
+    """
+    outward = geom.unit(travel)
+    sides = ("left", "right") if at_end else ("right", "left")
+    reach = 0.0
+    for side, sign in zip(sides, (1.0, -1.0)):
+        rail = stroke.rail_point(u, side)
+        over = geom.cut_overhang(terminal, outward, stroke.half(u, side))
+        corner = geom.shift(rail, outward, sign * over)
+        reach = max(reach, abs((corner[0] - node[0]) * cut[0]
+                               + (corner[1] - node[1]) * cut[1]))
+    return reach
+
+
 def _cut_trims(stroke: _Stroke, start_terminal: Terminal | None,
                end_terminal: Terminal | None) -> tuple[Contour, ...]:
     """One trim region per ``cut`` terminal, at the *displaced* node."""
@@ -1290,6 +1318,8 @@ def _cut_trims(stroke: _Stroke, start_terminal: Terminal | None,
         node = stroke.centre(u)
         cut, beyond = geom.shear_plane_frame(terminal, travel)
         along, depth = _cut_lobe(stroke, at_end, node, cut, beyond)
+        along = max(along, _cap_corner_reach(stroke, u, at_end, terminal,
+                                             node, travel, cut))
         trims.append(geom.cut_trim(terminal, node, travel, radius,
                                    reach_along=along, reach_beyond=depth))
     return tuple(trims)
