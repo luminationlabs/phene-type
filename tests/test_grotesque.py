@@ -1056,3 +1056,40 @@ def test_the_dollar_ships_its_broken_bar_behind_a_tag(corpus, genomes):
     assert len(through.terminals) == 4 and len(broken.terminals) == 6
     for glyph in (through, broken):
         hygiene.clean(grotesque.render(glyph).contours, glyph=glyph)
+
+
+class _Arriving:
+    """A straight bowl centreline arriving at a vertical stem's edge
+    (x = 85, axis x = 42.5, the stem from y = 700 down to 200) at ``angle``
+    degrees off the edge, a half weight of 43 either side: just the two
+    readings a counter blend takes."""
+
+    def __init__(self, angle: float) -> None:
+        self.d = (-math.sin(math.radians(angle)), -math.cos(math.radians(angle)))
+
+    def direction(self, u):
+        return self.d
+
+    def rail_point(self, u, side):
+        # the counter-side rail at the crossing (85, 300): the bowl's right
+        normal = (-self.d[1], self.d[0])
+        return (85.0 + 43.0 * normal[0], 300.0 + 43.0 * normal[1])
+
+
+@pytest.mark.parametrize("angle", (0.5, 2.0, 5.0, 15.0, 30.0, 60.0, 89.0))
+def test_a_bowl_entry_blend_stays_inside_its_stretch_of_edge(angle):
+    """A bowl arriving within a few degrees of its stem's direction made the
+    entry blend's arc thousands of units wide (its radius is the rail's
+    clearance over one less the cosine of the angle), and the counter's
+    side ran off the glyph.  The blend now never passes its stem's own end,
+    whatever the angle: one that would is not drawn."""
+    stop = (42.5, 200.0)
+    blend = grotesque._counter_blend(_Arriving(angle), "right", 1.0, True,
+                                     (42.5, 300.0), (0.0, -1.0), 42.5,
+                                     ((42.5, 700.0), stop))
+    if blend is None:
+        return
+    ys = [point[1] for cubic in blend for point in cubic]
+    xs = [point[0] for cubic in blend for point in cubic]
+    assert min(ys) >= stop[1] - 1e-6 and max(ys) <= 300.0 + 1e-6
+    assert min(xs) >= 42.5 - 1e-6 and max(xs) <= 85.0 + 43.0 + 1e-6

@@ -479,8 +479,9 @@ class _Stroke:
     entries: dict[str, tuple[float, float, float]] = \
         dataclasses.field(default_factory=dict)
     #: ``"start"``/``"end"`` -> ``(u where the centreline crosses the stem's
-    #: edge, the stem's axis point and direction there, its half-weight)``
-    blends: dict[str, tuple[float, Point, Point, float]] = \
+    #: edge, the stem's axis point and direction there, its half-weight,
+    #: the stem's centreline points)``
+    blends: dict[str, tuple[float, Point, Point, float, tuple[Point, ...]]] = \
         dataclasses.field(default_factory=dict)
     #: the rail that faces the bowl's counter
     inner: str = "left"
@@ -1117,11 +1118,12 @@ def _stroke_contour(stroke: _Stroke, u0: float, u1: float,
         rails = {"left": list(left), "right": list(right)}
         side = stroke.inner
         lo, hi, pre, post = u0, u1, [], []
-        for which, (uc, axis_pt, axis_dir, half) in stroke.blends.items():
+        for which, (uc, axis_pt, axis_dir, half, span) in stroke.blends.items():
             at_end = which == "end"
             if (at_end and u1 != 1.0) or (not at_end and u0 != 0.0):
                 continue
-            blend = _counter_blend(stroke, side, uc, at_end, axis_pt, axis_dir, half)
+            blend = _counter_blend(stroke, side, uc, at_end, axis_pt, axis_dir, half,
+                                   span)
             if blend is None:
                 continue
             if at_end:
@@ -1138,7 +1140,7 @@ def _stroke_contour(stroke: _Stroke, u0: float, u1: float,
     return geom.orient_ccw(geom.close_contour(tuple(contour)))
 
 
-def _counter_blend(stroke, side, uc, at_end, axis_pt, axis_dir, half):
+def _counter_blend(stroke, side, uc, at_end, axis_pt, axis_dir, half, span):
     """The counter's side of a bowl's entry: one arc, tangent to the bowl's
     counter-side rail where the bowl's centreline crosses the stem's edge and
     tangent to that edge, so the counter leaves the stem along it, as the
@@ -1146,7 +1148,17 @@ def _counter_blend(stroke, side, uc, at_end, axis_pt, axis_dir, half):
     crossing angle (a corner, and a straight run of the rail beyond it).
     Then a short run along the edge's normal to the stem's axis, inside the
     stem's ink, to close on the cap.  ``None`` where the rail's point does
-    not stand clear of the edge."""
+    not stand clear of the edge.
+
+    **The blend is bounded by the geometry it blends.**  The arc's radius is
+    the rail's clearance over one less the cosine of the angle between the
+    rail and the edge, so as the bowl turns toward the stem's own direction
+    its tangent point on the edge runs away along it without bound -- on a
+    bowl arriving within a few degrees of the edge, thousands of units past
+    the glyph.  The tangent point lies on the stem's edge, so it may not pass
+    the stem's own end (``span``, the stem's centreline points): a corner
+    whose arc would is not one the stem can hold, and is left to the bowl's
+    own rail."""
     p = stroke.rail_point(uc, side)
     d = stroke.direction(uc)
     if not at_end:
@@ -1168,6 +1180,10 @@ def _counter_blend(stroke, side, uc, at_end, axis_pt, axis_dir, half):
     tp = geom.shift(c, n_e, -r)
     along = (d[0] * t[0] + d[1] * t[1])
     t_dir = t if along >= 0.0 else (-t[0], -t[1])
+    limit = max((q[0] - edge_pt[0]) * t_dir[0] + (q[1] - edge_pt[1]) * t_dir[1]
+                for q in span)
+    if (tp[0] - edge_pt[0]) * t_dir[0] + (tp[1] - edge_pt[1]) * t_dir[1] > limit:
+        return None
     arc = _arc_between(p, d, tp, t_dir)
     into = geom.shift(geom.shift(tp, n_e, -half), t_dir, 0.0)
     return [arc, geom.line_cubic(tp, into)]
@@ -2180,7 +2196,9 @@ def _bowl_entries(glyph: ResolvedGlyph, strokes: dict[str, _Stroke],
                 cross = walked if which == "start" else stroke.length - walked
                 _g, host, hu = gap(uc)
                 stroke.blends[which] = (uc, _point(host.cubics, hu), host.direction(hu),
-                                        0.5 * host.nominal(hu))
+                                        0.5 * host.nominal(hu),
+                                        tuple(point for h in hosts for cubic in h.cubics
+                                              for point in (cubic[0], cubic[3])))
             junction = found[0]
             stroke.entries[which] = (cross,
                                      float(junction.style["entry_weight"]) * stem,
