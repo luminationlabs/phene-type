@@ -79,6 +79,7 @@ from phene_type.model.errors import Diagnostic, PheneTypeError
 from phene_type.model.errors import format_diagnostics as _format_diagnostics
 from phene_type.model.resolved import ResolvedGlyph
 from phene_type.render import base as _render_base
+from phene_type.render import frame as _frame
 from phene_type.render import noise as _noise
 from phene_type.render import profiles as _profiles
 from phene_type.render.deform import deform as _deform
@@ -686,6 +687,12 @@ class _Renderers:
     ``deform(glyph, field, *, subdivide=4)``
         ``glyph`` redrawn through one point mapping, its junctions, terminals
         and counter mouths moved with its centrelines (ARCHITECTURE §7.3).
+    ``ink_pieces(outline)``, ``stroke_components(glyph)``
+        how many separate pieces of ink a cleaned outline draws, and how
+        many connected strokes the skeleton has: a renderer that keeps the
+        description's topology draws no more of the first than the second.
+        A reading to run on your own glyphs; the build does not check it
+        (``docs/RENDERERS.md`` §6).
 
     They live here rather than at the top level because the top level is what
     a *designer* reads, and three names nobody who is only building a font
@@ -698,6 +705,8 @@ class _Renderers:
     DEFAULT_BAND = _DEFAULT_BAND
     edge_profile = staticmethod(_edge_profile)
     deform = staticmethod(_deform)
+    ink_pieces = staticmethod(_frame.ink_pieces)
+    stroke_components = staticmethod(_frame.stroke_components)
     register = staticmethod(_register_renderer)
     Relaxations = _Relaxations
     RendererInfo = _render_base.RendererInfo

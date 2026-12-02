@@ -16,6 +16,14 @@ One stem width is what any stroke drawn on a centreline at the box's edge
 may carry past it; a renderer that needs more declares it on the class as
 ``relaxes = Relaxations(ink_reach=…)``.  Everything here is pure and reads only
 geometry: no glyph name, no id, no role.
+
+Beside it, two readings the build does not check: :func:`ink_pieces` (how
+many separate pieces of ink a cleaned outline draws) and
+:func:`stroke_components` (how many connected strokes the skeleton has).  A
+renderer that keeps the description's topology draws no more pieces than
+strokes; the suite holds every shipped drawing to that
+(``tests/test_ink_pieces.py``), and a renderer author can run the same
+comparison on their own glyphs (``docs/RENDERERS.md`` §6).
 """
 
 from __future__ import annotations
@@ -23,10 +31,12 @@ from __future__ import annotations
 import math
 from typing import Sequence
 
+from phene_type.hygiene import signed_area
 from phene_type.model.resolved import Cubic, ResolvedGlyph
 from phene_type.render.base import Contour, FrameError, Relaxations
 
-__all__ = ["SIDES", "check_frame", "frame_box", "ink_overflow", "reach_box"]
+__all__ = ["SIDES", "check_frame", "frame_box", "ink_overflow", "ink_pieces",
+           "reach_box", "stroke_components"]
 
 #: The four sides of a box, in the order every result here lists them.
 SIDES = ("left", "bottom", "right", "top")
@@ -144,3 +154,51 @@ def check_frame(outline: Sequence[Contour], glyph: ResolvedGlyph,
         f"{relaxes.ink_reach:g} x upm {glyph.frame.upm}); a renderer that "
         f"draws further declares it as Renderer.relaxes = "
         f"Relaxations(ink_reach=...)")
+
+
+# ---------------------------------------------------------------------------
+# pieces of ink against connected strokes -- a reading, not a build check
+# ---------------------------------------------------------------------------
+
+def stroke_components(glyph: ResolvedGlyph) -> int:
+    """How many connected strokes the glyph's skeleton has.
+
+    Two segments are connected when a junction lists both as members, or
+    when an end of one lies on an end of the other.  An i is two (stem and
+    dot), an o one, a glyph with no segments none.
+    """
+    parent = {segment.id: segment.id for segment in glyph.segments}
+
+    def root(key: str) -> str:
+        while parent[key] != key:
+            parent[key] = parent[parent[key]]
+            key = parent[key]
+        return key
+
+    for junction in glyph.junctions:
+        members = [m.segment for m in junction.members if m.segment in parent]
+        for member in members[1:]:
+            parent[root(member)] = root(members[0])
+    ends = [(segment.id, point) for segment in glyph.segments
+            if segment.centerline
+            for point in (segment.centerline[0][0], segment.centerline[-1][3])]
+    for index, (first, a) in enumerate(ends):
+        for second, b in ends[index + 1:]:
+            if math.dist(a, b) < 1e-6:
+                parent[root(first)] = root(second)
+    return len({root(key) for key in parent})
+
+
+def ink_pieces(outline: Sequence[Contour]) -> int:
+    """How many separate pieces of ink a cleaned outline draws.
+
+    The contours wound as the largest one is are the outer ones, each a
+    piece; a counter is wound against them.  It reads winding, so it wants
+    an outline after :func:`phene_type.hygiene.clean`, whose union and
+    direction pass leave every outer contour wound one way.
+    """
+    areas = [signed_area(contour) for contour in outline]
+    if not areas:
+        return 0
+    outer = math.copysign(1.0, max(areas, key=abs))
+    return sum(1 for area in areas if area * outer > 0.0)
