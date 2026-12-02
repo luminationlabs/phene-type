@@ -4166,6 +4166,55 @@ def _seat_band_entries(glyph: _Glyph) -> None:
             glyph.built[edge_id] = _construct_edge(glyph, edge)
 
 
+#: How far past its straight edge's end a through-node may stand, in font
+#: units: rounding, nothing more.
+_SPAN_TOLERANCE = 0.5
+
+
+def _check_through_spans(glyph: _Glyph) -> None:
+    """Refuse a node a straight edge passes through that stands beyond the
+    edge's own ends.
+
+    **A through-node on a ``line`` edge lies within the stretch between the
+    edge's two ends** -- ``through:`` cuts the edge there, and a cut can only
+    fall on the edge.  A node that projects past an end is not a cut but an
+    extension: the edge is drawn on through it and past its own end, and the
+    split hands the overhang to a segment the description never stated.
+    Both checks that follow look at the drawing that results and not at
+    this: the body box spans the descender, and the frame check's box grows
+    by the glyph's own centrelines, so a skeleton that is itself wrong
+    vouches for its ink.  A band entry's run-on that landed past its stem's
+    end (``$bowl.attach_inset`` from about 0.38, before the run-on was
+    stopped short of the bowl's extreme) drew the d's stem to y = -187 and
+    passed both.  So the skeleton is checked where it is made, and refused
+    by name.
+    """
+    for edge_id, edge in sorted(glyph.alternate.edges.items()):
+        if edge.form != "line":
+            continue
+        carrier = _line_carrier(glyph, edge)
+        if carrier is None:
+            continue
+        (x0, y0), (x1, y1) = carrier
+        length = math.dist((x0, y0), (x1, y1))
+        for item in edge.through:
+            if not isinstance(item, NodeRef):
+                continue
+            x, y = glyph.nodes[item.node].position
+            along = ((x - x0) * (x1 - x0) + (y - y0) * (y1 - y0)) / length
+            beyond = max(-along, along - length)
+            if beyond <= _SPAN_TOLERANCE:
+                continue
+            end = edge.from_node if along < 0.0 else edge.to_node
+            band = " (a band entry)" if item.node in glyph.band_entries else ""
+            raise ResolveError(
+                f"{glyph.name}/nodes/{item.node}: through-node-outside-span -- "
+                f"the node{band} stands {beyond:.1f} font units past "
+                f"{end!r}, the end of the straight edge {edge_id!r} it is "
+                f"declared on; a through-node cuts its edge and cannot extend "
+                f"it (ARCHITECTURE §5.1)")
+
+
 def _place_crossings(glyph: _Glyph) -> None:
     """Stage 6a: put every ``crossing(a, b)`` node where its two edges cross.
 
@@ -5100,6 +5149,7 @@ def _resolve_glyph(name: str, letter: Character, alternate: Alternate, genome: G
     _adjust_apertures(glyph)
     _place_crossings(glyph)           # both edges final: read where they cross
     _seat_band_entries(glyph)
+    _check_through_spans(glyph)
     _check_body_box(glyph)
     pieces = _split_edges(glyph)
     style = StyleSlice(

@@ -276,3 +276,23 @@ def test_a_band_bowl_low_on_its_stem_keeps_its_stem_straight(corpus,
         if found:
             problems[inset] = found
     assert problems == {}
+
+
+def test_a_through_node_past_its_stems_end_is_refused(corpus, monkeypatch):
+    """The resolver refuses a through-node that stands past the end of the
+    straight edge it cuts (``through-node-outside-span``).  The frame check
+    could not: its box spans descender to ascender and grows by the glyph's
+    own centrelines, so a stem drawn past its line on a node out there
+    passed.  Shown on the skeleton the band bowls had before their run-on
+    was stopped a stem width short of the bowl's extreme: from an inset of
+    about 0.38 the d's run-on landed past its stem's foot (ink to y = -187
+    at 0.41 on the neutral grotesque)."""
+    from phene_type.model.errors import ResolveError
+    from phene_type.resolver import resolve as resolver
+
+    genome = api.load_genome("neutral-grotesque").with_params(
+        {"roles.bowl.attach_inset": 0.41})
+    api.resolve(corpus, genome, seed=SEED, glyphs=["d"])
+    monkeypatch.setattr(resolver, "_aimed_inside", lambda *args: {})
+    with pytest.raises(ResolveError, match="through-node-outside-span"):
+        api.resolve(corpus, genome, seed=SEED, glyphs=["d"])
