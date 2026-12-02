@@ -128,13 +128,17 @@ def test_an_affine_shear_is_exact(glyphs):
 
 def test_a_smooth_field_is_followed_to_the_stated_accuracy(glyphs):
     """The Hermite remainder falls as subdivide^-4.  Measured over the
-    corpus, the parameter-matched error on a field moving points by up to 12
-    units is 22.7 units with no split, 5.48 at 2 pieces, 0.42 at the default
-    4, 0.031 at 8 and 0.0021 at 16."""
+    corpus, the parameter-matched error on the wave, which moves points by up
+    to 12 units (10 across, 6 up), is 22.7 units with no split, 5.48 at 2
+    pieces, 0.42 at the default 4, 0.031 at 8 and 0.0021 at 16.  Fourth order
+    means each doubling divides it by 16; the measured ratios are 13.5 and
+    14.8, so the assertion asks for 10 at each step."""
     four = worst_error(glyphs, wave, 4)
     eight = worst_error(glyphs, wave, 8)
+    sixteen = worst_error(glyphs, wave, 16)
     assert four < 1.0
-    assert eight < four / 8.0
+    assert eight < four / 10.0
+    assert sixteen < eight / 10.0
 
 
 def test_member_tangents_are_the_moved_centreline_end_tangents(glyphs):
@@ -252,6 +256,24 @@ def test_counter_mouths_move_and_resolved_statements_stay(glyphs):
             assert new.taper == old.taper
             assert (new.start, new.end, new.order) == (old.start, old.end,
                                                       old.order)
+
+
+def mirror(p):
+    return (500.0 - p[0], p[1])
+
+
+def fold(p):
+    # dX/dx = 1 + 200 x 2 pi / 600 x cos(...) goes negative: the field folds
+    x, y = p
+    return (x + 200.0 * math.sin(2.0 * math.pi * x / 600.0), y)
+
+
+@pytest.mark.parametrize("field", [mirror, fold], ids=["mirror", "fold"])
+def test_an_orientation_reversing_field_is_refused(glyphs, field):
+    """A mirror or a fold turns every stroke's left into its right, so each
+    counter span's ``side`` would name the wrong rail; refused, not drawn."""
+    with pytest.raises(ValueError, match="mirrors or folds"):
+        deform(glyphs["o"], field)
 
 
 def test_a_glyph_with_no_segments_passes_through(glyphs):

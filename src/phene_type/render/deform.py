@@ -34,10 +34,24 @@ What it does to each record, and why:
   splitting every cubic into the same number of equal-parameter pieces maps
   ``(i + t) / n`` to exactly the same number on the new centreline.
 * **Junctions**: ``position`` is mapped and every member's ``tangent_deg`` is
-  re-read from the new centreline end, the way the resolver reads it (past
-  any cubic shrunk to a point, which has no direction to read).
+  re-read from the new centreline end: the first cubic's tangent at a start,
+  the reverse of the last one's at an end, as the resolver reads it, with one
+  difference.  Where a segment's end cubic is shrunk to a point, deform reads
+  past it to the first cubic that has a direction; the resolver does not, and
+  records the point's zero vector, which comes out as -180 degrees.  So even
+  the identity field changes such a record -- the U's arch end reads -180 as
+  resolved and -90 here -- and deform's is the right one: -90 is the
+  direction the stroke actually leaves the node.
   **Terminals**: ``position`` is mapped and ``direction_deg`` re-read the same
-  way.  **Counters**: ``opening_chord`` is mapped.
+  way; ``swell``, ``style`` and the cut plane are kept.  **Counters**:
+  ``opening_chord`` is mapped; ``boundary`` is kept.
+* **The field must keep orientation.**  Wherever deform reads the field's
+  Jacobian -- at every split point -- its determinant must be positive, or
+  deform raises ``ValueError``.  A mirror, or a wave strong enough to fold
+  the glyph over itself, swaps the left and right of every stroke it
+  reverses, and a counter span's ``side`` would then name the wrong rail.
+  Swapping the sides instead is not attempted; a fold between two split
+  points is not detected.
 * **Cut planes stay as resolved.**  ``shear_reference`` names a plane:
   ``horizontal``/``vertical`` are the planes of the frame's metric lines and
   body edges (ARCHITECTURE §5.2's frame-limit rule), and the frame does not
@@ -138,6 +152,16 @@ class _Field:
                     (m2[i] - 8.0 * m1[i] + 8.0 * p1[i] - p2[i]) / (12.0 * _STEP)
                     for i in (0, 1)))
             (xx, yx), (xy, yy) = columns
+            determinant = xx * yy - xy * yx
+            if not determinant > 0.0:
+                raise ValueError(
+                    f"deform: the field's Jacobian determinant at {key} is "
+                    f"{determinant:g}, not positive: the field mirrors or "
+                    f"folds the glyph there.  A mirroring or folding field is "
+                    f"not supported, because it swaps the left and right of "
+                    f"every stroke it reverses, and the records that name a "
+                    f"side (a counter span's side, which renderers read to "
+                    f"pick a rail) would then name the wrong one")
             found = self._jacobians[key] = (xx, xy, yx, yy)
         return found
 
@@ -179,11 +203,12 @@ def _is_point(cubic: Cubic) -> bool:
 def _away(segment: Segment, which_end: str) -> float | None:
     """Direction pointing away from the node along the segment, degrees.
 
-    The resolver's own reading (``resolve._outgoing``): the first cubic's
-    tangent at its start, or the reverse of the last cubic's at its end.  A
-    cubic shrunk to a point carries no direction, so the reading starts at the
-    first one that does (the dollar's body opens with such a cubic at the
-    node where the bar crosses it).
+    The resolver's reading (``resolve._outgoing``) -- the first cubic's
+    tangent at its start, or the reverse of the last cubic's at its end --
+    except that a cubic shrunk to a point carries no direction, so this
+    reading starts at the first cubic that does (the dollar's body opens with
+    such a cubic at the node where the bar crosses it).  The resolver reads
+    the point's zero vector there instead; see the module docstring.
     """
     drawn = [cubic for cubic in segment.centerline if not _is_point(cubic)]
     if not drawn:
@@ -210,7 +235,9 @@ def deform(glyph: ResolvedGlyph, field: Callable[[Point], Point], *,
     """``glyph`` redrawn through ``field``, every record kept consistent.
 
     ``field`` maps a point in font units to a point in font units and must be
-    pure and smooth (it is differentiated numerically).  Every centreline cubic
+    pure and smooth (it is differentiated numerically), and must keep
+    orientation: a Jacobian determinant that is not positive at a split point
+    raises ``ValueError``.  Every centreline cubic
     becomes ``subdivide`` cubics; see the module docstring for the accuracy
     and for what happens to each record.
     """
