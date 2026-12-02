@@ -190,8 +190,6 @@ _PROBE_PARAMETERS = (1.0 - 1.0 / math.sqrt(2.0), 1.0 / math.sqrt(3.0),
                      1.0 / math.sqrt(2.0))
 
 
-
-
 def _probe_points(contours: Sequence[Contour]) -> list[Point]:
     """Points :data:`_PROBE_OFFSET` either side of every piece of ``contours``.
 
@@ -551,18 +549,70 @@ def intersect(subject: Iterable[Contour], clip: Iterable[Contour]
     return tuple(kept)
 
 
+def _skia_difference(subject: Sequence[Contour], clip: Sequence[Contour]
+                     ) -> tuple[Contour, ...]:
+    result = pathops.Path()
+    pathops.difference([_to_path(contour) for contour in subject],
+                       [_to_path(contour) for contour in clip], result.getPen())
+    return _from_path(result)
+
+
 def difference(subject: Iterable[Contour], clip: Iterable[Contour]
                ) -> tuple[Contour, ...]:
-    """Boolean subtraction: ``subject`` minus ``clip`` (see :func:`intersect`)."""
-    subject_paths = [_to_path(contour) for contour in subject if contour]
-    clip_paths = [_to_path(contour) for contour in clip if contour]
-    if not subject_paths:
+    """Boolean subtraction: ``subject`` minus ``clip`` (see :func:`intersect`).
+
+    **Self-check: the answer's fill is read against the operands'.**  skia's
+    difference against a clip of several overlapping contours can return
+    the wrong regions: the inline eight under demo-contrast at
+    ``axes.contrast`` 0.4, its body minus the four overlapping halves of
+    its two rings' lines, came back with the lower ring's inner ink as
+    paper and its counter as ink.  An area comparison cannot see that --
+    the swapped regions' signed areas nearly cancel -- so the answer is
+    read just under half a unit either side of every piece of its own
+    outline and of the operands' (:func:`_fill_agrees`): ink must stand
+    exactly where the
+    subject is ink and the clip is not, by the winding rule on each.  An
+    answer that disagrees is computed again against the clip unioned first
+    (one clean shape, the case skia handles), then with every contour wound
+    the other way, and the first answer that agrees is taken.  Where none
+    agrees the first answer stands, as before the check, and the caller's
+    sanity pass reports it; where skia raises on every attempt, the first
+    error propagates.
+    """
+    kept = [tuple(contour) for contour in subject if contour]
+    cut = [tuple(contour) for contour in clip if contour]
+    if not kept:
         return ()
-    if not clip_paths:
-        return tuple(tuple(contour) for contour in subject if contour)
-    result = pathops.Path()
-    pathops.difference(subject_paths, clip_paths, result.getPen())
-    return _from_path(result)
+    if not cut:
+        return tuple(kept)
+    whole_subject, whole_clip = _whole(kept), _whole(cut)
+
+    def inside(points: Sequence[Point]) -> list[bool]:
+        return [ink and not hole for ink, hole in
+                zip(_inside(whole_subject, points), _inside(whole_clip, points))]
+
+    first: tuple[Contour, ...] | None = None
+    error: pathops.PathOpsError | None = None
+    attempts = (
+        lambda: _skia_difference(kept, cut),
+        lambda: _skia_difference(kept, union(cut)),
+        lambda: _skia_difference([_reversed(c) for c in kept],
+                                 [_reversed(c) for c in cut]),
+    )
+    for attempt in attempts:
+        try:
+            out = attempt()
+        except pathops.PathOpsError as raised:
+            error = error or raised
+            continue
+        if first is None:
+            first = out
+        if _fill_agrees(out, kept + cut, inside):
+            return out
+    if first is None:
+        assert error is not None
+        raise error
+    return first
 
 
 # ---------------------------------------------------------------------------

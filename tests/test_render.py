@@ -735,3 +735,59 @@ def test_intersect_falls_back_when_the_boolean_grows_the_outline():
         assert hygiene.intersect((square,), (clip,)) == (square,)
     finally:
         pathops.intersection = real
+
+
+def test_difference_cuts_the_line_out_of_two_touching_rings(corpus, neutral):
+    """§8's boolean primitives: the difference is guarded too.
+
+    Two closed rings with no junction between them (chosen by structure),
+    drawn by the grotesque body under demo-contrast at ``axes.contrast``
+    0.4, minus the four overlapping halves of the line the inline renderer
+    engraves down them, given as separate clip contours: skia's difference
+    returned the lower ring's inner ink as paper and its counter as ink, 2
+    enclosed regions where the 2 counters and the line make 3."""
+    from phene_type import api
+    from phene_type.render import grotesque, inline
+
+    name = next(n for n, glyph in sorted(neutral.items())
+                if not glyph.junctions
+                and sum(1 for s in glyph.segments if s.start is None) >= 2
+                and sum(1 for c in glyph.counters if c.type == "closed") == 2)
+    genome = api.load_genome("demo-contrast").with_params(
+        {"axes.contrast": 0.4})
+    glyph = api.resolve(corpus, genome, seed=7, glyphs=[name]).glyphs[name]
+    body = grotesque.render(glyph).contours
+    cut, lines = inline.inline_contours(glyph, body,
+                                        inline._options(glyph, None))
+    out = hygiene.difference(body, geom.canonical_order(cut))
+    assert hygiene.count_enclosed_regions(out) == 2 + lines == 3
+
+
+def test_difference_refuses_an_answer_whose_fill_is_wrong():
+    """The guard's own behaviour, with the boolean forced to misbehave: the
+    first answer is the subject uncut, ink where the clip is, which an
+    area check alone could not tell from a clip that missed; the answer
+    against the clip unioned first is honest and is taken."""
+    square = geom.orient_ccw(tuple(geom.line_cubic(a, b) for a, b in (
+        ((0.0, 0.0), (100.0, 0.0)), ((100.0, 0.0), (100.0, 100.0)),
+        ((100.0, 100.0), (0.0, 100.0)), ((0.0, 100.0), (0.0, 0.0)))))
+    clip = geom.orient_ccw(tuple(geom.line_cubic(a, b) for a, b in (
+        ((0.0, 0.0), (50.0, 0.0)), ((50.0, 0.0), (50.0, 100.0)),
+        ((50.0, 100.0), (0.0, 100.0)), ((0.0, 100.0), (0.0, 0.0)))))
+    honest = hygiene.difference((square,), (clip,))
+    assert hygiene._total_area(honest) == pytest.approx(5000.0, abs=1.0)
+
+    real = hygiene._skia_difference
+    calls = []
+
+    def liar(subject, cut):
+        calls.append(len(calls))
+        return tuple(subject) if len(calls) == 1 else real(subject, cut)
+
+    hygiene._skia_difference = liar
+    try:
+        retried = hygiene.difference((square,), (clip,))
+    finally:
+        hygiene._skia_difference = real
+    assert len(calls) == 2
+    assert hygiene._total_area(retried) == pytest.approx(5000.0, abs=1.0)
