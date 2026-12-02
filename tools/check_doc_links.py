@@ -88,11 +88,7 @@ ARCHIVED: frozenset[str] = (ARCHIVED_H2 | ARCHIVED_H3 | ARCHIVED_H6
                             | ARCHIVED_P3)
 
 #: Files the rule does not judge, each with the reason.
-_SKIP: dict[str, str] = {
-    "docs/PLAN.md":
-        "the plan itself — it names the documents it archived, by definition, "
-        "and is not a document a reader is sent to for reference",
-}
+_SKIP: dict[str, str] = {}
 
 #: A `.md` path a kept document is RIGHT to name although it is not in the
 #: tree, each with the reason it may be.  The precedent, and the discipline, is

@@ -16,6 +16,13 @@ calibration below), so the row is the parameter's closest
 published correlate: a PROXY (observations/envelopes.yaml section 4.3),
 indicative and never a warrant.
 
+The calibration (2026-09-26, on our own build): at the
+shipped springing (0.72) the n's notch reads 0.26, 0.29, 0.33, 0.45, 0.64
+and 0.76 stems for entry angles of 5, 10, 18, 30, 45 and 60 degrees; at a
+springing of 0.55 it reads 0.50, 0.59, 0.77, 1.12, 1.04 and 1.92, and at
+0.75 it reads 0.22 to 0.71.  So the notch is the springing's as much as
+the angle's.
+
 Where it is read
 ----------------
 The outer contour's top profile from the stem's right edge to the crown:

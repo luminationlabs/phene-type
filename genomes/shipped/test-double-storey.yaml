@@ -436,8 +436,8 @@ roles:
                  # the quadrant's and the dial reads zero. The 51 degrees solved against
                  # this row on 2026-09-27 hit the row by straightening the springing run
                  # into a diagonal with the crown's whole turn in one spike, and turned
-                 # the cap U into a V (PLAN); the row stays the check, read on this build
-                 # beside the population's 0.855
+                 # the cap U into a V (TEST-PLAN, 2026-10-01); the row stays the check,
+                 # read on this build beside the population's 0.855
     fall_weight: 1.04  # OVERRIDE row n_arch_weight_at_descent_over_lc_stem; solved against the
                  # row on this genome's own build (2026-09-27): the grotesque class's
                  # arch reads 0.984 of the stem four fifths of the way across, heavier

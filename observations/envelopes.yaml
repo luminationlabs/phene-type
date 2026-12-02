@@ -119,7 +119,7 @@ envelopes:
     # the shoulder's NOTCH -- how far below the crown the arch's outer edge
     # leaves the stem -- is the obliquity's visible correlate and the closest
     # published one: on our own build it rises with the entry angle at a fixed
-    # springing (PLAN's table, 2026-09-26), but it is the springing's and the
+    # springing (the calibration in tools/measure_shoulder_notch.py, 2026-09-26), but it is the springing's and the
     # weight's too, so it indicates and never warrants.  The direct reading --
     # the centreline's own tangent at the branch -- refused three ways on the
     # medial axis: over the first half stem (tools/measure_departure.py, 73-85
