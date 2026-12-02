@@ -2983,8 +2983,10 @@ def _follow_levels(glyph: _Glyph) -> None:
 
 #: A cut plane closer than this to its own stroke would send the cap corners to
 #: infinity; ``auto`` never picks one (it takes the cardinal nearer the
-#: perpendicular, so the angle is at least 45°), but an explicitly authored
-#: ``shear_reference`` could, and an unbounded inset is never the right answer.
+#: perpendicular, so the angle is at least 45°), and an authored plane or a
+#: genome's fixed ``horizontal`` / ``vertical`` that would falls back to that
+#: rule (:func:`_terminal_reference`, :func:`_shear_reference`): an
+#: unbounded inset is never the right answer.
 _MIN_CUT_PLANE_ANGLE_DEG = 30.0
 
 
@@ -3026,9 +3028,6 @@ def _terminal_reference(glyph: "_Glyph", node_id: str, role: str,
     """
     spec = glyph.alternate.terminals.get(node_id)
     finish = spec.finish if spec is not None else None
-    if finish is None or finish.reference == "auto":
-        return policy_reference
-    reference = finish.reference
     where = f"{glyph.name}/terminals/{node_id}"
 
     def report(code: str, message: str) -> None:
@@ -3036,6 +3035,21 @@ def _terminal_reference(glyph: "_Glyph", node_id: str, role: str,
             return
         glyph.plane_findings.add((node_id, code))
         glyph.diagnostics.append(Diagnostic("warning", code, where, message))
+
+    if finish is None or finish.reference == "auto":
+        if policy_reference in ("horizontal", "vertical"):
+            separation = _plane_separation(policy_reference, direction)
+            if separation < _MIN_CUT_PLANE_ANGLE_DEG:
+                report("shear-reference-near-parallel",
+                       f"shear_reference {policy_reference!r} (the "
+                       f"{role!r} role's, roles.terminal.shear_reference or "
+                       f"terminal_roles.{role}.shear_reference) runs "
+                       f"{separation:.2f} deg from this stroke, inside the "
+                       f"{_MIN_CUT_PLANE_ANGLE_DEG:.0f} deg floor, so its face "
+                       f"would be unbounded; this end is cut on the cardinal "
+                       f"nearer square to it instead (ARCHITECTURE §5.2)")
+        return policy_reference
+    reference = finish.reference
 
     separation = _plane_separation(reference, direction)
     if separation < _MIN_CUT_PLANE_ANGLE_DEG:
@@ -4546,7 +4560,26 @@ def _shear_reference(reference: str, direction: float,
 
     **The perpendicular rule** (§5.2 as written): the cardinal nearer the
     perpendicular.
+
+    **A fixed cardinal reference falls through the same floor.**  A genome
+    that says ``horizontal`` or ``vertical`` for a role says how that role's
+    ends are cut where they CAN be cut so; on a stroke running within
+    :data:`_MIN_CUT_PLANE_ANGLE_DEG` of the plane (M's stems under
+    ``vertical``, the apostrophe's and the bar's under it, an underscore
+    under ``horizontal``) the plane meets the stroke's rails nowhere near its
+    end -- the cap's corners lie a half weight over the sine of the angle
+    out along it, without bound -- and :func:`_ink_extent` already declines
+    to measure such a face.  That end takes the perpendicular rule instead,
+    the cardinal nearer square to it, exactly as ``auto``'s limit plane does
+    under the same floor; :func:`_terminal_reference` reports it
+    (``shear-reference-near-parallel``).  An end the plane meets at 30
+    degrees or more is cut as the genome says.
     """
+    if reference in ("horizontal", "vertical"):
+        if _plane_separation(reference, direction) >= _MIN_CUT_PLANE_ANGLE_DEG:
+            return reference
+        reference = "auto"
+        limits = ()
     if reference != "auto":
         return reference
     metric = [limit for limit in limits if limit.axis == "v"]

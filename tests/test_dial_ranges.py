@@ -296,3 +296,60 @@ def test_a_through_node_past_its_stems_end_is_refused(corpus, monkeypatch):
     monkeypatch.setattr(resolver, "_aimed_inside", lambda *args: {})
     with pytest.raises(ResolveError, match="through-node-outside-span"):
         api.resolve(corpus, genome, seed=SEED, glyphs=["d"])
+
+
+def _fixed_reference(genome, reference: str):
+    """``genome`` with every role's cut plane held to one cardinal: the face
+    block and each role the genome's ``terminal_roles`` names."""
+    params = {"roles.terminal.shear_reference": reference}
+    for role in genome.terminal_roles:
+        params[f"terminal_roles.{role}.shear_reference"] = reference
+    return genome.with_params(params)
+
+
+def _ends_along(corpus, genome, reference: str) -> list[str]:
+    """Every glyph with a cut terminal whose stroke runs within 30 degrees of
+    the ``reference`` plane: the ends that plane cannot cut."""
+    plane = 0.0 if reference == "horizontal" else 90.0
+    resolved = api.resolve(corpus, genome, seed=SEED)
+    return sorted(
+        name for name, glyph in resolved.glyphs.items()
+        if any(t.style == "sheared"
+               and abs(((t.direction_deg - plane + 90.0) % 180.0) - 90.0) < 30.0
+               for t in glyph.terminals))
+
+
+def _ink_area(contours) -> float:
+    return abs(sum(geom.signed_area(contour) for contour in contours))
+
+
+@pytest.mark.parametrize("reference", ("vertical", "horizontal"))
+@pytest.mark.parametrize("genome_name", GENOMES)
+def test_a_cut_plane_along_its_stroke_falls_back_to_the_square_cardinal(
+        corpus, genome_name, reference):
+    """A cut plane held to one cardinal (``roles.terminal.shear_reference``)
+    on a stroke running within 30 degrees of it meets the stroke's rails
+    nowhere near its end: M's stems under ``vertical`` drew the left one as
+    a detached sliver, H's stems as hairlines, and the apostrophe, bar,
+    colon, i, l, period and quotes drew no ink at all and were refused.
+    Such an end takes the cardinal nearer square to it, as ``auto``'s limit
+    plane does under the same floor, and says so.  Every glyph with such an
+    end draws, in one piece per stroke, with its own ink to within a
+    tenth."""
+    base = api.load_genome(genome_name)
+    names = _ends_along(corpus, base, reference)
+    assert names
+    genome = _fixed_reference(base, reference)
+    own = api.build(corpus, base, renderer=RENDERER, seed=SEED, epoch=0,
+                    glyphs=names)
+    result = api.build(corpus, genome, renderer=RENDERER, seed=SEED,
+                       epoch=0, glyphs=names)
+    found = _whole({n: (result.outlines[n], result.resolved[n])
+                    for n in names})
+    for name in names:
+        ratio = _ink_area(result.outlines[name]) / _ink_area(own.outlines[name])
+        if not 0.9 <= ratio <= 1.1:
+            found.append(f"{name}: {ratio:.3f} of the style's own ink")
+    assert found == []
+    assert any(d.code == "shear-reference-near-parallel"
+               for d in result.diagnostics)
