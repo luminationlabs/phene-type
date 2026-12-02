@@ -34,11 +34,14 @@ The rule it draws by, read from geometry alone:
 6. **How wide.**  ``bridge`` × the stem width (default 0.45), narrowed to
    half the hole's own width where the hole is narrower than that, so a slot
    never bites into the walls beside it.
-7. **Not on a junction.**  A slot within half a stem of a junction where
-   strokes meet (any kind but ``tangent``, a smooth continuation) would split
-   the join -- an apex, a tee, a crossing -- into slivers.  It is left uncut
-   wherever every hole still reaches the outside through the slots that
-   remain, so A keeps only its bar cut and B and R keep their waists whole.
+7. **Not on a junction.**  A slot on or within half a stem of a junction
+   where strokes meet (any kind but ``tangent``, a smooth continuation) would
+   split the join -- an apex, a tee, a crossing -- into slivers.  It is left
+   uncut wherever every hole still reaches the outside through the slots that
+   remain.  Both cases occur: A's top slot, narrowed to the apex's own width,
+   runs up through the apex node itself, so A keeps only its bar cut; B's and
+   R's waist slots, and the ampersand's, pass a junction a quarter stem or
+   less to one side, so those waists stay whole.
 
 Each counter is then open to the outside or to a counter that is, so the
 renderer states ``closed_counters=0`` on every glyph under

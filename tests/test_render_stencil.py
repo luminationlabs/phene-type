@@ -212,11 +212,10 @@ def test_one_wall_per_counter_still_opens_every_counter(resolved, bridges):
     assert len(_pieces(StencilRenderer().render(resolved["o"]).contours)) == 2
 
 
-def test_a_shared_wall_is_cut_once_and_never_on_a_junction(resolved):
+def test_a_shared_wall_is_cut_once(resolved):
     """The eight's waist is shared by its two counters and cut once: three
     slots (top, waist, foot), not four, splitting it into a left and a right
-    half.  A's apex is a junction, so it is left whole and the bar cut alone
-    opens the counter."""
+    half."""
     eight = StencilRenderer().render(resolved["eight"]).contours
     body = GrotesqueRenderer().render(resolved["eight"]).contours
     assert len(_pieces(eight)) == 2           # split left from right
@@ -224,15 +223,73 @@ def test_a_shared_wall_is_cut_once_and_never_on_a_junction(resolved):
     o_removed = (_ink(GrotesqueRenderer().render(resolved["o"]).contours)
                  - _ink(StencilRenderer().render(resolved["o"]).contours))
     assert removed < 2.0 * o_removed          # three slots, not four
-    # A: the apex is a junction and the bar cut alone opens the counter
-    a_cut = StencilRenderer().render(resolved["A"]).contours
-    a_top = max(point[1] for contour in a_cut for cubic in contour
-                for point in cubic)
-    a_body = GrotesqueRenderer().render(resolved["A"]).contours
-    assert a_top == max(point[1] for contour in a_body for cubic in contour
-                        for point in cubic)
-    assert len(_gap_widths(a_cut, a_top - 0.5 * resolved["A"].style.stem_width
-                           )) == 0
+
+
+def _without_junctions(glyph):
+    """The same glyph with every junction a smooth continuation, which the
+    junction rule ignores: what the slots would be without the rule."""
+    return dataclasses.replace(glyph, junctions=tuple(
+        dataclasses.replace(j, kind="tangent") for j in glyph.junctions))
+
+
+def _box_distance(box, point) -> float:
+    """How far ``point`` lies outside ``box`` (0 inside it)."""
+    x0, y0, x1, y1 = box
+    return max(x0 - point[0], point[0] - x1, y0 - point[1], point[1] - y1,
+               0.0)
+
+
+def _inside_ink(contours, point) -> bool:
+    crossings = 0
+    for polygon in flatten_contours(contours, flatness=0.1):
+        xs, ys = polygon[:, 0], polygon[:, 1]
+        for i in range(len(xs)):
+            j = (i + 1) % len(xs)
+            if (ys[i] > point[1]) != (ys[j] > point[1]):
+                x = xs[i] + (point[1] - ys[i]) * (xs[j] - xs[i]) \
+                    / (ys[j] - ys[i])
+                crossings += x > point[0]
+    return crossings % 2 == 1
+
+
+def test_a_slot_on_a_junction_is_left_out_where_the_counters_stay_open(
+        resolved):
+    """The junction rule, against the same glyphs without it: it only ever
+    drops slots, every slot it drops lies on or within half a stem of a
+    junction that is not a smooth continuation, and the junction it spares
+    is still ink.  It acts both where the junction lies inside the slot (an
+    apex the slot would run up through) and where it lies beside it (a waist
+    where a bowl meets the stem)."""
+    from phene_type.render.stencil import slots
+
+    inside = beside = 0
+    for name in sorted(resolved):
+        glyph = resolved[name]
+        if _closed(glyph) == 0:
+            continue
+        body = GrotesqueRenderer().render(glyph).contours
+        kept = slots(glyph, body)
+        every = slots(_without_junctions(glyph), body)
+        assert set(kept) <= set(every), name
+        dropped = [slot for slot in every if slot not in kept]
+        if not dropped:
+            continue
+        stem = float(glyph.style.stem_width)
+        drawn = StencilRenderer().render(glyph).contours
+        joins = [j.position for j in glyph.junctions if j.kind != "tangent"]
+        for slot in dropped:
+            points = [p for cubic in slot for p in cubic]
+            box = (min(p[0] for p in points), min(p[1] for p in points),
+                   max(p[0] for p in points), max(p[1] for p in points))
+            nearest = min(joins, key=lambda p: _box_distance(box, p))
+            distance = _box_distance(box, nearest)
+            assert distance <= 0.5 * stem, name
+            assert _inside_ink(drawn, nearest), name
+            if distance == 0.0:
+                inside += 1
+            else:
+                beside += 1
+    assert inside >= 1 and beside >= 1
 
 
 def test_stating_the_wrong_number_fails_the_build(corpus):
