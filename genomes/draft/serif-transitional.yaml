@@ -887,8 +887,12 @@ tunables:
                    # class mean, class spread 23.0058 > tol 3)
   tail_waist_reach: -0.036  # <- question_tail_waist_h_over_ink_width: neutral 0.649 -> 0.6131 (serif
                     # class mean, class spread 0.0920 > tol 0.03)
+  three@lower_end_v: -0.017  # <- three_lower_end_v_over_cap_height: neutral 0.188 -> 0.1709 (serif
+                     # class mean, class spread 0.1038 > tol 0.03)
   three@lower_swell: +0.002  # <- three_lower_terminal_swell_over_lc_stem: neutral 0.973 -> 0.9755
                      # (serif class mean, class spread 0.1078 > tol 0.1)
+  three@upper_end_v: -0.014  # <- three_upper_end_v_over_cap_height: neutral 0.808 -> 0.7942 (serif
+                     # class mean, class spread 0.0861 > tol 0.03)
   three@upper_swell: -0.058  # <- three_upper_terminal_swell_over_lc_stem: neutral 0.907 -> 0.8495
                      # (serif class mean, class spread 0.1825 > tol 0.1)
   throat_gap: +0.038  # <- e_aperture_over_x_height: neutral 0.239 -> 0.2765 (serif class mean,

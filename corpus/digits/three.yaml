@@ -8,10 +8,10 @@ alternates:
   plain:
     nodes:
       start: {at: {h: axis(dof(upper_terminal_reach)),
-                   v: axis(dof(upper_terminal_control))}}
+                   v: 'axis(dof(three@upper_end_v))'}}
       waist: {junction: joint, at: {h: axis(dof(waist_control)), v: centre}}
       end:   {at: {h: 'axis(dof(lower_terminal_cut))',
-                   v: axis(dof(terminal_control))}}
+                   v: 'axis(dof(three@lower_end_v))'}}
     edges:
       upper:
         role: bowl

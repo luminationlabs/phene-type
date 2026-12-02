@@ -9264,6 +9264,24 @@
    "space": "ink",
    "subject": "three"
   },
+  "three_lower_end_h_over_ink_width": {
+   "axis": "h",
+   "cross_subject": false,
+   "domain": "length",
+   "note": "the middle of the three's lower arc's cut",
+   "reference": "ink width",
+   "space": "centreline",
+   "subject": "three"
+  },
+  "three_lower_end_v_over_cap_height": {
+   "axis": "v",
+   "cross_subject": false,
+   "domain": "length",
+   "note": "the middle of the three's lower arc's cut",
+   "reference": "cap height",
+   "space": "centreline",
+   "subject": "three"
+  },
   "three_lower_terminal_ink_top_over_cap_height": {
    "axis": "v",
    "cross_subject": false,
@@ -9323,6 +9341,24 @@
    "domain": "v-position",
    "reference": "own ink height",
    "space": "ink",
+   "subject": "three"
+  },
+  "three_upper_end_h_over_ink_width": {
+   "axis": "h",
+   "cross_subject": false,
+   "domain": "length",
+   "note": "the middle of the three's upper arc's cut",
+   "reference": "ink width",
+   "space": "centreline",
+   "subject": "three"
+  },
+  "three_upper_end_v_over_cap_height": {
+   "axis": "v",
+   "cross_subject": false,
+   "domain": "length",
+   "note": "the middle of the three's upper arc's cut",
+   "reference": "cap height",
+   "space": "centreline",
    "subject": "three"
   },
   "three_upper_over_lower": {

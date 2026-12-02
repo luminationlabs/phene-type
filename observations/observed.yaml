@@ -414,13 +414,9 @@ observations:
     kind: neutral
   t_tail_ink_bottom_over_x_height:
     kind: neutral
-  three_lower_terminal_ink_top_over_cap_height:
-    kind: neutral
   three_lower_terminal_swell_over_lc_stem:
     kind: neutral
   three_lower_widest_v_over_ink_height:
-    kind: neutral
-  three_upper_terminal_ink_bottom_over_cap_height:
     kind: neutral
   three_upper_terminal_swell_over_lc_stem:
     kind: neutral
@@ -1036,26 +1032,6 @@ observations:
     kind: control
     derive: "row(three_lower_widest_v_over_ink_height)"
     aims_at: three_lower_widest_v_over_ink_height
-  three_terminal_control:
-    kind: control
-    pending: "three_lower_terminal_skeleton_top_over_cap_height -- the terminal's
-      centreline end against its ink top"
-    value: 0.30
-    aims_at: three_lower_terminal_ink_top_over_cap_height
-    refused: {row: three_lower_terminal_skeleton_top_over_cap_height, read: 0.1412,
-              reason: "the move the skeleton row implies, -0.159 on the
-                placement, is larger than the row's own tolerance: a
-                re-drawing, taken one at a time against the gates"}
-  three_upper_terminal_control:
-    kind: control
-    pending: "three_upper_terminal_skeleton_bottom_over_cap_height -- the start node
-      on the centreline against the ink bottom"
-    value: 0.65
-    aims_at: three_upper_terminal_ink_bottom_over_cap_height
-    refused: {row: three_upper_terminal_skeleton_bottom_over_cap_height, read: 0.8043,
-              reason: "the move the skeleton row implies, +0.154 on the
-                placement, is larger than the row's own tolerance: a
-                re-drawing, taken one at a time against the gates"}
   three_waist_control:
     kind: control
     pending: "three_waist_skeleton_reach_over_ink_width -- the waist waypoint on
@@ -1142,6 +1118,16 @@ observations:
     as: "the CENTRELINE end of 5's free lower-left terminal -- the middle of
       the face that cuts it (measure_terminal_end), read on lining figures
       only, the frame the node stands in"
+  three_upper_end_v_over_cap_height:
+    kind: neutral
+    as: "the CENTRELINE end of 3's free upper arc -- the middle of the face
+      that cuts it (measure_terminal_end), read on lining figures only, the
+      frame the node stands in"
+  three_lower_end_v_over_cap_height:
+    kind: neutral
+    as: "the CENTRELINE end of 3's free lower arc -- the middle of the face
+      that cuts it (measure_terminal_end), read on lining figures only, the
+      frame the node stands in"
   four_bar_v_over_cap_height:
     kind: neutral
     as: "the midpoint of the crossbar's own vertical run, cut at 55 per cent of

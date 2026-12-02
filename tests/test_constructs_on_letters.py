@@ -1878,6 +1878,8 @@ def test_a_declared_tunable_moves_nothing_until_a_genome_sets_it(corpus, resolve
         # and the five's height on its terminal-end twin, lining figures only.
         "six@end_h": 0.014, "six@end_v": -0.076,
         "nine@end_h": -0.017, "nine@end_v": 0.096,
+        # The three's two free ends' heights (2026-12-02), on the same probe.
+        "three@upper_end_v": -0.029, "three@lower_end_v": 0.052,
         # FIVE dials, by two different rules.
         #
         # `top_corner_inboard` is R0/R3: `z_top_corner_inboard` closes on
@@ -2030,6 +2032,7 @@ def test_a_declared_tunable_moves_nothing_until_a_genome_sets_it(corpus, resolve
         # six's h, -0.199 on the nine's) went with the rows they read.
         "six@end_h": -0.011, "six@end_v": 0.038,
         "nine@end_h": 0.009, "nine@end_v": -0.052,
+        "three@upper_end_v": 0.057, "three@lower_end_v": -0.051,
         # The same five, with this genome's own numbers.
         # `top_corner_inboard` reads the sans/humanist class mean
         # (0.9190 against the 0.901 neutral) rather than the grotesque one,

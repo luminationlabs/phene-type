@@ -385,8 +385,11 @@ def test_pu_the_round_added_no_ledger_row(corpus):
     # control (`f_hook_end_control`) and the ink row it aimed at
     # (`f_hook_terminal_ink_bottom_over_x_height`) both went; 293 -> 292
     # when the s's upper side came to stand on its ink row: the control
-    # that derived its centreline (`s_side_control`) went
-    assert len(rows - AUTHORED_LATER) == 292
+    # that derived its centreline (`s_side_control`) went; 292 -> 290
+    # when the three's two free ends came to stand on their terminal-end
+    # rows: two hand controls and the two ink rows they aimed at went, and
+    # the two end-height rows came in
+    assert len(rows - AUTHORED_LATER) == 290
     seeds = [k for k, r in corpus.observations.rows.items()
              if r.kind == "seed"]
     # the unmeasured column is a CEILING: the measurement grew no debt, and

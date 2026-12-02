@@ -2,9 +2,10 @@
 
 ``tools/measure_terminal_end.py`` reads the middle of each free stroke's cut
 -- the centreline end the corpus's node names -- over the population, on
-lining figures.  The six's head, the nine's tail and the five's tail are
-placed on those rows (the five's height; its h stays on its cut row, which
-the resolver's body box holds), and an end within half a stroke of its own
+lining figures.  The six's head, the nine's tail, the five's tail and the
+three's two arcs are placed on those rows (the five's and the three's
+heights; their h stay on their cut rows, which the resolver's body box
+holds), and an end within half a stroke of its own
 extreme waypoint's line takes the extreme's place
 (``resolve._end_at_its_extreme``).  Which ends that reaches is decided by
 where the class ends them, and nothing else: the humanist and serif classes
@@ -27,9 +28,13 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 ROWS = ("six_head_end_h_over_ink_width", "six_head_end_v_over_cap_height",
         "nine_tail_end_h_over_ink_width", "nine_tail_end_v_over_cap_height",
-        "five_tail_end_h_over_ink_width", "five_tail_end_v_over_cap_height")
-#: the rows the corpus places an end on: all but the five's h
-PLACED = tuple(r for r in ROWS if r != "five_tail_end_h_over_ink_width")
+        "five_tail_end_h_over_ink_width", "five_tail_end_v_over_cap_height",
+        "three_upper_end_h_over_ink_width", "three_upper_end_v_over_cap_height",
+        "three_lower_end_h_over_ink_width", "three_lower_end_v_over_cap_height")
+#: the rows the corpus places an end on: all but the five's and the three's
+#: h, which stay on their cut rows
+PLACED = tuple(r for r in ROWS if not r.endswith("_end_h_over_ink_width")
+               or r.startswith(("six_", "nine_")))
 
 
 @pytest.fixture(scope="module")

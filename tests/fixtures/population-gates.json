@@ -2,8 +2,8 @@
   "$schema_note": "The release gates' recorded bar (EVALUATION-POPULATION \u00a72.2/\u00a72.3, TEST-PLAN \u00a7'The two tier gates').  Written ONLY by tools/record_population_gates.py; read by tests/test_population_gates.py.  Every number here is a value the tree reached, never a threshold anyone chose.",
   "notes": [],
   "recorded": {
-    "commit": "2430b4a",
-    "date": "2026-11-30",
+    "commit": "9b29371",
+    "date": "2026-12-02",
     "tool": "tools/record_population_gates.py"
   },
   "tier1": {
@@ -87,11 +87,11 @@
     "pairs": {
       "demo-contrast/grotesque": {
         "below_band_glyphs": [],
-        "glyphs_above_band": 5,
+        "glyphs_above_band": 6,
         "glyphs_banded": 78,
         "glyphs_below_band": 0,
-        "glyphs_in_band": 73,
-        "median_inside_envelope": 0.7613,
+        "glyphs_in_band": 72,
+        "median_inside_envelope": 0.7623,
         "median_soft_iou": 0.4138,
         "n_faces": 75,
         "n_glyphs": 100
@@ -102,40 +102,40 @@
         "glyphs_banded": 78,
         "glyphs_below_band": 0,
         "glyphs_in_band": 52,
-        "median_inside_envelope": 0.7483,
+        "median_inside_envelope": 0.7493,
         "median_soft_iou": 0.4464,
         "n_faces": 75,
         "n_glyphs": 100
       },
       "neutral-grotesque/grotesque": {
         "below_band_glyphs": [],
-        "glyphs_above_band": 11,
+        "glyphs_above_band": 12,
         "glyphs_banded": 78,
         "glyphs_below_band": 0,
-        "glyphs_in_band": 67,
-        "median_inside_envelope": 0.7467,
+        "glyphs_in_band": 66,
+        "median_inside_envelope": 0.7508,
         "median_soft_iou": 0.4255,
         "n_faces": 75,
         "n_glyphs": 100
       },
       "test-double-storey/grotesque": {
         "below_band_glyphs": [],
-        "glyphs_above_band": 11,
+        "glyphs_above_band": 12,
         "glyphs_banded": 78,
         "glyphs_below_band": 0,
-        "glyphs_in_band": 67,
-        "median_inside_envelope": 0.7467,
+        "glyphs_in_band": 66,
+        "median_inside_envelope": 0.7508,
         "median_soft_iou": 0.4255,
         "n_faces": 75,
         "n_glyphs": 100
       },
       "test-single-storey/grotesque": {
         "below_band_glyphs": [],
-        "glyphs_above_band": 11,
+        "glyphs_above_band": 12,
         "glyphs_banded": 78,
         "glyphs_below_band": 0,
-        "glyphs_in_band": 67,
-        "median_inside_envelope": 0.7426,
+        "glyphs_in_band": 66,
+        "median_inside_envelope": 0.7467,
         "median_soft_iou": 0.4247,
         "n_faces": 75,
         "n_glyphs": 100

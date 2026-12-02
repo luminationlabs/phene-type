@@ -623,17 +623,19 @@ def test_serif_is_registered_and_the_shipped_names_are_untouched():
 #: weight and width (2026-12-02).
 #: And the five on every build when its bowl's right extreme came to
 #: stand at the population's skeleton reading of that extreme (2026-12-02).
+#: And the three on every build when its two free ends came to stand where
+#: the population ends them (2026-12-02).
 SHIPPED_CHARSTRINGS = {
     "demo-contrast":
-        "446fd1cb49cde5c7deb70606ee07733731afa87e42e03ff75f1a05641ecbcb71",
+        "d5fc8f7221af8e9500936fb250d6e4779450a3a50cbd9af51b8ffd74c760b970",
     "humanist":
-        "9ec7a1e58c08af93b3dbbc9d16a78bf99347540b708b2a357a71c93c76aaf211",
+        "6e60631efd3ccb5ad1b39c95c56a2f92f5b7785c0a2d5aa312a1ead2f73ebd3f",
     "neutral-grotesque":
-        "b10572159c2327cfcef270e5bf9f239eff049c1c02f6234705c6e0407e45205e",
+        "d8dab5cfcac2bae8aa082aff25e087d7b61c194999d27c68f585e0e65d7ca203",
     "test-double-storey":
-        "fd3c393d4d815ee0b60eec1cb84a2f5f0a3b43a31c4030c6f1451e68369ce606",
+        "9098962491f6b52d4e03f10353d9ab21bf326bdcbcc048a7a3aa86ef925900a0",
     "test-single-storey":
-        "7a57c46eee5d64e6c22533a6437407a5c7db8943a0b9ae6342271b77ccc09595",
+        "ee723739556390f364ed2568bdb8cccf9e437b84bf180803862cf2477d3db222",
 }
 
 

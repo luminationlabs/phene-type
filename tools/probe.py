@@ -703,8 +703,9 @@ PROBES: Tuple[Spec, ...] = (
          "where the double-storey a's hook ends -- its leftmost ink from the "
          "glyph's ink left -- and the direction of the face that cuts it"),
     Spec("measure_terminal_end", ("terminal-end",),
-         "where the six's head and the nine's tail end: the middle of the "
-         "face that cuts each, in the frame the corpus places the end in"),
+         "where the six's head, the nine's and five's tails and the "
+         "three's two arcs end: the middle of the face that cuts each, in "
+         "the frame the corpus places the end in"),
     Spec("measure_spine_tangent", ("spine-tangent",),
          "the direction of the S's and s's spine centreline where it crosses "
          "its middle: the quantity the inflection's tangent names"),
