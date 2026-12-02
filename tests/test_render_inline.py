@@ -167,14 +167,53 @@ def _sea(contours, box, scale=0.5):
     return (~ink) & ~np.isin(labels, enclosed)
 
 
-def test_the_declared_number_is_structure_and_the_raster_agrees(
-        structural_picks):
+def _separate_lines(glyph) -> int:
+    """How many separate white lines the glyph should carry, read from its
+    skeleton graph by this test's own union-find, not the renderer's: every
+    stroke but a dot carries a line, and strokes that meet at a junction
+    share one."""
+    strokes = [s.id for s in glyph.segments if s.role != "tittle"]
+    parent = {stroke: stroke for stroke in strokes}
+
+    def root(stroke):
+        while parent[stroke] != stroke:
+            stroke = parent[stroke]
+        return stroke
+
+    for junction in glyph.junctions:
+        members = [m.segment for m in junction.members if m.segment in parent]
+        for member in members[1:]:
+            parent[root(member)] = root(members[0])
+    return len({root(stroke) for stroke in strokes})
+
+
+def _rings_with_nothing_between(glyph) -> bool:
+    """Two or more closed loops and no junction: whether their lines touch
+    is a fact of the drawing, not of the graph (docs/PLAN.md)."""
+    loops = [s for s in glyph.segments if s.start is None]
+    return len(loops) >= 2 and not glyph.junctions
+
+
+def test_the_declared_number_is_the_skeleton_graph(resolved):
+    """Every glyph but two rings with nothing between them declares its
+    closed counters plus one per connected piece of its skeleton."""
+    renderer = InlineRenderer()
+    checked = 0
+    for name in sorted(resolved):
+        glyph = resolved[name]
+        if _rings_with_nothing_between(glyph):
+            continue
+        assert renderer.render(glyph).closed_counters \
+            == _closed(glyph) + _separate_lines(glyph), name
+        checked += 1
+    assert checked >= len(resolved) - 2
+
+
+def test_the_raster_agrees_with_the_declared_number(structural_picks):
     renderer = InlineRenderer()
     for glyph in structural_picks:
         drawing = renderer.render(glyph)
-        lines = inline_components(glyph)
-        assert lines >= 1
-        assert drawing.closed_counters == _closed(glyph) + lines
+        assert drawing.closed_counters > _closed(glyph)
         cleaned = hygiene.clean(drawing.contours, glyph=glyph,
                                 closed_counters=drawing.closed_counters)
         assert hygiene.count_enclosed_regions(cleaned) \
