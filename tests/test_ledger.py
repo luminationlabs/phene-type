@@ -276,12 +276,14 @@ def test_the_join_runs_before_expansion_so_derivations_inherit_values(corpus):
     generated = corpus.characters["S"].alternates["plain"].edges["spine"]
     waypoint = next(w for w in generated.through
                     if getattr(w, "id", None) == "side")
-    # `s_side_control` `derive:`s the measured centreline row (0.1447, n 72,
-    # sd 0.0219), so the waypoint reads 0.145.  The JOIN is what this test is
-    # about.
-    assert waypoint.h.number == 0.145 and waypoint.h.origin.kind == "control"
-    assert all(site.startswith("s/")
-               for site in corpus.observations.consumers["s_side_control"])
+    # The side's INK stands in from the ink left by the measured ink row
+    # (0.0326, n 72, sd 0.0211), so the waypoint's ink claim reads 0.033.
+    # The JOIN is what this test is about.
+    inner = waypoint.h.form.inner
+    assert waypoint.h.kind == "ink"
+    assert inner.form.default == 0.033 and inner.form.origin.kind == "neutral"
+    assert all(site.startswith("s/") for site in corpus.observations.consumers[
+        "s_upper_bowl_inboard_over_ink_width"])
 
 
 def test_a_neutral_less_tunable_reads_its_admission_citation(corpus):
@@ -1320,7 +1322,11 @@ def test_the_computed_census_is_the_committed_one(corpus):
     # being a re-drawing that waited for that end
     # 29 -> 31 (and pending 18 -> 17): the 2's shoulder, its height and its
     # new reach, derive from tools/measure_two_shoulder.py's rows (batch 5)
-    assert len(ledger.derived_controls()) == 31
+    # 31 -> 30: the s's upper side is placed on its INK row
+    # (`s_upper_bowl_inboard_over_ink_width`, a row-read neutral), and
+    # `s_side_control`, which derived the side's centreline from the
+    # skeleton row, places nothing any more
+    assert len(ledger.derived_controls()) == 30
     # a pending control names the probe that would let it derive.  17 -> 16
     # when the a's spur left the stem's foot: `a_spur_control`, pending on
     # the spur's skeleton apex row, placed a node that no longer exists.

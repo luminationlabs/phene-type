@@ -2576,7 +2576,8 @@ def _axis_ink_extent(law: WeightLaw, role: str, tangent: Point, axis: str) -> fl
     return 0.5 * weight * across
 
 
-def _ink_extreme(glyph: _Glyph, edge_id: str, axis: str, sign: int) -> float:
+def _ink_extreme(glyph: _Glyph, edge_id: str, axis: str, sign: int,
+                 stretch: tuple[float, float] | None = None) -> float:
     """The rendered ink extreme of one constructed edge, in font units.
 
     §3.5: *ink extents are computed, not assumed* -- from the constructed
@@ -2585,15 +2586,22 @@ def _ink_extreme(glyph: _Glyph, edge_id: str, axis: str, sign: int) -> float:
     inset by half a weight at construction, so sampling it and adding the
     local extent returns the frame value itself, which is what §3.5 requires
     of an ink-pinned side.
+
+    ``stretch`` limits the reading to the part of the path between two
+    whole-path parameters (:func:`_waypoint_stretch`); a free end's cut face
+    counts only where that end bounds the stretch.
     """
     construction = glyph.built[edge_id]
     role = glyph.alternate.edges[edge_id].role
     index = 0 if axis == "h" else 1
     best: float | None = None
     count = len(construction.cubics)
+    low, high = stretch if stretch is not None else (0.0, 1.0)
     for position, cubic in enumerate(construction.cubics):
         for step in range(33):
             t = step / 32.0
+            if not low - 1e-9 <= (position + t) / count <= high + 1e-9:
+                continue
             point = cubic_point(cubic, t)
             extent = _axis_ink_extent(glyph.law, role, cubic_tangent(cubic, t), axis)
             # An ink(...) placement is solved against the stroke's own
@@ -2608,14 +2616,44 @@ def _ink_extreme(glyph: _Glyph, edge_id: str, axis: str, sign: int) -> float:
                 best = reach
     if best is None:
         raise ResolveError(f"{glyph.name}/edges/{edge_id}: no ink to measure")
-    for reach in _terminal_face_reaches(glyph, edge_id, axis, sign):
+    ends = tuple(at for at in (0.0, 1.0) if low - 1e-9 <= at <= high + 1e-9)
+    for reach in _terminal_face_reaches(glyph, edge_id, axis, sign, ends):
         if sign * reach > sign * best:
             best = reach
     return best
 
 
-def _terminal_face_reaches(glyph: _Glyph, edge_id: str, axis: str, sign: int
-                           ) -> list[float]:
+def _waypoint_stretch(glyph: _Glyph, key: object
+                      ) -> tuple[float, float] | None:
+    """The part of its edge an ink claim on a through waypoint is about.
+
+    **An ink claim on a waypoint is met by the ink between the waypoint's
+    neighbouring anchors on its edge, not by the whole edge's.**  A waypoint
+    names a place on the stroke, and the edge's extreme in the claim's
+    direction can belong to another part of it: the s's upper side is the
+    leftmost ink of the upper bowl, but the whole spine's leftmost ink is the
+    lower terminal on the frame's left, which no move of the side can reach.
+    Where the waypoint is its edge's extreme (a hook's crown, a bowl's
+    bottom) the stretch holds that extreme and the reading is the edge's.
+
+    ``None`` for a node, whose claim stays on the whole edge.
+    """
+    if isinstance(key, str):
+        return None
+    edge_id, index = key                                  # type: ignore[misc]
+    anchors = glyph.built[edge_id].anchors
+    own = anchors.get(f"through[{index}]")
+    if own is None:
+        return None
+    others = [value for name, value in anchors.items()
+              if name not in ("blend", f"through[{index}]")]
+    low = max((value for value in others if value < own), default=0.0)
+    high = min((value for value in others if value > own), default=1.0)
+    return (low, high)
+
+
+def _terminal_face_reaches(glyph: _Glyph, edge_id: str, axis: str, sign: int,
+                           ends: tuple[float, ...] = (0.0, 1.0)) -> list[float]:
     """How far the cut face at each free end of ``edge_id`` reaches along ``axis``.
 
     The body loop above reads the stroke's rails, and on a diagonal stroke
@@ -2636,7 +2674,8 @@ def _terminal_face_reaches(glyph: _Glyph, edge_id: str, axis: str, sign: int
     contributions = None
     out: list[float] = []
     for node_id, at in ((edge.from_node, 0.0), (edge.to_node, 1.0)):
-        if node_id is None or glyph.alternate.degree(node_id) != 1:
+        if (node_id is None or at not in ends
+                or glyph.alternate.degree(node_id) != 1):
             continue
         if contributions is None:
             contributions = _contributions(glyph)
@@ -2935,7 +2974,8 @@ def _adjust_ink(glyph: _Glyph, *, apply: bool = True) -> float:
                 achieved = _node_ink_edge(
                     glyph, entry.key, entry.axis, entry.sign)  # type: ignore[arg-type]
             else:
-                achieved = _ink_extreme(glyph, entry.edge, entry.axis, entry.sign)
+                achieved = _ink_extreme(glyph, entry.edge, entry.axis, entry.sign,
+                                        _waypoint_stretch(glyph, entry.key))
             anchor = (glyph.nodes[entry.key] if isinstance(entry.key, str)
                       else glyph.waypoints[entry.key])      # type: ignore[index]
             assert anchor.authored is not None

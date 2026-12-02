@@ -618,17 +618,20 @@ def test_serif_is_registered_and_the_shipped_names_are_untouched():
 #: from their own ink-width rows (2026-11-30).
 #: And the f on every build when its hook's end came to stand level with
 #: the hook's crown (2026-11-30).
+#: And the s, the S and the dollar sign on every build when the s's upper
+#: side came to stand on its ink row, holding the letter upright at every
+#: weight and width (2026-12-02).
 SHIPPED_CHARSTRINGS = {
     "demo-contrast":
-        "c1f709186f550369aa0b9928357817ba364b0e4f6e2d40d5b9cae59ac28e2026",
+        "e91b38381a10aeb8bc76c64c82a3bd2683d1a4336afc9182161475d49d49fd1b",
     "humanist":
-        "1a34f98e83898926c5cc30d4ca4d6c57e293c0afb08aae433d478365604a5e31",
+        "e68cac2ab53cd4bfc5494eb2344c0fd0fbb371f655559ba58b95e22ade555d37",
     "neutral-grotesque":
-        "9e4dc0da0479b5b459453a55192232567523031d9f942e27869ca9ee15c0b046",
+        "30932b1c098a35bdba7e5192b834c1c46f3dbec8162354ed7dab3bb55089029e",
     "test-double-storey":
-        "bc9a6688a0976e84ff4eb84ee72b73e5e249ed5dcb140e429b0f992cccf6adde",
+        "097aee04467587189600ef0398c856350abd6f69cabecf522c669419b5ad805c",
     "test-single-storey":
-        "a4ce6b230bc5dfa5f1679a6f5e079d6b8651604c4cafaca579acc879791f5bfc",
+        "c478ce16e80d9f34bdb18b00c79b0e98a73ac0551fc46d58639dcb67ba865911",
 }
 
 

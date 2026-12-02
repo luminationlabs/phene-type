@@ -253,8 +253,8 @@ bindings:
   seven@foot_control: {control: row(seven_foot_control)}
   shoulder_crown: {from: row(r_shoulder_crown_over_ink_width), claim: free}
   shoulder_spring: {from: row(five_shoulder_centre_v_over_ink_height), claim: free}
-  side_control: {control: row(s_side_control)}
   side_height: {from: row(s_side_v_over_x_height), claim: free}
+  side_inset: {from: row(s_upper_bowl_inboard_over_ink_width), claim: free}
   six@end_h: {from: row(six_head_end_h_over_ink_width), claim: free}
   six@end_v: {from: row(six_head_end_v_over_cap_height), claim: free}
   six@joint_angle: {seed: row(six_joint_angle)}

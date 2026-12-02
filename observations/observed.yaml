@@ -926,16 +926,6 @@ observations:
               reason: "false derivation: the same row and the same mismatch
                 as quoteright_tip_h_control -- a body fraction against a
                 width in lowercase stems"}
-  s_side_control:
-    kind: control
-    derive: row(s_upper_bowl_skeleton_inboard_over_ink_width)
-    aims_at: s_upper_bowl_inboard_over_ink_width
-    as: "CLOSED.  The skeleton row is the bowl's
-      centreline stop -- this control's own quantity -- n 72, sd 0.0219,
-      inside its tolerance of 0.030, reading 0.1447 against the 0.15 this row
-      typed: a move of 0.005.  The old queue entry is answered as it asked:
-      the ink INSET (0.0326) and the centreline stop (0.1447) are different
-      quantities by half a stroke, which is why the range rule failed on it"
   seven_bar_reach_control:
     kind: control
     pending: "seven_bar_skeleton_reach_over_ink_width -- the bar's centreline

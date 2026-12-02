@@ -23,7 +23,7 @@ alternates:
         to: end
         through:
           - {id: crown, h: centre, v: top}
-          - {id: side, h: axis(dof(side_control)),
+          - {id: side, h: 'ink(dof(side_inset))',
              v: axis(dof(side_height))}
           - {id: inflection, h: centre, v: axis($spine.inflection), tangent: $spine.slope, unpaired: true}
           - mirrored

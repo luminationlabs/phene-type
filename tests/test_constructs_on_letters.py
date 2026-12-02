@@ -1246,7 +1246,7 @@ def test_the_generated_half_is_the_declaration_transformed(corpus):
     # `unpaired` and generates no image
     assert ids == ["crown", "side", "inflection", "mirror(side)", "mirror(crown)"]
     values = [(item.h.source, item.v.source) for item in spine.through]
-    assert values[1] == ("axis(dof(side_control))", "axis(dof(side_height))")
+    assert values[1] == ("ink(dof(side_inset))", "axis(dof(side_height))")
     assert values[3] == ("right",
                          "reflected(axis(dof(side_height)), about: 0.5)")
     assert values[4] == ("centre", "0")

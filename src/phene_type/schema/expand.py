@@ -643,9 +643,13 @@ def _expand_symmetry(alternate: Alternate, *, where: str) -> Alternate:
             at = f"{where}/edges/{edge_id}/through[{index}]"
             name = f"mirror({item.id})" if item.id else None
             placement = _overrides_for(symmetry, name) if name else {}
-            h, v = _apply_override(placement,
-                                   reflection.value(item.h, "h", f"{at}/h"),
-                                   reflection.value(item.v, "v", f"{at}/v"))
+            # An axis the override restates is not reflected: its image is
+            # never used, and a declaration with no image (an ink() claim off
+            # a frame limit) may stand on a waypoint whose image is stated.
+            h = (placement["h"] if "h" in placement
+                 else reflection.value(item.h, "h", f"{at}/h"))
+            v = (placement["v"] if "v" in placement
+                 else reflection.value(item.v, "v", f"{at}/v"))
             tangent = item.tangent
             if tangent is not None and symmetry.kind != "point":
                 raise SchemaError(
