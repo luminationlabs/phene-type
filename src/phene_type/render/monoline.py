@@ -498,16 +498,34 @@ def _cut_trim(terminal: Terminal, node: Point, travel: Point, radius: float
     rises back over its own terminal's height on the way to the stem.  Its
     radius is :data:`_CUT_TRIM_REACH` stroke widths, comfortably larger than
     any offset fold (which is bounded by the stroke half-width) and far smaller
-    than the distance to any other part of a glyph.
+    than the distance to any other part of a glyph -- or, where the plane is
+    oblique to the stroke, the distance from the node to the cap's own
+    corners on the plane, if that is further (the sibling of the
+    ``grotesque`` renderer's ``_cap_corner_reach``).  The half-disc stands on
+    the plane, its arcs turning about the plane's normal: turned about the
+    stroke's travel instead, as it was, an oblique plane made one arc
+    shorter than a quarter and the other longer, and the trim fell short of
+    one corner, leaving 22 unit² specks beyond the s's planes and 13 to 77
+    beyond the tilde's.
     """
-    reach = _CUT_TRIM_REACH * 2.0 * radius
     cut = _cut_direction(terminal, travel)
     outward = _unit(travel)
+    # the plane's own normal, out of the stroke: the half-disc stands on the
+    # plane, so its two quarter arcs are quarters of one circle whatever
+    # the angle between the plane and the stroke
+    beyond = (cut[1], -cut[0])
+    if beyond[0] * outward[0] + beyond[1] * outward[1] < 0.0:
+        beyond = (-beyond[0], -beyond[1])
+    # ... and it reaches along the plane at least to both of the cap's own
+    # corners, which stand on the plane a half-width over the sine of the
+    # angle between the plane and the stroke from the node (_cap)
+    overhang = _cut_overhang(terminal, outward, radius)
+    reach = max(_CUT_TRIM_REACH * 2.0 * radius, math.hypot(radius, overhang))
     start = _shift(node, cut, reach)
     end = _shift(node, cut, -reach)
     return _orient_ccw((
-        _quarter_arc(node, reach, cut, outward),
-        _quarter_arc(node, reach, outward, (-cut[0], -cut[1])),
+        _quarter_arc(node, reach, cut, beyond),
+        _quarter_arc(node, reach, beyond, (-cut[0], -cut[1])),
         _line(end, start),
     ))
 

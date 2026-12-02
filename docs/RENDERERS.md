@@ -141,7 +141,7 @@ result = api.build(corpus, genome, renderer=SkeletonBrushRenderer(), seed=7)
 api.save_font(result.font, "skeleton-brush.otf")
 ```
 
-101 compiled glyphs, 102 in the font (`.notdef` is the compiler's) — and the same for **all five shipped genomes**, which is §6's first checklist item and is gated by `test_the_toy_renderer_survives_every_shipped_genome`. Measured against the shipped `monoline` build of the neutral genome, `n` scores a soft IoU of **0.918** — the same character, drawn a cruder way, which is what a toy renderer should score.
+101 compiled glyphs, 102 in the font (`.notdef` is the compiler's) — and the same for **all five shipped genomes**, which is §6's first checklist item and is gated by `test_the_toy_renderer_survives_every_shipped_genome`. Measured against the shipped `monoline` build of the neutral genome, both drawn on the same frame and registered on it, `n` scores a soft IoU of **0.919** — the same character, drawn a cruder way, which is what a toy renderer should score.
 
 ## 5. What the example teaches, and what it dodges
 

@@ -688,6 +688,25 @@ def test_union_refuses_two_contours_laid_over_each_other():
     assert hygiene._total_area(merged) == pytest.approx(17500.0, abs=1.0)
 
 
+@pytest.mark.parametrize("genome_name", GENOMES + ("demo-contrast",))
+def test_monoline_trims_a_cut_end_to_both_its_corners(corpus, genome_name):
+    """A cut end's trim reaches along its plane at least to both of the
+    cap's own corners (2026-12-02).  The trim's half-disc turned its two
+    quarter arcs about the stroke's travel, so where the plane is oblique to
+    the stroke one arc spanned less than a quarter and the trim fell short
+    of one corner: the s kept two 22 unit² specks beyond its planes
+    (neutral-grotesque and both test styles) and the tilde one of 13
+    (those and demo-contrast).  Each is one stroke with no counter, so
+    trimmed whole it is one contour."""
+    from phene_type import api
+
+    names = ["s", "asciitilde"]
+    result = api.build(corpus, api.load_genome(genome_name),
+                       renderer="monoline", seed=7, epoch=0, glyphs=names)
+    assert {name: len(result.outlines[name]) for name in names} \
+        == {name: 1 for name in names}
+
+
 def test_hygiene_reaches_a_fixed_point_in_one_call(neutral):
     """``clean`` is idempotent because passes 4 and 5 are run to a fixed point.
 

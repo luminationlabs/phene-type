@@ -22,6 +22,7 @@ registration doors work, and the result is a real, differently-drawn font —
 
 from __future__ import annotations
 
+import math
 import re
 from pathlib import Path
 
@@ -192,15 +193,50 @@ def test_every_contour_meets_the_documented_contract(built):
                 assert len(cubic) == 4 and all(len(p) == 2 for p in cubic)
 
 
+def _iou_on_the_frame(a, b) -> float:
+    """Soft IoU of two drawings of one resolved glyph, registered on its frame.
+
+    ``api.compare_glyphs`` registers each shape at its own ink's left edge,
+    which is TEST-PLAN §0's rule for a build against a reference face, where
+    nothing else is shared.  Two renderers drawing the same skeleton share
+    the frame itself, so here both are rasterized in the frame's own
+    coordinates (font units, the body's left edge where it stands) at the
+    font's x-height: a stray extreme -- a speck, a round end further out --
+    then costs its own area and does not slide the whole letter."""
+    from phene_type.evaluate.raster import (DEFAULT_X_HEIGHT_PX,
+                                            flatten_contours, polygon_bounds,
+                                            rasterize_contours)
+    from phene_type.evaluate.shape import soft_iou
+
+    scale = DEFAULT_X_HEIGHT_PX / a.x_height
+    xmin, ymin, xmax, ymax = polygon_bounds(
+        flatten_contours(a.contours + b.contours))
+    width = math.ceil((xmax - xmin) * scale) + 2
+    height = math.ceil((ymax - ymin) * scale) + 2
+    canvas = dict(width=width, height=height, sx=scale, sy=scale,
+                  tx=1.0 - xmin * scale, ty=1.0 - ymin * scale)
+    return soft_iou(rasterize_contours(a.contours, **canvas),
+                    rasterize_contours(b.contours, **canvas))
+
+
 def test_it_draws_the_same_letters_a_different_way(built, corpus, genome):
-    """Distinct from monoline, but still recognisably the corpus's letters."""
+    """Distinct from monoline, but still recognisably the corpus's letters.
+
+    Registered on the frame both drawings share, not on each one's leftmost
+    ink: the s compared at its ink's left edge scored 0.58 once ``monoline``
+    stopped leaving specks beyond its cut planes (2026-12-02), because its
+    letter had only reached as far left as the toy's round end through the
+    lower speck.  On the frame it reads 0.932 with or without the speck."""
     reference = api.build(corpus, genome, renderer="monoline", seed=7)
-    scores = {name: api.compare_glyphs(api.glyph_shape(reference, name),
-                                       api.glyph_shape(built, name)).iou
+    scores = {name: _iou_on_the_frame(api.glyph_shape(reference, name),
+                                      api.glyph_shape(built, name))
               for name in ("a", "e", "n", "o", "s", "A", "R", "eight")}
     assert all(0.75 < iou < 0.995 for iou in scores.values()), scores
-    # the documented headline number, to two places
-    assert round(scores["n"], 2) == 0.92
+    # the headline number docs/RENDERERS.md quotes, to its three places
+    quoted = re.search(r"`n` scores a soft IoU of \*\*([0-9.]+)\*\*",
+                       DOC.read_text(encoding="utf-8"))
+    assert quoted, f"{DOC.name} no longer quotes the n's soft IoU"
+    assert round(scores["n"], 3) == float(quoted.group(1)), scores["n"]
 
 
 def test_the_renderer_is_deterministic(corpus, genome, toy):
