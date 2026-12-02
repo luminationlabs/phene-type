@@ -173,12 +173,53 @@ def test_a_forced_or_mistyped_declaration_is_refused_at_definition():
                 raise NotImplementedError
 
 
-def test_an_instance_cannot_dodge_the_check(corpus, genome):
-    """The driver reads the declaration off the engine it is handed."""
+@pytest.mark.parametrize("given", [
+    "everything", api.renderers.Relaxations(ink_reach=1.0)])
+def test_an_instance_cannot_dodge_the_check(corpus, genome, given):
+    """A declaration is read off the class: an instance that carries its own
+    ``relaxes`` -- well-formed or not -- is refused, not honoured."""
     engine = _Reaching()
-    engine.relaxes = "everything"
-    with pytest.raises(TypeError, match="Relaxations"):
+    engine.relaxes = given
+    with pytest.raises(api.ContractError, match="declare relaxes on the class"):
         api.build(corpus, genome, renderer=engine, seed=7, glyphs=["l"])
+    with pytest.raises(api.ContractError, match="sets its own 'relaxes'"):
+        api.renderers.describe(engine)
+
+
+def test_an_instance_cannot_change_its_tier(corpus, genome):
+    """A showcase class stays a showcase, and is never scored, whatever an
+    instance says; the instance is refused rather than recorded."""
+
+    class Show(render_base.Renderer):
+        tier = "showcase"
+
+        def render(self, glyph):
+            return render_base.get("monoline")().render(glyph)
+
+    engine = Show()
+    engine.tier = "standard"
+    with pytest.raises(api.ContractError, match="declare tier on the class"):
+        api.build(corpus, genome, renderer=engine, seed=7, glyphs=["l"])
+    assert api.build(corpus, genome, renderer=Show(), seed=7,
+                     glyphs=["l"]).renderer_tier == "showcase"
+
+
+def test_a_class_declaration_changed_later_is_read_by_build_and_describe(
+        corpus, genome):
+    """Both read the class when called, so they cannot disagree."""
+
+    class Later(_Reaching):
+        pass
+
+    with pytest.raises(api.FrameError):
+        api.build(corpus, genome, renderer=Later(), seed=7, glyphs=["l"])
+    Later.relaxes = api.renderers.Relaxations(ink_reach=1.0)
+    assert api.renderers.describe(Later()).relaxes.ink_reach == 1.0
+    assert api.build(corpus, genome, renderer=Later(), seed=7,
+                     glyphs=["l"]).outlines["l"]
+    Later.relaxes = "everything"
+    with pytest.raises(TypeError, match="Relaxations"):
+        api.build(corpus, genome, renderer=Later(), seed=7, glyphs=["l"])
 
 
 # ---------------------------------------------------------------------------

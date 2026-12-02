@@ -116,6 +116,9 @@ def render_glyphs(resolved: Mapping[str, ResolvedGlyph], genome: Genome, *,
     (:func:`phene_type.render.frame.check_frame`) against what the renderer
     declares in ``relaxes``; it is on for every renderer, registered or
     handed over, and raises :class:`~phene_type.render.base.FrameError`.
+    The declaration is read off the engine's class; an engine instance that
+    sets its own ``relaxes`` or ``tier`` is a
+    :class:`~phene_type.render.base.ContractError`.
     """
     engine = renderer_engine(renderer)
     relaxes = render_base.declarations(engine)

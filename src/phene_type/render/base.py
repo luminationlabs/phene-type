@@ -228,18 +228,42 @@ class Renderer(ABC):
         """Turn one resolved glyph into contours.  Pure and deterministic."""
 
 
-def declarations(renderer: "Renderer | type[Renderer]") -> Relaxations:
-    """The validated :class:`Relaxations` a renderer class or instance declares.
+def _declaring_class(renderer: "Renderer | type[Renderer]",
+                     attribute: str) -> "type[Renderer]":
+    """The class whose declarations count for ``renderer``.
 
-    Run when a class is defined, when it is registered, and by the build
-    driver on the engine it is handed, so a declaration that is not a
-    ``Relaxations`` -- or one an instance overrode -- is refused before
-    anything is drawn.
+    A declaration lives on the class.  An instance that carries its own
+    ``relaxes`` or ``tier`` would let one engine turn a check off, or be
+    recorded in a tier its class does not claim, so it is refused rather than
+    read or silently ignored.
     """
-    relaxes = getattr(renderer, "relaxes", Relaxations())
+    if isinstance(renderer, type):
+        return renderer
+    if attribute in getattr(renderer, "__dict__", {}):
+        raise ContractError(
+            f"this {_label(renderer)} instance sets its own {attribute!r}; a "
+            f"renderer's declarations are read off its class, so declare "
+            f"{attribute} on the class (a subclass, if one engine needs "
+            f"different room)")
+    return type(renderer)
+
+
+def declarations(renderer: "Renderer | type[Renderer]") -> Relaxations:
+    """The validated :class:`Relaxations` a renderer's class declares.
+
+    Given an instance, reads its class, and refuses an instance that sets a
+    ``relaxes`` of its own with :class:`ContractError`.  Run when a class is
+    defined, when it is registered, by :func:`describe` and by the build
+    driver on the engine it is handed, so a declaration that is not a
+    ``Relaxations`` is refused before anything is drawn, and a class
+    attribute reassigned after registration is what the build and
+    :func:`describe` both read.
+    """
+    cls = _declaring_class(renderer, "relaxes")
+    relaxes = getattr(cls, "relaxes", Relaxations())
     if not isinstance(relaxes, Relaxations):
         raise TypeError(
-            f"{_label(renderer)}.relaxes must be a Relaxations, not "
+            f"{_label(cls)}.relaxes must be a Relaxations, not "
             f"{type(relaxes).__name__}")
     # re-run the field checks: a frozen dataclass can still be forced
     Relaxations.__post_init__(relaxes)
@@ -247,11 +271,16 @@ def declarations(renderer: "Renderer | type[Renderer]") -> Relaxations:
 
 
 def tier_of(renderer: "Renderer | type[Renderer]") -> str:
-    """The validated tier a renderer class or instance declares."""
-    tier = getattr(renderer, "tier", "standard")
+    """The validated tier a renderer's class declares.
+
+    Given an instance, reads its class, and refuses an instance that sets a
+    ``tier`` of its own, as :func:`declarations` does.
+    """
+    cls = _declaring_class(renderer, "tier")
+    tier = getattr(cls, "tier", "standard")
     if tier not in TIERS:
         raise ValueError(
-            f"{_label(renderer)}.tier must be one of "
+            f"{_label(cls)}.tier must be one of "
             f"{', '.join(map(repr, TIERS))}, not {tier!r}")
     return tier
 

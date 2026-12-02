@@ -199,7 +199,7 @@ class Splash(api.Renderer):
     relaxes = api.renderers.Relaxations(ink_reach=0.15)
 ```
 
-A declaration is a `Relaxations` or the class is refused when it is defined; a negative or non-finite number is a `ValueError` there too. The build reads the declaration off the engine it is handed, so an instance cannot quietly turn a check off.
+A declaration is a `Relaxations` or the class is refused when it is defined; a negative or non-finite number is a `ValueError` there too. The build reads `relaxes` and `tier` off the **class** of the engine it is handed, and an instance that sets either attribute of its own is refused with a `ContractError` — so an instance cannot turn a check off or move itself out of the showcase tier; a renderer that needs different room for one engine is a subclass. What is not guarded is the class itself: reassigning `relaxes` on a class after it is defined is a new declaration, validated again and honoured on the next build. The build and `api.renderers.describe` both read the class when called, so they always report the same thing.
 
 ### The frame check: `ink_reach`
 
