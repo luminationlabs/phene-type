@@ -47,8 +47,9 @@ independently.  The renderer only removes ink, so it reaches no further than
 grotesque does and declares no ``ink_reach`` (measured: the cut outline's
 reach past the frame equals grotesque's on every shipped genome).
 
-Options, from ``renderer_params`` keyed ``stencil`` or the constructor:
-``bridge`` (slot width in stems, default 0.45) and ``bridges``
+Options, from ``renderer_params`` keyed ``stencil`` or the constructor (the
+constructor wins; :mod:`phene_type.render.options`): ``bridge`` (slot width
+in stems, default 0.45, at least :data:`BRIDGE_MIN_STEMS`) and ``bridges``
 (``"both"``, ``"top"`` or ``"bottom"``: which walls of each counter are cut).
 """
 
@@ -61,16 +62,25 @@ import numpy as np
 from phene_type.evaluate.raster import flatten_contours
 from phene_type.model.resolved import Counter, ResolvedGlyph, Segment
 from phene_type.render import geom, grotesque
+from phene_type.render import options as _options
 from phene_type.render.base import (
     Contour, Point, Relaxations, RenderedGlyph, Renderer,
 )
 from phene_type.render.profiles import DEFAULT_BAND, from_contours
 from phene_type.resolver.geometry import cubic_point
 
-__all__ = ["BRIDGE_STEMS", "BRIDGES", "StencilRenderer", "render", "slots"]
+__all__ = ["BRIDGE_MIN_STEMS", "BRIDGE_STEMS", "BRIDGES", "OPTIONS",
+           "StencilRenderer", "render", "slots"]
 
 #: Slot width as a fraction of the stem width.
 BRIDGE_STEMS = 0.45
+#: The narrowest ``bridge`` accepted, in stems.  A slot is dropped when it
+#: is a unit wide or less, which at a 80-unit stem is about 0.012 stems, and
+#: one just above that is too narrow for the raster count to see through:
+#: 0.02 leaves counters closed on every shipped genome, 0.05 opens them all.
+BRIDGE_MIN_STEMS = 0.05
+#: The options, constructor keywords and ``renderer_params`` keys alike.
+OPTIONS = ("bridge", "bridges")
 #: The values ``bridges`` may take: which walls of each counter are cut.
 BRIDGES = ("both", "top", "bottom")
 #: How far past a wall's far face the slot runs, in stems (§4 of the rule).
@@ -385,10 +395,17 @@ def _bounds(contour: Contour) -> tuple[float, float, float, float]:
     return min(xs), min(ys), max(xs), max(ys)
 
 
-def _renderer_option(glyph: ResolvedGlyph, key: str, default: object) -> object:
-    """``key`` from the genome's ``renderer_params`` block for this renderer."""
-    value = glyph.style.renderer_params.get(key)
-    return default if value is None else value
+def _bridge(value: object) -> float:
+    return _options.number("stencil", "bridge", value,
+                           minimum=BRIDGE_MIN_STEMS)
+
+
+def _bridges(value: object) -> str:
+    if not isinstance(value, str) or value not in BRIDGES:
+        raise ValueError(
+            f"stencil: bridges must be one of {', '.join(map(repr, BRIDGES))}, "
+            f"not {value!r}")
+    return value
 
 
 def render(glyph: ResolvedGlyph, *, bridge: float | None = None,
@@ -403,10 +420,10 @@ def render(glyph: ResolvedGlyph, *, bridge: float | None = None,
         return RenderedGlyph(name=body.name, contours=body.contours,
                              advance=body.advance, profiles=body.profiles,
                              closed_counters=0)
-    width = float(bridge if bridge is not None
-                  else _renderer_option(glyph, "bridge", BRIDGE_STEMS))
-    which = str(bridges if bridges is not None
-                else _renderer_option(glyph, "bridges", "both"))
+    raw = _options.read("stencil", {"bridge": bridge, "bridges": bridges},
+                        glyph.style.renderer_params)
+    width = _bridge(raw.get("bridge", BRIDGE_STEMS))
+    which = _bridges(raw.get("bridges", "both"))
     cuts = slots(glyph, body.contours, bridge=width, bridges=which)
     contours = tuple(body.contours)
     if cuts:
@@ -434,15 +451,11 @@ class StencilRenderer(Renderer):
     def __init__(self, *, bridge: float | None = None,
                  bridges: str | None = None,
                  tolerance: float = grotesque.DEFAULT_TOLERANCE,
-                 band: Sequence[float] = DEFAULT_BAND) -> None:
-        if bridges is not None and bridges not in BRIDGES:
-            raise ValueError(
-                f"stencil bridges must be one of "
-                f"{', '.join(map(repr, BRIDGES))}, not {bridges!r}")
-        if bridge is not None and not float(bridge) > 0.0:
-            raise ValueError(f"stencil bridge must be > 0, not {bridge!r}")
-        self.bridge = None if bridge is None else float(bridge)
-        self.bridges = bridges
+                 band: Sequence[float] = DEFAULT_BAND,
+                 **unknown: object) -> None:
+        _options.check_keys("stencil", unknown, OPTIONS)
+        self.bridge = None if bridge is None else _bridge(bridge)
+        self.bridges = None if bridges is None else _bridges(bridges)
         self.tolerance = float(tolerance)
         self.band = (float(band[0]), float(band[1]))
 

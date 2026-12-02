@@ -68,20 +68,22 @@ Options
 -------
 ``wobble`` (0..1, default :data:`DEFAULT_WOBBLE`) scales every irregularity
 at once; ``wobble=0`` draws the undeformed skeleton at the role widths with
-round ends.  ``seed`` (a whole number, default 0) picks a different hand.
+round ends.  ``seed`` (a whole number in :data:`SEED_RANGE`, default 0)
+picks a different hand.
 Both are read from ``genome.renderer_params.handdrawn`` and may be given to
-the constructor, which takes precedence.
+the constructor, which takes precedence (:mod:`phene_type.render.options`).
 """
 
 from __future__ import annotations
 
 import bisect
 import math
-from typing import Mapping, Sequence
+from typing import Sequence
 
 from phene_type.model.resolved import Cubic, ResolvedGlyph
 from phene_type.model.weight import WeightLaw
 from phene_type.render import geom
+from phene_type.render import options as _options
 from phene_type.render.base import (
     Contour,
     CubicSegment,
@@ -106,6 +108,7 @@ __all__ = [
     "DEFAULT_WOBBLE",
     "FIELD_FEATURE",
     "HandDrawnRenderer",
+    "OPTIONS",
 ]
 
 #: Overall strength when neither the genome nor the constructor names one.
@@ -165,22 +168,23 @@ _SALT_FIELD, _SALT_LEAN, _SALT_WIDTH = 1, 2, 3
 # options
 # ---------------------------------------------------------------------------
 
+#: The options, constructor keywords and ``renderer_params`` keys alike.
+OPTIONS = ("wobble", "seed")
+
+
 def _wobble(value: object) -> float:
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise ValueError(f"handdrawn: wobble must be a number in [0, 1], "
-                         f"not {value!r}")
-    value = float(value)
-    if not (0.0 <= value <= 1.0):
-        raise ValueError(f"handdrawn: wobble must be in [0, 1], not {value}")
-    return value
+    return _options.number("handdrawn", "wobble", value,
+                           minimum=0.0, maximum=1.0)
+
+
+#: The hand seeds accepted: the signed 32-bit whole numbers.
+SEED_RANGE = (-2 ** 31, 2 ** 31 - 1)
 
 
 def _seed(value: object) -> int:
-    if isinstance(value, bool) or not isinstance(value, (int, float)) \
-            or float(value) != int(value):
-        raise ValueError(f"handdrawn: seed must be a whole number, "
-                         f"not {value!r}")
-    return int(value)
+    _options.number("handdrawn", "seed", value, whole=True,
+                    minimum=SEED_RANGE[0], maximum=SEED_RANGE[1])
+    return int(value)  # type: ignore[call-overload]
 
 
 # ---------------------------------------------------------------------------
@@ -662,19 +666,20 @@ class HandDrawnRenderer(Renderer):
     relaxes = Relaxations(ink_reach=0.05)
 
     def __init__(self, *, wobble: float | None = None, seed: int | None = None,
-                 band: Sequence[float] = DEFAULT_BAND) -> None:
+                 band: Sequence[float] = DEFAULT_BAND,
+                 **unknown: object) -> None:
+        _options.check_keys("handdrawn", unknown, OPTIONS)
         self.wobble = None if wobble is None else _wobble(wobble)
         self.seed = None if seed is None else _seed(seed)
         self.band = (float(band[0]), float(band[1]))
 
     def options(self, glyph: ResolvedGlyph) -> tuple[float, int]:
         """``(wobble, seed)`` for ``glyph``: constructor, then genome, then default."""
-        params: Mapping[str, object] = glyph.style.renderer_params
-        wobble = self.wobble if self.wobble is not None else _wobble(
-            params.get("wobble", DEFAULT_WOBBLE))
-        seed = self.seed if self.seed is not None else _seed(
-            params.get("seed", 0))
-        return wobble, seed
+        raw = _options.read("handdrawn",
+                            {"wobble": self.wobble, "seed": self.seed},
+                            glyph.style.renderer_params)
+        return (_wobble(raw.get("wobble", DEFAULT_WOBBLE)),
+                _seed(raw.get("seed", 0)))
 
     def redraw(self, glyph: ResolvedGlyph) -> ResolvedGlyph:
         """The skeleton as the hand draws it (``glyph`` itself at rest)."""

@@ -292,6 +292,8 @@ What to know about it:
 
 Renderers with `tier = "showcase"` that ship with PheneType. Each draws the same descriptions and genomes in a way the reference fonts never are, and is held to every build-time check.
 
+All four read their options the same way (`src/phene_type/render/options.py`). An option is a constructor keyword or a key in the genome's `renderer_params.<renderer>` block, and **the constructor wins**, then the genome, then the default. An unknown key in either is a `ValueError` naming it and the renderer's options, so a misspelling is never silently ignored; a bool, a string, an infinity or a NaN where a number belongs is a `ValueError` too. The genome schema checks only that `renderer_params` maps a renderer to a mapping: it cannot know a renderer's options, so the renderer checks the keys.
+
 ### `broadnib`: a broad-edged pen
 
 Writes the skeleton with a broad nib held at one angle. A stroke's thickness comes from the pen, not from the weight law: thick where the stroke runs across the nib, hairline where it runs along it, and every free end cut on the nib's slant. Contrast, role weights, tapers and terminal styles are not read — a renderer may take the skeleton and ignore the weight model entirely.
@@ -300,7 +302,7 @@ The rule: the nib is a rectangle `nib_width` long and `nib_thickness` thick at `
 
 It declares nothing. Counters are preserved on every shipped genome at the defaults, and the pen reaches at most 0.57 stems past the frame box (seed 7, all five shipped genomes), inside the one stem every renderer is allowed.
 
-Options, from `renderer_params["broadnib"]` or constructor keywords (which win): `nib_width` and `nib_thickness` in font units, defaulting to 1.25 and 0.08 lowercase stems so the whole font is written with one pen, and `nib_angle` in degrees, default 30.
+Options: `nib_width` and `nib_thickness` in font units, defaulting to 1.25 and 0.08 lowercase stems so the whole font is written with one pen, and `nib_angle` in degrees, default 30.
 
 ### `inline`
 
@@ -309,7 +311,7 @@ An inline display face: the `grotesque` letter with a thin white line cut down t
 * **Where the line goes.** Its edges are the grotesque body's two rails interpolated `(1 ± inline_width) / 2` of the way across, so it is `inline_width` × the local weight wide and centred in the drawn stroke even where the body displaces its centreline for overshoot or thins it at a junction. Lines meeting at a junction run to one point and a round disc joins them; the point is the junction's node unless that is too near the outline (a joint drawn at the letter's edge), and then it moves into the ink along the members' mean direction. A line end too near the outline is drawn back along the stroke. The pieces of the line overlap, so they are unioned into one shape before it is cut out of the body: skia's difference against overlapping clip contours once returned an eight's inner ink as paper.
 * **Which strokes get one.** A stroke is lined when at least `min_span` stems of it remain after each free end is pulled back by `end_gap` × its weight, and it stays at least `min_weight` stems heavy along that span, read clear of its junctions. A dot is too short by that rule and stays solid, as do the dollar's short stem pieces and the spur of a double-storey a.
 * **What it declares.** `Relaxations(topology="declared")`: every separate line is an extra enclosed region. The number it states on each glyph comes from the skeleton, not from its own drawing — the description's closed counters plus the connected components of the lined strokes, joined through shared junctions and wherever two strokes' lines overlap without one (the two rings of an eight). The build's raster count then checks the drawing against that claim independently. The ink never leaves the grotesque body, so no `ink_reach` is declared.
-* **Options** (`renderer_params.inline` or the constructor): `inline_width` (0.2; 0 reproduces `grotesque` exactly), `end_gap` (1.0 weights), `min_weight` (0.35 stems), `min_span` (0.5 stems).
+* **Options**: `inline_width` (0.2; 0 reproduces `grotesque` exactly), `end_gap` (1.0 weights), `min_weight` (0.35 stems), `min_span` (0.5 stems).
 
 ### `handdrawn`
 
@@ -319,10 +321,10 @@ The rule: three seeds come from `geometry_seed` (§9). The glyph goes through `d
 
 It declares `Relaxations(ink_reach=0.05)` and nothing else: `topology` stays `"preserved"`. At the default wobble the ink stays within the one stem every renderer is allowed; at `wobble=1`, over hand seeds 0 to 5 and every shipped genome, it reaches at most 0.025 em past it (the lean carries an ascender or a bar sideways), and 0.05 leaves room for a seed nobody measured.
 
-Options, from `genome.renderer_params.handdrawn` or the constructor (which wins): `wobble`, 0 to 1, default 0.7, scales every irregularity at once, and `wobble=0` draws the resolved skeleton as a plain round-capped stroke at the role widths; `seed`, a whole number, default 0, picks a different hand.
+Options: `wobble`, 0 to 1, default 0.7, scales every irregularity at once, and `wobble=0` draws the resolved skeleton as a plain round-capped stroke at the role widths; `seed`, a whole number in the signed 32-bit range, default 0, picks a different hand.
 
 ### `stencil`
 
 The `grotesque` letter cut by **bridges** — narrow vertical slots — so that nothing is enclosed, as a physical stencil needs (`src/phene_type/render/stencil.py`). Every closed counter is a hole in the grotesque outline; the counter's boundary walk finds it, and a slot is cut through the ink straight above and straight below the hole at its horizontal middle. A slot is sized from the wall it cuts: it starts inside the hole and runs a quarter stem past the wall's far face, less where the next stroke out is nearer, so it never nicks another stroke; it is narrowed to half the hole's width where the hole is narrower than the slot. A wall that two counters share (the eight's waist) is cut once, and a slot within half a stem of a junction (an apex, a tee, a crossing; not a `tangent`) is left uncut wherever every hole still reaches the outside without it — so A keeps only its bar cut and B and R keep their waists whole. A glyph with no closed counter is grotesque's outline unchanged.
 
-It declares `Relaxations(topology="declared")` and states `closed_counters=0` on every glyph, so hygiene's raster count verifies that every counter really was opened. It only removes ink, so it reaches exactly as far as `grotesque` and declares no `ink_reach`. The bridges take at most 7.9 % of a glyph's ink (seed 7, every shipped genome). Options, from `renderer_params: {stencil: {...}}` or the constructor: `bridge`, the slot width in stems (default 0.45), and `bridges`, which walls of each counter are cut — `"both"` (default), `"top"` or `"bottom"`.
+It declares `Relaxations(topology="declared")` and states `closed_counters=0` on every glyph, so hygiene's raster count verifies that every counter really was opened. It only removes ink, so it reaches exactly as far as `grotesque` and declares no `ink_reach`. The bridges take at most 7.9 % of a glyph's ink (seed 7, every shipped genome). Options: `bridge`, the slot width in stems (default 0.45, at least 0.05: a slot under about 0.012 stems is not cut at all, and 0.02 is still too narrow for the raster count to see through), and `bridges`, which walls of each counter are cut — `"both"` (default), `"top"` or `"bottom"`.

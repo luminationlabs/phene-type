@@ -41,7 +41,7 @@ The ink never reaches past the grotesque body, so the frame check needs no
 ``ink_reach``.
 
 Options, from ``genome.renderer_params["inline"]`` or the constructor
-(a renderer param wins): ``inline_width`` (default 0.2, the line as a fraction
+(the constructor wins; :mod:`phene_type.render.options`): ``inline_width`` (default 0.2, the line as a fraction
 of the local weight; 0 draws no line and reproduces ``grotesque`` exactly),
 ``end_gap`` (default 1.0, in local weights), ``min_weight`` (default 0.35, in
 stems) and ``min_span`` (default 0.5, in stems).
@@ -58,6 +58,7 @@ import numpy as np
 from phene_type.evaluate.raster import flatten_contours
 from phene_type.model.resolved import Junction, ResolvedGlyph
 from phene_type.render import geom, grotesque
+from phene_type.render import options as _opts
 from phene_type.render.base import (
     Contour,
     CubicSegment,
@@ -68,7 +69,7 @@ from phene_type.render.base import (
 )
 from phene_type.render.profiles import DEFAULT_BAND, from_contours
 
-__all__ = ["InlineRenderer", "inline_components", "render"]
+__all__ = ["OPTIONS", "InlineRenderer", "inline_components", "render"]
 
 #: The line's width as a fraction of the local stroke weight.
 INLINE_WIDTH = 0.2
@@ -168,21 +169,22 @@ def _at_length(stroke: "grotesque._Stroke", target: float) -> float:
     return 0.5 * (lo + hi)
 
 
-def _options(glyph: ResolvedGlyph, defaults: Mapping[str, float]
+def _number(key: str, value: object) -> float:
+    if key == "inline_width":
+        return _opts.number("inline", key, value, minimum=0.0, below=1.0)
+    return _opts.number("inline", key, value, minimum=0.0)
+
+
+def _options(glyph: ResolvedGlyph, given: Mapping[str, float] | None
              ) -> dict[str, float]:
-    params = glyph.style.renderer_params
-    out = {}
-    for key, value in defaults.items():
-        raw = params.get(key, value)
-        number = float(raw)  # type: ignore[arg-type]
-        if not math.isfinite(number) or number < 0.0:
-            raise ValueError(f"inline: {key} must be a finite number >= 0, "
-                             f"not {raw!r}")
-        out[key] = number
-    if out["inline_width"] >= 1.0:
-        raise ValueError("inline: inline_width must be below 1 (the line "
-                         "would cut the stroke in two)")
-    return out
+    """The options for ``glyph``: ``given`` (the constructor's) wins, then
+    the genome's ``renderer_params``, then the defaults."""
+    given = dict(given or {})
+    _opts.check_keys("inline", given, OPTIONS)
+    raw = _opts.read("inline", {key: given.get(key) for key in OPTIONS},
+                     glyph.style.renderer_params)
+    return {key: _number(key, raw.get(key, _DEFAULTS[key]))
+            for key in OPTIONS}
 
 
 def _plans(glyph: ResolvedGlyph, strokes: Mapping[str, "grotesque._Stroke"],
@@ -297,7 +299,7 @@ def inline_components(glyph: ResolvedGlyph, *,
     Read from the skeleton alone: the connected components of the strokes the
     skip rule lines, joined through the junctions they share.
     """
-    opts = _options(glyph, options or _DEFAULTS)
+    opts = _options(glyph, options)
     if opts["inline_width"] <= 0.0:
         return 0
     strokes = grotesque._build_strokes(glyph)
@@ -470,6 +472,9 @@ def inline_contours(glyph: ResolvedGlyph, body: Sequence[Contour],
     return tuple(pieces), _components(plans, joins, k)
 
 
+#: The options, constructor keywords and ``renderer_params`` keys alike.
+OPTIONS = ("inline_width", "end_gap", "min_weight", "min_span")
+
 _DEFAULTS: Mapping[str, float] = {
     "inline_width": INLINE_WIDTH,
     "end_gap": END_GAP,
@@ -484,7 +489,7 @@ def render(glyph: ResolvedGlyph, *, options: Mapping[str, float] | None = None,
     """Render one glyph: the grotesque body with its white line cut out."""
     from phene_type import hygiene
 
-    opts = _options(glyph, options or _DEFAULTS)
+    opts = _options(glyph, options)
     drawn = grotesque.render(glyph, tolerance=tolerance, band=band)
     body = drawn.contours
     declared = sum(1 for counter in glyph.counters if counter.type == "closed")
@@ -516,15 +521,19 @@ class InlineRenderer(Renderer):
     tier = "showcase"
     relaxes = Relaxations(topology="declared")
 
-    def __init__(self, *, inline_width: float = INLINE_WIDTH,
-                 end_gap: float = END_GAP, min_weight: float = MIN_WEIGHT,
-                 min_span: float = MIN_SPAN,
+    def __init__(self, *, inline_width: float | None = None,
+                 end_gap: float | None = None,
+                 min_weight: float | None = None,
+                 min_span: float | None = None,
                  tolerance: float = grotesque.DEFAULT_TOLERANCE,
-                 band: Sequence[float] = DEFAULT_BAND) -> None:
-        self.options = {"inline_width": float(inline_width),
-                        "end_gap": float(end_gap),
-                        "min_weight": float(min_weight),
-                        "min_span": float(min_span)}
+                 band: Sequence[float] = DEFAULT_BAND,
+                 **unknown: object) -> None:
+        _opts.check_keys("inline", unknown, OPTIONS)
+        given = {"inline_width": inline_width, "end_gap": end_gap,
+                 "min_weight": min_weight, "min_span": min_span}
+        #: the options given here, which win over the genome's
+        self.options = {key: _number(key, value)
+                        for key, value in given.items() if value is not None}
         self.tolerance = float(tolerance)
         self.band = (float(band[0]), float(band[1]))
 

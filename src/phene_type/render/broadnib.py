@@ -38,7 +38,7 @@ are handed to hygiene in :func:`phene_type.render.geom.canonical_order`.  The
 renderer reads no name, codepoint, segment id or parent edge.
 
 Options (``renderer_params["broadnib"]`` in a genome, or constructor keywords,
-which win): ``nib_width`` and ``nib_thickness`` in font units, ``nib_angle`` in
+which win; :mod:`phene_type.render.options` says how both are read): ``nib_width`` and ``nib_thickness`` in font units, ``nib_angle`` in
 degrees.  The defaults scale from the lowercase stem (``style.dot_stem``, else
 ``style.stem_width``), so the whole font is written with one pen:
 ``nib_width`` = :data:`NIB_WIDTH_STEMS` stems and ``nib_thickness`` =
@@ -54,10 +54,11 @@ seed 7 the ink reaches at most 0.567 stems past the un-grown frame box
 from __future__ import annotations
 
 import math
-from typing import Mapping, Sequence
+from typing import Sequence
 
 from phene_type.model.resolved import Cubic, ResolvedGlyph
 from phene_type.render import geom
+from phene_type.render import options as _options
 from phene_type.render.base import Contour, Point, RenderedGlyph, Renderer
 from phene_type.render.profiles import DEFAULT_BAND, from_contours
 from phene_type.resolver.geometry import cubic_tangent, sub_cubic
@@ -68,6 +69,7 @@ __all__ = [
     "NIB_THICKNESS_STEMS",
     "NIB_WIDTH_STEMS",
     "Nib",
+    "OPTIONS",
     "nib_for",
     "render",
     "sweep",
@@ -254,12 +256,14 @@ def _chains(glyph: ResolvedGlyph) -> list[list[Cubic]]:
     return chains
 
 
-def _option(params: Mapping[str, object], key: str,
-            given: float | None) -> float | None:
-    if given is not None:
-        return float(given)
-    value = params.get(key)
-    return None if value is None else float(value)  # type: ignore[arg-type]
+#: The options, constructor keywords and ``renderer_params`` keys alike.
+OPTIONS = ("nib_width", "nib_thickness", "nib_angle")
+
+
+def _number(key: str, value: object) -> float:
+    if key == "nib_angle":
+        return _options.number("broadnib", key, value)
+    return _options.number("broadnib", key, value, above=0.0)
 
 
 def nib_for(glyph: ResolvedGlyph, *, nib_width: float | None = None,
@@ -268,16 +272,18 @@ def nib_for(glyph: ResolvedGlyph, *, nib_width: float | None = None,
     """The pen this glyph is written with.
 
     Keywords win, then the genome's ``renderer_params``, then the defaults,
-    which scale from the lowercase stem so caps and lowercase share one pen.
+    which scale from the lowercase stem so caps and lowercase share one pen
+    (:mod:`phene_type.render.options`).
     """
-    params: Mapping[str, object] = glyph.style.renderer_params
+    raw = _options.read("broadnib", {"nib_width": nib_width,
+                                     "nib_thickness": nib_thickness,
+                                     "nib_angle": nib_angle},
+                        glyph.style.renderer_params)
+    given = {key: _number(key, value) for key, value in raw.items()}
     stem = float(glyph.style.dot_stem or glyph.style.stem_width)
-    width = _option(params, "nib_width", nib_width)
-    thickness = _option(params, "nib_thickness", nib_thickness)
-    angle = _option(params, "nib_angle", nib_angle)
-    return Nib(NIB_WIDTH_STEMS * stem if width is None else width,
-               NIB_THICKNESS_STEMS * stem if thickness is None else thickness,
-               NIB_ANGLE if angle is None else angle)
+    return Nib(given.get("nib_width", NIB_WIDTH_STEMS * stem),
+               given.get("nib_thickness", NIB_THICKNESS_STEMS * stem),
+               given.get("nib_angle", NIB_ANGLE))
 
 
 def render(glyph: ResolvedGlyph, *, nib_width: float | None = None,
@@ -311,7 +317,14 @@ class BroadNibRenderer(Renderer):
     def __init__(self, *, nib_width: float | None = None,
                  nib_thickness: float | None = None,
                  nib_angle: float | None = None,
-                 band: Sequence[float] = DEFAULT_BAND) -> None:
+                 band: Sequence[float] = DEFAULT_BAND,
+                 **unknown: object) -> None:
+        _options.check_keys("broadnib", unknown, OPTIONS)
+        for key, value in (("nib_width", nib_width),
+                           ("nib_thickness", nib_thickness),
+                           ("nib_angle", nib_angle)):
+            if value is not None:
+                _number(key, value)
         self.nib_width = nib_width
         self.nib_thickness = nib_thickness
         self.nib_angle = nib_angle
