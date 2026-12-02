@@ -4266,11 +4266,27 @@ def _round_cubic(cubic: Cubic) -> Cubic:
     return tuple((round(x, 6), round(y, 6)) for x, y in cubic)  # type: ignore[return-value]
 
 
+def _is_point(cubic: Cubic) -> bool:
+    """A cubic whose four points coincide: it draws nothing and has no
+    direction to read."""
+    return all(math.dist(cubic[0], point) <= 1e-9 for point in cubic[1:])
+
+
 def _outgoing(piece: _Piece, which_end: str) -> float:
-    """Direction pointing away from the node at ``which_end``, degrees."""
+    """Direction pointing away from the node at ``which_end``, degrees.
+
+    Read off the first cubic at the start and the last at the end, PAST any
+    cubic shrunk to a point: a point cubic's tangent is the zero vector, and
+    its "direction" was whatever ``atan2`` makes of two signed zeros (the U's
+    arch end read -180 where the stroke arrives at -90; the dollar's body
+    opens with one where the bar crosses it).  A piece that is nothing but
+    point cubics has no direction, and keeps the old reading.
+    """
+    drawn = [cubic for cubic in piece.cubics if not _is_point(cubic)]
+    cubics = drawn or piece.cubics
     if which_end == "start":
-        return direction_deg(cubic_tangent(piece.cubics[0], 0.0))
-    tangent = cubic_tangent(piece.cubics[-1], 1.0)
+        return direction_deg(cubic_tangent(cubics[0], 0.0))
+    tangent = cubic_tangent(cubics[-1], 1.0)
     return direction_deg((-tangent[0], -tangent[1]))
 
 

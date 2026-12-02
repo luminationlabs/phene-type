@@ -35,13 +35,10 @@ What it does to each record, and why:
   ``(i + t) / n`` to exactly the same number on the new centreline.
 * **Junctions**: ``position`` is mapped and every member's ``tangent_deg`` is
   re-read from the new centreline end: the first cubic's tangent at a start,
-  the reverse of the last one's at an end, as the resolver reads it, with one
-  difference.  Where a segment's end cubic is shrunk to a point, deform reads
-  past it to the first cubic that has a direction; the resolver does not, and
-  records the point's zero vector, which comes out as -180 degrees.  So even
-  the identity field changes such a record -- the U's arch end reads -180 as
-  resolved and -90 here -- and deform's is the right one: -90 is the
-  direction the stroke actually leaves the node.
+  the reverse of the last one's at an end, read past any cubic shrunk to a
+  point (which has no direction), exactly as the resolver reads it
+  (``resolve._outgoing``).  So the identity field leaves every angle as
+  resolved.
   **Terminals**: ``position`` is mapped and ``direction_deg`` re-read the same
   way; ``swell``, ``style`` and the cut plane are kept.  **Counters**:
   ``opening_chord`` is mapped; ``boundary`` is kept.
@@ -203,12 +200,11 @@ def _is_point(cubic: Cubic) -> bool:
 def _away(segment: Segment, which_end: str) -> float | None:
     """Direction pointing away from the node along the segment, degrees.
 
-    The resolver's reading (``resolve._outgoing``) -- the first cubic's
-    tangent at its start, or the reverse of the last cubic's at its end --
-    except that a cubic shrunk to a point carries no direction, so this
+    The resolver's reading (``resolve._outgoing``): the first cubic's
+    tangent at its start, or the reverse of the last cubic's at its end;
+    a cubic shrunk to a point carries no direction, so the
     reading starts at the first cubic that does (the dollar's body opens with
-    such a cubic at the node where the bar crosses it).  The resolver reads
-    the point's zero vector there instead; see the module docstring.
+    such a cubic at the node where the bar crosses it), as the resolver's does.
     """
     drawn = [cubic for cubic in segment.centerline if not _is_point(cubic)]
     if not drawn:

@@ -1141,3 +1141,45 @@ def test_a_span_along_its_own_chord_is_built_straight():
     (p0, c1, c2, p3), = cubics
     assert p0[1] > c1[1] > c2[1] > p3[1], "the control polygon runs one way"
     assert c1[1] - c2[1] > 0.25 * (p0[1] - p3[1])
+
+
+def test_a_member_tangent_is_read_past_a_cubic_shrunk_to_a_point(corpus, neutral):
+    """genome neutral-grotesque, seed 7: a segment may end in a cubic whose
+    four points coincide, and such a cubic has no direction.  Its tangent is
+    the zero vector, which read as -180 degrees (atan2 of two signed zeros)
+    on the U's arch where it meets the left stem; the stroke arrives there
+    travelling straight down, so the direction away from the node is -90.
+
+    Chosen by structure: every member whose end cubic is a point must record
+    the direction of the nearest cubic that has one."""
+    resolved = resolve(corpus, neutral, 7)
+    found = 0
+    for glyph in resolved.values():
+        segments = {segment.id: segment for segment in glyph.segments}
+        for junction in glyph.junctions:
+            for member in junction.members:
+                line = segments[member.segment].centerline
+                end = line[0] if member.which_end == "start" else line[-1]
+                if any(math.dist(end[0], p) > 1e-9 for p in end[1:]):
+                    continue
+                drawn = [c for c in line
+                         if any(math.dist(c[0], p) > 1e-9 for p in c[1:])]
+                if not drawn:
+                    continue
+                found += 1
+                if member.which_end == "start":
+                    c = drawn[0]
+                    dx, dy = c[1][0] - c[0][0], c[1][1] - c[0][1]
+                    if dx == dy == 0.0:
+                        dx, dy = c[2][0] - c[0][0], c[2][1] - c[0][1]
+                else:
+                    c = drawn[-1]
+                    dx, dy = c[2][0] - c[3][0], c[2][1] - c[3][1]
+                    if dx == dy == 0.0:
+                        dx, dy = c[1][0] - c[3][0], c[1][1] - c[3][1]
+                expected = math.degrees(math.atan2(dy, dx))
+                gap = abs((member.tangent_deg - expected + 180.0) % 360.0
+                          - 180.0)
+                assert gap < 1e-3, (glyph.name, junction.id, member.segment,
+                                    member.tangent_deg, expected)
+    assert found >= 1, "no member ends in a point cubic; the fixture is gone"

@@ -15,7 +15,7 @@ import math
 import pytest
 
 from phene_type import api, hygiene
-from phene_type.render.deform import _is_point, deform
+from phene_type.render.deform import deform
 from phene_type.render.monoline import MonolineRenderer
 from phene_type.resolver.geometry import cubic_point, sub_path
 
@@ -88,17 +88,12 @@ def test_the_identity_field_returns_the_same_geometry(glyphs):
                                  at(new.centerline, u)) < 1e-9
         # Angles are re-read from the centreline, so they agree with the
         # resolver's records to the rounding of its six-decimal coordinates
-        # (1e-5 degree on six's and nine's short handles), except at an end
-        # whose last cubic is shrunk to a point: there the resolver read the
-        # point's zero vector (U's arch end, atan2(-0, -0) = -180) and deform
-        # reads the stroke the point ends (-90).
+        # (1e-5 degree on six's and nine's short handles), at every end:
+        # both read past a cubic shrunk to a point (U's arch end, -90).
         segments = {s.id: s for s in glyph.segments}
         for a, b in zip(glyph.junctions, split.junctions):
             assert math.dist(a.position, b.position) < 1e-9
             for m, n in zip(a.members, b.members):
-                line = segments[m.segment].centerline
-                if _is_point(line[0] if m.which_end == "start" else line[-1]):
-                    continue
                 assert angle_gap(m.tangent_deg, n.tangent_deg) < 1e-3, (
                     glyph.name, a.id, m.segment)
         for a, b in zip(glyph.terminals, split.terminals):
