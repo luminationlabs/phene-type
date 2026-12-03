@@ -763,6 +763,8 @@ class Glyph:
             if nxt is None:
                 break
             site = nxt
+        bisector = d1 + d2
+        self.last_corner = (bisector / np.hypot(*bisector), angle)
         return site, a1, a2
 
     def locate_turn(self, where):
@@ -861,15 +863,34 @@ def read_glyph(profile, ch: str, specs, band_over: float) -> Dict[str, Dict]:
     g = Glyph(gg, stem)
     found = {}
     off_ink: List[str] = []
+    projected: Dict[str, float] = {}
     for prefix, _ch, kind, how, where in specs:
         hit = g.locate_corner(where) if how == "corner" else g.locate_turn(where)
         if hit is None:
             continue
-        if not gg.contains((float(hit[0][0]), float(hit[0][1]))):
-            # amendment 2026-12-02: a site point off the ink is a locator
-            # failure, the site not located on this face (METHOD)
-            off_ink.append(prefix)
-            continue
+        site = np.asarray(hit[0], dtype=float)
+        if not gg.contains((float(site[0]), float(site[1]))):
+            # second amendment 2026-12-02 (METHOD): a corner whose tip is cut
+            # short of the centrelines' crossing is read where the crossing,
+            # carried along the bisector into the opening, first meets the
+            # ink; a crossing farther from the ink than the inner crotch (half
+            # a stem over sin(angle / 2)) is a locator failure, not located
+            moved = None
+            if how == "corner":
+                bisector, angle = g.last_corner
+                limit = 0.5 * stem / math.sin(math.radians(angle) / 2.0)
+                t = 0.0
+                while t <= limit:
+                    p = site + t * bisector
+                    if gg.contains((float(p[0]), float(p[1]))):
+                        moved = (p, t)
+                        break
+                    t += 0.5
+            if moved is None:
+                off_ink.append(prefix)
+                continue
+            projected[prefix] = moved[1] / stem
+            hit = (moved[0], hit[1], hit[2])
         found[prefix] = (kind, hit)
         g.sites.append(np.asarray(hit[0]))
     side = WINDOW_STEMS * stem
@@ -890,7 +911,8 @@ def read_glyph(profile, ch: str, specs, band_over: float) -> Dict[str, Dict]:
         if len(arms) != 2 or min(a["coverage"] for a in arms) <= 0:
             continue
         out[prefix] = {"kind": kind, "site": [float(site[0]), float(site[1])],
-                       "window": window, "arms": arms}
+                       "window": window, "arms": arms,
+                       "projected": projected.get(prefix, 0.0)}
     for prefix in off_ink:
         out[prefix] = {"off_ink": True}
     return out
@@ -1062,7 +1084,7 @@ METHOD: Dict[str, str] = {
         "from the node and the ratio 0.034-0.042 over section b's.  That "
         "is not a reference-point difference, so the 7's corner is taken "
         "out of the bands and the rule (EXCLUDED); its rows still land."),
-    "amendment 2026-12-02: the site must stand on the ink": (
+    "amendment 2026-12-02 (WITHDRAWN, see the second): the site must stand on the ink": (
         "Added AFTER the first population run.  A located site point that "
         "does not stand on the face's ink (the nonzero-winding point-in-ink "
         "test on the reference outline) is a locator failure: the site is "
@@ -1086,6 +1108,67 @@ METHOD: Dict[str, str] = {
         "by 4.6 %, under the 5 % threshold, and nothing was applied.  The "
         "criterion, the 5 % threshold, the band method and the n >= 36 bar "
         "are unchanged."),
+    "second amendment 2026-12-02: the point-in-ink guard withdrawn": (
+        "The first amendment's guard (a site counts only where its point "
+        "stands on the ink) was meant to remove the first run's 19 off-ink "
+        "readings.  In its run it removed 425: the 19, and 406 real "
+        "junctions at cut or flat tips, mostly in sans faces, where the "
+        "arms' centrelines cross beyond the ink (A apex 37, the w's lower "
+        "points 39 and 43, the W's 32 and 35, v 34, V 32, N top 29, ...).  "
+        "That run read pooled CV joint/tangent/vertex/apex longer "
+        "0.073/0.112/0.192/0.192 (sum 0.568), heavier 0.079/0.058/0.141/"
+        "0.155 (0.434), straight 0.086/0.053/0.209/0.209 (0.557), mean "
+        "0.093/0.078/0.098/0.132 (0.401): mean led by 7.5 %.  Its result is "
+        "SET ASIDE: the guard reshaped the vertex and apex samples (four "
+        "rows fell under the bar; grotesque vertex readings 34, apex 16).  "
+        "Both earlier runs stay on record here.  The criterion, the 5 % "
+        "threshold, the band method and the n >= 36 bar are unchanged."),
+    "second amendment 2026-12-02: a pointed meeting cut short": (
+        "Pre-registered before the third run.  What section b reads on our "
+        "builds: at every declared vertex and apex node of the six builds "
+        "the ink runs on past the node, outward along the bisector, by "
+        "0.12-0.18 stem (joints: about half a stem, their outer corner), "
+        "because our renderer cuts a pointed tip by its cut face beyond the "
+        "centrelines' crossing; so section b's node, the crossing, always "
+        "stands on the ink.  On a face whose tip is cut SHORT of the "
+        "crossing, the corresponding site is taken from that construction: "
+        "the crossing carried along the corner's bisector into the opening "
+        "to the first point on the ink -- the point of the junction's own "
+        "ink nearest where its centrelines meet, on the line section b's "
+        "node would move along as a cut deepens.  A crossing the bisector "
+        "does not bring onto the ink within the inner crotch (half a stem "
+        "over sin(angle / 2): past it the two arms' ink no longer meets "
+        "near that crossing) is a locator failure and the site is recorded "
+        "as not located on that face; a turn site off the ink likewise.  "
+        "The limit is the construction's, not a fitted multiple: on our "
+        "builds every node stands on the ink (distance 0), so the "
+        "validation cannot calibrate it further.  The carried distance "
+        "rides in the sidecar (`<site>_projected_stems`).  Effect on the "
+        "first run's 19 off-ink readings, read on their nine faces before "
+        "the run: 16 are cut tips carried 0.71-1.08 stem onto the ink "
+        "(the W's and w's lower points, the W's apex, the N's corners, the "
+        "Z's heel, the angle brackets), their windows then 0.44-1.00; 3 "
+        "are not located (the 1's top, an N's foot, an A's apex).  "
+        "Re-validated on our builds before the run: the same 220 of 220 "
+        "located, nothing extra, the same figures as 'the validation's "
+        "result' to the digit (no declared node needs carrying)."),
+    "second amendment 2026-12-02: class balance and per-class bands": (
+        "Pre-registered before the third run.  The class balance of each "
+        "kind's readings is reported with the result; in the first run it "
+        "was the population's own (geometric 14 %, grotesque 21 %, "
+        "humanist 17-18 %, serif 47-48 % at every kind).  A build is held "
+        "to its OWN style class's band (every genome declares its class, "
+        "and the envelopes already carry per-class ranges): the class's "
+        "band for a kind is set by the band method above over the kind's "
+        "site rows read on that class alone.  A site row counts for a class "
+        "where the class yields at least max(8, half its faces) readings "
+        "(the population bar applied within the class: 8 for the "
+        "grotesque, humanist and geometric classes, 17 for the serif); a "
+        "kind is measurable for a class when at least half of the kind's "
+        "landed sites count.  Where a build's class does not clear that for "
+        "a kind, the kind's band for that class is reported as not "
+        "measurable, nothing is borrowed from the pooled figure, and "
+        "nothing is applied: stop and report."),
     "the bands": (
         "A KIND's band is set from the landed rows of its sites (joint, "
         "tangent, vertex and apex separately) under the chosen rule, by the "
@@ -1157,6 +1240,7 @@ def measure_face(profile) -> Dict[str, object]:
         for rule, value in ratios(reading).items():
             out[f"{prefix}_density_ratio_{rule}"] = round(float(value), 6)
         out[f"{prefix}_window"] = round(float(reading["window"]), 6)
+        out[f"{prefix}_projected_stems"] = round(float(reading.get("projected", 0.0)), 4)
         for tag, arm in zip("ab", reading["arms"]):
             out[f"{prefix}_ref_{tag}"] = round(float(arm["coverage"]), 6)
             out[f"{prefix}_len_{tag}"] = round(float(arm["length"]), 2)
