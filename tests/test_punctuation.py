@@ -388,8 +388,10 @@ def test_pu_the_round_added_no_ledger_row(corpus):
     # that derived its centreline (`s_side_control`) went; 292 -> 290
     # when the three's two free ends came to stand on their terminal-end
     # rows: two hand controls and the two ink rows they aimed at went, and
-    # the two end-height rows came in
-    assert len(rows - AUTHORED_LATER) == 290
+    # the two end-height rows came in; 290 -> 289 when the r's arm end came
+    # to be cut where its crown's quadrant, continued, meets the right limit
+    # and its height seed (`r_arm_height`) left with its last consumer
+    assert len(rows - AUTHORED_LATER) == 289
     seeds = [k for k, r in corpus.observations.rows.items()
              if r.kind == "seed"]
     # the unmeasured column is a CEILING: the measurement grew no debt, and
@@ -398,8 +400,9 @@ def test_pu_the_round_added_no_ledger_row(corpus):
     # Four more came off without measuring anything: ten crossing seeds
     # spelled six meeting positions, and the four spare numbers were never
     # degrees of freedom.  Two more closed on 2026-11-23, the six's and the
-    # nine's end heights, on the rows that read where each stroke ends.
-    assert len(seeds) == 12
+    # nine's end heights, on the rows that read where each stroke ends.  One
+    # left with its last consumer on 2026-12-02: the r's arm end height.
+    assert len(seeds) == 11
 
 
 def test_pu_the_comma_seeds_are_recorded_as_refused_not_settled(probe):

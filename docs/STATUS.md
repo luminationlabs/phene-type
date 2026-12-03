@@ -6,14 +6,14 @@ Last updated: 2026-12-02. Every row below is a reading, not a target: run the co
 |---|---|---|
 | corpus | 101 characters OK | `phene-type validate` |
 | magnitudes in descriptions | 0 authored, 0 in the registry | `phene-type ledger --gate` |
-| ledger | 294 rows, 9 unmeasured | `phene-type ledger --gate` |
+| ledger | 293 rows, 8 unmeasured | `phene-type ledger --gate` |
 | population evidence | 1,114 rows, 0 findings | `phene-type evidence` |
 | shipped genomes | 5 | `python -c "from phene_type import api; print(api.shipped_genomes())"` |
 | preview genomes | 1 (`serif-slab`; installed, not shipped, not signed, not in the tier record) | `python -c "from phene_type import api; print(api.preview_genomes())"` |
 | renderers | 7: 3 standard, 4 showcase (`broadnib`, `handdrawn`, `inline`, `stencil`; built and checked, not scored) | `python -c "from phene_type import api; print(api.renderers(), api.renderers.showcase())"` |
 | reference fonts in place | 78 of 78 | `phene-type fonts check` |
 | files naming a reference font outside `refdata/fonts.yaml` | 0 | `pytest tests/test_face_names.py` |
-| fast suite | 2,173 tests | `pytest --collect-only -q` |
+| fast suite | 2,180 tests | `pytest --collect-only -q` |
 | specimen sign-off | 0 of 5 shipped builds signed on their current outlines (all 5 last signed by the owner, 2026-11-30; shipped outlines have moved since) | `python tools/specimen_signoff.py --check` |
 | regeneration runner | 5 default stages, 8 with `--full --suite` | `python tools/regenerate_all.py --list` |
 

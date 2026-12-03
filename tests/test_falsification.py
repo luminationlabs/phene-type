@@ -1216,10 +1216,11 @@ def test_the_gates_stay_at_zero_and_the_ledger_census_is_the_committed_one(
     # coordinate on a reflected axis closes too, because `Tunable.reflected`
     # folds it at RESOLVE, where the delta exists, rather than needing
     # `2c - (neutral + delta)` at load.  What stands open stands for a stated
-    # reason: `y_tail_terminal_depth` (FRAME) and `r_arm_height` (the
-    # POPULATION GATE).  `nine_terminal_height` (a MALFORMED GLYPH on the
-    # serif drafts) and `six_aperture_height` closed on 2026-11-23, on the
-    # rows that read where each free stroke ends.
+    # reason: `y_tail_terminal_depth` (FRAME).  `r_arm_height` (the
+    # POPULATION GATE) left with its last consumer on 2026-12-02.
+    # `nine_terminal_height` (a MALFORMED GLYPH on the serif drafts) and
+    # `six_aperture_height` closed on 2026-11-23, on the rows that read where
+    # each free stroke ends.
     #
     # A second exit: a seed only a `disabled: true` alternate reads is
     # PARKED -- the row and its provenance stay, the debt does not, because a

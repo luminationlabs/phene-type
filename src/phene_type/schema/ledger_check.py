@@ -86,7 +86,12 @@ __all__ = [
 #:
 #: 11 -> 9 (2026-11-23): the six's and the nine's end heights closed on the
 #: rows that read where each free stroke ends (``measure_terminal_end``).
-UNMEASURED_BASELINE = 9
+#:
+#: 9 -> 8 (2026-12-02): ``r_arm_height`` left with its last consumer.  The
+#: r's arm end is no longer placed at a height of its own: it is cut where
+#: the crown's quadrant, continued with the same semi-axes, reaches the right
+#: limit (DESCRIPTION-SPEC §3.1, an onward end's ``solve``).
+UNMEASURED_BASELINE = 8
 
 #: §1.2's per-kind verdict requirement.  ``control`` and ``seed`` rows name no
 #: wide-corpus row and take none.

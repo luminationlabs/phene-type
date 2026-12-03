@@ -1298,13 +1298,6 @@ observations:
                 control: 37.2 to 38.6 deg at the medial axis's fork, and the
                 branch axis states NO crossing of the ring's centreline on
                 any family -- a tangential join has none to state"}
-  r_arm_height:
-    kind: seed
-    value: 0.85
-    settles: r_arm_v_over_x_height
-    refused: {row: r_arm_v_over_x_height, read: 0.9278,
-              gate: "tier 2 humanist/grotesque median inside-envelope
-                0.7593 -> 0.7553 alone, 0.7562 as half of the pair"}
   six_joint_angle:
     kind: seed
     value: 180.36

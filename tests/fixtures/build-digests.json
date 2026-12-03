@@ -2,88 +2,88 @@
   "$schema_note": "The fourteen shipped and draft builds' F7 digests: five shipped genomes and two drafts, each x {monoline, grotesque}, seed 7, epoch 0.  Written ONLY by tools/regenerate_all.py --write (which calls tools/f7_report.py); read by that driver's stage (f) and by tests/test_regenerate_all.py.  Every number here is a digest the tree produced, never a threshold anyone chose.  `whole` is the charstring digest tests/test_serif.py's SHIPPED_CHARSTRINGS also records for the five grotesque shipped builds; the two records are asserted equal, so they cannot drift apart.",
   "builds": {
     "demo-contrast/grotesque": {
-      "whole": "52d644ae0f4fbf57e0422799912d249bcb8f5b089634f9dd78c274acb58679f4",
-      "hmtx": "54cfa7cc9e4bb739151b5e0eb2b134770f2c9f7f189b385ff8fd9a8220c8ac43",
-      "kern": "116c7efb7c900c8d6b0a7bcff190459cc482aa2215899085fbfe23a4ab181e75",
-      "otf": "cede3c08bc945e3432d981c06e179cd9de47f38b05c0187d6d8450796487e68a"
+      "whole": "7feb6b32ec1f976f755586bdbbf13b3425b8cb2b42ed5af20e4d07d18bb4d0d4",
+      "hmtx": "fe6562aa0689332785081e8c2e79fdde27c596cd371cb902757a5ad2f5e512eb",
+      "kern": "a73e09b19465915a2475e3db8d26d68cffebd079957be02916630657babda755",
+      "otf": "3bbd13ad8d1aa19a2b9212283b256b14e24b4293d9603d44cf72ea4b70bb22b1"
     },
     "demo-contrast/monoline": {
-      "whole": "2c62ad160ab612388a5403373ce99ccfb87b37e828221c1df5e1e719b702eaf4",
-      "hmtx": "7ff50d70035ce5ea3e41ee6c5ed91821dbc8eb3169a78f36b7260e4255e8befa",
-      "kern": "5109c558e08599911a307be1774a89f60c895139a91f39e73deda5d25a92b179",
-      "otf": "df809534395f6ad08fbec27c0605f193bdcdc3cc04a9c46c383729b795b70ab2"
+      "whole": "64f1b5f9464621a186a47e7fa7e378e19fe106296b1c2c88bdc0e10ec931d481",
+      "hmtx": "ce89d50f189104e0552cb85fc36ecb66d6ab539d360b36495a508146703f1d73",
+      "kern": "c83936605a6b252d4e8327cc339d79eccca6db8034e1e49dbb35a5b7ea96bedd",
+      "otf": "b7c9d4c95955baa4bd27d2664e5f58457f5508965c292b6870e07bce0f8c41cd"
     },
     "humanist/grotesque": {
-      "whole": "6e60631efd3ccb5ad1b39c95c56a2f92f5b7785c0a2d5aa312a1ead2f73ebd3f",
-      "hmtx": "5147a82bf96aba0520c81fd1a952e76ffcabca69a27039e1d9392e2ef063cfc0",
-      "kern": "09af3773bf524ba3de93a7aeb7a2a954459054517bd267d4b288b013e64d9525",
-      "otf": "6e765c80f0e2ac1c5379780344acc0d8e554cfd4014c58eb159bffa1cf74c7a0"
+      "whole": "9b467ed258fb7852a29fde5e6b973d93472e95d16decd90917ec190ccf0409e5",
+      "hmtx": "b856a2e7d285d03017048dc5ffee5968508041b708f51712b2ef1d299853e856",
+      "kern": "590782f72117e9f3494b20de53c253eb7841f891ea44a5bad9cd9124c2fdf691",
+      "otf": "ee06366fb68b40ec4d73eb5226cfa5acf6715c03431e377414ed3202e13fbb61"
     },
     "humanist/monoline": {
-      "whole": "3cfd2b0f309a16d829b101942df4f24df83b8eedf02c08a8439c4134f3129c43",
-      "hmtx": "9b4ca431836f6ac32a30cdfd5899bae5c95b9deef000623a44b8e859b1140066",
-      "kern": "d317f6154a4fc0549340c4ece951b934720c7e9d15bdeec67cf1fdb595e7793b",
-      "otf": "ed9a81a7c72658721a2e7d940fe4f60083c65bd93e2666ee316e3e5b20618b28"
+      "whole": "9bcf1f1da389d84e79526365c4501165014a9d3b734795f38d91eba08c7563b4",
+      "hmtx": "b2793234c2f7392b1d07ff52ea49bf5a60451f3c9d5d8618b39738e71c136656",
+      "kern": "573197e34d0fbdfee150adf06c5de72cdb6d5260b5a762a4ab19a52b55afc2d4",
+      "otf": "9bae1407ef650a930f54ea84cfbd7f16eddd17b4fa26a96d7218b2a3a30cd864"
     },
     "neutral-grotesque/grotesque": {
-      "whole": "dd8df7e00692698da6b0a25b4ef211d9ac76cc17df35c1fac4939bd18c2c015a",
-      "hmtx": "d6c387f81b174e44b326ac95f8e909c61f18762ff3b773deb818374519ec3837",
-      "kern": "36c80d6814acd3d26ffff7863904836ba964029261188dbcbf86e9dd462b0f90",
-      "otf": "5c95547becad484682cb47f31a44fd249b8922e4a46c55d013a1bd84279eed88"
+      "whole": "bc0e5f55a6cf80078d22eab6df572d70fd443c0bfddafaee0fa776b5b2d69394",
+      "hmtx": "29d88d6b9c3af4867cf2ca28a5720ba2dba0a14241b892e36dd424fc6132239b",
+      "kern": "e97dd2bfd0c52ba4814fe0e8ef91f5ec50f9d59d32ff0c9d37be3f3bc0558e35",
+      "otf": "bf29766979b73f21aa6778e4b44d2530c91671d76f667fdbbc91974582e118ee"
     },
     "neutral-grotesque/monoline": {
-      "whole": "d17aa24014226b575b208bdfffb0851508b82cc17ae1327f8c2733800d85d6ca",
-      "hmtx": "7884b6c640484147a47c84c39f8ba1d8383468d418e2ba732bfc365f244c015d",
-      "kern": "574a696e584e05350bc20811e13ee30cc990775c683f3ace1f6cd06ad2984ce1",
-      "otf": "1751b886fe6caa90608a84b210b41d937a00d0404a3e79a475108258a1252916"
+      "whole": "37ca6f6554a989c3d7ea0b04bdba223306d8316e390638653ea1d7294963707b",
+      "hmtx": "419b39f131963a85324cb5e184c31d543bc725d55f1c0d074c717d3306172bef",
+      "kern": "6d877ba2fca240a86e326667b0c38de433dfeca293859b74ddc03e4c57df1858",
+      "otf": "4164f2586bfd7c7b15b1663c9c49ea371a96645cab915fc74be01e837e5a15a7"
     },
     "serif-slab/grotesque": {
-      "whole": "851a91bccabe86b9fa01b541f529d75ed0a85fd3afa09e19ebe37b04ce20550e",
-      "hmtx": "5cb517233e424bb4269806ba8ccb8cb30b1570be8d661df7dafcf4508a18855a",
-      "kern": "edd2b759142ebd3ed2960b93c1d84d2af0868c7b20ba4a5f14a113bddff77b86",
-      "otf": "beb4d28f2efdb8c1641be0a7df2b4fd5fd634e553607a6c92b3e9f659403d8ec"
+      "whole": "38ed40e22d79598634161022e59667f193ceda0687cdc7cee88bf9635c132715",
+      "hmtx": "d956227662a32cddac86101585410791eb92dfe9c77753291e027667135f37af",
+      "kern": "ad2753bc605587f93dd1056132bf349826a7ea3a4b86aa6c5f7b16bb165a9d0b",
+      "otf": "7b5789c2e140f29a2adad1691171a211d4ca5ce38ff0388e80bc2940ad16e67e"
     },
     "serif-slab/monoline": {
-      "whole": "a11a7d234d6bbc60f92649a366e6ad161b6cc88f50da50c8a9cebc43edec5e78",
-      "hmtx": "898c99b42096fc750d4ede16636e6540d03d2314f9fef42261a734419d26d9a9",
-      "kern": "097505a407c70ea7799f2d390427123ca47029efe551b51e61ca90c513c378f5",
-      "otf": "8cef42edb06364aa45d554b5f5e601b05d1ed7d46102d7a7cc65b120974c1982"
+      "whole": "5ee238ecbfed3825acb0351fa5454dca9fdcdd0fa85554eb171db1f669758ace",
+      "hmtx": "0980d012dca6367f41124465e78e013b881d688e7ce98802ca8a0bdaa2efa9c1",
+      "kern": "9b5f18a5f8d60ff4a1300a4a9063e360661bce8b6ece0c9686f97336703328fa",
+      "otf": "7bce64256ac559ee9cfaed0f742a85f34065f68dfb3cbe11964b8653f99fdba4"
     },
     "serif-transitional/grotesque": {
-      "whole": "f7df0522fffa5c4bf5b0830ffde36be0b79007acc86b2df148f37158336d3c19",
-      "hmtx": "9cd11a91d1554bdc4365e1025b0eb2b1df8327ed4dcdaa67bddf75a843fd12b0",
-      "kern": "17ca21a8019a506b89a72e7dbc7e705a93633b31bd381546cf8c723d0ec42d6b",
-      "otf": "500016c529917b183c231862967ccd39bbf1e914f2ea51097a4975e23c15c29c"
+      "whole": "962bd88edc82d5d73cb90a447661b7380b66277905ffc0b47d6a73e090403d5d",
+      "hmtx": "e97003a45388a28351411c5dacf7d93dfafd274596d5bb581b3edc2c4269360b",
+      "kern": "0397c141c16ca1da465f446a2408fb428c20a84505f541c177c35a7fa3a977bc",
+      "otf": "c0db42832e821c8a5024552e1abb1e0c1c213b22658e8576c015579ce0f3838c"
     },
     "serif-transitional/monoline": {
-      "whole": "405b9ef383d87ac9f49624c24c733584c06c8b7c6586de0eb2349b20467973c8",
-      "hmtx": "0642929bd28226c46e3f3e1109e5429fae3378708f88b8f6c184946e0422b82f",
-      "kern": "112f0c0f6842f2565afaf28c66ce6c31ddca08b5c9c6601ac114c740914bb76c",
-      "otf": "29a52e94b0f7928408775a286311bd466138b37170f23600b3a44d6b92b4ff1b"
+      "whole": "600b7455e5e0456ea39cb0b700090f2b1b2fcd3d3de357d894b1bfa0d12f1493",
+      "hmtx": "0711775919c24981df0cfe05cebb3fb64756fceeae2d21936a52d0c18a621ffb",
+      "kern": "fe9ec11404188bf39cee679f034257f4519537f392347082ce0072d68a5a6bb7",
+      "otf": "d80111de5177fd023a4a24c0af04621f31c8fa6a5e96ce140015db6407e2ae4d"
     },
     "test-double-storey/grotesque": {
-      "whole": "74e960e9aa4fd8fa6f097ad2a92321a350ec173a32d0a19334b7ff6fe3c999b2",
-      "hmtx": "7d1c0891c7c7a5c2a1a416d022b8229ec20898807647c898541492c754df4f99",
-      "kern": "e68489179b8515cf49e36e54f298439c4ca07fffc77ba7a035e05f55e13b8334",
-      "otf": "ea8235d193776d4176e85141f7c383be2abedcca202a390a820c97ec339a075f"
+      "whole": "d1c405283b5065efee9e986fb62d99685f60437e2217c65ff4bbdf0a15e09831",
+      "hmtx": "3d0ea803b5c6147809ac787203e45289526b7645e99e402beb89b38d3f091f37",
+      "kern": "05a0311c750328d7e980e084c023a64e8cdebb2ee3fb821f107650e67d860dec",
+      "otf": "22879414499a0ae65ad24c9d5891b66dabb9a82c7d9251282d4e0580e488bcad"
     },
     "test-double-storey/monoline": {
-      "whole": "fa3cbecd113218e1cdec71601961be9fd78c75f520ee769a1f722c74d818bb25",
-      "hmtx": "27958d84d4db9034d9d80a906e7dc3d55d7bca9abc2fd6365382c375d6a9dd7a",
-      "kern": "8ae2e24ea946581e6993b385d3690455d48f4cbfeffbbe6807de0e0bbef11d69",
-      "otf": "96abe150363098ce7380098b53ed3f4f6b207ab3935bd7397ac71c74ca9bea07"
+      "whole": "bb21a223bec55e4bc37db8750069ac8386b9d7efdc87fa90dd251fdf44cbf0c0",
+      "hmtx": "83134402da4b617786ed875aacbb7f4f3f988489b7e2f3e2e306c5ef545a303b",
+      "kern": "3ff87273f013576666853069d1d5de3df72d5172e42f0dfa29a7e4e623a7fb74",
+      "otf": "dab6ec22098d9d2347ceffc1187d71e2018e1ecaa29949b02c76a0aec319f6cf"
     },
     "test-single-storey/grotesque": {
-      "whole": "e68b0a91df0f692d01fed5fd5a454b01096cd70161d0c499280a92162e3afcf0",
-      "hmtx": "4fc67d4d24fc6defa49a6fb2bd76953a13421a7de4f5d73f75b6370ae609f17a",
-      "kern": "d3376cce97db483acbee9d0a94c57bdb6930374e579b50ca80d23596e682ce1b",
-      "otf": "0f5ddcfb8eb89c9b6a525064a5876a9672c07a0757d2678876d8927a37dae517"
+      "whole": "2665ec04be9d389608123dffe7207812d55217158abc5cae58234dec149b6eb4",
+      "hmtx": "9a3f8cafb5932c744910880be7d459e7b22ed327eb20bfb078467e32628f49df",
+      "kern": "a765b2dd431c90d987b407926c600874bdd4ae5228faf1e854ba773f99d0d780",
+      "otf": "941d76c967de2698a93f6aa68ff292f9268ee372fa9bba3344fe174fb7759c5a"
     },
     "test-single-storey/monoline": {
-      "whole": "9c2315338718b1fdcfc08270d82db13c86e489eef13a8c98e29ddc51370b5604",
-      "hmtx": "dd1981e155052b31f7d788591dd15457a8e0d66fc2f378c01077635259ca63b1",
-      "kern": "2469f4a4461fc64c427ead2c832b2e454f41f4b682993413a67507fcd1728b9a",
-      "otf": "3c5316b362e4be3a012425badf8f339d3488ac4ae69049543c4aebe10c780e9f"
+      "whole": "d8fd93be610ac642654e44f195169298c727b9d04c09ac2fb55cfd12ccb831b3",
+      "hmtx": "2f0ef021374d44a4628ec00750d924749fde4938dd11f33d9b33c814eb3edfb8",
+      "kern": "27d4dc2f92f6bf98a17c0a14585209a967f5ccd1a251b4551ae2f23ff40a24a3",
+      "otf": "ccdae7418afdc31f1dc2df27dd265ea78e9af3c79584bf4e8f0c266728cbcb22"
     }
   }
 }

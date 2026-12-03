@@ -96,9 +96,12 @@ def test_the_identity_field_returns_the_same_geometry(glyphs):
             for m, n in zip(a.members, b.members):
                 assert angle_gap(m.tangent_deg, n.tangent_deg) < 1e-3, (
                     glyph.name, a.id, m.segment)
+        # A terminal's direction is re-read the same way: six-decimal
+        # coordinates on the r's arm end, whose last handle is 16 units, move
+        # it by up to 4e-6 degree.
         for a, b in zip(glyph.terminals, split.terminals):
             assert math.dist(a.position, b.position) < 1e-9
-            assert angle_gap(a.direction_deg, b.direction_deg) < 1e-6
+            assert angle_gap(a.direction_deg, b.direction_deg) < 1e-5
 
 
 def test_an_affine_shear_is_exact(glyphs):
@@ -118,7 +121,7 @@ def test_an_affine_shear_is_exact(glyphs):
             u = (math.cos(math.radians(a.direction_deg)),
                  math.sin(math.radians(a.direction_deg)))
             expected = math.degrees(math.atan2(u[1], u[0] + SLANT * u[1]))
-            assert angle_gap(b.direction_deg, expected) < 1e-6, a.id
+            assert angle_gap(b.direction_deg, expected) < 1e-5, a.id
 
 
 def test_a_smooth_field_is_followed_to_the_stated_accuracy(glyphs):

@@ -14,7 +14,10 @@ rule here is one the construction keeps:
 * with no quadrant to continue (an end level with its neighbour) the end is
   the extreme it always was;
 * it is an ARC's word, refused on any other form, and a mirror leaves it as
-  it is.
+  it is;
+* an end that leaves one coordinate to ``solve`` lies on the quadrant beyond
+  kept whole -- the previous quadrant's two semi-axes -- where it reaches the
+  stated coordinate, and is never its arc's own extreme (the r's arm end).
 """
 from __future__ import annotations
 
@@ -135,3 +138,76 @@ def test_the_t_resolves_through_it(tmp_path):
     tail = next(s for s in resolved.glyphs["t"].segments if s.id == "t.tail")
     angles = _tangent_angles(tail.centerline)
     assert 0.0 < angles[-1] < 89.0, angles[-1]
+
+
+# ---------------------------------------------------------------------------
+# one coordinate left to `solve` (DESCRIPTION-SPEC section 3.1)
+# ---------------------------------------------------------------------------
+
+#: an arm springing from a stem, over its crown, cut on the right limit
+SPRING, CROWN, LIMIT = (60.0, 280.0), (300.0, 450.0), (420.0, 0.0)
+
+
+def test_a_solved_end_lies_on_the_mirror_of_the_quadrant_before():
+    """The quadrant beyond keeps the previous one's two semi-axes, so the end
+    stands where that mirror reaches the stated coordinate."""
+    end = curves.onward_solved_point([SPRING, CROWN, LIMIT], at_start=False,
+                                     axis=1, exponent=EXPONENT)
+    assert end is not None and end[0] == LIMIT[0]
+    a, b = CROWN[0] - SPRING[0], CROWN[1] - SPRING[1]
+    on = ((end[0] - CROWN[0]) / a) ** EXPONENT + ((end[1] - SPRING[1]) / b) ** EXPONENT
+    assert on == pytest.approx(1.0, abs=1e-9)
+    # and the onward construction then finds that very mirror beyond it
+    beyond = curves._onward_extreme([SPRING, CROWN, end], 2, 1, 0, "x", EXPONENT)
+    assert beyond == pytest.approx((CROWN[0] + a, SPRING[1]), abs=1e-6)
+
+
+def test_the_other_coordinate_solves_the_same_quadrant():
+    height = curves.onward_solved_point([SPRING, CROWN, LIMIT], at_start=False,
+                                        axis=1, exponent=EXPONENT)
+    column = curves.onward_solved_point([SPRING, CROWN, (0.0, height[1])],
+                                        at_start=False, axis=0, exponent=EXPONENT)
+    assert column == pytest.approx(height, abs=1e-9)
+
+
+def test_a_stated_coordinate_outside_the_quadrant_has_no_answer():
+    past = (CROWN[0] + (CROWN[0] - SPRING[0]) + 1.0, 0.0)
+    behind = (CROWN[0] - 1.0, 0.0)
+    for end in (past, behind):
+        assert curves.onward_solved_point([SPRING, CROWN, end], at_start=False,
+                                          axis=1, exponent=EXPONENT) is None
+
+
+R_END = "      arm.end:   {at: {h: right, v: solve}, tangent: onward}"
+
+
+def test_the_r_states_its_arm_end_this_way():
+    assert R_END in (corpus_root() / "lowercase/r.yaml").read_text()
+
+
+def test_solve_on_both_coordinates_of_an_onward_end_is_refused(tmp_path):
+    root = _corpus_copy(tmp_path, "lowercase/r.yaml", R_END,
+                        "      arm.end:   {at: {h: solve, v: solve}, tangent: onward}")
+    assert "solve-without-constraint" in {d.code for d in check_v2(load_corpus(root))}
+
+
+def test_solve_without_onward_is_refused(tmp_path):
+    root = _corpus_copy(tmp_path, "lowercase/r.yaml", R_END,
+                        "      arm.end:   {at: {h: right, v: solve}}")
+    assert "solve-without-constraint" in {d.code for d in check_v2(load_corpus(root))}
+
+
+def test_the_r_arm_runs_on_past_its_crown_and_is_cut_on_the_limit():
+    """The crown stays the arc's extreme although the end stands within half
+    a stroke of its line: an onward end is never its arc's own extreme."""
+    genome = load_genome(genome_root() / "neutral-grotesque.yaml")
+    glyph = resolve_with_diagnostics(load_corpus(), genome, glyphs=["r"]).glyphs["r"]
+    arm = next(s for s in glyph.segments if s.parent_edge == "shoulder")
+    angles = _tangent_angles(arm.centerline)
+    # rises from the stem, turns level over the crown, and runs on DOWN past
+    # it into the end, short of vertical
+    assert max(angles) > 60.0
+    assert -45.0 < angles[-1] < 0.0, angles[-1]
+    end = arm.centerline[-1][3]
+    top = max(p[1] for c in arm.centerline for p in (c[0], c[3]))
+    assert end[1] < top

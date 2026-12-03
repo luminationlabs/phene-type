@@ -739,9 +739,10 @@ def test_the_unmeasured_column_is_committed_and_may_not_grow(corpus):
     # only on the population's spread closes on the row that measured it.
     # What stays carries the number that refused it -- `y_tail_terminal_depth`
     # a FRAME (the row is over the descender and the corpus node is in
-    # x-heights) and `r_arm_height` the POPULATION GATE (closed with its
-    # shoulder twin it took humanist/grotesque's tier-2 median
-    # inside-envelope 0.7593 -> 0.7562 and was reverted).
+    # x-heights).  `r_arm_height`, the POPULATION GATE, left on 2026-12-02
+    # with its last consumer: the r's arm end is cut where its crown's
+    # quadrant, continued, reaches the right limit, and has no height of its
+    # own to state.
     # `six_aperture_height` and `nine_terminal_height` closed on 2026-11-23,
     # on the rows that read where each free stroke ENDS (the cut's middle,
     # `measure_terminal_end`): the six's locator had read bimodally and the
@@ -769,7 +770,7 @@ def test_the_unmeasured_column_is_committed_and_may_not_grow(corpus):
         assert row is not None and row.kind == "seed"
         assert row.refused is not None and row.refused.row is None
         assert "no face draws this form" in row.refused.reason, key
-    assert len(unmeasured_rows(corpus.observations)) == 12
+    assert len(unmeasured_rows(corpus.observations)) == 11
 
 
 def test_f10_gates_and_the_corpus_passes_both_halves(corpus):
@@ -798,9 +799,13 @@ def test_the_two_pre_settled_seeds_land_flagged_and_report_only(corpus):
     * ``y_tail_terminal_depth`` -- a FRAME.  Its row is over the descender
       and y.yaml reads the node in x-heights; the ledger can convert with a
       ``derive:`` and the generator's R0/R3 cannot.
-    * ``r_arm_height`` -- the POPULATION GATE.  Closed with its shoulder
-      twin it took humanist/grotesque's tier-2 median inside-envelope
-      0.7593 -> 0.7562 and was reverted.
+
+    ``r_arm_height`` stood here as the POPULATION GATE -- closed with its
+    shoulder twin it took humanist/grotesque's tier-2 median inside-envelope
+    0.7593 -> 0.7562 and was reverted -- until 2026-12-02, when the r's arm
+    end came to be cut where the crown's quadrant, continued with the same
+    semi-axes, reaches the right limit, and the seed left with its last
+    consumer.
 
     ``nine_terminal_height`` stood here as a MALFORMED GLYPH -- at the serif
     class mean of 0.027 cap heights the tail ran back against the loop and
@@ -823,7 +828,7 @@ def test_the_two_pre_settled_seeds_land_flagged_and_report_only(corpus):
     """
     flagged = {d.where.split("/")[-1] for d in check_ledger(corpus)
                if d.code == "settled-seed-unresolved"}
-    assert flagged == {"r_arm_height", "y_tail_terminal_depth"}
+    assert flagged == {"y_tail_terminal_depth"}
     assert all(d.severity == "info" for d in check_ledger(corpus)
                if d.code == "settled-seed-unresolved")
 
@@ -1510,12 +1515,14 @@ def test_the_shipped_ledger_is_all_refused_and_none_untried(corpus):
     # extreme derives from its skeleton row, its refusal (a Bezier handle,
     # no population point) false of an arc that passes through its waypoint
     # 31 -> 29: the three's two free ends stand on their terminal-end rows,
-    # so the two hand controls that placed them are gone
-    assert len(ledger.authored_rows()) == 29
-    assert len(ledger.refused_rows()) == 29
+    # so the two hand controls that placed them are gone.  29 -> 28: the r's
+    # arm end is cut where its crown's quadrant, continued, meets the right
+    # limit, so `r_arm_height`, the seed that placed it, is gone
+    assert len(ledger.authored_rows()) == 28
+    assert len(ledger.refused_rows()) == 28
     assert ledger.untried_rows() == ()
     seeds = [k for k, r in ledger.rows.items() if r.kind == "seed"]
-    assert len(seeds) == 12
+    assert len(seeds) == 11
     for key in ledger.authored_rows():
         refusal = ledger.get(key).refused
         assert refusal.what.strip(), key

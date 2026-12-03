@@ -11,7 +11,7 @@ alternates:
       stem.top:  {at: {h: left, v: top}}
       stem.foot: {at: {h: left, v: bottom}}
       spring:    {junction: branch, at: {h: left, v: axis($shoulder.spring)}}
-      arm.end:   {at: {h: right, v: axis(dof(arm_height))}}
+      arm.end:   {at: {h: right, v: solve}, tangent: onward}
     edges:
       stem:
         role: stem

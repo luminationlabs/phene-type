@@ -627,15 +627,15 @@ def test_serif_is_registered_and_the_shipped_names_are_untouched():
 #: the population ends them (2026-12-02).
 SHIPPED_CHARSTRINGS = {
     "demo-contrast":
-        "52d644ae0f4fbf57e0422799912d249bcb8f5b089634f9dd78c274acb58679f4",
+        "7feb6b32ec1f976f755586bdbbf13b3425b8cb2b42ed5af20e4d07d18bb4d0d4",
     "humanist":
-        "6e60631efd3ccb5ad1b39c95c56a2f92f5b7785c0a2d5aa312a1ead2f73ebd3f",
+        "9b467ed258fb7852a29fde5e6b973d93472e95d16decd90917ec190ccf0409e5",
     "neutral-grotesque":
-        "dd8df7e00692698da6b0a25b4ef211d9ac76cc17df35c1fac4939bd18c2c015a",
+        "bc0e5f55a6cf80078d22eab6df572d70fd443c0bfddafaee0fa776b5b2d69394",
     "test-double-storey":
-        "74e960e9aa4fd8fa6f097ad2a92321a350ec173a32d0a19334b7ff6fe3c999b2",
+        "d1c405283b5065efee9e986fb62d99685f60437e2217c65ff4bbdf0a15e09831",
     "test-single-storey":
-        "e68b0a91df0f692d01fed5fd5a454b01096cd70161d0c499280a92162e3afcf0",
+        "2665ec04be9d389608123dffe7207812d55217158abc5cae58234dec149b6eb4",
 }
 
 

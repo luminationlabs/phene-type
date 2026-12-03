@@ -517,6 +517,60 @@ def _onward_extreme(points: Sequence[Point], end_index: int, neighbour_index: in
     return (onward[0], onward[1])
 
 
+def onward_solved_point(points: Sequence[Point], *, at_start: bool, axis: int,
+                        exponent: float,
+                        limit_kinds: Mapping[int, str] | None = None
+                        ) -> Point | None:
+    """An onward end with one coordinate left to ``solve`` (§3.1).
+
+    The end is cut from the quadrant beyond its neighbouring extreme, and
+    that quadrant keeps the previous one WHOLE: the same two semi-axes, so
+    the stroke runs on as the mirror of the turn it made into the extreme.
+    The superellipse quadrant (``exponent``) is centred where the
+    neighbour's along-tangent coordinate meets the previous extreme's
+    across coordinate; ``axis`` (0 = h, 1 = v) is the coordinate solved, the
+    other is the end's stated one.  Returns the end with its solved
+    coordinate written, or ``None`` when the stated coordinate lies outside
+    that quadrant (or on the side of the extreme the stroke came from).
+    """
+    if len(points) < 3:
+        return None
+    # the neighbour's kind is read with the end standing at the neighbour's
+    # own coordinate on the solved axis, the place the constraint pass holds
+    # it until now: the stated coordinate alone says nothing of the turn
+    probe = list(points)
+    index, near = (0, 1) if at_start else (-1, -2)
+    held = list(probe[index]); held[axis] = probe[near][axis]
+    probe[index] = (held[0], held[1])
+    kinds = _extreme_tangents(probe, limit_kinds)
+    if at_start:
+        end, neighbour, before, kind = points[0], points[1], points[2], kinds[1]
+    else:
+        end, neighbour, before, kind = points[-1], points[-2], points[-3], kinds[-2]
+    along = 0 if kind == "y" else 1      # the neighbour's tangent runs along this
+    across = 1 - along
+    semi_along = abs(neighbour[along] - before[along])
+    semi_across = abs(neighbour[across] - before[across])
+    if semi_along <= 1e-9 or semi_across <= 1e-9:
+        return None
+    onward = math.copysign(1.0, neighbour[along] - before[along])
+    rising = math.copysign(1.0, neighbour[across] - before[across])
+    solved = list(end)
+    if axis == across:
+        travel = (end[along] - neighbour[along]) * onward
+        if travel < 0.0 or travel >= semi_along:
+            return None
+        share = (1.0 - (travel / semi_along) ** exponent) ** (1.0 / exponent)
+        solved[across] = before[across] + rising * semi_across * share
+    else:
+        height = (end[across] - before[across]) * rising
+        if height <= 0.0 or height > semi_across:
+            return None
+        share = (1.0 - (height / semi_across) ** exponent) ** (1.0 / exponent)
+        solved[along] = neighbour[along] + onward * semi_along * share
+    return (solved[0], solved[1])
+
+
 def continuation_extreme(points: Sequence[Point], *, at_start: bool = False
                          ) -> Point | None:
     """The extreme an arc runs to *next*, past its last authored one (§3.3).

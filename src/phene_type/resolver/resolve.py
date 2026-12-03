@@ -230,6 +230,10 @@ class _Glyph:
     node_tangents: dict[str, float] = field(default_factory=dict)
     #: §3.1's ``tangent: onward`` ends: the curve runs on past them.
     onward_ends: set[str] = field(default_factory=set)
+    #: The onward ends with one coordinate left to ``solve``, ``node id ->
+    #: axis``: written at construction from the quadrant the end is cut from
+    #: (:func:`_onward_solved_ends`).
+    onward_solved: dict[str, str] = field(default_factory=dict)
     #: every ``level()`` placement, ``(dependent key, target key)``: a
     #: statement about the skeleton, so it holds after the ink pass moves its
     #: target (:func:`_follow_levels`).
@@ -1015,6 +1019,20 @@ def _apply_constraint(glyph: _Glyph, placements: Mapping[object, _Placement],
         glyph.levels.append((key, target))
         return
 
+    if constraint.kind == "onward":
+        # §3.1: the quadrant the end is cut from exists only once the arc's
+        # anchors are inset, so the coordinate is written at construction
+        # (`_onward_solved_ends`); until then it stands at its neighbouring
+        # anchor's.
+        (key, axis), = constraint.dofs
+        edge = alternate.edges[constraint.edge]        # type: ignore[index]
+        keys = derive.anchor_keys(edge)
+        neighbour = keys[1] if keys[0] == key else keys[-2]
+        placements[key].desc[axis] = placements[neighbour].desc[axis]
+        placements[key].metric[axis] = False
+        glyph.onward_solved[key] = axis
+        return
+
     if constraint.kind == "along":
         # Solved in the DESCRIPTION frame, not in font
         # units: the description frame is anisotropic but the frame map is
@@ -1568,6 +1586,7 @@ def _construct_edge(glyph: _Glyph, edge: Edge) -> curves.Construction:
             _refuse_departure_on_a_mouth(glyph, edge)
             return _construct_open_arc(glyph, edge, mouth, points, keys, exponent)
         points = _crown_short_of_its_end(glyph, edge, points, keys)
+        points = _onward_solved_ends(glyph, edge, points, keys, exponent)
         points, keys, via = _end_at_its_extreme(glyph, edge, points, keys)
         start_tangent, end_tangent = _blend_tangents(glyph, edge, points)
         # §3.5: an AUTHORED terminal tangent stands where the derived one
@@ -2043,6 +2062,38 @@ def _crown_short_of_its_end(glyph: _Glyph, edge: Edge, points: list[Point],
     return out
 
 
+def _onward_solved_ends(glyph: _Glyph, edge: Edge, points: list[Point],
+                        keys: list[str], exponent: float) -> list[Point]:
+    """Write an onward end's solved coordinate (DESCRIPTION-SPEC §3.1).
+
+    The end is cut where the quadrant beyond its neighbouring extreme,
+    keeping the previous quadrant's two semi-axes, reaches the end's stated
+    coordinate (:func:`curves.onward_solved_point`), on the arc's inset
+    anchors.  The node moves with the end, so its terminal and the counter
+    it bounds read the end where the stroke is cut.
+    """
+    ends = ((edge.from_node, True), (edge.to_node, False))
+    if not any(node in glyph.onward_solved for node, _ in ends):
+        return points
+    points = list(points)
+    for node, at_start in ends:
+        axis = glyph.onward_solved.get(node) if node is not None else None
+        if axis is None:
+            continue
+        solved = curves.onward_solved_point(
+            points, at_start=at_start, axis=0 if axis == "h" else 1,
+            exponent=exponent, limit_kinds=_arc_limit_kinds(glyph, edge, keys))
+        if solved is None:
+            raise ResolveError(
+                f"{glyph.name}/nodes/{node}/at/{axis}: onward-beyond-its-"
+                f"quadrant -- the end's stated coordinate lies outside the "
+                f"quadrant beyond its neighbouring extreme, so 'solve' has "
+                f"no answer (DESCRIPTION-SPEC §3.1)")
+        points[0 if at_start else -1] = solved
+        glyph.nodes[node] = replace(glyph.nodes[node], position=solved)
+    return points
+
+
 def _end_at_its_extreme(glyph: _Glyph, edge: Edge, points: list[Point],
                         keys: list[str]) -> tuple[list[Point], list[str], str | None]:
     """An arc's FREE end that reaches the line of its own extreme waypoint IS
@@ -2056,7 +2107,7 @@ def _end_at_its_extreme(glyph: _Glyph, edge: Edge, points: list[Point],
     the waypoint makes a stroke whose end sits on its line turn through the
     limit and come back to the end -- the six's head folds into a flag, the
     nine's tail buckles into an S with a foot.  So when a free end (a node
-    with no junction, not a derived mouth) lies within half the edge's
+    with no junction, not a derived mouth, not ``tangent: onward``) lies within half the edge's
     nominal weight of the waypoint's line, the end takes the extreme's
     place: the waypoint is dropped and, where only the two ends
     remain, the arc bulges toward the dropped limit (``via``).  An end
@@ -2079,7 +2130,10 @@ def _end_at_its_extreme(glyph: _Glyph, edge: Edge, points: list[Point],
     for node in (edge.from_node, edge.to_node):
         spec = alternate.nodes.get(node) if node is not None else None
         if (spec is None or spec.junction is not None
-                or node in glyph.derived_mouths or node not in glyph.nodes):
+                or node in glyph.derived_mouths or node not in glyph.nodes
+                or node in glyph.onward_ends):
+            # an onward end is cut from a curve that runs on past it, and is
+            # never its arc's own extreme (§3.1)
             continue
         free.append(glyph.nodes[node].position)
     if not free and not held:

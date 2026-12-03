@@ -73,7 +73,6 @@ bindings:
   nine@arc_widest: {from: row(nine_outer_extreme_v_over_ink_height), claim: free}
   arc_widest: {from: row(six_outer_extreme_v_over_ink_height), claim: free}
   arch_end: {from: row(question_arch_left_terminal_v_over_cap_height), claim: free}
-  arm_height: {seed: row(r_arm_height)}
   ascender_height: {from: row(t_ascender_over_x_height), claim: free}
   asciicircum@apex: {from: row(asciicircum_apex_over_cap_height), claim: free}
   ampersand@top: {from: row(ampersand_top_over_cap_height), claim: free}

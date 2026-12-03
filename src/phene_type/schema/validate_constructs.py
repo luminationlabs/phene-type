@@ -19,6 +19,8 @@ The rules:
 ``solve-without-constraint`` / ``constraint-without-solve-target``
     a ``solve`` nothing determines, and a constraint that determines nothing,
     are both errors -- an assertion goes in ``asserts:``, not in the geometry.
+    One coordinate of a ``tangent: onward`` end is determined by the quadrant
+    the end is cut from (DESCRIPTION-SPEC §3.1); both are not.
 ``tunable-ungated``
     a ``tunable`` is legal only with ``free(...)`` or a counted
     ``provisional("...")``; there is no third door.
@@ -514,6 +516,12 @@ def _check_wellposedness(letter: Character, alternate: Alternate, out: list[Diag
             edges = incident(node_id)
             constraints = (edges & angled) | (edges & related)
             solved_edges |= edges & angled
+            other = node.at_v if axis == "h" else node.at_h
+            if (node.tangent is not None and node.tangent.kind == "onward"
+                    and other.kind != "solve"):
+                # §3.1: an onward end's quadrant determines one coordinate
+                # from the other
+                continue
             if not constraints:
                 out.append(Diagnostic(
                     "error", "solve-without-constraint",

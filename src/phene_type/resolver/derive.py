@@ -38,6 +38,9 @@ The constraint kinds:
     edge is an error, not a solve.
 ``level``
     the v of a named node or waypoint, by reference.
+``onward``
+    one coordinate of a ``tangent: onward`` end, from the quadrant it is cut
+    from (DESCRIPTION-SPEC §3.1); claimed here, written at construction.
 """
 
 from __future__ import annotations
@@ -99,7 +102,7 @@ _BISECTIONS = 200
 class Constraint:
     """One constraint, its target DOFs and the DOFs it must read first."""
 
-    kind: str                      # "on" | "on-both" | "around" | "angle" | "level"
+    kind: str                      # "on" | "on-both" | "around" | "angle" | "level" | "onward"
     dofs: tuple                    # the DOFs this constraint determines
     needs: tuple                   # DOFs that must be solved before it runs
     where: str
@@ -339,6 +342,36 @@ def collect(alternate: Alternate, *, prefix: str = "") -> tuple[tuple[Constraint
             kind="around", dofs=((key, "h"), (key, "v")), needs=(),
             where=at(where.rsplit("/", 1)[0]), source=value.source,
             edge=form.host, around=form.angle))
+
+    # --- an onward end's solved coordinate (§3.1) ----------------------------
+    #
+    # The quadrant the end is cut from, continued with the previous
+    # quadrant's own semi-axes, determines one coordinate from the other.
+    # The quadrant exists only once the arc's anchors are inset, so the
+    # answer is written at construction (`resolve._onward_solved_ends`);
+    # here the DOF is claimed and given its neighbouring anchor's coordinate
+    # until then.
+    for node_id, node in sorted(alternate.nodes.items()):
+        if node.tangent is None or node.tangent.kind != "onward":
+            continue
+        opens = [axis for axis in ("h", "v")
+                 if getattr(node, f"at_{axis}").kind == "solve"]
+        if len(opens) != 1:
+            continue                   # the static rule already reports this
+        axis = opens[0]
+        edge_id = next((eid for eid, edge in sorted(alternate.edges.items())
+                        if node_id in (edge.from_node, edge.to_node)), None)
+        if edge_id is None:
+            continue
+        keys = anchor_keys(alternate.edges[edge_id])
+        neighbour = keys[1] if keys[0] == node_id else keys[-2]
+        needs: tuple = ((node_id, "v" if axis == "h" else "h"),)
+        if (neighbour, axis) in owned:
+            needs += ((neighbour, axis),)
+        constraints.append(Constraint(
+            kind="onward", dofs=((node_id, axis),), needs=needs,
+            where=at(f"nodes/{node_id}/at/{axis}"), source="tangent: onward",
+            edge=edge_id, deferred=True))
 
     # --- on() and level() ----------------------------------------------------
     seen_both: set[Key] = set()

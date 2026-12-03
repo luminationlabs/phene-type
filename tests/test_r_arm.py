@@ -9,12 +9,20 @@ share of the edge's turn spent over the last quarter of its span
 the bar: a build honours a row when its own reading lies within its class's
 standard deviation of the class mean.
 
-The arm's end stands on the right limit as an extreme of its own arc, so
-the arc turns from the crown to vertical in the last tenth of the width and
-the end is cut on the horizontal: a hook.  The population runs the arm out
-nearly level and cuts it on the vertical.  The readings that lie outside
-their band are HELD at what the builds read (seed 7, renderer grotesque):
-each may move toward its band and never further from it.
+The arm's end is cut where the crown's quadrant, continued past the crown
+with the same two semi-axes, reaches the right limit (`arm.end: {h: right,
+v: solve}, tangent: onward`, DESCRIPTION-SPEC section 3.1): the arm runs out
+nearly level over the last of the width and is cut on the vertical, as the
+population draws it.  Before, the end stood on the limit as its arc's own
+extreme and the arc turned to vertical in the last tenth of the width, cut on
+the horizontal: a hook (end heading -71.5 / -69.3 degrees, cut face 1.0 /
+0.1, late turn 0.665 / 0.500).  The readings still outside their band are
+HELD at what the builds read (seed 7, renderer grotesque): each may move
+toward its band and never further from it.  The drop reads low (0.1505
+against the grotesque class's 0.172, sd 0.014) because a cut end draws no
+swell, though the description declares one (`r@arm_swell`); the humanist's
+cut face reads 89.46 against its class's 73.90 (sd 14.89), square where the
+class leans its cut a little.
 """
 from __future__ import annotations
 
@@ -39,15 +47,9 @@ BUILDS = {"neutral-grotesque": "sans/grotesque",
 
 #: readings outside their band, held where the builds read them
 HELD = {
-    "neutral-grotesque": {"r_arm_end_deg": -71.543,
-                          "r_arm_cut_face_deg": 0.978,
-                          "r_arm_late_turn_fraction": 0.6645},
-    "demo-contrast": {"r_arm_end_deg": -71.543,
-                      "r_arm_cut_face_deg": 0.978,
-                      "r_arm_late_turn_fraction": 0.6645},
-    "humanist": {"r_arm_end_deg": -69.31,
-                 "r_arm_cut_face_deg": 0.055,
-                 "r_arm_late_turn_fraction": 0.4998},
+    "neutral-grotesque": {"r_arm_drop_over_x_height": 0.1505},
+    "demo-contrast": {"r_arm_drop_over_x_height": 0.1505},
+    "humanist": {"r_arm_cut_face_deg": 89.458},
 }
 
 #: how far a held reading may drift past what it was held at
