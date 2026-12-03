@@ -98,6 +98,11 @@ STRAIGHT_SAG = 0.04
 
 RULES = ("longer", "heavier", "straight", "mean")
 
+#: sites whose rows land but which the validation on our own builds does not
+#: support, kept out of the bands and the rule (METHOD, "the validation's
+#: result")
+EXCLUDED = ("seven_corner",)
+
 #: the raster's long side, in pixels: twice tools/skeleton.py's, because a
 #: corner's window moves by about 0.005 of coverage per font unit and the
 #: site is wanted to a unit (two pixels at 300 on a capital)
@@ -1028,6 +1033,27 @@ METHOD: Dict[str, str] = {
         "and the ridge's.  These tolerances were set while the locator was "
         "developed on those builds; no population face had been read.  "
         "Failing them, the population is not read."),
+    "the validation's result": (
+        "Recorded before the population run.  All 220 declared two-stroke "
+        "junctions the site list names on the six builds were located and "
+        "nothing else was: corner sites within 4.3 font units (0.048 stem; "
+        "median 0.6 at joints, 0.4 at vertices and apexes), turn sites within "
+        "38 (0.42 stem; median 14); the window within 0.029 of section b's "
+        "everywhere (0.009 at turns, 0.006 at vertices); the longer-rule "
+        "ratio within 0.03 at 199 of 220 (90.5 %), the heavier-rule at 204.  "
+        "Of the 21 exceedances, 17 are reference-point differences: the U's "
+        "springs (14), where section b's point on the bowl stands on the "
+        "centreline 9 units above the middle of the bowl's ink at its "
+        "bottom; the g's turn (4, with the slab's), where section b's point "
+        "on the stem has the bowl's foot in its window (0.786 against the "
+        "ridge's 0.680 between the bowl's meetings); and demo-contrast's J, "
+        "whose arms are within 30 units of one length, so the two read "
+        "different arms as the longer.  The other 4 are the 7's corner (all "
+        "builds but the humanist and the slab): its leg curves, its ridge "
+        "stands off the centreline at the corner, the site lands 4 units "
+        "from the node and the ratio 0.034-0.042 over section b's.  That "
+        "is not a reference-point difference, so the 7's corner is taken "
+        "out of the bands and the rule (EXCLUDED); its rows still land."),
     "the bands": (
         "A KIND's band is set from the landed rows of its sites (joint, "
         "tangent, vertex and apex separately) under the chosen rule, by the "
