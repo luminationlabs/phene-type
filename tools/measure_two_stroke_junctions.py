@@ -1169,6 +1169,28 @@ METHOD: Dict[str, str] = {
         "a kind, the kind's band for that class is reported as not "
         "measurable, nothing is borrowed from the pooled figure, and "
         "nothing is applied: stop and report."),
+    "the third run's result (2026-12-02)": (
+        "Under the second amendment: 144 rows land (g_turn's four under the "
+        "bar, 23 faces); every vertex and apex site is read on 65-72 faces; "
+        "the class balance is the population's (geometric 14 %, grotesque "
+        "21-22 %, humanist 17-18 %, serif 47-48 % at every kind).  Pooled CV "
+        "joint/tangent/vertex/apex: longer 0.087/0.112/0.184/0.178 (sum "
+        "0.560), heavier 0.085/0.058/0.167/0.174 (0.484), straight "
+        "0.097/0.053/0.199/0.194 (0.543), mean 0.098/0.078/0.112/0.135 "
+        "(0.423).  MEAN leads heavier by 12.7 %: the reference rule is the "
+        "mean of the two arms' reference coverages.  Its readings still "
+        "depend on the face's contrast at joints (r -0.52) and tangents "
+        "(r -0.41), not at vertices (+0.10) or apexes (+0.05).  Per-class "
+        "bands under it (every class clears the class bar at every kind): "
+        "grotesque joint 0.80-1.45, tangent 0.95-1.05, vertex 0.64-1.44, "
+        "apex 1.00-1.63; humanist 0.68-1.41, 0.82-1.15, 0.51-1.34, "
+        "0.73-1.64; geometric 0.78-1.25, 0.93-1.05, 0.62-1.30, 0.77-1.54; "
+        "serif 0.88-1.78, 0.78-1.34, 0.65-1.32, 0.89-1.86.  Pooled: "
+        "0.74-1.78, 0.80-1.27, 0.58-1.38, 0.84-1.76.  Not yet applied to "
+        "section b: its reference points differ from the ridge's at the "
+        "U's springs, the f's, g's and j's turns by 0.03-0.11 under the "
+        "mean rule, which decides the grotesque tangent band (TEST-PLAN "
+        "section b keeps its rule until the placement is settled)."),
     "the bands": (
         "A KIND's band is set from the landed rows of its sites (joint, "
         "tangent, vertex and apex separately) under the chosen rule, by the "
