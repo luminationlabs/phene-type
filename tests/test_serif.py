@@ -625,17 +625,19 @@ def test_serif_is_registered_and_the_shipped_names_are_untouched():
 #: stand at the population's skeleton reading of that extreme (2026-12-02).
 #: And the three on every build when its two free ends came to stand where
 #: the population ends them (2026-12-02).
+#: And the single-storey g on every build that draws it when its tail came
+#: to turn off its stem where its class turns it (2026-12-02).
 SHIPPED_CHARSTRINGS = {
     "demo-contrast":
-        "7feb6b32ec1f976f755586bdbbf13b3425b8cb2b42ed5af20e4d07d18bb4d0d4",
+        "c24e457d04ff13faf2cbf62deb2dc3a43317c7b976c89c06646b1d51a8df5998",
     "humanist":
         "9b467ed258fb7852a29fde5e6b973d93472e95d16decd90917ec190ccf0409e5",
     "neutral-grotesque":
-        "bc0e5f55a6cf80078d22eab6df572d70fd443c0bfddafaee0fa776b5b2d69394",
+        "c7605842266c41c0d9ded59adac768ed667dfec899b7b21582c8a0ae5eaac571",
     "test-double-storey":
         "d1c405283b5065efee9e986fb62d99685f60437e2217c65ff4bbdf0a15e09831",
     "test-single-storey":
-        "2665ec04be9d389608123dffe7207812d55217158abc5cae58234dec149b6eb4",
+        "4624c77b990d2b33bc3fbcfec393e16099bec3d4f59b2b5bc82dbadba93ccb53",
 }
 
 

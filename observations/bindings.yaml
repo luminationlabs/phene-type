@@ -192,6 +192,7 @@ bindings:
   g@link_foot_angle: {seed: row(g_link_foot_angle)}
   g@link_top_angle: {seed: row(g_link_top_angle)}
   g@loop_ink_top: {from: row(g_loop_ink_top_over_x_height), claim: free}
+  g@turn_depth: {from: row(g_tail_turn_over_descender), claim: free}
   grave@foot: {from: row(grave_foot_over_cap_height), claim: free}
   grave@tip_h_control: {control: row(grave_tip_h_control)}
   grave@top: {from: row(grave_top_over_cap_height), claim: free}

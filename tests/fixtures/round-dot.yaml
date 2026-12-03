@@ -690,6 +690,8 @@ tunables:
                       # (sans/grotesque class mean, class spread 0.0437 > tol 0.03)
   g@loop_ink_top: +0.03  # <- g_loop_ink_top_over_x_height: neutral 0.148 -> 0.1782 (sans/grotesque
                   # class mean, class spread 0.0455 > tol 0.03)
+  g@turn_depth: -0.028  # <- g_tail_turn_over_descender: neutral -0.083 -> -0.1111 (sans/grotesque
+                # class mean, class spread 0.0531 > tol 0.03)
   head_size: -0.021  # OVERRIDE row comma_ink_top_over_x_height; 0.226 -> 0.205, equal to
              # point_size. The comma-consistency ruling survives as this line rather
              # than as a shared number in the language; the square-form

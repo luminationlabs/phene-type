@@ -751,6 +751,8 @@ tunables:
                       # mean, class spread 0.0437 > tol 0.03)
   g@loop_ink_top: -0.01  # <- g_loop_ink_top_over_x_height: neutral 0.148 -> 0.1376 (serif class
                   # mean, class spread 0.0455 > tol 0.03)
+  g@turn_depth: +0.025  # <- g_tail_turn_over_descender: neutral -0.083 -> -0.0580 (serif class
+                # mean, class spread 0.0531 > tol 0.03)
   head_extreme_control: -0.024  # OVERRIDE row two_head_right_skeleton_v_over_ink_height; R5.
                         # `two_head_extreme_control` is closed on the population's own CENTRELINE
                         # row -- 0.7243, n 72, sd 0.0171, inside its own tolerance -- and every

@@ -10,7 +10,10 @@ alternates:
     tags: [single_storey]
     nodes:
       stem.top:  {at: {h: right, v: top}}
-      turn:      {junction: tangent, at: {h: right, v: level(tail.end)}}
+      turn:      {junction: tangent,
+                  at: {h: right,
+                       v: 'axis({ref: descender,
+                                  times: dof(g@turn_depth)})'}}
       tail.end:  {at: {h: 'axis(dof(tail_terminal_centre))',
                        v: 'axis({ref: descender,
                                   times: dof(tail_depth)})'}}

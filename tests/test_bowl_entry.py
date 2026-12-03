@@ -164,11 +164,19 @@ def test_the_double_storey_a_s_foot_stays_on_its_stem_s_axis(genome):
 #: grotesque's and test-double-storey's rose (0.5708 -> 0.5709 /
 #: 0.7617 -> 0.7624).  The three floors below moved to those readings and
 #: nothing else did.
+#:
+#: DECISION, 2026-12-02 -- the single-storey g's tail turns off its stem
+#: where its class turns it (`g_tail_turn_over_descender`).  The g's floors
+#: moved to what the new drawing reads (renderer grotesque, seed 7): the
+#: neutral grotesque and test-single-storey 0.4531 / 0.6811 -> 0.4452 /
+#: 0.6695, demo-contrast's inside-envelope 0.7029 -> 0.6896 (the whole-
+#: population map mixes double-storey g's and the geometric class's wider
+#: g's).  Nothing else moved.
 ACCEPTED: dict[str, dict[tuple[str, str], tuple[float, float]]] = {
     build: {
         ("d", "soft"): (0.6153, 0.6281), ("d", "inside"): (0.8733, 0.8995),
         ("q", "soft"): (0.6151, 0.6291), ("q", "inside"): (0.8731, 0.9013),
-        ("g", "soft"): (0.4531, 0.4588), ("g", "inside"): (0.6811, 0.6958),
+        ("g", "soft"): (0.4452, 0.4588), ("g", "inside"): (0.6695, 0.6958),
         ("a", "soft"): (0.5708, 0.5861),
     }
     for build in ("neutral-grotesque", "test-single-storey")
@@ -181,7 +189,7 @@ ACCEPTED["test-double-storey"] = {
 ACCEPTED["test-single-storey"].pop(("a", "soft"))
 ACCEPTED["demo-contrast"] = {
     ("d", "inside"): (0.8714, 0.8893), ("q", "inside"): (0.8705, 0.8910),
-    ("g", "inside"): (0.7029, 0.7096),
+    ("g", "inside"): (0.6896, 0.7096),
     ("a", "soft"): (0.5515, 0.5629), ("a", "inside"): (0.7713, 0.7748),
 }
 ACCEPTED["humanist"] = {

@@ -201,6 +201,17 @@ observations:
       the frame).  The keyed measure is the terminal position, signed downward
       (mean -0.322): the key is the ADMISSION CITATION linking the DOF to its
       FREE row, not an equation between two quantities"
+  g_tail_turn_over_descender:
+    kind: neutral
+    as: "times-of-descender multiplier, positive downward: the tunable places
+      the single-storey g's `turn` node on the stem's centreline at {ref:
+      descender, times: this}, and the keyed measure is the top of the
+      superellipse quadrant fitted to the stem's and tail's OUTER edge
+      (tools/measure_g_tail.py).  The quadrant's top on the edge stands where
+      the centreline's does, the edge being the centreline offset square to a
+      vertical tangent there; on our grotesque build the fit reads 0.321 with
+      the node at 0.323 and -0.135 with it at the class's -0.111, so the
+      instrument recovers the node to within 0.03 of a descender"
   grave_foot_over_cap_height:
     kind: neutral
   grave_top_over_cap_height:

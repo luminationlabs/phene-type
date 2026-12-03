@@ -13,7 +13,7 @@
     "horizontal readings": 1716
   },
   "test_dot_family": {
-    "ledger rows": 293
+    "ledger rows": 294
   },
   "test_evidence_completion": {
     "nine_joint_ink_merge_ring_angle_deg mean": 327.6981,
@@ -31,9 +31,9 @@
   "test_falsification": {
     "disabled alternates": 2,
     "ledger control rows": 48,
-    "ledger neutral rows": 224,
+    "ledger neutral rows": 225,
     "ledger norm rows": 5,
-    "ledger rows": 293,
+    "ledger rows": 294,
     "ledger seed rows": 11,
     "ledger universal rows": 5,
     "parked rows": 3,
@@ -46,15 +46,15 @@
   },
   "test_ledger": {
     "R_bowl_widest_control": 0.722,
-    "ledger rows": 293,
+    "ledger rows": 294,
     "unmeasured baseline": 8
   },
   "test_probe_claims": {
     "Y_crotch_over_cap_height neutral": 0.401,
     "batch 19 row count": 21,
     "j_stem_axis_over_ink_width neutral": 0.765,
-    "ledger neutral rows": 224,
-    "ledger rows": 293,
+    "ledger neutral rows": 225,
+    "ledger rows": 294,
     "ledger seed rows": 11,
     "n_vs_h_skeleton_rms mean": 0.0529,
     "n_vs_u_skeleton_rms mean": 0.0908,
@@ -73,7 +73,7 @@
     "exclam_bar_narrows_downward": 68,
     "i_tittle_size_is_period": 13,
     "landed row count": 158,
-    "ledger rows": 293,
+    "ledger rows": 294,
     "period_dot_other": 1,
     "period_dot_round": 54,
     "period_dot_square": 17,
@@ -86,7 +86,7 @@
     "humanist: exclam bar width over lc stem": 1.1765,
     "humanist: period dot width over lc stem": 1.1765,
     "humanist: quotedbl over single width ratio": 2.3846,
-    "ledger rows": 293,
+    "ledger rows": 294,
     "ledger seed rows": 11,
     "neutral-grotesque: exclam bar width over lc stem": 1.1765,
     "neutral-grotesque: period dot width over lc stem": 1.1765,
@@ -106,7 +106,7 @@
   "test_springs_and_ports": {
     "disabled alternates": 2,
     "ledger control rows": 48,
-    "ledger rows": 293,
+    "ledger rows": 294,
     "ledger seed rows": 11,
     "parked rows": 3,
     "unmeasured rows": 8

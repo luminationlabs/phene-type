@@ -602,11 +602,17 @@ def test_the_bs_tangential_fork_only_comes_closer_to_the_band(corpus, name):
 #: bands are not widened, and a section-b window read where the strokes
 #: actually meet is queued (PLAN).
 #: ``build -> {(glyph, junction): accepted ratio}``.
+#: DECISION, 2026-12-02 -- the single-storey g's tail turns off its stem
+#: where its class turns it, and its two bowl junctions read lower under the
+#: same window (each genome's own seed): bowl.foot 0.8784 -> 0.8493 and
+#: bowl.top 0.8775 -> 0.8484 on the neutral grotesque and test-single-storey,
+#: 0.8609 -> 0.8498 and 0.8605 -> 0.8489 on demo-contrast.  The g's holds
+#: moved to those readings; the a's did not move.
 ENTRY_SITE_ACCEPTED: dict[str, dict[tuple[str, str], float]] = {
-    "neutral-grotesque": {("g", "bowl.foot"): 0.8784, ("g", "bowl.top"): 0.8775},
+    "neutral-grotesque": {("g", "bowl.foot"): 0.8493, ("g", "bowl.top"): 0.8484},
     "test-single-storey": {("a", "bowl.foot"): 0.8780, ("a", "bowl.top"): 0.8777,
-                           ("g", "bowl.foot"): 0.8784, ("g", "bowl.top"): 0.8775},
-    "demo-contrast": {("g", "bowl.foot"): 0.8609, ("g", "bowl.top"): 0.8605},
+                           ("g", "bowl.foot"): 0.8493, ("g", "bowl.top"): 0.8484},
+    "demo-contrast": {("g", "bowl.foot"): 0.8498, ("g", "bowl.top"): 0.8489},
 }
 
 
