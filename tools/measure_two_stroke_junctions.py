@@ -860,9 +860,15 @@ def read_glyph(profile, ch: str, specs, band_over: float) -> Dict[str, Dict]:
         return {}
     g = Glyph(gg, stem)
     found = {}
+    off_ink: List[str] = []
     for prefix, _ch, kind, how, where in specs:
         hit = g.locate_corner(where) if how == "corner" else g.locate_turn(where)
         if hit is None:
+            continue
+        if not gg.contains((float(hit[0][0]), float(hit[0][1]))):
+            # amendment 2026-12-02: a site point off the ink is a locator
+            # failure, the site not located on this face (METHOD)
+            off_ink.append(prefix)
             continue
         found[prefix] = (kind, hit)
         g.sites.append(np.asarray(hit[0]))
@@ -885,6 +891,8 @@ def read_glyph(profile, ch: str, specs, band_over: float) -> Dict[str, Dict]:
             continue
         out[prefix] = {"kind": kind, "site": [float(site[0]), float(site[1])],
                        "window": window, "arms": arms}
+    for prefix in off_ink:
+        out[prefix] = {"off_ink": True}
     return out
 
 
@@ -1054,6 +1062,30 @@ METHOD: Dict[str, str] = {
         "from the node and the ratio 0.034-0.042 over section b's.  That "
         "is not a reference-point difference, so the 7's corner is taken "
         "out of the bands and the rule (EXCLUDED); its rows still land."),
+    "amendment 2026-12-02: the site must stand on the ink": (
+        "Added AFTER the first population run.  A located site point that "
+        "does not stand on the face's ink (the nonzero-winding point-in-ink "
+        "test on the reference outline) is a locator failure: the site is "
+        "recorded as not located on that face (`<site>_off_ink` in the "
+        "sidecar), exactly like a face that lacks the site, and is no node "
+        "of the glyph's other sites.  Why: in the first run 19 readings at "
+        "12 sites (one to three each at the 1's top, the Z's heel, the N's "
+        "top and foot, the w's and W's lower points, the angle brackets, "
+        "the A's and the W's apex) had the window centred off the ink, "
+        "with coverage under 0.2 and several at 0 -- no junction reading "
+        "under any rule.  The test has no threshold.  It catches all 19.  "
+        "Re-reading the nine faces those 19 come from, it also takes out "
+        "other sites on eight of them, mostly vertices and apexes, where "
+        "the arms' fitted centrelines cross beyond a cut or flat tip; on "
+        "our own builds it takes out none of the 220 declared junctions "
+        "(every declared node stands on the ink).  What the first run read "
+        "without it, kept on record: pooled CV joint/tangent/vertex/apex "
+        "longer 0.103/0.112/0.257/0.193 (sum 0.664), heavier "
+        "0.102/0.058/0.201/0.177 (0.537), straight 0.114/0.053/0.256/0.204 "
+        "(0.627), mean 0.118/0.078/0.172/0.146 (0.512): mean led heavier "
+        "by 4.6 %, under the 5 % threshold, and nothing was applied.  The "
+        "criterion, the 5 % threshold, the band method and the n >= 36 bar "
+        "are unchanged."),
     "the bands": (
         "A KIND's band is set from the landed rows of its sites (joint, "
         "tangent, vertex and apex separately) under the chosen rule, by the "
@@ -1119,6 +1151,9 @@ def measure_face(profile) -> Dict[str, object]:
     out: Dict[str, object] = {}
     readings = read_face(profile)
     for prefix, reading in readings.items():
+        if reading.get("off_ink"):
+            out[f"{prefix}_off_ink"] = True
+            continue
         for rule, value in ratios(reading).items():
             out[f"{prefix}_density_ratio_{rule}"] = round(float(value), 6)
         out[f"{prefix}_window"] = round(float(reading["window"]), 6)
