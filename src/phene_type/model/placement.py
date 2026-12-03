@@ -624,8 +624,8 @@ def _construct(text: str, *, axis: str, where: str, landmarks: frozenset[str],
     if head == "ink_inset":
         if len(args) != 2 or keys:
             raise SchemaError(f"{where}: ink_inset(<left|right>, "
-                              f"$classtables.<table>) takes a frame limit and a "
-                              f"class table (§3.6)")
+                              f"$classtables.<table> | dof(<feature>)) takes a "
+                              f"frame limit and a reach (§3.6)")
         limit = _name_arg(args[0], head=head, where=where)
         if limit not in ("left", "right"):
             raise SchemaError(f"{where}: ink_inset(...) insets from 'left' or "
@@ -633,13 +633,28 @@ def _construct(text: str, *, axis: str, where: str, landmarks: frozenset[str],
         if axis != "h":
             raise SchemaError(f"{where}: ink_inset(...) is a horizontal inset and "
                               f"cannot be used on {axis!r}")
+        if isinstance(args[1], Call) and args[1].head == DOF_HEAD:
+            # a FREE reach: a freedom like any other, whose value the genome
+            # carries (DESCRIPTION-SPEC §2)
+            reach = parse_placement(_step_reference(args[1], where=where),
+                                    axis=axis,
+                                    where=f"{where}/{head}",
+                                    landmarks=landmarks)
+            if reach.kind != "tunable":
+                raise SchemaError(
+                    f"{where}: ink_inset(...)'s dof() reach must be a declared "
+                    f"freedom (a `from:` binding on a FREE row), so that the "
+                    f"genome carries its value; {reach.source!r} binds as "
+                    f"{reach.kind!r}")
+            return PlacementValue("ink_inset", form=InkInset(limit, "", reach),
+                                  source=text, evidence=evidence,
+                                  domain="ink")
         reference = _name_arg(args[1], head=head, where=where)
         if not reference.startswith("$classtables."):
             raise SchemaError(
-                f"{where}: ink_inset(...) reads a CLASS table -- the spur reach "
-                f"is BANDED, and §6.4's table is the only door a banded value "
-                f"comes through; got {reference!r}, expected "
-                f"$classtables.<table>")
+                f"{where}: ink_inset(...) reads a CLASS table (a BANDED "
+                f"reach: §6.4's table is the only door a banded value comes "
+                f"through) or a dof() (a FREE reach); got {reference!r}")
         table = reference[len("$classtables."):]
         if not table or "." in table:
             raise SchemaError(f"{where}: malformed class-table reference "

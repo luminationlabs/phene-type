@@ -971,9 +971,11 @@ class _Transform:
             form = value.form
             limit = form.limit if not flip else (
                 "right" if form.limit == "left" else "left")
+            reach = (f"$classtables.{form.table}" if form.reach is None
+                     else form.reach.source)
             return PlacementValue(
-                "ink_inset", form=InkInset(limit, form.table),
-                source=f"ink_inset({limit}, $classtables.{form.table})",
+                "ink_inset", form=InkInset(limit, form.table, form.reach),
+                source=f"ink_inset({limit}, {reach})",
                 evidence=tuple(value.evidence))
         if not flip:
             return value

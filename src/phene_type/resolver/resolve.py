@@ -262,6 +262,10 @@ class _Glyph:
     held_planes: dict[str, str] = field(default_factory=dict)
     #: the same cardinal as last resolved freely, which the lever holds
     plane_decisions: dict[str, str] = field(default_factory=dict)
+    #: ``node id -> the limit`` an ``ink_inset()`` stands the node a stated
+    #: reach inside of: on that limit for the cut-plane chain (ARCHITECTURE
+    #: §5.2), and the line the aperture lever moves the end along.
+    inset_limits: dict[str, FrameLimit] = field(default_factory=dict)
     #: per-edge endpoint replacements, ``(edge id, "from"|"to") -> point`` —
     #: written only by an `along` seat.
     end_overrides: dict[tuple[str, str], Point] = field(default_factory=dict)
@@ -2948,15 +2952,24 @@ def _node_ink_edge(glyph: _Glyph, node_id: str, axis: str, sign: int) -> float:
 
     The node's own ink, not its edge's extreme: §3.6 states where *the stem's*
     ink edge sits, and the stem's ink edge at the node is the centerline plus
-    the largest half-weight any stroke meeting there contributes.
+    the largest half-weight any stroke meeting there contributes.  **At a cut
+    end the ink is the cut face's**: the face's corner reaches
+    ``(w/2)·|p·x̂|/|p×u|`` along the axis (:func:`_ink_extent`), not the
+    stroke's body half-weight, so a reach is measured to the end's INK with
+    its face included (DESCRIPTION-SPEC §2).  A node that is no end (the a's
+    stem top, a joint) has no face and reads the body as before.
     """
     contributions = _contributions(glyph).get(node_id, ())
     position = glyph.nodes[node_id].position
     index = 0 if axis == "h" else 1
     if not contributions:
         return position[index]
-    extent = max(_axis_ink_extent(glyph.law, role, tangent, axis)
-                 for role, tangent, _style, _plane, _out in contributions)
+    direction = (float(sign), 0.0) if axis == "h" else (0.0, float(sign))
+    extent = max(
+        (_ink_extent(glyph.law, role, tangent, direction, style, plane)
+         if plane is not None
+         else _axis_ink_extent(glyph.law, role, tangent, axis))
+        for role, tangent, style, plane, _out in contributions)
     return position[index] + sign * extent
 
 
@@ -3060,16 +3073,41 @@ def _collect_ink_targets(glyph: _Glyph, placements: Mapping[object, _Placement]
             elif value.kind == "ink_inset":
                 form = value.form
                 assert isinstance(form, InkInset)
-                reach = glyph.registry.class_value(form.table, glyph.style_class)
+                if form.reach is not None:
+                    # a FREE reach: the freedom's neutral plus the genome's
+                    # delta, like any freedom (DESCRIPTION-SPEC §2)
+                    reach = _describe(glyph, form.reach, axis,
+                                      f"{glyph.name}/{key}/{axis}")
+                else:
+                    reach = glyph.registry.class_value(form.table,
+                                                       glyph.style_class)
                 limit = 0.0 if form.limit == "left" else 1.0
                 sign = -1 if form.limit == "left" else 1
                 target_desc = limit - sign * reach
-                # first guess: 1 - reach - w/2, the closed form §3.6 quotes.
+                if frame_limit(axis, target_desc) is not None:
+                    # A reach of nothing stands the ink ON the limit, and an
+                    # ink claim on the limit is §4's frame-limit inset, met
+                    # where `right` is met -- the rule the `ink` branch above
+                    # states for a value landing on a limit: the meaning is
+                    # the value's, not the spelling's.
+                    placement.desc[axis] = target_desc
+                    placement.metric[axis] = False
+                    placement.limited[axis] = True
+                    continue
+                # One first guess for both doors: where an end on the limit
+                # stands after its inset, moved in by the reach -- the reach
+                # less the end's own ink past its centreline.  A stem's ink is
+                # a half stem, so the guess is 1 - reach - w/2, the closed
+                # form §3.6 quotes, before any geometry; a cut end's ink is
+                # its face's, so its guess is taken again once its plane is
+                # decided on its limit (:func:`_decide_inset_planes`).
                 half = 0.5 * glyph.law.stem / (glyph.frame.body_right
                                                - glyph.frame.body_left)
                 placement.desc[axis] = target_desc - sign * half
                 placement.metric[axis] = False
                 placement.limited[axis] = False
+                if isinstance(key, str):
+                    glyph.inset_limits[key] = FrameLimit(axis, sign)
                 glyph.ink_targets.append(_InkTarget(
                     kind="inset", key=key, axis=axis, sign=sign, edge="",
                     target=to_font(axis, target_desc),
@@ -3402,7 +3440,7 @@ def _end_plane(glyph: _Glyph, node_id: str, role: str, policy, *,
     held = glyph.held_planes.get(node_id)
     if held is not None and _plane_cuts(held, direction):
         return held
-    limits = glyph.nodes[node_id].limits
+    limits = _plane_limits(glyph, node_id)
     reference = _terminal_reference(
         glyph, node_id, role, policy.shear_reference, direction=direction,
         position=position, outward=outward, angle_deg=policy.angle,
@@ -3412,6 +3450,92 @@ def _end_plane(glyph: _Glyph, node_id: str, role: str, policy, *,
         _face_fits(glyph, role, position, outward, policy.angle, limits))
     glyph.plane_decisions[node_id] = resolved
     return resolved
+
+
+def _plane_limits(glyph: _Glyph, node_id: str) -> tuple[FrameLimit, ...]:
+    """The limits an end's cut plane is chosen against (ARCHITECTURE §5.2).
+
+    The limits it stands on, and the limit an ``ink_inset()`` stands it a
+    stated reach inside of: **an end standing a stated inset inside a limit
+    is cut on that limit's plane, as an end on the limit is.**  The inset
+    says where the ink stops short of the limit, not that the stroke has
+    turned away from it.
+    """
+    limits = tuple(glyph.nodes[node_id].limits)
+    inset = glyph.inset_limits.get(node_id)
+    if inset is not None and inset not in limits:
+        limits += (inset,)
+    return limits
+
+
+def _decide_inset_planes(glyph: _Glyph) -> None:
+    """Decide each inset end's cut plane once, on its limit, and hold it.
+
+    **An end an ``ink_inset()`` places is cut on the plane §5.2's chain gives
+    an end standing on the limit its reach is measured from** -- decided
+    ONCE, here, before the ink claim moves the end, and held through stage
+    5's passes and the aperture lever (``glyph.held_planes``).  The end is
+    stood on that limit and inset there exactly as an end authored on it is
+    (:func:`_apply_insets`, the chain re-deciding freely as the inset moves
+    it), every other node standing where the first inset loop has just put
+    it, and the plane it settles on is the one it keeps: the reach says
+    where the ink stops short of the limit, not how the stroke is cut there.
+    The claim places the end by its face, and the face is the plane's:
+    re-decided at every pass, the plane and the claim each moved the other,
+    and an end could settle under either cardinal depending on where the
+    solve began (the s's upper terminal under a vertical cut 14 units in, or
+    a horizontal one 61 units in).
+
+    **The end then takes its first guess by the seed rule both doors
+    share** (:func:`_collect_ink_targets`): where it stood on its limit after
+    its inset, moved in by the reach.  A stem's inset is a half stem
+    whatever its plane, so the class-table door's end (the a's stem top, a
+    joint) has that guess before any geometry, the closed form; a cut end's
+    inset is its face's under its plane, known here.  Started a half stem in
+    instead, the s's upper terminal turned within 30 degrees of its limit's
+    plane, its held vertical cut could not cut it there, and the pass
+    settled under the horizontal cut.
+    """
+    reseeded = False
+    for entry in glyph.ink_targets:
+        if entry.kind != "inset" or not isinstance(entry.key, str):
+            continue
+        node_id = entry.key
+        if node_id in glyph.held_planes \
+                or glyph.alternate.degree(node_id) != 1:
+            continue
+        edge_id, _at_start = _terminal_edge(glyph, node_id)
+        edge = glyph.alternate.edges[edge_id]
+        policy = bridge.terminal_policy(glyph.environment, glyph.terminal_roles,
+                                        edge.role)
+        style = glyph.alternate.nodes[node_id].terminal or policy.style
+        if style not in _CUT_STYLES:
+            continue
+        limit = glyph.inset_limits[node_id]
+        anchor = glyph.nodes[node_id]
+        index = 0 if entry.axis == "h" else 1
+        edge_at = (glyph.frame_map.x(0.0 if limit.outward < 0 else 1.0)
+                   if index == 0
+                   else glyph.frame_map.y(0.0 if limit.outward < 0 else 1.0))
+        on_limit = list(anchor.position)
+        on_limit[index] = edge_at
+        anchor.authored = anchor.position = (on_limit[0], on_limit[1])
+        anchor.limits = (limit,)
+        del glyph.inset_limits[node_id]
+        for _ in range(_LIMIT_INSET_ITERATIONS):
+            _apply_insets(glyph, only=frozenset({node_id}))
+            glyph.built[edge_id] = _construct_edge(glyph, edge)
+        _contributions(glyph)          # the chain, where the end now stands
+        glyph.held_planes[node_id] = glyph.plane_decisions[node_id]
+        inset = anchor.position[index] - edge_at
+        anchor.limits = ()
+        glyph.inset_limits[node_id] = limit
+        seed = list(anchor.position)
+        seed[index] = entry.target + inset
+        anchor.authored = anchor.position = (seed[0], seed[1])
+        reseeded = True
+    if reseeded:
+        _build_all(glyph)
 
 
 def _plane_cuts(resolved: str, direction: float) -> bool:
@@ -3712,7 +3836,8 @@ def _apply_insets(glyph: _Glyph, only: frozenset[str] | None = None) -> None:
                          for role, tangent, style, plane, _out in incident)
             axis = 0 if limit.axis == "h" else 1
             shift[axis] -= limit.outward * amount
-        if faces and not any(limit.axis == "h" for limit in anchor.limits):
+        if (faces and not any(limit.axis == "h" for limit in anchor.limits)
+                and key not in glyph.inset_limits):
             # the lateral overflow inset:
             # a cut face reaches (w/2)/|sin(plane, stroke)| sideways along a
             # cardinal plane, and on a shallow diagonal that is further than
@@ -3726,6 +3851,9 @@ def _apply_insets(glyph: _Glyph, only: frozenset[str] | None = None) -> None:
             # heavier than its box) is the description's defect and the
             # validator reports it; a face whose reach exceeds the body's is
             # the cut plane's, and it is what this inset absorbs.
+            # An end an ink_inset() places is not inset here: its ink claim
+            # stands its face's corner at the reach, inside the limit, and
+            # the two would pull it two ways at once.
             x = anchor.position[0] + shift[0]
             for sign, edge in ((1, glyph.frame.body_right),
                                (-1, glyph.frame.body_left)):
@@ -3940,9 +4068,9 @@ def _adjust_apertures(glyph: _Glyph) -> None:
         if host in glyph.extreme_decisions:
             glyph.held_extremes[host] = glyph.extreme_decisions[host]
         if mouth in glyph.plane_decisions:
-            glyph.held_planes[mouth] = glyph.plane_decisions[mouth]
-        anchor = glyph.nodes[mouth]
-        travel = _limit_travel(glyph, anchor, outward, host)
+            # an inset end's plane is already held, from its reach
+            glyph.held_planes.setdefault(mouth, glyph.plane_decisions[mouth])
+        travel = _limit_travel(glyph, mouth, outward, host)
         if travel is not None:
             _move_along_limit(glyph, counter_id, counter, mouth, host, at_start,
                               neutral.distance, openness, tolerance, travel,
@@ -4002,11 +4130,15 @@ def _adjust_apertures(glyph: _Glyph) -> None:
                 f"the 20% travel clamp; best effort applied"))
 
 
-def _limit_travel(glyph: _Glyph, anchor: _Anchor, outward: Point, host: str
-                  ) -> tuple[int, float, float, float] | None:
+def _limit_travel(glyph: _Glyph, mouth: str, outward: Point, host: str
+                  ) -> tuple[int, float, float, float, FrameLimit] | None:
     """How a mouth terminal on a frame limit moves along it, or ``None``.
 
-    ``(axis, sense, room back, room on)``: the axis that runs ALONG the limit
+    A terminal an ``ink_inset()`` stands a stated reach inside a limit moves
+    along that limit too: the reach is where its ink stands against the
+    limit, and the lever keeps it there as it keeps an end on the limit.
+
+    ``(axis, sense, room back, room on, limit)``: the axis that runs ALONG the limit
     (``1``, the height, for a terminal on the body box's left or right; ``0``
     for one on a metric line), the sense along it that goes back into the
     stroke (the way the stroke leaves the end), and the room the frame leaves
@@ -4015,9 +4147,11 @@ def _limit_travel(glyph: _Glyph, anchor: _Anchor, outward: Point, host: str
     both), and for a stroke that meets its limit square, which has no
     sense along it.
     """
-    if len(anchor.limits) != 1:
+    anchor = glyph.nodes[mouth]
+    limits = _plane_limits(glyph, mouth)
+    if len(limits) != 1:
         return None
-    limit = anchor.limits[0]
+    limit = limits[0]
     axis = 1 if limit.axis == "h" else 0
     if abs(outward[axis]) < 1e-6:
         return None
@@ -4032,13 +4166,13 @@ def _limit_travel(glyph: _Glyph, anchor: _Anchor, outward: Point, host: str
     here = anchor.position[axis]
     back = (high - here) if sense > 0 else (here - low)
     on = (here - low) if sense > 0 else (high - here)
-    return (axis, sense, max(0.0, back), max(0.0, on))
+    return (axis, sense, max(0.0, back), max(0.0, on), limit)
 
 
 def _move_along_limit(glyph: _Glyph, counter_id: str, counter, mouth: str,
                       host: str, at_start: bool, neutral: float,
                       openness: float, tolerance: float,
-                      travel: tuple[int, float, float, float],
+                      travel: tuple[int, float, float, float, FrameLimit],
                       arc_clamp: float) -> None:
     """The aperture lever on a mouth terminal that stands on a frame limit.
 
@@ -4071,7 +4205,7 @@ def _move_along_limit(glyph: _Glyph, counter_id: str, counter, mouth: str,
     :func:`aperture.solve_displacement`'s, which stops where the throat
     turns.
     """
-    axis, sense, room_back, room_on = travel
+    axis, sense, room_back, room_on, limit = travel
     anchor = glyph.nodes[mouth]
     assert anchor.authored is not None
     authored = anchor.authored
@@ -4083,7 +4217,12 @@ def _move_along_limit(glyph: _Glyph, counter_id: str, counter, mouth: str,
     policy = bridge.terminal_policy(glyph.environment, glyph.terminal_roles,
                                     edge.role)
     cut = (spec.terminal or policy.style) in _CUT_STYLES
-    toward = anchor.limits[0].direction
+    toward = limit.direction
+    # an end placed a stated reach inside its limit: its ink claim, re-solved
+    # at every trial under the held plane, so its ink stays at the reach
+    # (DESCRIPTION-SPEC §2)
+    claim = next((entry for entry in glyph.ink_targets
+                  if entry.kind == "inset" and entry.key == mouth), None)
 
     def place(displacement: float) -> None:
         """The end on its limit, ``displacement`` along it (negative goes
@@ -4098,6 +4237,14 @@ def _move_along_limit(glyph: _Glyph, counter_id: str, counter, mouth: str,
         for _ in range(_LIMIT_INSET_ITERATIONS):
             _apply_insets(glyph, only=frozenset({mouth}))
             glyph.built[host] = _construct_edge(glyph, edge)
+            if claim is not None:
+                index = 0 if claim.axis == "h" else 1
+                achieved = _node_ink_edge(glyph, mouth, claim.axis, claim.sign)
+                moved = list(anchor.authored)
+                moved[index] += claim.target - achieved
+                anchor.authored = (moved[0], moved[1])
+                anchor.position = anchor.authored
+                glyph.built[host] = _construct_edge(glyph, edge)
 
     def standing(displacement: float) -> bool:
         """Whether the end placed there still runs into its limit and its
@@ -5633,6 +5780,10 @@ def _resolve_glyph(name: str, letter: Character, alternate: Alternate, genome: G
                 break
         if not glyph.ink_targets:
             break
+        if ink_pass == 0:
+            # every other node now stands inset: each inset end's cut plane
+            # is decided on its limit, once, before its claim moves it
+            _decide_inset_planes(glyph)
         residual = _adjust_ink(glyph, apply=False)
         if residual <= _INK_TOLERANCE:
             break              # converged, and the built curves match it

@@ -444,13 +444,18 @@ class InkInset:
     grotesque 0.055.  The settling record's naive centreline reading, 0.15,
     sat 0.067 outside tolerance: a domain lesson, not a disagreement.
 
-    The reference is a **class table**, not a ``$role.param``: the quantity is
-    BANDED (``a_stem_inset_over_ink_width``, mean 0.083, r = 0.997 against the
-    spur probe), and §6.4's table is the only door BANDED values come through.
+    The reach comes through one of two doors (DESCRIPTION-SPEC §2).  A
+    **class table**, not a ``$role.param``, for a BANDED quantity
+    (``a_stem_inset_over_ink_width``, mean 0.083, r = 0.997 against the spur
+    probe): §6.4's table is the only door BANDED values come through.  Or a
+    **freedom** (``dof(<feature>)``) bound to a FREE row, whose value the
+    genome carries as it does any freedom's: ``reach`` is then that freedom's
+    placement and ``table`` is empty.
     """
 
     limit: str                       # "left" | "right"
-    table: str                       # a classtables entry name
+    table: str                       # a classtables entry name, or ""
+    reach: object = None             # the dof()'s PlacementValue, or None
 
 
 @dataclass(frozen=True)

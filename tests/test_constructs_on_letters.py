@@ -735,6 +735,76 @@ def test_ink_inset_only_reads_a_class_table(tmp_path):
                         where="x")
 
 
+_S_START = "      start: {at: {h: right, v: axis(dof(terminal_face_control))}}\n"
+_S_END = "      end:   {at: mirror(start)}\n"
+
+
+def _s_start_corpus(tmp_path, h):
+    import shutil
+
+    from phene_type.schema.loader import corpus_root
+
+    root = tmp_path / "corpus"
+    shutil.copytree(corpus_root(), root)
+    path = root / "lowercase" / "s.yaml"
+    text = path.read_text()
+    assert _S_START in text
+    text = text.replace(_S_START, _S_START.replace("h: right", f"h: '{h}'"),
+                        1)
+    # the lower end keeps the left limit: a point symmetry has no image of an
+    # inset that is not arithmetic, so the description states the end's own
+    assert _S_END in text
+    path.write_text(text.replace(
+        _S_END, "      end:   {at: {h: left, v: mirror(start)}}\n", 1))
+    return root
+
+
+def test_ink_inset_takes_a_free_reach_through_its_dof(tmp_path):
+    """DESCRIPTION-SPEC §2: the second door.  A ``dof()`` bound to a FREE row
+    is a reach the genome carries; a freedom bound any other way is
+    refused, so the reach is always a value the genome can state."""
+    from phene_type.model.placement_constructs import InkInset
+
+    corpus = load_corpus(_s_start_corpus(
+        tmp_path, "ink_inset(right, dof(side_inset))"))
+    value = corpus.characters["s"].alternates["plain"].nodes["start"].at_h
+    assert value.kind == "ink_inset"
+    assert isinstance(value.form, InkInset)
+    assert value.form.reach.kind == "tunable"
+    # a construction carries the reach unchanged into the S
+    capital = corpus.characters["S"].alternates["plain"].nodes["start"].at_h
+    assert (capital.form.limit, capital.form.reach.source) == (
+        "right", "dof(side_inset)")
+    with pytest.raises(SchemaError, match="declared freedom"):
+        load_corpus(_s_start_corpus(
+            tmp_path / "control", "ink_inset(right, dof(terminal_face_control))"))
+
+
+def test_an_inset_ends_plane_is_decided_once_on_its_limit(tmp_path):
+    """ARCHITECTURE §5.2: an end an ``ink_inset()`` places is cut on the
+    plane the chain gives it standing on its limit, decided once before the
+    ink claim moves the end -- one decision per glyph, the plane the s's
+    upper terminal has on the body box's right (vertical)."""
+    import unittest.mock as mock
+
+    from phene_type.resolver import resolve as resolver
+
+    corpus = load_corpus(_s_start_corpus(
+        tmp_path, "ink_inset(right, dof(side_inset))"))
+    genome = load_genome(genome_root() / "neutral-grotesque.yaml")
+    decided = []
+    original = resolver._decide_inset_planes
+
+    def spy(glyph):
+        original(glyph)
+        if glyph.name == "s":
+            decided.append(dict(glyph.held_planes))
+
+    with mock.patch.object(resolver, "_decide_inset_planes", spy):
+        resolve_with_diagnostics(corpus, genome, 7, glyphs=["s"])
+    assert decided == [{"start": "vertical"}]
+
+
 def test_the_ink_pass_wraps_the_inset_fixed_point_and_both_converge(tmp_path):
     """The two loops interact, in one order.
 

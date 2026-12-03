@@ -56,7 +56,7 @@ A coordinate is one of the forms below. Axis column: which of `h`, `v`, `tangent
 | `solve` | h, v | derived | determined by the constraint pass, or by the quadrant an onward end is cut from (§3.1) |
 | `{ref: <metric>, times: <ref>}` | v | — | a scaled metric reference; one scaling, no nesting |
 | `ink(<value>)` / `axis(<value>)` | h, v | ink / axis | the two domain heads |
-| `ink_inset(<left\|right>, $classtables.<t>)` | h | ink | the ink edge sits in from that limit by a class-table value (spur reach) |
+| `ink_inset(<left\|right>, $classtables.<t>)` / `ink_inset(<left\|right>, dof(<feature>))` | h | ink | the ink edge sits in from that limit by the reach: a class-table value (a BANDED row; the spur reach) or a freedom bound to a FREE row (below) |
 | `on(<edge>)` | h, v | derived | this axis solves from that edge's constructed geometry |
 | `along(<edge>)` | h, v | derived | this endpoint lies on the **carrier** of its own line edge — the line it already is, continued |
 | `crossing(<edge>, <edge>)` | whole `at:` | derived | the node is where those two members cross (§3.4a) |
@@ -68,6 +68,8 @@ A coordinate is one of the forms below. Axis column: which of `h`, `v`, `tangent
 | `offset(<ref>, toward: <left\|right\|bottom\|top>)` | axis of the token | axis | a displacement from the enclosing `symmetry:`'s axis |
 | `dof(<feature>)` | h, v, tangent | — | **the one citation form**: there is a freedom here and it is called this |
 | `{derive: aperture}` | whole `at:` | derived | the mouth terminal solves from the declared openness (§3.4) |
+
+**`ink_inset()`'s reach.** The second argument says how far the ink stands in from the named limit, in frames of the ink width, and comes through one of two doors. A `$classtables.<t>` value is a BANDED row read for the genome's own class (§6.4). A `dof(<feature>)` is a freedom like any other: its binding names a FREE row whose population mean is the neutral, and the genome carries its value as a delta (`tools/generate_genomes.py`'s R0 and R3 land each class on its own mean where the row's class means spread further than its tolerance). Any other reach is refused. **The reach is measured to the end's INK, its cut face included**: at a cut end the outermost ink is the face's corner (a cut plane's half-extent along the axis, `(w/2)·|p·x̂|/|p×u|`), not the stroke's body, and the ink pass moves the centreline until that corner stands at the reach. **An end placed by `ink_inset()` is cut on its limit's plane**, as an end standing on the limit is (ARCHITECTURE §5.2): the plane is decided once, with the end standing on that limit, and held while the ink pass and the aperture lever move it. Both doors start the pass from one first guess: where the end stands on its limit after its inset, moved in by the reach. For a stem that is the reach less a half stem (§3.6's closed form, known before any geometry); for a cut end it is read under the plane just decided. **A reach of zero is the limit itself**: the ink stands on the limit, and the end is placed and cut as `left` or `right` places and cuts it, the rule an `ink()` value landing on a limit already follows (a genome that holds an end on its limit says so in its source, with the reason).
 
 `at:` takes three shapes: `{h:, v:}`; a scalar construct placing both axes (`at: solve`, `at: mirror(x)`); or `{derive: aperture}`. It may be omitted only where a `meets: around:` block places the node.
 

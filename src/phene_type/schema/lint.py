@@ -699,6 +699,15 @@ def lint(corpus: Corpus, *, gate: bool = False, rule: str = "spec-10.7",
                     if not any(getattr(tag, "kind", None) == "free"
                                for tag in inner.form.times_tunable.evidence):
                         unprobed += 1
+            if value.kind == "ink_inset":
+                # A FREE reach is a declared DOF inside ink_inset(), the same
+                # rule again (the s's upper terminal).
+                reach = getattr(value.form, "reach", None)
+                if reach is not None and reach.kind == "tunable":
+                    tunables += 1
+                    if not any(getattr(tag, "kind", None) == "free"
+                               for tag in reach.evidence):
+                        unprobed += 1
             if value.kind == "offset":
                 # w's vertex spread is declared INSIDE an offset(), and F6
                 # counts every declared DOF wherever it is written -- the same

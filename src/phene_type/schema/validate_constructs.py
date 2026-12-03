@@ -58,6 +58,7 @@ from phene_type.model.placement import PlacementValue
 from phene_type.model.placement_constructs import (
     Along,
     Crossing,
+    InkInset,
     InkValue,
     LANDED_BATCH,
     LandmarkRef,
@@ -103,6 +104,8 @@ def _inner(value: PlacementValue) -> Iterator[PlacementValue]:
         yield from _inner(form.reference)
     elif isinstance(form, InkValue) and isinstance(form.inner, PlacementValue):
         yield from _inner(form.inner)
+    elif isinstance(form, InkInset) and isinstance(form.reach, PlacementValue):
+        yield from _inner(form.reach)
     elif isinstance(form, Offset) and isinstance(form.inner, PlacementValue):
         yield from _inner(form.inner)
     elif isinstance(form, ScaledRef) and isinstance(form.times_tunable, Tunable):
