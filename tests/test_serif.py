@@ -627,15 +627,15 @@ def test_serif_is_registered_and_the_shipped_names_are_untouched():
 #: the population ends them (2026-12-02).
 SHIPPED_CHARSTRINGS = {
     "demo-contrast":
-        "d5fc8f7221af8e9500936fb250d6e4779450a3a50cbd9af51b8ffd74c760b970",
+        "52d644ae0f4fbf57e0422799912d249bcb8f5b089634f9dd78c274acb58679f4",
     "humanist":
         "6e60631efd3ccb5ad1b39c95c56a2f92f5b7785c0a2d5aa312a1ead2f73ebd3f",
     "neutral-grotesque":
-        "d8dab5cfcac2bae8aa082aff25e087d7b61c194999d27c68f585e0e65d7ca203",
+        "dd8df7e00692698da6b0a25b4ef211d9ac76cc17df35c1fac4939bd18c2c015a",
     "test-double-storey":
-        "9098962491f6b52d4e03f10353d9ab21bf326bdcbcc048a7a3aa86ef925900a0",
+        "74e960e9aa4fd8fa6f097ad2a92321a350ec173a32d0a19334b7ff6fe3c999b2",
     "test-single-storey":
-        "ee723739556390f364ed2568bdb8cccf9e437b84bf180803862cf2477d3db222",
+        "e68b0a91df0f692d01fed5fd5a454b01096cd70161d0c499280a92162e3afcf0",
 }
 
 

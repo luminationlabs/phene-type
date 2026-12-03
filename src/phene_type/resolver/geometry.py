@@ -254,6 +254,22 @@ def solve_legs(p0: Point, u: Point, p3: Point, v: Point, target0: float,
     natural and diverges: the product of the cross-derivatives exceeds 1 for
     ordinary bowl quadrants.)
 
+    ``guess`` is the span's NATURAL legs: the caller's leg factor times the
+    distances from each endpoint to the corner where the two tangent lines
+    meet (``curves._natural_legs``).  Natural legs that already give both
+    requested curvatures (to the tolerance ``exact`` is judged by) are kept
+    as they are, and no root is searched for.  This is the case of two
+    adjacent quadrants that mirror each other -- their natural curvatures
+    are equal, so the shared target is each one's own -- where the scan's
+    first bracketed root is a short leg against a long one (35 against a
+    natural 113) that bends the span out of the arc it is a quadrant of.
+
+    Otherwise the scan takes the FIRST root it brackets, and that rule is
+    knowingly left as it was: where the natural legs are not exact, the first
+    root can be spurious too (the 5's tail, the 3's ends, the bowl joins of
+    a, b, d, p, q and B).  Taking the root nearest the natural legs there
+    moves those glyphs and is held for its own change.
+
     Returns ``(d0, d1, exact)``; ``exact`` is False when no root exists in the
     feasible range, in which case the caller's guess is kept and the join is G1
     rather than G2.
@@ -264,6 +280,8 @@ def solve_legs(p0: Point, u: Point, p3: Point, v: Point, target0: float,
     if abs(s) < 1e-9:
         # parallel tangents: the piece is straight-ish and carries no curvature
         return (guess[0], guess[1], abs(target0) < 1e-12 and abs(target1) < 1e-12)
+    if _gives(p0, u, guess[0], p3, v, guess[1], target0, target1):
+        return (guess[0], guess[1], True)
     sigma = math.copysign(1.0, s)
     magnitude = abs(s)
     a_term = cross(u, delta) * sigma
@@ -325,10 +343,15 @@ def solve_legs(p0: Point, u: Point, p3: Point, v: Point, target0: float,
             break
     d0 = 0.5 * (low + high)
     d1 = min(max(leg_b(d0), 0.25 * guess[1]), 2.5 * guess[1])
+    return (d0, d1, _gives(p0, u, d0, p3, v, d1, target0, target1))
+
+
+def _gives(p0: Point, u: Point, d0: float, p3: Point, v: Point, d1: float,
+           target0: float, target1: float) -> bool:
+    """Whether legs ``(d0, d1)`` reach both target curvatures, to 1e-6."""
     achieved = end_curvatures(p0, u, d0, p3, v, d1)
-    exact = (abs(achieved[0] - target0) <= 1e-6 * max(1.0, abs(target0))
-             and abs(achieved[1] - target1) <= 1e-6 * max(1.0, abs(target1)))
-    return (d0, d1, exact)
+    return (abs(achieved[0] - target0) <= 1e-6 * max(1.0, abs(target0))
+            and abs(achieved[1] - target1) <= 1e-6 * max(1.0, abs(target1)))
 
 
 def nearest_on_cubics(cubics: tuple[Cubic, ...], target: Point,

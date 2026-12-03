@@ -202,12 +202,13 @@ def test_the_sense_is_pinned_numerically(tmp_path, genomes):
 def test_by_tangent_is_not_the_same_as_no_springs(tmp_path, genomes):
     """A construct whose presence changes nothing is not running.
 
-    With the tangent statement taken out, nine's arc leaves its loop 88.5689
+    With the tangent statement taken out, nine's arc leaves its loop 88.5723
     degrees off tangent under neutral-grotesque: it heads straight for the
     side extreme it now states as its first waypoint (`nine@arc_widest`,
     2026-11-24), where it read 1.4311 while its first waypoint was its bottom
     (and 2.1405 before the measured bowl exponent and the seed's re-fit to
-    2.44 degrees, 2026-09-24), and `tangent: true` closes exactly that and
+    2.44 degrees, 2026-09-24; 88.5689 until the arc solver kept natural legs
+    that already solve a join), and `tangent: true` closes exactly that and
     nothing else.  The angle
     itself is a consequence of the population: `neutral-grotesque` is
     GENERATED, and the loop's floor is the row-read neutral
@@ -220,7 +221,7 @@ def test_by_tangent_is_not_the_same_as_no_springs(tmp_path, genomes):
     joint = _junction(_resolve(root, genome).glyphs["nine"], "joint")
     before = (_member(joint, "arc", "start").tangent_deg
               - _member(joint, "loop#0", "start").tangent_deg)
-    assert before == pytest.approx(88.5689, abs=5e-4)
+    assert before == pytest.approx(88.5723, abs=5e-4)
     shipped = resolve_with_diagnostics(load_corpus(), genome, 7).glyphs["nine"]
     after_joint = _junction(shipped, "joint")
     after = (_member(after_joint, "arc", "start").tangent_deg

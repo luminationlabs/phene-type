@@ -1634,8 +1634,10 @@ def test_e_derives_the_mouth_it_used_to_pin(resolved):
     # The genomes are generated from the population and every frame follows
     # from them, e's mouth terminal included -- and the bowl's measured
     # exponent (squareness 0.078 from 0.10, 2026-09-24) carries the terminal
-    # round the rounder bowl from 0.2718 to 0.2793 of the x-height.
-    assert terminal.position[1] / glyph.frame.x_height == pytest.approx(0.2793,
+    # round the rounder bowl from 0.2718 to 0.2793 of the x-height; the arc
+    # solver keeping the bowl's mirrored quadrants on their natural legs, which
+    # already solve the join between them, puts it at 0.2744.
+    assert terminal.position[1] / glyph.frame.x_height == pytest.approx(0.2744,
                                                                        abs=0.002)
 
 
