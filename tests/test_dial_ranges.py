@@ -503,3 +503,47 @@ def test_a_band_bowl_moves_continuously_up_the_attach_inset_band(
         if found:
             problems[inset] = found
     assert problems == {}
+
+
+def _corpus_with_turn(tmp_path, junction: str):
+    """The corpus with the single-storey g's ``turn`` raised to the frame's
+    centre, so the band's foot (``$bowl.attach_inset`` 0.249 on the neutral
+    grotesque) falls below the end of its stem."""
+    import re
+    import shutil
+    from pathlib import Path
+
+    root = tmp_path / "corpus"
+    shutil.copytree(Path(__file__).resolve().parents[1] / "corpus", root)
+    path = root / "lowercase" / "g.yaml"
+    text = path.read_text("utf-8")
+    # the turn node's whole declaration, up to the next node
+    raised, count = re.subn(
+        r"\n      turn: .*?(?=\n      tail\.end:)",
+        f"\n      turn:      {{junction: {junction}, at: {{h: right, v: centre}}}}",
+        text, count=1, flags=re.DOTALL)
+    assert count == 1
+    path.write_text(raised, "utf-8")
+    return api.load_corpus(str(root))
+
+
+def test_a_band_node_past_its_hosts_tangent_end_stands_at_that_end(tmp_path):
+    """DESCRIPTION-SPEC §3.3: a band node stands on its host; where the
+    band's level falls beyond the end at which the host runs on tangentially
+    into another stroke, the node stands at that end -- the stroke the host
+    hands over to is not the host.  Constructed: the g's stem handing over
+    to its tail at the frame's centre, above the band's foot.  The same end
+    as a joint hands over to nothing, and the level is refused as before."""
+    from phene_type.model.errors import ResolveError
+
+    genome = api.load_genome("neutral-grotesque")
+    result = api.build(_corpus_with_turn(tmp_path / "t", "tangent"), genome,
+                       renderer=RENDERER, seed=SEED, epoch=0, glyphs=["g"],
+                       validate="none")
+    junctions = {j.id: j.position for j in result.resolved["g"].junctions}
+    assert junctions["bowl.foot"] == pytest.approx(junctions["turn"])
+    assert junctions["bowl.top"][1] > junctions["turn"][1]
+    with pytest.raises(ResolveError, match="on\\(stem\\) has no solution"):
+        api.build(_corpus_with_turn(tmp_path / "j", "joint"), genome,
+                  renderer=RENDERER, seed=SEED, epoch=0, glyphs=["g"],
+                  validate="none")

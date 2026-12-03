@@ -2426,6 +2426,11 @@ def _tangent_weights(glyph: ResolvedGlyph, strokes: dict[str, _Stroke]) -> None:
                 continue
             if line.segment.role == "tittle":
                 continue
+            if line.length <= 1e-6:
+                # a piece of no length (a band node standing at the stem's
+                # tangent end, DESCRIPTION-SPEC §3.3) has no direction and
+                # no weight of its own to impose
+                continue
             at = 1.0 if straight.which_end == "end" else 0.0
             own = 1.0 if curved.which_end == "end" else 0.0
             step = line.nominal(at) - arc.nominal(own)

@@ -1156,6 +1156,11 @@ def _apply_constraint(glyph: _Glyph, placements: Mapping[object, _Placement],
     roots = derive.iso_roots(cubics, 0 if other_axis == "h" else 1,
                              known_coordinate)
     if not roots:
+        handover = _band_handover(glyph, key, edge, other_axis, known_coordinate)
+        if handover is not None:
+            write(key, "h", handover[0])
+            write(key, "v", handover[1])
+            return
         raise ResolveError(
             f"{constraint.where}: {constraint.source} has no solution — the "
             f"{other_axis} = {known:.4f} line does not meet edge "
@@ -1169,6 +1174,45 @@ def _apply_constraint(glyph: _Glyph, placements: Mapping[object, _Placement],
         hint = _hint_position(glyph, constraint)
         roots = [min(roots, key=lambda root: distance(root[1], hint))]
     write(key, axis, roots[0][1][0 if axis == "h" else 1])
+
+
+def _band_handover(glyph: _Glyph, key: object, host: Edge, axis: str,
+                   level: float) -> Point | None:
+    """Where a band node stands when its level falls past its host's end.
+
+    **A band node stands on its host edge; where the band's level falls
+    beyond the end at which the host runs on tangentially into another
+    stroke, the node stands at that end.**  The stroke the host hands over
+    to is not the host: a bowl attached by a band attaches to its stem, never
+    to what the stem turns into (DESCRIPTION-SPEC §3.3).  Every population
+    face that draws a stem turning into a tail below a band bowl enters the
+    bowl above the turn, by 0.026-0.259 of the x-height, and the band's
+    lowest entries (0.044-0.062) come from faces that draw no such stem.
+
+    Returns the end's position, or ``None`` when ``key`` is not a node a band
+    generated on ``host``, or the level does not lie beyond a tangent end
+    (the caller then refuses as before).
+    """
+    alternate = glyph.alternate
+    if not any(block.band is not None and block.band.host == host.id
+               and key in (edge.from_node, edge.to_node)
+               for edge in alternate.edges.values() for block in edge.meets):
+        return None
+    if host.from_node is None or host.to_node is None:
+        return None
+    index = 0 if axis == "h" else 1
+    ends = [glyph.nodes[n].position for n in (host.from_node, host.to_node)]
+    for node_id, here, there in ((host.from_node, ends[0], ends[1]),
+                                 (host.to_node, ends[1], ends[0])):
+        beyond = (level - here[index]) * (here[index] - there[index]) > 0.0
+        if not beyond or alternate.nodes[node_id].junction != "tangent":
+            continue
+        onward = [edge_id for edge_id, edge in alternate.edges.items()
+                  if edge_id != host.id
+                  and node_id in (edge.from_node, edge.to_node)]
+        if onward:
+            return here
+    return None
 
 
 def _publish(glyph: _Glyph, placements: Mapping[object, _Placement]) -> None:
