@@ -1641,43 +1641,153 @@ def _band_entry(glyph: _Glyph, edge: Edge, points: list[Point], limit_kinds):
     kinds = curves._extreme_tangents(points, limit_kinds)
     cut = list(points)
     levels: dict[str, float] = {}
+    targets: dict[str, Point] = {}
     last = len(points) - 1
+    ends = []
     for which, index, neighbour_index in (("from", 0, 1), ("to", last, last - 1)):
-        end, neighbour = points[index], points[neighbour_index]
         axis = 0 if kinds[index] == "x" else 1
-        other = 1 - axis
         far = [p for i, p in enumerate(points[1:-1], 1) if kinds[i] == kinds[index]]
-        if not far:
-            continue
-        level = max(far, key=lambda p: abs(p[axis] - end[axis]))[other]
-        low, high = sorted((neighbour[other], level))
-        if not low < end[other] < high:
-            continue
+        if far:
+            level = max(far, key=lambda p: abs(p[axis] - points[index][axis]))
+            ends.append((which, index, neighbour_index, 1 - axis, level[1 - axis]))
+    # A band whose two ends have both reached the far level, each from its
+    # own side, has closed: the bowl is its whole ring, standing on the
+    # stem's edge at that level (_ring_shares).
+    closed = (len(ends) == 2 and abs(ends[0][4] - ends[1][4]) <= 1e-6
+              and all((points[index][other] - level)
+                      * (points[neighbour][other] - level) <= 0.0
+                      for _which, index, neighbour, other, level in ends))
+    for which, index, neighbour_index, other, level in ends:
+        end, neighbour = points[index], points[neighbour_index]
+        if closed and abs(along[other]) > 1e-9:
+            reach = (level - end[other]) / along[other]
+            end = (end[0] + reach * along[0], end[1] + reach * along[1])
+        else:
+            low, high = sorted((neighbour[other], level))
+            if not low < end[other] < high:
+                continue
         side = 1.0 if ((neighbour[0] - end[0]) * normal[0]
                        + (neighbour[1] - end[1]) * normal[1]) > 0.0 else -1.0
         cut[index] = (end[0] + side * normal[0] * half,
                       end[1] + side * normal[1] * half)
         levels[which] = level
+        if abs(along[other]) > 1e-9:
+            reach = (level - top[other]) / along[other]
+            targets[which] = (top[0] + reach * along[0], top[1] + reach * along[1])
     if not levels:
         return None
 
     def build(exponent: float, via, onward) -> curves.Construction:
-        def construct(aimed: Mapping[str, Point]) -> curves.Construction:
+        def construct(aimed: Mapping[str, Point],
+                      extended: Mapping[str, Point] = {}) -> curves.Construction:
+            # an end EXTENDED to its ring's extreme stands there, along the
+            # extreme's own tangent (imposed, so that no virtual extreme is
+            # sought past it)
+            working = list(cut)
+            aimed = dict(aimed)
+            for which, extreme in extended.items():
+                index, neighbour = (0, 1) if which == "from" else (last, last - 1)
+                working[index] = extreme
+                travel = sub(cut[neighbour], extreme)
+                if which == "to":
+                    travel = (-travel[0], -travel[1])
+                aimed[which] = curves._tangent_for(cut_kinds[index], travel)
             return curves.construct_arc(
-                cut, [k for k in _edge_points(glyph, edge)[1]], exponent,
+                working, [k for k in _edge_points(glyph, edge)[1]], exponent,
                 via=via,
                 start_level=None if "from" in aimed else levels.get("from"),
                 end_level=None if "to" in aimed else levels.get("to"),
                 start_tangent=aimed.get("from"), end_tangent=aimed.get("to"),
                 **onward)
+        cut_kinds = curves._extreme_tangents(cut, onward.get("limit_kinds"))
         construction = construct({})
-        aimed = _aimed_inside(construction, levels, (top, along),
-                              (points[1], points[last - 1]), 2.0 * half)
+        shares = _ring_shares(construction, targets, (top, along))
+        aimed = {which: tangent for which, tangent in _aimed_inside(
+                     construction, levels, (top, along),
+                     (points[1], points[last - 1]), 2.0 * half).items()
+                 if which not in shares}
         if aimed:
             construction = construct(aimed)
+        rings: dict[str, tuple[float, tuple[Cubic, ...] | None]] = {}
+        if shares:
+            extremes = {}
+            for which in shares:
+                index, neighbour = (0, 1) if which == "from" else (last, last - 1)
+                extreme = curves._level_extreme(cut, index, neighbour,
+                                                cut_kinds[index], exponent,
+                                                levels[which])
+                if extreme is not None:
+                    extremes[which] = extreme
+            full = construct(aimed, extremes).cubics if extremes else None
+            rings = {which: (share, full if which in extremes else None)
+                     for which, share in shares.items()}
         return _run_on_to_axis(glyph, edge, construction, cut, levels,
-                               (top, along))
+                               (top, along), rings, targets)
     return build
+
+
+def _ring_shares(construction: curves.Construction,
+                 targets: Mapping[str, Point], axis: tuple[Point, Point]
+                 ) -> dict[str, float]:
+    """How much of each cut end's run-on follows its own ring.
+
+    **A band end's run-on reaches the stem's axis no farther than the level
+    of the bowl's far extreme** (b's right side, at the band's middle).  A
+    cut end runs on straight along its tangent to the axis
+    (:func:`_run_on_to_axis`), and the nearer the band comes to the far
+    level the nearer that tangent turns to the stem's own direction: from an
+    inset of about 0.28 on the neutral grotesque the two ends' runs cross
+    the far level and each other, and the nearer the band comes to the
+    level the farther past it they run, until at the level itself the end
+    runs along the stem.  A ring does not do that: the ring an end is cut
+    from (:func:`curves._level_extreme`) runs on past the edge to its own
+    extreme AT the far level, and turns there.  So an end whose straight
+    run would pass the far level runs on along its ring instead, and from
+    there straight to the axis at the far level.  How far along the ring is
+    the share of the straight run that lies past the far level: none where
+    the run first reaches it, so the two constructions are one line there,
+    and all of it as the band reaches the level, where the end crossing the
+    edge IS the ring's extreme and the bowl is its whole ring standing on
+    the stem's edge.  An end whose straight run stops short of the far
+    level -- every shipped style's -- is left as it was.
+
+    ``targets`` holds, per cut end, where the stem's axis crosses the far
+    level.  Returns ``{"from"|"to": share}`` for the ends that run on along
+    their ring; a closed band's ends (cut at the level itself) take a share
+    of 1.
+    """
+    origin, along = axis
+    normal = (-along[1], along[0])
+    cubics = construction.cubics
+    shares: dict[str, float] = {}
+    for which in sorted(targets):
+        at_end = which == "to"
+        cubic = cubics[-1] if at_end else cubics[0]
+        rail = cubic[3] if at_end else cubic[0]
+        at_level = ((targets[which][0] - origin[0]) * along[0]
+                    + (targets[which][1] - origin[1]) * along[1])
+        start = ((rail[0] - origin[0]) * along[0]
+                 + (rail[1] - origin[1]) * along[1])
+        if abs(start - at_level) <= 1e-6:
+            shares[which] = 1.0
+            continue
+        travel = normalize(cubic_tangent(cubic, 1.0 if at_end else 0.0))
+        if not at_end:
+            travel = (-travel[0], -travel[1])
+        rate = travel[0] * normal[0] + travel[1] * normal[1]
+        if abs(rate) < 1e-9:
+            heading = travel[0] * along[0] + travel[1] * along[1]
+            if (at_level - start) * heading > 0.0:
+                shares[which] = 1.0
+            continue
+        reach = -((rail[0] - origin[0]) * normal[0]
+                  + (rail[1] - origin[1]) * normal[1]) / rate
+        landing = ((rail[0] + reach * travel[0] - origin[0]) * along[0]
+                   + (rail[1] + reach * travel[1] - origin[1]) * along[1])
+        if reach <= 0.0 or (landing - at_level) * (start - at_level) >= 0.0:
+            continue
+        shares[which] = (at_level - landing) / (start - landing)
+    return shares
 
 
 def _aimed_inside(construction: curves.Construction,
@@ -1755,10 +1865,16 @@ def _aimed_inside(construction: curves.Construction,
 
 def _run_on_to_axis(glyph: _Glyph, edge: Edge, construction: curves.Construction,
                     points: list[Point], levels: Mapping[str, float],
-                    axis: tuple[Point, Point]) -> curves.Construction:
+                    axis: tuple[Point, Point],
+                    rings: Mapping[str, tuple[float, tuple[Cubic, ...] | None]] = {},
+                    targets: Mapping[str, Point] = {}) -> curves.Construction:
     """Each cut end runs on, straight along its own tangent, to the stem's
     axis -- inside the stem's ink, so it adds no ink of its own outside it
-    and carries the junction to the stem's centreline."""
+    and carries the junction to the stem's centreline.  An end in ``rings``
+    (:func:`_ring_shares`: its share, and the arc built on to its ring's
+    extreme) runs on along its ring for that share of the way to the
+    extreme, and from there straight to the axis where it crosses the far
+    level (``targets``)."""
     origin, along = axis
     normal = (-along[1], along[0])
     cubics = list(construction.cubics)
@@ -1767,28 +1883,56 @@ def _run_on_to_axis(glyph: _Glyph, edge: Edge, construction: curves.Construction
         at_end = which == "to"
         cubic = cubics[-1] if at_end else cubics[0]
         rail = cubic[3] if at_end else cubic[0]
-        travel = normalize(cubic_tangent(cubic, 1.0 if at_end else 0.0))
-        if not at_end:
-            travel = (-travel[0], -travel[1])
-        rate = travel[0] * normal[0] + travel[1] * normal[1]
-        if abs(rate) < 1e-9:
-            continue
-        reach = -((rail[0] - origin[0]) * normal[0]
-                  + (rail[1] - origin[1]) * normal[1]) / rate
-        onto = (rail[0] + reach * travel[0], rail[1] + reach * travel[1])
-        line = curves_line(rail, onto)
+        if which in rings:
+            share, full = rings[which]
+            onto = targets[which]
+            pieces = _ring_run_on(full, rail, at_end, share) if full else []
+            pieces.append(curves_line(pieces[-1][3] if pieces else rail, onto))
+        else:
+            travel = normalize(cubic_tangent(cubic, 1.0 if at_end else 0.0))
+            if not at_end:
+                travel = (-travel[0], -travel[1])
+            rate = travel[0] * normal[0] + travel[1] * normal[1]
+            if abs(rate) < 1e-9:
+                continue
+            reach = -((rail[0] - origin[0]) * normal[0]
+                      + (rail[1] - origin[1]) * normal[1]) / rate
+            onto = (rail[0] + reach * travel[0], rail[1] + reach * travel[1])
+            pieces = [curves_line(rail, onto)]
         node = edge.to_node if at_end else edge.from_node
         if at_end:
-            cubics.append(line)
+            cubics.extend(pieces)
             final[-1] = onto
         else:
-            cubics.insert(0, (line[3], line[2], line[1], line[0]))
+            cubics[:0] = [(c[3], c[2], c[1], c[0]) for c in reversed(pieces)]
             final[0] = onto
         glyph.band_entries[node] = onto
     run = tuple(cubics)
     return curves.Construction(
         cubics=run, anchors=curves.anchors_for(run, final,
                                                _edge_points(glyph, edge)[1]))
+
+
+def _ring_run_on(full: tuple[Cubic, ...], crossing: Point, at_end: bool,
+                 share: float) -> list[Cubic]:
+    """The stretch of ``full`` -- the arc built on past the edge to its
+    ring's extreme -- from ``crossing`` that ``share`` of the way to the
+    extreme, in travel away from the bowl, moved to start exactly at
+    ``crossing`` (moved whole, so that a short stretch keeps its shape)."""
+    # the crossing lies on the end's own quadrant: near the band's top the
+    # ring's two extremes stand together, so the whole arc is not searched
+    first = len(full) - 1 if at_end else 0
+    _index, t, _ = nearest_on_cubics(full[first:first + 1], crossing)
+    at = (first + t) / len(full)
+    toward = 1.0 if at_end else 0.0
+    if share <= 0.0 or abs(toward - at) <= 1e-9:
+        return []
+    piece = sub_path(full, at, at + share * (toward - at))
+    if not piece or distance(piece[0][0], piece[-1][3]) <= 1e-3:
+        return []
+    delta = sub(crossing, piece[0][0])
+    return [tuple((point[0] + delta[0], point[1] + delta[1]) for point in cubic)
+            for cubic in piece]
 
 
 def curves_line(p0: Point, p3: Point) -> Cubic:

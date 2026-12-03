@@ -194,8 +194,8 @@ ATTACH_INSET = (0.08, 0.15, 0.25, 0.3, 0.35, 0.38, 0.41, 0.44, 0.47, 0.49,
 @pytest.mark.parametrize("genome_name", GENOMES)
 def test_every_band_bowl_draws_whole_up_the_attach_inset_band(corpus,
                                                               genome_name):
-    """A band end's run-on to the stem's axis stops a stem width short of
-    the bowl's extreme: from an inset of about 0.38 it used to land past
+    """A band end's run-on to the stem's axis reaches it no farther than
+    the bowl's far level: from an inset of about 0.38 it used to land past
     the stem's own end and draw the stem past its line (the d's to
     y = -187 at 0.41 on the neutral grotesque), and from about 0.43 to 0.49
     the frame check refused b, d, p, q and g.  Every such glyph now draws,
@@ -284,7 +284,8 @@ def test_a_through_node_past_its_stems_end_is_refused(corpus, monkeypatch):
     could not: its box spans descender to ascender and grows by the glyph's
     own centrelines, so a stem drawn past its line on a node out there
     passed.  Shown on the skeleton the band bowls had before their run-on
-    was stopped a stem width short of the bowl's extreme: from an inset of
+    was held to the bowl's far level (and before that, stopped a stem width
+    short of the bowl's extreme): from an inset of
     about 0.38 the d's run-on landed past its stem's foot (ink to y = -187
     at 0.41 on the neutral grotesque)."""
     from phene_type.model.errors import ResolveError
@@ -294,6 +295,7 @@ def test_a_through_node_past_its_stems_end_is_refused(corpus, monkeypatch):
         {"roles.bowl.attach_inset": 0.41})
     api.resolve(corpus, genome, seed=SEED, glyphs=["d"])
     monkeypatch.setattr(resolver, "_aimed_inside", lambda *args: {})
+    monkeypatch.setattr(resolver, "_ring_shares", lambda *args: {})
     with pytest.raises(ResolveError, match="through-node-outside-span"):
         api.resolve(corpus, genome, seed=SEED, glyphs=["d"])
 
@@ -353,3 +355,122 @@ def test_a_cut_plane_along_its_stroke_falls_back_to_the_square_cardinal(
     assert found == []
     assert any(d.code == "shear-reference-near-parallel"
                for d in result.diagnostics)
+
+
+def _flat(contour, steps: int = 32) -> list[tuple[float, float]]:
+    """A contour as a polygon, ``steps`` points per cubic."""
+    out = []
+    for p0, p1, p2, p3 in contour:
+        for i in range(steps):
+            t = i / steps
+            u = 1.0 - t
+            out.append(tuple(u ** 3 * a + 3 * u * u * t * b + 3 * u * t * t * c
+                             + t ** 3 * d for a, b, c, d in zip(p0, p1, p2, p3)))
+    return out
+
+
+def _crossings(polygon, y: float) -> list[float]:
+    xs = []
+    for (x0, y0), (x1, y1) in zip(polygon, polygon[1:] + polygon[:1]):
+        if (y0 <= y < y1) or (y1 <= y < y0):
+            xs.append(x0 + (y - y0) * (x1 - x0) / (y1 - y0))
+    return sorted(xs)
+
+
+def _counter_reading(contours, glyph):
+    """The bowl's counter beside its stem: ``(side, narrowest, sharpest)``.
+
+    ``side`` is where the counter meets the stem's side on three scanlines
+    (the counter's middle and a quarter of its height either side);
+    ``narrowest`` the counter's least width over its middle half; and
+    ``sharpest`` the greatest turn, in degrees, between neighbouring sides
+    of its outline at 32 points a cubic -- a counter come to a tip."""
+    areas = [geom.signed_area(contour) for contour in contours]
+    outer = math.copysign(1.0, max(areas, key=abs))
+    holes = [(abs(a), _flat(c)) for c, a in zip(contours, areas) if a * outer < 0.0]
+    stems = [s for s in glyph.segments if s.role == "stem"]
+    if not stems or not holes:
+        return None                 # a bowl on no stem: the double-storey g
+    stem_x = sum(s.centerline[0][0][0] for s in stems) / len(stems)
+    hole = max(holes)[1]
+    xs = [x for x, _y in hole]
+    ys = [y for _x, y in hole]
+    low, high = min(ys), max(ys)
+    middle, height = 0.5 * (low + high), high - low
+    left = stem_x < 0.5 * (min(xs) + max(xs))
+    side = []
+    for y in (middle - 0.25 * height, middle, middle + 0.25 * height):
+        found = _crossings(hole, y)
+        side.append(found[0] if left else found[-1])
+    widths = []
+    for k in range(21):
+        found = _crossings(hole, middle - 0.25 * height + 0.5 * height * k / 20)
+        widths.append(found[-1] - found[0])
+    sharpest = 0.0
+    for a, b, c in zip(hole[-1:] + hole[:-1], hole, hole[1:] + hole[:1]):
+        u, v = (b[0] - a[0], b[1] - a[1]), (c[0] - b[0], c[1] - b[1])
+        if math.hypot(*u) < 0.5 or math.hypot(*v) < 0.5:
+            continue
+        sharpest = max(sharpest, abs(math.degrees(math.atan2(
+            u[0] * v[1] - u[1] * v[0], u[0] * v[0] + u[1] * v[1]))))
+    return side, min(widths), sharpest
+
+
+#: Across the band at steps of 0.01, from below every shipped style's own
+#: value (0.199 to 0.249) to its top, in four stretches that share their
+#: end values so that every neighbouring pair is compared.
+ATTACH_INSET_FINE = tuple(round(0.20 + 0.01 * i, 4) for i in range(37)) + (0.5645,)
+ATTACH_STRETCHES = tuple(ATTACH_INSET_FINE[i:i + 11] for i in range(0, 37, 10))
+#: Font units and degrees.  At steps of 0.0025 the counter's side moved at
+#: most 4.1 units between neighbours (70 before, at 0.5), its narrowest
+#: width was 217 at least (192 before, the counter come to a point at
+#: 0.4975), and its outline turned at most 15 degrees.
+COUNTER_STEP = 6.0
+COUNTER_FLOOR = 205.0
+COUNTER_TURN = 30.0
+
+
+@pytest.mark.parametrize("stretch", ATTACH_STRETCHES,
+                         ids=lambda s: f"{s[0]}-{s[-1]}")
+@pytest.mark.parametrize("genome_name", GENOMES)
+def test_a_band_bowl_moves_continuously_up_the_attach_inset_band(
+        corpus, genome_name, stretch):
+    """As ``$bowl.attach_inset`` rises, a band end whose straight run-on
+    would pass the bowl's far level follows its own ring onto the axis
+    there; a band whose two ends both reach the level is the whole ring
+    standing on the stem's edge; and the counter's two blends into the
+    edge meet rather than cross.  Before, the straight runs crossed and the
+    counter narrowed to a point at the stem from about 0.30, and at 0.5 the
+    bowl became round on the stem's axis and the counter's side jumped 70
+    units.  Across the
+    band, on every band glyph: drawn, one ink piece per stroke, the
+    counter's side moving by no more than ``COUNTER_STEP`` between
+    neighbouring steps, its narrowest width over ``COUNTER_FLOOR`` and no
+    turn on its outline sharper than ``COUNTER_TURN``."""
+    base = api.load_genome(genome_name)
+    names = _band_glyphs(corpus, base)
+    problems: dict[float, list[str]] = {}
+    before: dict[str, list[float]] = {}
+    for inset in stretch:
+        genome = base.with_params({"roles.bowl.attach_inset": inset})
+        result = api.build(corpus, genome, renderer=RENDERER, seed=SEED,
+                           epoch=0, glyphs=names)
+        drawn = {n: (result.outlines[n], result.resolved[n]) for n in names}
+        found = _whole(drawn)
+        for name, (contours, glyph) in sorted(drawn.items()):
+            reading = _counter_reading(contours, glyph)
+            if reading is None:
+                continue
+            side, narrowest, sharpest = reading
+            if name in before:
+                step = max(abs(a - b) for a, b in zip(side, before[name]))
+                if step > COUNTER_STEP:
+                    found.append(f"{name}: the counter's side moves {step:.1f}")
+            before[name] = side
+            if narrowest < COUNTER_FLOOR:
+                found.append(f"{name}: the counter narrows to {narrowest:.0f}")
+            if sharpest > COUNTER_TURN:
+                found.append(f"{name}: the counter turns {sharpest:.0f} degrees")
+        if found:
+            problems[inset] = found
+    assert problems == {}

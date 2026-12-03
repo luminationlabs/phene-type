@@ -1063,6 +1063,32 @@ def _inner_side(stroke: _Stroke) -> str:
     return "left" if turning > 0.0 else "right"
 
 
+def _entry_inner_side(stroke: _Stroke) -> str:
+    """Which rail of a band bowl faces its counter: where the bowl crosses
+    its stem's edge, the one standing clear of the stem.
+
+    The summed curvature (:func:`_inner_side`) reads a closed centreline's
+    inside, and reads it wrong where the bowl's ends turn hard the other
+    way on their run into the stem: on a bowl attached near the level of
+    its far side (``$bowl.attach_inset`` from about 0.35 on the neutral
+    grotesque) the run-ons' short, sharp turns outweighed the bowl and the
+    counter's blend was built on the rail inside the stem.  At the crossing
+    the counter side is plain: it is the rail farther from the stem's axis.
+    It is read so on a bowl whose two ends meet on the stem's axis
+    (:func:`_ends_meet`); elsewhere, and without a crossing, the summed
+    curvature stands."""
+    if not _ends_meet(stroke):
+        return _inner_side(stroke)
+    for uc, axis_pt, axis_dir, _half, _span in stroke.blends.values():
+        normal = geom.left_normal(axis_dir)
+        clear = {side: abs((stroke.rail_point(uc, side)[0] - axis_pt[0]) * normal[0]
+                           + (stroke.rail_point(uc, side)[1] - axis_pt[1]) * normal[1])
+                 for side in ("left", "right")}
+        if abs(clear["left"] - clear["right"]) > 1e-6:
+            return "left" if clear["left"] > clear["right"] else "right"
+    return _inner_side(stroke)
+
+
 def _loop_is_solid(stroke: _Stroke) -> bool:
     """Is this closed stroke smaller than its own weight — i.e. a filled blob?
 
@@ -1118,12 +1144,13 @@ def _stroke_contour(stroke: _Stroke, u0: float, u1: float,
         rails = {"left": list(left), "right": list(right)}
         side = stroke.inner
         lo, hi, pre, post = u0, u1, [], []
+        met = _met_blends(stroke, side)
         for which, (uc, axis_pt, axis_dir, half, span) in stroke.blends.items():
             at_end = which == "end"
             if (at_end and u1 != 1.0) or (not at_end and u0 != 0.0):
                 continue
-            blend = _counter_blend(stroke, side, uc, at_end, axis_pt, axis_dir, half,
-                                   span)
+            blend = met[which] if met else _counter_blend(
+                stroke, side, uc, at_end, axis_pt, axis_dir, half, span)
             if blend is None:
                 continue
             if at_end:
@@ -1187,6 +1214,111 @@ def _counter_blend(stroke, side, uc, at_end, axis_pt, axis_dir, half, span):
     arc = _arc_between(p, d, tp, t_dir)
     into = geom.shift(geom.shift(tp, n_e, -half), t_dir, 0.0)
     return [arc, geom.line_cubic(tp, into)]
+
+
+def _ends_meet(stroke) -> bool:
+    """Whether a bowl's two ends reach its stem's axis at one point: the
+    resolver's band bowl that follows its ring onto the axis at the far
+    level, or is its whole ring standing on the stem (ARCHITECTURE §5.1)."""
+    return math.dist(_point(stroke.cubics, 0.0), _point(stroke.cubics, 1.0)) <= 0.5
+
+
+def _met_blends(stroke, side):
+    """Both counter blends of a bowl whose two ends meet on its stem's axis
+    (:func:`_ends_meet`), where the two would pass each other along the
+    edge; ``None`` otherwise.
+
+    **A counter's two blends into one stem edge meet; they do not cross.**
+    Each blend (:func:`_counter_blend`) turns the bowl's counter-side rail
+    until it runs along the stem's edge.  The higher a band bowl springs
+    from its stem, the steeper it crosses the edge and the farther along it
+    each blend runs: from an inset of about 0.27 on the neutral grotesque
+    the upper end's blend reaches the edge below the lower end's and the
+    two arcs cross; once the ends' straight runs passed the bowl's far
+    level they crossed in turn, and the counter came to a point at the stem
+    (23 units deep at 0.49).  The resolver now carries such a bowl's ends
+    along its ring onto the axis at the far level, where they meet, and
+    there both blends turn parallel to the edge at ONE point instead: the
+    two arcs, each tangent to its own rail where the bowl crosses the edge,
+    end at the same distance from the edge at the same place along it, both
+    running along the edge there, so the counter is round through the
+    meeting.  The two conditions are linear in the two radii.  Where the
+    two blends just touch at the edge the meeting is that touch; as the
+    bowl comes to run along the edge where it crosses (the ring tangent to
+    the stem) both radii shrink to the rail's own and the meeting is the
+    ring's inner rail.  From the meeting the counter's side runs square to
+    the stem's axis, inside the stem's ink, to close on the cap.  A bowl
+    whose ends reach the axis apart keeps its two blends as they are: a
+    shipped style's g already crosses them (demo-contrast)."""
+    if set(stroke.blends) != {"start", "end"} or not _ends_meet(stroke):
+        return None
+    frames = {}
+    for which, (uc, axis_pt, axis_dir, half, _span) in stroke.blends.items():
+        p = stroke.rail_point(uc, side)
+        d = stroke.direction(uc)
+        if which == "start":
+            d = (-d[0], -d[1])
+        frames[which] = (p, d, axis_pt, geom.unit(axis_dir), half)
+    (p1, d1, a1, t, half1), (p2, d2, a2, t2, half2) = frames["start"], frames["end"]
+    n_e = geom.left_normal(t)
+    if abs(t[0] * t2[1] - t[1] * t2[0]) > 1e-3 or abs(half1 - half2) > 0.5 \
+            or abs((a2[0] - a1[0]) * n_e[0] + (a2[1] - a1[1]) * n_e[1]) > 0.5:
+        return None                      # not one stem edge
+    if (p1[0] - a1[0]) * n_e[0] + (p1[1] - a1[1]) * n_e[1] < 0.0:
+        n_e = (-n_e[0], -n_e[1])         # toward the counter
+    edge = geom.shift(a1, n_e, half1)
+    reads = []
+    for p, d in ((p1, d1), (p2, d2)):
+        m = geom.left_normal(d)
+        if m[0] * n_e[0] + m[1] * n_e[1] < 0.0:
+            m = (-m[0], -m[1])
+        off = (p[0] - edge[0]) * n_e[0] + (p[1] - edge[1]) * n_e[1]
+        if off <= 0.0:
+            return None
+        k = 1.0 - (m[0] * n_e[0] + m[1] * n_e[1])
+        along = d[0] * t[0] + d[1] * t[1]
+        reads.append((p, d, m, off, k, t if along >= 0.0 else (-t[0], -t[1])))
+    (_, _, m1, off1, k1, run1), (_, _, m2, off2, k2, run2) = reads
+    if run1[0] * run2[0] + run1[1] * run2[1] > 0.0:
+        return None                      # the two do not run toward each other
+    s1 = p1[0] * run1[0] + p1[1] * run1[1]
+    s2 = p2[0] * run1[0] + p2[1] * run1[1]
+    a1_ = m1[0] * run1[0] + m1[1] * run1[1]
+    a2_ = m2[0] * run1[0] + m2[1] * run1[1]
+    # where each blend would touch the edge, along the first one's run
+    touch1 = s1 + a1_ * off1 / k1 if k1 > 1e-9 else math.inf
+    touch2 = s2 + a2_ * off2 / k2 if k2 > 1e-9 else -math.inf
+    if touch1 <= touch2:
+        return None                      # they touch the edge apart: no meeting
+    # s1 + r1 a1 = s2 + r2 a2  and  off1 - r1 k1 = off2 - r2 k2
+    det = -a1_ * k2 + a2_ * k1
+    if abs(det) > 1e-9:
+        r1 = ((s2 - s1) * -k2 + a2_ * (off1 - off2)) / det
+        r2 = (a1_ * (off1 - off2) - k1 * (s2 - s1)) / det
+    else:
+        r1 = r2 = -1.0
+    if not (r1 >= 0.0 and r2 >= 0.0 and off1 - r1 * k1 >= -1e-6):
+        if math.dist(p1, p2) > 1.0:
+            return None
+        r1 = r2 = 0.0                    # the two rails already meet
+    out = {}
+    for which, (p, d, m, off, k, run), r in (("start", reads[0], r1),
+                                             ("end", reads[1], r2)):
+        c = geom.shift(p, m, r)
+        meet = geom.shift(c, n_e, -r)
+        depth = (meet[0] - a1[0]) * n_e[0] + (meet[1] - a1[1]) * n_e[1]
+        into = geom.shift(meet, n_e, -depth)
+        if r > 1e-6:
+            out[which] = [_arc_between(p, d, meet, run), geom.line_cubic(meet, into)]
+        else:
+            # the two rails already meet: both close at the one point between
+            # them, so no slit is left between two square runs
+            joint = (0.5 * (p1[0] + p2[0]), 0.5 * (p1[1] + p2[1]))
+            depth = (joint[0] - a1[0]) * n_e[0] + (joint[1] - a1[1]) * n_e[1]
+            into = geom.shift(joint, n_e, -depth)
+            out[which] = ([geom.line_cubic(p, joint)] if math.dist(p, joint) > 1e-6
+                          else []) + [geom.line_cubic(joint, into)]
+    return out
 
 
 def _seat_on_host(rail: tuple[CubicSegment, ...], at_end: bool, node: Point,
@@ -1472,6 +1604,15 @@ def _crosses(p: Point, q: Point, r: Point, t: Point) -> bool:
     return (d1 * d2 < 0.0) and (d3 * d4 < 0.0)
 
 
+def _self_crossing(polygon: Sequence[Point]) -> bool:
+    """Whether any two non-adjacent edges of a closed polygon properly cross."""
+    count = len(polygon)
+    edges = [(polygon[i], polygon[(i + 1) % count]) for i in range(count)]
+    return any(_crosses(*edges[i], *edges[j])
+               for i in range(count) for j in range(i + 2, count)
+               if not (i == 0 and j == count - 1))
+
+
 def _hull(points: Sequence[Point]) -> list[Point]:
     """The convex hull of a handful of points, counter-clockwise (monotone chain)."""
     ordered = sorted({(round(x, 9), round(y, 9)) for x, y in points})
@@ -1546,6 +1687,12 @@ def _junction_patches(glyph: ResolvedGlyph, strokes: Mapping[str, _Stroke]
     junction kind.
     """
     patches: list[Contour] = []
+    # points where two junctions stand together: the two nodes of a band
+    # whose bowl's ends both run onto the stem's axis at its far level
+    seen: set = set()
+    shared: set = set()
+    for junction in glyph.junctions:
+        (shared if junction.position in seen else seen).add(junction.position)
     for junction in glyph.junctions:
         members: list[tuple[float, Point, Point, Point, float, float, Point]] = []
         for member in junction.members:
@@ -1599,6 +1746,17 @@ def _junction_patches(glyph: ResolvedGlyph, strokes: Mapping[str, _Stroke]
                 # the gap between the two half-cap chords, i.e. their convex
                 # hull.  Taken only where the order really does cross, so the
                 # simple case emits exactly the polygon it emitted before.
+                polygon = _hull(polygon)
+            elif junction.position in shared and _self_crossing(polygon):
+                # The same bowtie on an OPEN sector's polygon: two members
+                # whose feet stand apart on either side of a third (a band
+                # bowl's two ends meeting on their stem's axis at the far
+                # level, $bowl.attach_inset 0.35 on the neutral grotesque)
+                # lean its chords across each other, and the lobe that winds
+                # backwards cut a hole of up to 25 units² in the stem.
+                # Taken only at a point where two junctions stand together:
+                # elsewhere such a polygon is left as it was drawn (the
+                # question mark's crosses, and is unchanged).
                 polygon = _hull(polygon)
             if abs(_polygon_area([tuple(point) for point in polygon])) < 1.0:
                 continue
@@ -2170,6 +2328,9 @@ def _bowl_entries(glyph: ResolvedGlyph, strokes: dict[str, _Stroke],
                 continue
             hosts = [h for h in _host_strokes(found[0], strokes, glyph, stroke)
                      if h.segment.role == "stem"]
+            # a stem piece of no length (between a band's two nodes seated
+            # at one point) has no direction to read an edge from
+            hosts = [h for h in hosts if h.length > _COINCIDENT] or hosts
             samples = [(h, step / _SAMPLES) for h in hosts for step in range(_SAMPLES + 1)]
             cross = 0.0
             def gap(u):
@@ -2203,7 +2364,7 @@ def _bowl_entries(glyph: ResolvedGlyph, strokes: dict[str, _Stroke],
             stroke.entries[which] = (cross,
                                      float(junction.style["entry_weight"]) * stem,
                                      float(junction.style["entry_reach"]) * stem)
-            stroke.inner = _inner_side(stroke)
+            stroke.inner = _entry_inner_side(stroke)
 
 
 def _continues(junction: Junction) -> bool:
