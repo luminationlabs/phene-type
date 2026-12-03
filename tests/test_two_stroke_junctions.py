@@ -42,6 +42,10 @@ DECLARED = {
     "M_vertex": "M.mid", "less_vertex": "less.vertex", "greater_vertex": "greater.vertex",
     "A_apex": "A.apex", "w_apex": "w.apex", "W_apex": "W.apex",
     "asciicircum_apex": "asciicircum.apex",
+    # the third amendment's sites (2026-12-02)
+    "two_heel": "two.b.l", "four_bar_left": "four.bar.l", "four_stem_top": "four.stem.top",
+    "five_shoulder": "five.shoulder", "G_spur": "G.spur", "a_stem_top": "a.stem.top",
+    "question_tail_top": "question.tail.top", "ampersand_crown": "ampersand.crown",
 }
 
 
@@ -118,7 +122,8 @@ def test_the_mean_reference_is_the_tightest_rule(rows, probe_mod):
     """The pre-registered criterion, re-read off the landed rows: the summed
     pooled coefficient of variation over joint, tangent, vertex and apex is
     smallest under the mean of the two arms' references (the third run:
-    0.423 against heavier 0.484)."""
+    0.423 against heavier 0.484; with the third amendment's sites, 0.449
+    against 0.523)."""
     kind = {prefix: k for prefix, _c, k, *_ in probe_mod.SITES}
     totals = {}
     for rule in probe_mod.RULES:
