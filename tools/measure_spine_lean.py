@@ -23,6 +23,11 @@ already its own row.  Where the lower bowl's side is the glyph's ink right,
 as it is on every face of the population's sans classes, the offset is minus
 the mean of how far each terminal stands inside the opposite bowl's extreme.
 
+Those two insets are rows of their own, read off the same halves: how far
+the upper terminal's ink stands inside the lower bowl's right extreme, and
+the lower terminal's inside the upper bowl's left.  They are the quantities a
+construction places its terminals by; the offset is what they leave.
+
 Pre-registration
 ----------------
 ``METHOD`` is the pre-registration document, fixed before the first official
@@ -60,6 +65,18 @@ METHOD: Dict[str, str] = {
         "extent less the middle of the lower half's, over the ink width.  "
         "Positive when the upper half stands to the right (the letter leans "
         "forward), negative when it stands to the left (it leans back)."),
+    "the terminal insets": (
+        "Added after the first run, on the same halves.  "
+        "`s_upper_terminal_inset_over_ink_width` and "
+        "`S_upper_terminal_inset_over_ink_width`: the lower half's rightmost "
+        "ink less the upper half's, over the ink width -- how far the upper "
+        "terminal stands inside the lower bowl's right extreme.  "
+        "`s_lower_terminal_inset_over_ink_width` and "
+        "`S_lower_terminal_inset_over_ink_width`: the lower half's leftmost "
+        "ink less the upper half's -- how far the lower terminal stands "
+        "inside the upper bowl's left extreme, negative where it stands "
+        "outside it.  The offset is minus their mean where the lower bowl's "
+        "side is the ink right."),
     "the decision rule": (
         "Fixed before the first run.  A build holds its lean when its own "
         "reading, by this instrument, lies within its class's standard "
@@ -69,37 +86,75 @@ METHOD: Dict[str, str] = {
 
 LANDED: Tuple[str, ...] = (
     "S_halves_offset_over_ink_width",
+    "S_lower_terminal_inset_over_ink_width",
+    "S_upper_terminal_inset_over_ink_width",
     "s_halves_offset_over_ink_width",
+    "s_lower_terminal_inset_over_ink_width",
+    "s_upper_terminal_inset_over_ink_width",
 )
+
+#: each row's note, by the part of its name after the letter
+NOTES: Dict[str, str] = {
+    "halves_offset_over_ink_width": (
+        "the middle of the upper half's ink extent less the lower half's, "
+        "over the ink width; positive leans forward"),
+    "upper_terminal_inset_over_ink_width": (
+        "the lower half's rightmost ink less the upper half's, over the ink "
+        "width: how far the upper terminal stands inside the lower bowl's "
+        "right extreme"),
+    "lower_terminal_inset_over_ink_width": (
+        "the lower half's leftmost ink less the upper half's, over the ink "
+        "width: how far the lower terminal stands inside the upper bowl's "
+        "left extreme, negative outside it"),
+}
 
 DOMAINS: Dict[str, Dict[str, object]] = {
     measure: {"axis": "h", "cross_subject": False, "domain": "h-offset",
               "space": "ink", "reference": "own ink width",
-              "subject": measure[0],
-              "note": "the middle of the upper half's ink extent less the "
-                      "lower half's, over the ink width; positive leans "
-                      "forward"}
+              "subject": measure[0], "note": NOTES[measure[2:]]}
     for measure in LANDED
 }
 
 #: the reproduction guard's table, filled from the first run over the
-#: replication set (see the module docstring).
+#: replication set (see the module docstring); the terminal insets' from
+#: the run that added them.
 EXPECTED: Dict[str, Dict[str, float]] = {
     'S_halves_offset_over_ink_width': {'geometric-representative': 0.0027,
                                        'grotesque-representative': 0.01,
                                        'humanist-representative': 0.015,
                                        'serif-representative': -0.0242},
+    'S_lower_terminal_inset_over_ink_width': {
+        'geometric-representative': -0.0365,
+        'grotesque-representative': -0.0386,
+        'humanist-representative': -0.0646,
+        'serif-representative': -0.0284},
+    'S_upper_terminal_inset_over_ink_width': {
+        'geometric-representative': 0.031,
+        'grotesque-representative': 0.0186,
+        'humanist-representative': 0.0346,
+        'serif-representative': 0.0768},
     's_halves_offset_over_ink_width': {'geometric-representative': -0.0037,
                                        'grotesque-representative': 0.007,
                                        'humanist-representative': 0.0061,
-                                       'serif-representative': -0.031}}
+                                       'serif-representative': -0.031},
+    's_lower_terminal_inset_over_ink_width': {
+        'geometric-representative': -0.0308,
+        'grotesque-representative': -0.0386,
+        'humanist-representative': -0.0365,
+        'serif-representative': -0.0134},
+    's_upper_terminal_inset_over_ink_width': {
+        'geometric-representative': 0.0382,
+        'grotesque-representative': 0.0247,
+        'humanist-representative': 0.0243,
+        'serif-representative': 0.0753}}
 
 #: scanlines over the ink height
 ROWS = 400
 
 
-def halves_offset(g) -> Optional[float]:
-    """The halves' offset over the ink width (METHOD), or ``None``."""
+def halves(g) -> Optional[Tuple[float, Tuple[float, float],
+                                Tuple[float, float]]]:
+    """``(ink width, upper extent, lower extent)`` (METHOD), or ``None``."""
     x0, y0, x1, y1 = g.bounds
     width, height = x1 - x0, y1 - y0
     if width <= 0 or height <= 0:
@@ -117,7 +172,32 @@ def halves_offset(g) -> Optional[float]:
         half[1] = max(half[1], max(b for _, b in runs))
     if not all(map(math.isfinite, upper + lower)):
         return None
+    return width, (upper[0], upper[1]), (lower[0], lower[1])
+
+
+def halves_offset(g) -> Optional[float]:
+    """The halves' offset over the ink width (METHOD), or ``None``."""
+    read = halves(g)
+    if read is None:
+        return None
+    width, upper, lower = read
     return (0.5 * (upper[0] + upper[1]) - 0.5 * (lower[0] + lower[1])) / width
+
+
+def readings(g) -> Dict[str, float]:
+    """The three readings of one letter, keyed by the part of the row's name
+    after the letter (METHOD)."""
+    read = halves(g)
+    if read is None:
+        return {}
+    width, upper, lower = read
+    return {
+        "halves_offset_over_ink_width":
+            (0.5 * (upper[0] + upper[1]) - 0.5 * (lower[0] + lower[1]))
+            / width,
+        "upper_terminal_inset_over_ink_width": (lower[1] - upper[1]) / width,
+        "lower_terminal_inset_over_ink_width": (lower[0] - upper[0]) / width,
+    }
 
 
 def measure_face(profile) -> Dict[str, float]:
@@ -127,9 +207,9 @@ def measure_face(profile) -> Dict[str, float]:
         g = profile.cg(ch)
         if g is None or g.bounds is None:
             continue
-        value = halves_offset(g)
-        if value is not None and math.isfinite(value):
-            out[f"{ch}_halves_offset_over_ink_width"] = round(float(value), 4)
+        for name, value in readings(g).items():
+            if math.isfinite(value):
+                out[f"{ch}_{name}"] = round(float(value), 4)
     return out
 
 

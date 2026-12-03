@@ -142,8 +142,19 @@ def _reading(corpus, tmp_path, genome) -> dict | None:
     return probe_mod.measure_face(_Face(str(path)))
 
 
-def test_the_rows_are_landed_by_class(rows):
-    for row in ROWS:
+#: How far each terminal stands inside the opposite bowl's extreme: the two
+#: quantities the offset is made of, landed beside it.
+INSET_ROWS = ("S_lower_terminal_inset_over_ink_width",
+              "S_upper_terminal_inset_over_ink_width",
+              "s_lower_terminal_inset_over_ink_width",
+              "s_upper_terminal_inset_over_ink_width")
+
+
+def test_the_rows_are_landed_by_class():
+    data = json.loads((ROOT / "refdata" / "wide" / "verdicts.json")
+                      .read_text("utf-8"))
+    rows = {r["measure"]: r for r in data}
+    for row in ROWS + INSET_ROWS:
         assert rows[row]["n"] == 72, row
         assert set(rows[row]["classes"]) == {
             "sans/geometric", "sans/grotesque", "sans/humanist", "serif"}

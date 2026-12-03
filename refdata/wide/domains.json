@@ -1296,6 +1296,15 @@
    "space": "ink",
    "subject": "S"
   },
+  "S_lower_terminal_inset_over_ink_width": {
+   "axis": "h",
+   "cross_subject": false,
+   "domain": "h-offset",
+   "note": "the lower half's leftmost ink less the upper half's, over the ink width: how far the lower terminal stands inside the upper bowl's left extreme, negative outside it",
+   "reference": "own ink width",
+   "space": "ink",
+   "subject": "S"
+  },
   "S_mirror_symmetry_defect": {
    "axis": "none",
    "cross_subject": false,
@@ -1449,6 +1458,15 @@
    "domain": "v-position",
    "note": "the lowest ink of the upper terminal's own run, read at the terminal's rightmost column and followed inboard",
    "reference": "cap height",
+   "space": "ink",
+   "subject": "S"
+  },
+  "S_upper_terminal_inset_over_ink_width": {
+   "axis": "h",
+   "cross_subject": false,
+   "domain": "h-offset",
+   "note": "the lower half's rightmost ink less the upper half's, over the ink width: how far the upper terminal stands inside the lower bowl's right extreme",
+   "reference": "own ink width",
    "space": "ink",
    "subject": "S"
   },
@@ -8402,6 +8420,15 @@
    "space": "ink",
    "subject": "s"
   },
+  "s_lower_terminal_inset_over_ink_width": {
+   "axis": "h",
+   "cross_subject": false,
+   "domain": "h-offset",
+   "note": "the lower half's leftmost ink less the upper half's, over the ink width: how far the lower terminal stands inside the upper bowl's left extreme, negative outside it",
+   "reference": "own ink width",
+   "space": "ink",
+   "subject": "s"
+  },
   "s_mirror_symmetry_defect": {
    "axis": "none",
    "cross_subject": false,
@@ -8574,6 +8601,15 @@
    "note": "the midpoint of the ink run across the stroke, i.e. the stroke's own centreline (LEDGER-OFFSETS \u00a72.1).  where s's upper bowl's CENTRELINE stops, at the height its ink is furthest left; ink twin s_upper_bowl_inboard_over_ink_width is an ink INSET, a different quantity, which is why the range rule failed on it",
    "reference": "own ink width",
    "space": "centreline",
+   "subject": "s"
+  },
+  "s_upper_terminal_inset_over_ink_width": {
+   "axis": "h",
+   "cross_subject": false,
+   "domain": "h-offset",
+   "note": "the lower half's rightmost ink less the upper half's, over the ink width: how far the upper terminal stands inside the lower bowl's right extreme",
+   "reference": "own ink width",
+   "space": "ink",
    "subject": "s"
   },
   "s_upper_terminal_over_body_height": {
