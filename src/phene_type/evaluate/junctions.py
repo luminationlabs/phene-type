@@ -29,6 +29,13 @@ the "renderer is not tapering" signature regardless of its band.  Degree 4
 (``cross``) is outside that rule, and measurably has to be: see
 :data:`NAIVE_SIGNATURE`.
 
+**Two-stroke junctions (2026-12-02).**  A junction of exactly two strokes
+is read against the MEAN of its two strokes' plain runs on the outline's
+ridge (:mod:`phene_type.evaluate.ridge`) and held to its style class's band,
+:data:`CLASS_BANDS` (TEST-PLAN section b, "Two-stroke junctions");
+:data:`PRIOR_STRUCTURES` keep the previous reference and :data:`BANDS`.  The
+caveat below is the history of the previous band.
+
 Two recorded caveats, both measurements rather than opinions.
 
 **The joint/tangent band is not reachable, by anyone.**  §b gives ``joint``
@@ -59,6 +66,7 @@ from dataclasses import dataclass
 from typing import Iterable, Mapping, Sequence
 
 from phene_type.evaluate.raster import rasterize_contours
+from phene_type.evaluate.ridge import two_stroke_references
 from phene_type.model.resolved import Junction, ResolvedGlyph
 from phene_type.render.base import Contour
 
@@ -73,6 +81,10 @@ __all__ = [
     "summarize",
 ]
 
+#: The junction kinds whose two strokes meet at an angle: the ridge splits
+#: them at a bend (TEST-PLAN section b); a tangent splits at the ridge point
+#: nearest its node.
+CORNER_KINDS = frozenset({"joint", "vertex", "apex"})
 #: TEST-PLAN §b probe window: a square of this many stem widths.
 WINDOW_STEMS = 1.5
 #: Pixels across one probe window when it is rasterized.
@@ -104,6 +116,50 @@ BANDS: Mapping[str, tuple[float, float]] = {
     # strokes overlap there and no face thins them.
     "star": (0.61, 2.90),
 }
+#: The two-stroke kinds' bands PER STYLE CLASS (TEST-PLAN section b,
+#: 2026-12-02): read on the 72 faces by tools/measure_two_stroke_junctions.py
+#: (batch `two-stroke-junctions`, refdata/wide/verdicts.json) with the
+#: reference the MEAN of the two strokes' plain runs on the ridge.  A kind's
+#: band for a class is the lowest (mean - 2 sd) to the highest (mean + 2 sd)
+#: over the kind's site rows read on that class, clipped to the class's
+#: pooled observed range, rounded outward to two places (the probe's METHOD,
+#: "the bands" and "second amendment ... per-class bands").  A build is held
+#: to its own class's band.
+CLASS_BANDS: Mapping[str, Mapping[str, tuple[float, float]]] = {
+    "sans/grotesque": {"joint": (0.58, 1.55), "tangent": (0.93, 1.21),
+                       "vertex": (0.64, 1.44), "apex": (1.00, 1.63)},
+    "sans/humanist": {"joint": (0.56, 1.52), "tangent": (0.82, 1.23),
+                      "vertex": (0.51, 1.34), "apex": (0.73, 1.64)},
+    "sans/geometric": {"joint": (0.54, 1.50), "tangent": (0.89, 1.15),
+                       "vertex": (0.62, 1.30), "apex": (0.77, 1.54)},
+    "serif": {"joint": (0.50, 1.78), "tangent": (0.45, 1.62),
+              "vertex": (0.65, 1.32), "apex": (0.89, 1.86)},
+}
+#: The same kinds' bands over the whole population, for a build that names
+#: no style class (a result assembled by hand); a reading says which it used.
+POOLED_BANDS: Mapping[str, tuple[float, float]] = {
+    "joint": (0.50, 1.78), "tangent": (0.60, 1.43),
+    "vertex": (0.58, 1.38), "apex": (0.84, 1.76),
+}
+#: The two-stroke junctions whose STRUCTURE the population probe does not
+#: read (its METHOD, third amendment, 2026-12-02): the 3's waist, the dot's
+#: foot, the brace cusps, the 2's shoulder, the a's spur, the M's top
+#: corners, the bowl-to-stem corners of B, D, P and R, the e's bar end, the
+#: l's turn and the G's jaw foot.  Each is held to its PREVIOUS band
+#: (:data:`BANDS` by its kind, the cap 1.40) with its PREVIOUS reference, the
+#: longer stroke on the centreline, because that band was set on that
+#: reference; its reading says ``band_source == "prior"``.  Named by glyph
+#: and junction because no feature yet separates these structures from
+#: measured ones of the same kind (the 5's shoulder, measured, and the D's
+#: corners, held, are both a bowl meeting a stem).
+PRIOR_STRUCTURES = frozenset({
+    ("three", "waist"), ("comma", "dot.foot"), ("semicolon", "lower.foot"),
+    ("braceleft", "cusp"), ("braceright", "cusp"), ("two", "shoulder"),
+    ("a", "stem.foot"), ("M", "l.top"), ("M", "r.top"),
+    ("B", "top"), ("B", "heel"), ("D", "top"), ("D", "heel"), ("P", "top"),
+    ("R", "top"), ("e", "bar.right"), ("l", "turn"), ("G", "jaw.foot"),
+})
+TWO_STROKE_KINDS = frozenset(POOLED_BANDS)
 #: Ruling J: a junction whose probe window contains ANOTHER junction gates on
 #: the ``cross`` band — more limbs legitimately carry more ink.
 OVERLAP_BAND: tuple[float, float] = (0.95, 1.385)
@@ -137,21 +193,60 @@ class JunctionDensity:
     reference_clear: bool           # was the reference a full window diagonal clear?
     half_window: bool               # was the window halved for a short stroke?
     window_overlap: bool = False    # ruling J: another junction inside the window
+    #: where the reference was read: ``"ridge"`` (a two-stroke junction's
+    #: plain run on the outline's ridge) or ``"centreline"`` (the
+    #: through-stroke's centreline point, and a two-stroke junction whose
+    #: ridge does not split into two arms at its node)
+    reference_source: str = "centreline"
+    #: the build's style class (the genome's), whose band a two-stroke
+    #: junction is held to; ``""`` when the caller named none
+    style_class: str = ""
+    #: a two-stroke junction held to its previous band (PRIOR_STRUCTURES, or
+    #: a ridge that does not split into two arms at its node)
+    prior: bool = False
 
     @property
     def ratio(self) -> float:
         return self.coverage / self.reference if self.reference else float("nan")
 
     @property
+    def two_stroke(self) -> bool:
+        return self.degree == 2 and self.kind in TWO_STROKE_KINDS
+
+    @property
+    def band_source(self) -> str:
+        """``"class"``, ``"pooled"`` (two-stroke, no class named),
+        ``"prior"`` (a two-stroke structure the population does not read:
+        :data:`BANDS`, its previous band) or ``"kind"`` (every other
+        junction, :data:`BANDS`)."""
+        if self.window_overlap or not self.two_stroke:
+            return "kind"
+        if self.prior:
+            return "prior"
+        return "class" if self.style_class in CLASS_BANDS else "pooled"
+
+    @property
     def band(self) -> tuple[float, float]:
         if self.window_overlap:
             return OVERLAP_BAND
+        source = self.band_source
+        if source == "class":
+            return CLASS_BANDS[self.style_class][self.kind]
+        if source == "pooled":
+            return POOLED_BANDS[self.kind]
         return BANDS.get(self.kind, (0.80, 1.40))
 
     @property
     def cap(self) -> float:
         if self.kind in ("cross", "star"):
             return HARD_CAP[self.kind]
+        source = self.band_source
+        if source == "class":
+            # the highest measured two-stroke ceiling of the class, so the
+            # cap never cuts a measured band (the probe's METHOD)
+            return max(high for _low, high in CLASS_BANDS[self.style_class].values())
+        if source == "pooled":
+            return max(high for _low, high in POOLED_BANDS.values())
         return HARD_CAP["low_degree"]
 
     @property
@@ -293,7 +388,8 @@ def _cubic_point(cubic, t: float) -> tuple[float, float]:
             + 3 * s * t * t * cubic[2][1] + t ** 3 * cubic[3][1])
 
 
-def _reference_point(glyph: ResolvedGlyph, junction: Junction, side: float
+def _reference_point(glyph: ResolvedGlyph, junction: Junction, side: float,
+                     edge: str | None = None
                      ) -> tuple[tuple[float, float] | None, bool]:
     """The through-stroke's point farthest from every node, and its clearance.
 
@@ -305,7 +401,7 @@ def _reference_point(glyph: ResolvedGlyph, junction: Junction, side: float
     stem window understates the ratio, which is the lenient direction, and is
     strictly better than leaving that junction unscored.
     """
-    edges = _owning_edges(glyph, junction)
+    edges = (edge,) if edge is not None else _owning_edges(glyph, junction)
     if not edges:
         return (None, False)
     nodes = [j.position for j in glyph.junctions] + [
@@ -353,22 +449,43 @@ def _short_stroke_direction(glyph: ResolvedGlyph, junction: Junction,
 # ---------------------------------------------------------------------------
 
 def measure_glyph(glyph: ResolvedGlyph, contours: Sequence[Contour],
-                  stem: float) -> tuple[JunctionDensity, ...]:
+                  stem: float, *, style_class: str = "") -> tuple[JunctionDensity, ...]:
     """Every junction of one rendered glyph, measured per TEST-PLAN §b."""
     if not contours or not glyph.junctions:
         return ()
     side = WINDOW_STEMS * stem
     band = _ink_band(contours, glyph.frame.overshoot)
+    ridge = two_stroke_references(
+        contours, stem,
+        [(j.id, tuple(j.position), j.kind in CORNER_KINDS)
+         for j in glyph.junctions if len(j.members) == 2])
     out: list[JunctionDensity] = []
     for junction in glyph.junctions:
         keep = _short_stroke_direction(glyph, junction, side)
         window = _window_box(junction.position, side, keep)
         coverage = _coverage(contours, window, band)
-        point, clear = _reference_point(glyph, junction, side)
-        if point is None:
-            reference = 0.0
+        two_stroke = len(junction.members) == 2 and junction.kind in TWO_STROKE_KINDS
+        arms = ridge.get(junction.id) if two_stroke else None
+        prior = two_stroke and ((glyph.name, junction.id) in PRIOR_STRUCTURES or not arms)
+        source = "centreline"
+        if two_stroke and not prior:
+            # a junction of exactly two strokes: each stroke's plain run is
+            # read on the outline's ridge, and the reference is the MEAN of
+            # the two (TEST-PLAN section b); the point reported is the longer
+            # stroke's, for the record
+            source = "ridge"
+            readings = [(_coverage(contours, _window_box(p, side, keep), band), length, p)
+                        for p, length in arms]
+            reference = 0.5 * (readings[0][0] + readings[1][0])
+            point = max(readings, key=lambda r: r[1])[2]
+            clear = min(math.dist(point, j.position) for j in glyph.junctions) \
+                >= side * math.sqrt(2.0) / 2.0
         else:
-            reference = _coverage(contours, _window_box(point, side, keep), band)
+            point, clear = _reference_point(glyph, junction, side)
+            if point is None:
+                reference = 0.0
+            else:
+                reference = _coverage(contours, _window_box(point, side, keep), band)
         half = 0.5 * side
         overlap = any(
             other.id != junction.id
@@ -380,13 +497,15 @@ def measure_glyph(glyph: ResolvedGlyph, contours: Sequence[Contour],
             degree=len(junction.members), position=junction.position,
             coverage=coverage, reference=reference, reference_point=point,
             reference_clear=clear, half_window=keep is not None,
-            window_overlap=overlap))
+            window_overlap=overlap, reference_source=source,
+            style_class=style_class, prior=prior))
     return tuple(out)
 
 
 def measure_all(resolved: Mapping[str, ResolvedGlyph],
                 outlines: Mapping[str, tuple[Contour, ...]],
-                stem: float | None = None) -> tuple[JunctionDensity, ...]:
+                stem: float | None = None, *,
+                style_class: str = "") -> tuple[JunctionDensity, ...]:
     """Every junction of every glyph, in glyph then junction id order.
 
     The probe window is ``1.5 x stem`` (TEST-PLAN §b) and **stem is a property
@@ -404,7 +523,8 @@ def measure_all(resolved: Mapping[str, ResolvedGlyph],
         glyph = resolved[name]
         own = float(getattr(glyph.style, "stem_width", 0.0) or 0.0) \
             or float(stem or 0.0)
-        out.extend(measure_glyph(glyph, outlines.get(name, ()), own))
+        out.extend(measure_glyph(glyph, outlines.get(name, ()), own,
+                                 style_class=style_class))
     return tuple(out)
 
 
@@ -426,6 +546,8 @@ def summarize(measurements: Iterable[JunctionDensity]) -> dict:
             "reference_point": (None if entry.reference_point is None else
                                 [round(v, 2) for v in entry.reference_point]),
             "reference_full_clearance": entry.reference_clear,
+            "reference_source": entry.reference_source,
+            "band_source": entry.band_source,
             "window_overlap": entry.window_overlap,
             "half_window": entry.half_window,
             "ratio": round(entry.ratio, 4),

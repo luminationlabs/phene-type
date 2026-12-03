@@ -67,6 +67,9 @@ class BuildResult:
     #: assembled by hand.
     genome_name: str = ""
     renderer_name: str = ""
+    #: The genome's declared style class (``sans/grotesque``, ``serif``, ...),
+    #: whose bands section b holds the build's two-stroke junctions to.
+    style_class: str = ""
     #: The renderer's tier (``"standard"`` or ``"showcase"``); a showcase
     #: build is not scored against the reference population.
     renderer_tier: str = "standard"
@@ -300,6 +303,7 @@ def build(corpus: Corpus, genome: Genome, *,
                        outlines=outlines, compiled=tuple(compiled),
                        spacing=spacing, diagnostics=tuple(diagnostics),
                        kerning=kerning_plan, genome_name=genome.name,
+                       style_class=genome.style_class or "",
                        renderer_name=renderer_name(renderer),
                        renderer_tier=render_base.tier_of(
                            render_base.get(renderer)

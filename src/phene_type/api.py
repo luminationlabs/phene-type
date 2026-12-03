@@ -843,7 +843,8 @@ def evaluate(result: BuildResult, *,
     return _gates.evaluate(result.resolved, result.outlines, references,
                            genome=result.genome_name,
                            renderer=result.renderer_name,
-                           counter_reference=counters)
+                           counter_reference=counters,
+                           style_class=getattr(result, "style_class", ""))
 
 
 def evaluate_skeleton(resolved: ResolveResult, *,

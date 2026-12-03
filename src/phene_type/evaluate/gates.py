@@ -263,7 +263,8 @@ def evaluate(resolved: Mapping[str, ResolvedGlyph],
              references: Sequence[tuple[str, object]], *,
              genome: str, renderer: str,
              counter_reference: Mapping[str, Mapping[str, float]] | None = None,
-             tier: Mapping[str, object] = M4_THRESHOLDS) -> GateReport:
+             tier: Mapping[str, object] = M4_THRESHOLDS,
+             style_class: str = "") -> GateReport:
     """Score every rendered glyph and return the full §a/§b report."""
     names = [name for name in sorted(resolved) if outlines.get(name)]
     report = GateReport(genome=genome, renderer=renderer,
@@ -364,7 +365,8 @@ def evaluate(resolved: Mapping[str, ResolvedGlyph],
 
     stem = float(next(iter(resolved.values())).style.stem_width)
     report.junctions = junction_probe.summarize(
-        junction_probe.measure_all(resolved, outlines, stem))
+        junction_probe.measure_all(resolved, outlines, stem,
+                                   style_class=style_class))
     for failure in report.junctions["failures"]:
         report.failures.append(f"§b {failure}")
     return report

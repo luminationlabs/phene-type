@@ -480,12 +480,19 @@ B_OUT_OF_BAND_PENDING_OWNER: dict[tuple[str, str], float] = {
     # node, kept so that a move is a failure; the bands they miss were read
     # on other sites, and the population comparison is made where it can
     # be made.
-    ("less", "vertex"): 0.7867,
-    ("greater", "vertex"): 0.7834,
+    # less.vertex and greater.vertex (0.7867 / 0.7834 under the vertex
+    # floor of 0.80) left the table on 2026-12-02: section b holds a
+    # two-stroke junction to its class's measured band, the mean of its two
+    # strokes' plain runs read on the ridge (tools/measure_two_stroke_
+    # junctions.py), and they read 0.7844 / 0.7813 inside the grotesque
+    # vertex band of 0.64-1.44.
     ("plus", "cross"): 1.4395,
     # Phase 8 batch 4: the brace's cusp is a vertex whose two S-curves
     # arrive nearly tangent to each other, shallower still than the angle
-    # brackets', and reads under the same 0.80 floor.
+    # brackets', and reads under the same 0.80 floor.  Since 2026-12-02 the
+    # cusp is a structure the population probe cannot locate on our builds,
+    # so section b holds it to its previous band with its previous
+    # reference (band_source "prior") and the number is unchanged.
     ("braceleft", "cusp"): 0.7712,
     ("braceright", "cusp"): 0.7711,
     # Phase 8 batch 6: the ampersand's join is a cross of two strokes that
@@ -628,10 +635,46 @@ def test_a_held_bowl_entry_site_only_comes_closer_to_its_band(corpus, name):
                     f"its band: {entry.ratio:.4f} against the accepted {accepted}")
 
 
-def test_b_every_junction_is_in_band(neutral, outlines):
+#: DECISION, 2026-12-02 -- held findings of section b's two-stroke check:
+#: readings outside their class's measured band (TEST-PLAN section b), each
+#: held at its number so that it may come CLOSER to the band and never move
+#: further from it.  demo-contrast's ampersand crown reads 0.8641 against the
+#: grotesque tangent band's floor of 0.93: the crown is where the upper
+#: loop's two curves join, and demo-contrast draws the loop's top thin.
+#: ``build -> {(glyph, junction): held ratio}``.
+TWO_STROKE_FINDINGS: dict[str, dict[tuple[str, str], float]] = {
+    "demo-contrast": {("ampersand", "crown"): 0.8641},
+}
+
+
+@pytest.mark.parametrize("name", sorted(TWO_STROKE_FINDINGS))
+def test_a_held_two_stroke_finding_only_comes_closer_to_its_band(corpus, name):
+    """The held findings of section b's two-stroke check (see the table)."""
+    genome = load_genome(genome_root() / f"{name}.yaml")
+    held = TWO_STROKE_FINDINGS[name]
+    resolved = resolve_with_diagnostics(corpus, genome, genome.seed).glyphs
+    for glyph_name in sorted({g for g, _j in held}):
+        glyph = resolved[glyph_name]
+        contours = hygiene.clean(grotesque.render(glyph).contours, glyph=glyph)
+        for entry in junction_probe.measure_glyph(
+                glyph, contours, float(glyph.style.stem_width),
+                style_class=genome.style_class):
+            accepted = held.get((glyph_name, entry.junction))
+            if accepted is None:
+                continue
+            low, high = entry.band
+            assert entry.band_source == "class", entry.band_source
+            if accepted > high:
+                assert entry.ratio <= accepted + 5e-5, (name, entry.junction, entry.ratio)
+            else:
+                assert entry.ratio >= accepted - 5e-5, (name, entry.junction, entry.ratio)
+
+
+def test_b_every_junction_is_in_band(neutral, outlines, genomes):
     stem = float(next(iter(neutral.values())).style.stem_width)  # fallback only
     measured = junction_probe.measure_all(
-        {name: neutral[name] for name in outlines}, outlines, stem)
+        {name: neutral[name] for name in outlines}, outlines, stem,
+        style_class=genomes["neutral-grotesque"].style_class)
     assert measured, "no junctions measured"
     seen = set()
     for entry in measured:

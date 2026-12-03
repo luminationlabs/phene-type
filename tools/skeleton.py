@@ -52,68 +52,8 @@ import measure_wide as mw                             # noqa: E402
 STEPS = 300
 
 
-def raster(geom, size: int = STEPS) -> np.ndarray:
-    """The glyph as a boolean array, nonzero winding, row 0 at the top."""
-    x0, y0, x1, y1 = geom.bounds
-    w, h = x1 - x0, y1 - y0
-    if w <= 0 or h <= 0:
-        raise ValueError("empty glyph box")
-    s = (size - 8) / max(w, h)
-    W, H = int(w * s) + 8, int(h * s) + 8
-    img = np.zeros((H, W), bool)
-    for row in range(H):
-        y = y0 + (H - 4 - row) / s
-        for a, b in geom.h_runs(y):
-            ia, ib = int((a - x0) * s) + 4, int((b - x0) * s) + 4
-            if ib > ia:
-                img[row, max(0, ia):min(W, ib)] = True
-    return img
-
-
-def _neighbours(p: np.ndarray) -> List[np.ndarray]:
-    """The eight neighbours of every interior pixel, clockwise from north."""
-    return [p[0:-2, 1:-1], p[0:-2, 2:], p[1:-1, 2:], p[2:, 2:],
-            p[2:, 1:-1], p[2:, 0:-2], p[1:-1, 0:-2], p[0:-2, 0:-2]]
-
-
-def _crossing(p: np.ndarray) -> np.ndarray:
-    """How many times the neighbourhood goes empty -> inked, per pixel."""
-    P = _neighbours(p)
-    seq = P + [P[0]]
-    return sum(((seq[i] == 0) & (seq[i + 1] == 1)).astype(np.uint8)
-               for i in range(8))
-
-
-def thin(img: np.ndarray) -> np.ndarray:
-    """Zhang-Suen thinning to a one-pixel skeleton."""
-    img = img.copy()
-    changed = True
-    while changed:
-        changed = False
-        for step in (0, 1):
-            p = img.astype(np.uint8)
-            P = _neighbours(p)
-            count = sum(P)
-            cross = _crossing(p)
-            if step == 0:
-                cond = (P[0] * P[2] * P[4] == 0) & (P[2] * P[4] * P[6] == 0)
-            else:
-                cond = (P[0] * P[2] * P[6] == 0) & (P[0] * P[4] * P[6] == 0)
-            kill = ((p[1:-1, 1:-1] == 1) & (count >= 2) & (count <= 6)
-                    & (cross == 1) & cond)
-            if kill.any():
-                img[1:-1, 1:-1] &= ~kill.astype(bool)
-                changed = True
-    return img
-
-
-def topology(skel: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
-    """``(ends, meetings)`` as pixel coordinates, by crossing number."""
-    p = skel.astype(np.uint8)
-    cross = _crossing(p)
-    core = p[1:-1, 1:-1] == 1
-    return (np.argwhere(core & (cross == 1)) + 1,
-            np.argwhere(core & (cross >= 3)) + 1)
+from phene_type.evaluate.ridge import (  # noqa: E402  one implementation
+    _crossing, _neighbours, raster, thin, topology)
 
 
 def cluster(points: Sequence[Sequence[int]], radius: int = 15
