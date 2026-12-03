@@ -751,6 +751,10 @@ PROBES: Tuple[Spec, ...] = (
     Spec("measure_g_tail", ("g-tail",),
          "where the single-storey g's tail turns off its stem: the top of "
          "the superellipse quadrant fitted to its outer edge"),
+    Spec("measure_two_stroke_junctions", ("two-stroke-junctions",),
+         "TEST-PLAN section b's junction density where only two strokes "
+         "meet -- joints, tangents, vertices, apexes -- the sites located "
+         "on the ridge, the reference read under four candidate rules"),
 )
 
 

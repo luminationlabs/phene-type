@@ -11,6 +11,42 @@
    "space": "centreline",
    "subject": "A"
   },
+  "A_apex_density_ratio_heavier": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the apex apex of A, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "reference": "the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "space": "ink",
+   "subject": "A"
+  },
+  "A_apex_density_ratio_longer": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the apex apex of A, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the longer arm's (section b's present rule) plain run",
+   "reference": "the same window on the longer arm's (section b's present rule) plain run",
+   "space": "ink",
+   "subject": "A"
+  },
+  "A_apex_density_ratio_mean": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the apex apex of A, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the mean of the two arms' plain run",
+   "reference": "the same window on the mean of the two arms' plain run",
+   "space": "ink",
+   "subject": "A"
+  },
+  "A_apex_density_ratio_straight": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the apex apex of A, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the straight arm's where exactly one is straight, else the longer's plain run",
+   "reference": "the same window on the straight arm's where exactly one is straight, else the longer's plain run",
+   "space": "ink",
+   "subject": "A"
+  },
   "A_apex_flat_over_cap_stem": {
    "axis": "none",
    "cross_subject": false,
@@ -379,6 +415,42 @@
    "space": "ink",
    "subject": "E"
   },
+  "E_heel_density_ratio_heavier": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint heel of E, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "reference": "the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "space": "ink",
+   "subject": "E"
+  },
+  "E_heel_density_ratio_longer": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint heel of E, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the longer arm's (section b's present rule) plain run",
+   "reference": "the same window on the longer arm's (section b's present rule) plain run",
+   "space": "ink",
+   "subject": "E"
+  },
+  "E_heel_density_ratio_mean": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint heel of E, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the mean of the two arms' plain run",
+   "reference": "the same window on the mean of the two arms' plain run",
+   "space": "ink",
+   "subject": "E"
+  },
+  "E_heel_density_ratio_straight": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint heel of E, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the straight arm's where exactly one is straight, else the longer's plain run",
+   "reference": "the same window on the straight arm's where exactly one is straight, else the longer's plain run",
+   "space": "ink",
+   "subject": "E"
+  },
   "E_ink_width_over_cap_height": {
    "axis": "v",
    "cross_subject": false,
@@ -432,6 +504,42 @@
    "space": "ink",
    "subject": "E"
   },
+  "E_top_density_ratio_heavier": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint top of E, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "reference": "the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "space": "ink",
+   "subject": "E"
+  },
+  "E_top_density_ratio_longer": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint top of E, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the longer arm's (section b's present rule) plain run",
+   "reference": "the same window on the longer arm's (section b's present rule) plain run",
+   "space": "ink",
+   "subject": "E"
+  },
+  "E_top_density_ratio_mean": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint top of E, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the mean of the two arms' plain run",
+   "reference": "the same window on the mean of the two arms' plain run",
+   "space": "ink",
+   "subject": "E"
+  },
+  "E_top_density_ratio_straight": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint top of E, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the straight arm's where exactly one is straight, else the longer's plain run",
+   "reference": "the same window on the straight arm's where exactly one is straight, else the longer's plain run",
+   "space": "ink",
+   "subject": "E"
+  },
   "F_ink_width_over_cap_height": {
    "axis": "v",
    "cross_subject": false,
@@ -447,6 +555,42 @@
    "domain": "right-reach",
    "note": "the middle arm's rightmost ink from the glyph's ink-left; not the arm's own length.  E's own row is E_mid_arm_reach_over_ink_width -- one row, one quantity, one subject",
    "reference": "own ink width",
+   "space": "ink",
+   "subject": "F"
+  },
+  "F_top_density_ratio_heavier": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint top of F, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "reference": "the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "space": "ink",
+   "subject": "F"
+  },
+  "F_top_density_ratio_longer": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint top of F, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the longer arm's (section b's present rule) plain run",
+   "reference": "the same window on the longer arm's (section b's present rule) plain run",
+   "space": "ink",
+   "subject": "F"
+  },
+  "F_top_density_ratio_mean": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint top of F, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the mean of the two arms' plain run",
+   "reference": "the same window on the mean of the two arms' plain run",
+   "space": "ink",
+   "subject": "F"
+  },
+  "F_top_density_ratio_straight": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint top of F, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the straight arm's where exactly one is straight, else the longer's plain run",
+   "reference": "the same window on the straight arm's where exactly one is straight, else the longer's plain run",
    "space": "ink",
    "subject": "F"
   },
@@ -717,6 +861,42 @@
    "space": "ink",
    "subject": "J"
   },
+  "J_turn_density_ratio_heavier": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the tangent turn of J, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "reference": "the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "space": "ink",
+   "subject": "J"
+  },
+  "J_turn_density_ratio_longer": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the tangent turn of J, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the longer arm's (section b's present rule) plain run",
+   "reference": "the same window on the longer arm's (section b's present rule) plain run",
+   "space": "ink",
+   "subject": "J"
+  },
+  "J_turn_density_ratio_mean": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the tangent turn of J, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the mean of the two arms' plain run",
+   "reference": "the same window on the mean of the two arms' plain run",
+   "space": "ink",
+   "subject": "J"
+  },
+  "J_turn_density_ratio_straight": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the tangent turn of J, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the straight arm's where exactly one is straight, else the longer's plain run",
+   "reference": "the same window on the straight arm's where exactly one is straight, else the longer's plain run",
+   "space": "ink",
+   "subject": "J"
+  },
   "J_width_over_cap_height": {
    "axis": "v",
    "cross_subject": false,
@@ -804,6 +984,42 @@
    "space": "ink",
    "subject": "K"
   },
+  "L_heel_density_ratio_heavier": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint heel of L, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "reference": "the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "space": "ink",
+   "subject": "L"
+  },
+  "L_heel_density_ratio_longer": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint heel of L, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the longer arm's (section b's present rule) plain run",
+   "reference": "the same window on the longer arm's (section b's present rule) plain run",
+   "space": "ink",
+   "subject": "L"
+  },
+  "L_heel_density_ratio_mean": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint heel of L, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the mean of the two arms' plain run",
+   "reference": "the same window on the mean of the two arms' plain run",
+   "space": "ink",
+   "subject": "L"
+  },
+  "L_heel_density_ratio_straight": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint heel of L, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the straight arm's where exactly one is straight, else the longer's plain run",
+   "reference": "the same window on the straight arm's where exactly one is straight, else the longer's plain run",
+   "space": "ink",
+   "subject": "L"
+  },
   "L_ink_width_over_cap_height": {
    "axis": "v",
    "cross_subject": false,
@@ -829,6 +1045,42 @@
    "space": "ink",
    "subject": "M"
   },
+  "M_vertex_density_ratio_heavier": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the vertex vertex of M, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "reference": "the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "space": "ink",
+   "subject": "M"
+  },
+  "M_vertex_density_ratio_longer": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the vertex vertex of M, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the longer arm's (section b's present rule) plain run",
+   "reference": "the same window on the longer arm's (section b's present rule) plain run",
+   "space": "ink",
+   "subject": "M"
+  },
+  "M_vertex_density_ratio_mean": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the vertex vertex of M, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the mean of the two arms' plain run",
+   "reference": "the same window on the mean of the two arms' plain run",
+   "space": "ink",
+   "subject": "M"
+  },
+  "M_vertex_density_ratio_straight": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the vertex vertex of M, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the straight arm's where exactly one is straight, else the longer's plain run",
+   "reference": "the same window on the straight arm's where exactly one is straight, else the longer's plain run",
+   "space": "ink",
+   "subject": "M"
+  },
   "M_vertex_over_cap_height": {
    "axis": "v",
    "cross_subject": false,
@@ -845,6 +1097,42 @@
    "space": "ink",
    "subject": "M"
   },
+  "N_foot_density_ratio_heavier": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint foot of N, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "reference": "the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "space": "ink",
+   "subject": "N"
+  },
+  "N_foot_density_ratio_longer": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint foot of N, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the longer arm's (section b's present rule) plain run",
+   "reference": "the same window on the longer arm's (section b's present rule) plain run",
+   "space": "ink",
+   "subject": "N"
+  },
+  "N_foot_density_ratio_mean": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint foot of N, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the mean of the two arms' plain run",
+   "reference": "the same window on the mean of the two arms' plain run",
+   "space": "ink",
+   "subject": "N"
+  },
+  "N_foot_density_ratio_straight": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint foot of N, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the straight arm's where exactly one is straight, else the longer's plain run",
+   "reference": "the same window on the straight arm's where exactly one is straight, else the longer's plain run",
+   "space": "ink",
+   "subject": "N"
+  },
   "N_ink_width_over_cap_height": {
    "axis": "v",
    "cross_subject": false,
@@ -860,6 +1148,42 @@
    "domain": "length",
    "note": "ink past the left stem's left flank at its cap-line head, which the diagonal shares from the right (the mirror control)",
    "reference": "cap stem",
+   "space": "ink",
+   "subject": "N"
+  },
+  "N_top_density_ratio_heavier": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint top of N, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "reference": "the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "space": "ink",
+   "subject": "N"
+  },
+  "N_top_density_ratio_longer": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint top of N, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the longer arm's (section b's present rule) plain run",
+   "reference": "the same window on the longer arm's (section b's present rule) plain run",
+   "space": "ink",
+   "subject": "N"
+  },
+  "N_top_density_ratio_mean": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint top of N, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the mean of the two arms' plain run",
+   "reference": "the same window on the mean of the two arms' plain run",
+   "space": "ink",
+   "subject": "N"
+  },
+  "N_top_density_ratio_straight": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint top of N, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the straight arm's where exactly one is straight, else the longer's plain run",
+   "reference": "the same window on the straight arm's where exactly one is straight, else the longer's plain run",
    "space": "ink",
    "subject": "N"
   },
@@ -1609,6 +1933,78 @@
    "space": "ink",
    "subject": "U"
   },
+  "U_spring_left_density_ratio_heavier": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the tangent spring left of U, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "reference": "the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "space": "ink",
+   "subject": "U"
+  },
+  "U_spring_left_density_ratio_longer": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the tangent spring left of U, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the longer arm's (section b's present rule) plain run",
+   "reference": "the same window on the longer arm's (section b's present rule) plain run",
+   "space": "ink",
+   "subject": "U"
+  },
+  "U_spring_left_density_ratio_mean": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the tangent spring left of U, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the mean of the two arms' plain run",
+   "reference": "the same window on the mean of the two arms' plain run",
+   "space": "ink",
+   "subject": "U"
+  },
+  "U_spring_left_density_ratio_straight": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the tangent spring left of U, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the straight arm's where exactly one is straight, else the longer's plain run",
+   "reference": "the same window on the straight arm's where exactly one is straight, else the longer's plain run",
+   "space": "ink",
+   "subject": "U"
+  },
+  "U_spring_right_density_ratio_heavier": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the tangent spring right of U, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "reference": "the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "space": "ink",
+   "subject": "U"
+  },
+  "U_spring_right_density_ratio_longer": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the tangent spring right of U, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the longer arm's (section b's present rule) plain run",
+   "reference": "the same window on the longer arm's (section b's present rule) plain run",
+   "space": "ink",
+   "subject": "U"
+  },
+  "U_spring_right_density_ratio_mean": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the tangent spring right of U, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the mean of the two arms' plain run",
+   "reference": "the same window on the mean of the two arms' plain run",
+   "space": "ink",
+   "subject": "U"
+  },
+  "U_spring_right_density_ratio_straight": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the tangent spring right of U, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the straight arm's where exactly one is straight, else the longer's plain run",
+   "reference": "the same window on the straight arm's where exactly one is straight, else the longer's plain run",
+   "space": "ink",
+   "subject": "U"
+  },
   "U_springing_delta_over_ink_height": {
    "axis": "v",
    "cross_subject": false,
@@ -1653,6 +2049,78 @@
    "space": "ink",
    "subject": "V"
   },
+  "V_vertex_density_ratio_heavier": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the vertex vertex of V, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "reference": "the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "space": "ink",
+   "subject": "V"
+  },
+  "V_vertex_density_ratio_longer": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the vertex vertex of V, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the longer arm's (section b's present rule) plain run",
+   "reference": "the same window on the longer arm's (section b's present rule) plain run",
+   "space": "ink",
+   "subject": "V"
+  },
+  "V_vertex_density_ratio_mean": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the vertex vertex of V, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the mean of the two arms' plain run",
+   "reference": "the same window on the mean of the two arms' plain run",
+   "space": "ink",
+   "subject": "V"
+  },
+  "V_vertex_density_ratio_straight": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the vertex vertex of V, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the straight arm's where exactly one is straight, else the longer's plain run",
+   "reference": "the same window on the straight arm's where exactly one is straight, else the longer's plain run",
+   "space": "ink",
+   "subject": "V"
+  },
+  "W_apex_density_ratio_heavier": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the apex apex of W, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "reference": "the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "space": "ink",
+   "subject": "W"
+  },
+  "W_apex_density_ratio_longer": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the apex apex of W, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the longer arm's (section b's present rule) plain run",
+   "reference": "the same window on the longer arm's (section b's present rule) plain run",
+   "space": "ink",
+   "subject": "W"
+  },
+  "W_apex_density_ratio_mean": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the apex apex of W, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the mean of the two arms' plain run",
+   "reference": "the same window on the mean of the two arms' plain run",
+   "space": "ink",
+   "subject": "W"
+  },
+  "W_apex_density_ratio_straight": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the apex apex of W, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the straight arm's where exactly one is straight, else the longer's plain run",
+   "reference": "the same window on the straight arm's where exactly one is straight, else the longer's plain run",
+   "space": "ink",
+   "subject": "W"
+  },
   "W_ink_width_over_cap_height": {
    "axis": "v",
    "cross_subject": false,
@@ -1677,6 +2145,78 @@
    "domain": "angle",
    "note": "W: the cut plane at the top-left terminal, a diagonal terminal the corpus authors on the cap line and a body-box edge at once.  The direction of the terminal's face from the horizontal, folded into 0..90: 0 a horizontal face (head, foot, flat cut on the metric line), 90 a vertical face on the body edge, 90 minus the stroke angle a face square to the stroke.  Read from the terminal's outward-facing outline (slab top, cut face), brackets and the stroke's own edges weighing nothing.  Pointed terminals (face under 0.25 stroke widths) state no plane and are not in n",
    "reference": "degrees (no denominator)",
+   "space": "ink",
+   "subject": "W"
+  },
+  "W_vertex_left_density_ratio_heavier": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the vertex vertex left of W, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "reference": "the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "space": "ink",
+   "subject": "W"
+  },
+  "W_vertex_left_density_ratio_longer": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the vertex vertex left of W, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the longer arm's (section b's present rule) plain run",
+   "reference": "the same window on the longer arm's (section b's present rule) plain run",
+   "space": "ink",
+   "subject": "W"
+  },
+  "W_vertex_left_density_ratio_mean": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the vertex vertex left of W, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the mean of the two arms' plain run",
+   "reference": "the same window on the mean of the two arms' plain run",
+   "space": "ink",
+   "subject": "W"
+  },
+  "W_vertex_left_density_ratio_straight": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the vertex vertex left of W, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the straight arm's where exactly one is straight, else the longer's plain run",
+   "reference": "the same window on the straight arm's where exactly one is straight, else the longer's plain run",
+   "space": "ink",
+   "subject": "W"
+  },
+  "W_vertex_right_density_ratio_heavier": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the vertex vertex right of W, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "reference": "the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "space": "ink",
+   "subject": "W"
+  },
+  "W_vertex_right_density_ratio_longer": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the vertex vertex right of W, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the longer arm's (section b's present rule) plain run",
+   "reference": "the same window on the longer arm's (section b's present rule) plain run",
+   "space": "ink",
+   "subject": "W"
+  },
+  "W_vertex_right_density_ratio_mean": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the vertex vertex right of W, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the mean of the two arms' plain run",
+   "reference": "the same window on the mean of the two arms' plain run",
+   "space": "ink",
+   "subject": "W"
+  },
+  "W_vertex_right_density_ratio_straight": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the vertex vertex right of W, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the straight arm's where exactly one is straight, else the longer's plain run",
+   "reference": "the same window on the straight arm's where exactly one is straight, else the longer's plain run",
    "space": "ink",
    "subject": "W"
   },
@@ -1761,12 +2301,84 @@
    "space": "ink",
    "subject": "Y"
   },
+  "Z_heel_density_ratio_heavier": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint heel of Z, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "reference": "the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "space": "ink",
+   "subject": "Z"
+  },
+  "Z_heel_density_ratio_longer": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint heel of Z, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the longer arm's (section b's present rule) plain run",
+   "reference": "the same window on the longer arm's (section b's present rule) plain run",
+   "space": "ink",
+   "subject": "Z"
+  },
+  "Z_heel_density_ratio_mean": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint heel of Z, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the mean of the two arms' plain run",
+   "reference": "the same window on the mean of the two arms' plain run",
+   "space": "ink",
+   "subject": "Z"
+  },
+  "Z_heel_density_ratio_straight": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint heel of Z, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the straight arm's where exactly one is straight, else the longer's plain run",
+   "reference": "the same window on the straight arm's where exactly one is straight, else the longer's plain run",
+   "space": "ink",
+   "subject": "Z"
+  },
   "Z_ink_width_over_cap_height": {
    "axis": "v",
    "cross_subject": false,
    "domain": "ink-width",
    "note": "Z: the ink bounding box's width over the face's cap height (the H glyph's ink top).  The same quantity as the shipped G_width_over_cap_height / J_width_over_cap_height / M_width_over_cap_height rows, spelled the way the later *_ink_width_over_cap_height rows are.  Against the INK box, not the advance: sidebearings are a spacing decision.  This is what a `proportions:` class in a genome sets, so a class whose letters do not share a cluster here is a class the population contradicts",
    "reference": "cap height",
+   "space": "ink",
+   "subject": "Z"
+  },
+  "Z_top_density_ratio_heavier": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint top of Z, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "reference": "the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "space": "ink",
+   "subject": "Z"
+  },
+  "Z_top_density_ratio_longer": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint top of Z, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the longer arm's (section b's present rule) plain run",
+   "reference": "the same window on the longer arm's (section b's present rule) plain run",
+   "space": "ink",
+   "subject": "Z"
+  },
+  "Z_top_density_ratio_mean": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint top of Z, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the mean of the two arms' plain run",
+   "reference": "the same window on the mean of the two arms' plain run",
+   "space": "ink",
+   "subject": "Z"
+  },
+  "Z_top_density_ratio_straight": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint top of Z, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the straight arm's where exactly one is straight, else the longer's plain run",
+   "reference": "the same window on the straight arm's where exactly one is straight, else the longer's plain run",
    "space": "ink",
    "subject": "Z"
   },
@@ -2505,6 +3117,42 @@
    "reference": "lowercase stem width",
    "space": "ink",
    "subject": "apostrophe"
+  },
+  "asciicircum_apex_density_ratio_heavier": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the apex apex of ^, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "reference": "the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "space": "ink",
+   "subject": "^"
+  },
+  "asciicircum_apex_density_ratio_longer": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the apex apex of ^, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the longer arm's (section b's present rule) plain run",
+   "reference": "the same window on the longer arm's (section b's present rule) plain run",
+   "space": "ink",
+   "subject": "^"
+  },
+  "asciicircum_apex_density_ratio_mean": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the apex apex of ^, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the mean of the two arms' plain run",
+   "reference": "the same window on the mean of the two arms' plain run",
+   "space": "ink",
+   "subject": "^"
+  },
+  "asciicircum_apex_density_ratio_straight": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the apex apex of ^, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the straight arm's where exactly one is straight, else the longer's plain run",
+   "reference": "the same window on the straight arm's where exactly one is straight, else the longer's plain run",
+   "space": "ink",
+   "subject": "^"
   },
   "asciicircum_apex_over_cap_height": {
    "axis": "v",
@@ -3664,6 +4312,42 @@
    "space": "ink",
    "subject": "bracketleft"
   },
+  "bracketleft_heel_density_ratio_heavier": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint heel of [, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "reference": "the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "space": "ink",
+   "subject": "["
+  },
+  "bracketleft_heel_density_ratio_longer": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint heel of [, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the longer arm's (section b's present rule) plain run",
+   "reference": "the same window on the longer arm's (section b's present rule) plain run",
+   "space": "ink",
+   "subject": "["
+  },
+  "bracketleft_heel_density_ratio_mean": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint heel of [, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the mean of the two arms' plain run",
+   "reference": "the same window on the mean of the two arms' plain run",
+   "space": "ink",
+   "subject": "["
+  },
+  "bracketleft_heel_density_ratio_straight": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint heel of [, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the straight arm's where exactly one is straight, else the longer's plain run",
+   "reference": "the same window on the straight arm's where exactly one is straight, else the longer's plain run",
+   "space": "ink",
+   "subject": "["
+  },
   "bracketleft_ink_width_over_cap_height": {
    "axis": "h",
    "cross_subject": false,
@@ -3672,6 +4356,42 @@
    "reference": "cap height",
    "space": "ink",
    "subject": "bracketleft"
+  },
+  "bracketleft_top_density_ratio_heavier": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint top of [, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "reference": "the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "space": "ink",
+   "subject": "["
+  },
+  "bracketleft_top_density_ratio_longer": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint top of [, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the longer arm's (section b's present rule) plain run",
+   "reference": "the same window on the longer arm's (section b's present rule) plain run",
+   "space": "ink",
+   "subject": "["
+  },
+  "bracketleft_top_density_ratio_mean": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint top of [, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the mean of the two arms' plain run",
+   "reference": "the same window on the mean of the two arms' plain run",
+   "space": "ink",
+   "subject": "["
+  },
+  "bracketleft_top_density_ratio_straight": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint top of [, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the straight arm's where exactly one is straight, else the longer's plain run",
+   "reference": "the same window on the straight arm's where exactly one is straight, else the longer's plain run",
+   "space": "ink",
+   "subject": "["
   },
   "bracketleft_top_over_cap_height": {
    "axis": "v",
@@ -3682,6 +4402,42 @@
    "space": "ink",
    "subject": "bracketleft"
   },
+  "bracketright_heel_density_ratio_heavier": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint heel of ], read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "reference": "the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "space": "ink",
+   "subject": "]"
+  },
+  "bracketright_heel_density_ratio_longer": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint heel of ], read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the longer arm's (section b's present rule) plain run",
+   "reference": "the same window on the longer arm's (section b's present rule) plain run",
+   "space": "ink",
+   "subject": "]"
+  },
+  "bracketright_heel_density_ratio_mean": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint heel of ], read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the mean of the two arms' plain run",
+   "reference": "the same window on the mean of the two arms' plain run",
+   "space": "ink",
+   "subject": "]"
+  },
+  "bracketright_heel_density_ratio_straight": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint heel of ], read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the straight arm's where exactly one is straight, else the longer's plain run",
+   "reference": "the same window on the straight arm's where exactly one is straight, else the longer's plain run",
+   "space": "ink",
+   "subject": "]"
+  },
   "bracketright_over_bracketleft_mirror_defect": {
    "axis": "none",
    "cross_subject": true,
@@ -3690,6 +4446,42 @@
    "reference": "none (a bounded residual)",
    "space": "ink",
    "subject": "bracketright"
+  },
+  "bracketright_top_density_ratio_heavier": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint top of ], read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "reference": "the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "space": "ink",
+   "subject": "]"
+  },
+  "bracketright_top_density_ratio_longer": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint top of ], read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the longer arm's (section b's present rule) plain run",
+   "reference": "the same window on the longer arm's (section b's present rule) plain run",
+   "space": "ink",
+   "subject": "]"
+  },
+  "bracketright_top_density_ratio_mean": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint top of ], read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the mean of the two arms' plain run",
+   "reference": "the same window on the mean of the two arms' plain run",
+   "space": "ink",
+   "subject": "]"
+  },
+  "bracketright_top_density_ratio_straight": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint top of ], read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the straight arm's where exactly one is straight, else the longer's plain run",
+   "reference": "the same window on the straight arm's where exactly one is straight, else the longer's plain run",
+   "space": "ink",
+   "subject": "]"
   },
   "c_aperture_over_x_height": {
    "axis": "v",
@@ -4755,6 +5547,42 @@
    "space": "ink",
    "subject": "f"
   },
+  "f_turn_density_ratio_heavier": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the tangent turn of f, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "reference": "the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "space": "ink",
+   "subject": "f"
+  },
+  "f_turn_density_ratio_longer": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the tangent turn of f, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the longer arm's (section b's present rule) plain run",
+   "reference": "the same window on the longer arm's (section b's present rule) plain run",
+   "space": "ink",
+   "subject": "f"
+  },
+  "f_turn_density_ratio_mean": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the tangent turn of f, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the mean of the two arms' plain run",
+   "reference": "the same window on the mean of the two arms' plain run",
+   "space": "ink",
+   "subject": "f"
+  },
+  "f_turn_density_ratio_straight": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the tangent turn of f, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the straight arm's where exactly one is straight, else the longer's plain run",
+   "reference": "the same window on the straight arm's where exactly one is straight, else the longer's plain run",
+   "space": "ink",
+   "subject": "f"
+  },
   "f_turn_v_over_x_height": {
    "axis": "v",
    "cross_subject": false,
@@ -4826,6 +5654,42 @@
    "reference": "own ink height",
    "space": "ink",
    "subject": "five"
+  },
+  "five_corner_density_ratio_heavier": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint corner of 5, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "reference": "the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "space": "ink",
+   "subject": "5"
+  },
+  "five_corner_density_ratio_longer": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint corner of 5, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the longer arm's (section b's present rule) plain run",
+   "reference": "the same window on the longer arm's (section b's present rule) plain run",
+   "space": "ink",
+   "subject": "5"
+  },
+  "five_corner_density_ratio_mean": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint corner of 5, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the mean of the two arms' plain run",
+   "reference": "the same window on the mean of the two arms' plain run",
+   "space": "ink",
+   "subject": "5"
+  },
+  "five_corner_density_ratio_straight": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint corner of 5, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the straight arm's where exactly one is straight, else the longer's plain run",
+   "reference": "the same window on the straight arm's where exactly one is straight, else the longer's plain run",
+   "space": "ink",
+   "subject": "5"
   },
   "five_corner_v_over_ink_height": {
    "axis": "v",
@@ -5614,6 +6478,42 @@
    "space": "ink",
    "subject": ">"
   },
+  "greater_vertex_density_ratio_heavier": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the vertex vertex of >, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "reference": "the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "space": "ink",
+   "subject": ">"
+  },
+  "greater_vertex_density_ratio_longer": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the vertex vertex of >, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the longer arm's (section b's present rule) plain run",
+   "reference": "the same window on the longer arm's (section b's present rule) plain run",
+   "space": "ink",
+   "subject": ">"
+  },
+  "greater_vertex_density_ratio_mean": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the vertex vertex of >, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the mean of the two arms' plain run",
+   "reference": "the same window on the mean of the two arms' plain run",
+   "space": "ink",
+   "subject": ">"
+  },
+  "greater_vertex_density_ratio_straight": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the vertex vertex of >, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the straight arm's where exactly one is straight, else the longer's plain run",
+   "reference": "the same window on the straight arm's where exactly one is straight, else the longer's plain run",
+   "space": "ink",
+   "subject": ">"
+  },
   "h_arch_entry_skeleton_deg": {
    "axis": "none",
    "cross_subject": false,
@@ -5943,6 +6843,42 @@
    "domain": "length",
    "note": "the diameter of the largest disc the j's tail terminal holds within one stem of its free end, over the lowercase stem: a ball reads about a stem, a cut reads the stroke",
    "reference": "lowercase stem",
+   "space": "ink",
+   "subject": "j"
+  },
+  "j_turn_density_ratio_heavier": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the tangent turn of j, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "reference": "the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "space": "ink",
+   "subject": "j"
+  },
+  "j_turn_density_ratio_longer": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the tangent turn of j, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the longer arm's (section b's present rule) plain run",
+   "reference": "the same window on the longer arm's (section b's present rule) plain run",
+   "space": "ink",
+   "subject": "j"
+  },
+  "j_turn_density_ratio_mean": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the tangent turn of j, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the mean of the two arms' plain run",
+   "reference": "the same window on the mean of the two arms' plain run",
+   "space": "ink",
+   "subject": "j"
+  },
+  "j_turn_density_ratio_straight": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the tangent turn of j, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the straight arm's where exactly one is straight, else the longer's plain run",
+   "reference": "the same window on the straight arm's where exactly one is straight, else the longer's plain run",
    "space": "ink",
    "subject": "j"
   },
@@ -6282,6 +7218,42 @@
    "domain": "ratio",
    "note": "TEST-PLAN section b's junction density at the vertex of <, read on the reference face with the evaluator's own 1.5-stem window centred on the site the skeleton locates, over the same window on the ridge at its point farthest from any node",
    "reference": "the same window on the stroke, farthest from any node",
+   "space": "ink",
+   "subject": "<"
+  },
+  "less_vertex_density_ratio_heavier": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the vertex vertex of <, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "reference": "the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "space": "ink",
+   "subject": "<"
+  },
+  "less_vertex_density_ratio_longer": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the vertex vertex of <, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the longer arm's (section b's present rule) plain run",
+   "reference": "the same window on the longer arm's (section b's present rule) plain run",
+   "space": "ink",
+   "subject": "<"
+  },
+  "less_vertex_density_ratio_mean": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the vertex vertex of <, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the mean of the two arms' plain run",
+   "reference": "the same window on the mean of the two arms' plain run",
+   "space": "ink",
+   "subject": "<"
+  },
+  "less_vertex_density_ratio_straight": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the vertex vertex of <, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the straight arm's where exactly one is straight, else the longer's plain run",
+   "reference": "the same window on the straight arm's where exactly one is straight, else the longer's plain run",
    "space": "ink",
    "subject": "<"
   },
@@ -6897,6 +7869,42 @@
    "reference": "the tracked stroke's own chord",
    "space": "ink",
    "subject": "one"
+  },
+  "one_top_density_ratio_heavier": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint top of 1, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "reference": "the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "space": "ink",
+   "subject": "1"
+  },
+  "one_top_density_ratio_longer": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint top of 1, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the longer arm's (section b's present rule) plain run",
+   "reference": "the same window on the longer arm's (section b's present rule) plain run",
+   "space": "ink",
+   "subject": "1"
+  },
+  "one_top_density_ratio_mean": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint top of 1, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the mean of the two arms' plain run",
+   "reference": "the same window on the mean of the two arms' plain run",
+   "space": "ink",
+   "subject": "1"
+  },
+  "one_top_density_ratio_straight": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint top of 1, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the straight arm's where exactly one is straight, else the longer's plain run",
+   "reference": "the same window on the straight arm's where exactly one is straight, else the longer's plain run",
+   "space": "ink",
+   "subject": "1"
   },
   "one_width_over_cap_height": {
    "axis": "v",
@@ -8790,6 +9798,42 @@
    "space": "ink",
    "subject": "seven"
   },
+  "seven_corner_density_ratio_heavier": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint corner of 7, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "reference": "the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "space": "ink",
+   "subject": "7"
+  },
+  "seven_corner_density_ratio_longer": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint corner of 7, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the longer arm's (section b's present rule) plain run",
+   "reference": "the same window on the longer arm's (section b's present rule) plain run",
+   "space": "ink",
+   "subject": "7"
+  },
+  "seven_corner_density_ratio_mean": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint corner of 7, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the mean of the two arms' plain run",
+   "reference": "the same window on the mean of the two arms' plain run",
+   "space": "ink",
+   "subject": "7"
+  },
+  "seven_corner_density_ratio_straight": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint corner of 7, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the straight arm's where exactly one is straight, else the longer's plain run",
+   "reference": "the same window on the straight arm's where exactly one is straight, else the longer's plain run",
+   "space": "ink",
+   "subject": "7"
+  },
   "seven_diagonal_angle_deg": {
    "axis": "none",
    "cross_subject": false,
@@ -9281,6 +10325,42 @@
    "note": "the midpoint of the ink run across the stroke, i.e. the stroke's own centreline (LEDGER-OFFSETS \u00a72.1).  t's returning foot terminal's own cut, read at the glyph's rightmost column in the foot band; ink twin t_tail_terminal_over_x_height, which is how high the tail's INK climbs back up",
    "reference": "x-height",
    "space": "centreline",
+   "subject": "t"
+  },
+  "t_turn_density_ratio_heavier": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the tangent turn of t, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "reference": "the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "space": "ink",
+   "subject": "t"
+  },
+  "t_turn_density_ratio_longer": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the tangent turn of t, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the longer arm's (section b's present rule) plain run",
+   "reference": "the same window on the longer arm's (section b's present rule) plain run",
+   "space": "ink",
+   "subject": "t"
+  },
+  "t_turn_density_ratio_mean": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the tangent turn of t, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the mean of the two arms' plain run",
+   "reference": "the same window on the mean of the two arms' plain run",
+   "space": "ink",
+   "subject": "t"
+  },
+  "t_turn_density_ratio_straight": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the tangent turn of t, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the straight arm's where exactly one is straight, else the longer's plain run",
+   "reference": "the same window on the straight arm's where exactly one is straight, else the longer's plain run",
+   "space": "ink",
    "subject": "t"
   },
   "t_width_over_x_height": {
@@ -9775,6 +10855,78 @@
    "space": "ink",
    "subject": "v"
   },
+  "v_vertex_density_ratio_heavier": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the vertex vertex of v, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "reference": "the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "space": "ink",
+   "subject": "v"
+  },
+  "v_vertex_density_ratio_longer": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the vertex vertex of v, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the longer arm's (section b's present rule) plain run",
+   "reference": "the same window on the longer arm's (section b's present rule) plain run",
+   "space": "ink",
+   "subject": "v"
+  },
+  "v_vertex_density_ratio_mean": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the vertex vertex of v, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the mean of the two arms' plain run",
+   "reference": "the same window on the mean of the two arms' plain run",
+   "space": "ink",
+   "subject": "v"
+  },
+  "v_vertex_density_ratio_straight": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the vertex vertex of v, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the straight arm's where exactly one is straight, else the longer's plain run",
+   "reference": "the same window on the straight arm's where exactly one is straight, else the longer's plain run",
+   "space": "ink",
+   "subject": "v"
+  },
+  "w_apex_density_ratio_heavier": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the apex apex of w, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "reference": "the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "space": "ink",
+   "subject": "w"
+  },
+  "w_apex_density_ratio_longer": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the apex apex of w, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the longer arm's (section b's present rule) plain run",
+   "reference": "the same window on the longer arm's (section b's present rule) plain run",
+   "space": "ink",
+   "subject": "w"
+  },
+  "w_apex_density_ratio_mean": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the apex apex of w, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the mean of the two arms' plain run",
+   "reference": "the same window on the mean of the two arms' plain run",
+   "space": "ink",
+   "subject": "w"
+  },
+  "w_apex_density_ratio_straight": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the apex apex of w, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the straight arm's where exactly one is straight, else the longer's plain run",
+   "reference": "the same window on the straight arm's where exactly one is straight, else the longer's plain run",
+   "space": "ink",
+   "subject": "w"
+  },
   "w_ne_shear_plane_deg": {
    "axis": "none",
    "cross_subject": false,
@@ -9790,6 +10942,78 @@
    "domain": "angle",
    "note": "w: the cut plane at the top-left terminal, a diagonal terminal the corpus authors on the x-height line and a body-box edge at once.  The direction of the terminal's face from the horizontal, folded into 0..90: 0 a horizontal face (head, foot, flat cut on the metric line), 90 a vertical face on the body edge, 90 minus the stroke angle a face square to the stroke.  Read from the terminal's outward-facing outline (slab top, cut face), brackets and the stroke's own edges weighing nothing.  Pointed terminals (face under 0.25 stroke widths) state no plane and are not in n",
    "reference": "degrees (no denominator)",
+   "space": "ink",
+   "subject": "w"
+  },
+  "w_vertex_left_density_ratio_heavier": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the vertex vertex left of w, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "reference": "the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "space": "ink",
+   "subject": "w"
+  },
+  "w_vertex_left_density_ratio_longer": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the vertex vertex left of w, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the longer arm's (section b's present rule) plain run",
+   "reference": "the same window on the longer arm's (section b's present rule) plain run",
+   "space": "ink",
+   "subject": "w"
+  },
+  "w_vertex_left_density_ratio_mean": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the vertex vertex left of w, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the mean of the two arms' plain run",
+   "reference": "the same window on the mean of the two arms' plain run",
+   "space": "ink",
+   "subject": "w"
+  },
+  "w_vertex_left_density_ratio_straight": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the vertex vertex left of w, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the straight arm's where exactly one is straight, else the longer's plain run",
+   "reference": "the same window on the straight arm's where exactly one is straight, else the longer's plain run",
+   "space": "ink",
+   "subject": "w"
+  },
+  "w_vertex_right_density_ratio_heavier": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the vertex vertex right of w, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "reference": "the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "space": "ink",
+   "subject": "w"
+  },
+  "w_vertex_right_density_ratio_longer": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the vertex vertex right of w, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the longer arm's (section b's present rule) plain run",
+   "reference": "the same window on the longer arm's (section b's present rule) plain run",
+   "space": "ink",
+   "subject": "w"
+  },
+  "w_vertex_right_density_ratio_mean": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the vertex vertex right of w, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the mean of the two arms' plain run",
+   "reference": "the same window on the mean of the two arms' plain run",
+   "space": "ink",
+   "subject": "w"
+  },
+  "w_vertex_right_density_ratio_straight": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the vertex vertex right of w, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the straight arm's where exactly one is straight, else the longer's plain run",
+   "reference": "the same window on the straight arm's where exactly one is straight, else the longer's plain run",
    "space": "ink",
    "subject": "w"
   },
@@ -9968,6 +11192,78 @@
    "note": "the midpoint of the ink run across the stroke, i.e. the stroke's own centreline (LEDGER-OFFSETS \u00a72.1).  z's top arm's centreline reach: its rightmost ink less half the depth of the vertical run there, which is the miter the top-right corner carries the ink out through.  seven_bar_skeleton_reach_over_ink_width's recipe on the same object.  z had no row of any kind in either population before this batch",
    "reference": "own ink width",
    "space": "centreline",
+   "subject": "z"
+  },
+  "z_heel_density_ratio_heavier": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint heel of z, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "reference": "the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "space": "ink",
+   "subject": "z"
+  },
+  "z_heel_density_ratio_longer": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint heel of z, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the longer arm's (section b's present rule) plain run",
+   "reference": "the same window on the longer arm's (section b's present rule) plain run",
+   "space": "ink",
+   "subject": "z"
+  },
+  "z_heel_density_ratio_mean": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint heel of z, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the mean of the two arms' plain run",
+   "reference": "the same window on the mean of the two arms' plain run",
+   "space": "ink",
+   "subject": "z"
+  },
+  "z_heel_density_ratio_straight": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint heel of z, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the straight arm's where exactly one is straight, else the longer's plain run",
+   "reference": "the same window on the straight arm's where exactly one is straight, else the longer's plain run",
+   "space": "ink",
+   "subject": "z"
+  },
+  "z_top_density_ratio_heavier": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint top of z, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "reference": "the same window on the heavier arm's (the reference window holding more ink) plain run",
+   "space": "ink",
+   "subject": "z"
+  },
+  "z_top_density_ratio_longer": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint top of z, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the longer arm's (section b's present rule) plain run",
+   "reference": "the same window on the longer arm's (section b's present rule) plain run",
+   "space": "ink",
+   "subject": "z"
+  },
+  "z_top_density_ratio_mean": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint top of z, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the mean of the two arms' plain run",
+   "reference": "the same window on the mean of the two arms' plain run",
+   "space": "ink",
+   "subject": "z"
+  },
+  "z_top_density_ratio_straight": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the joint top of z, read on the reference face with the evaluator's own 1.5-stem window centred where the ridge locates the meeting, over the same window on the straight arm's where exactly one is straight, else the longer's plain run",
+   "reference": "the same window on the straight arm's where exactly one is straight, else the longer's plain run",
+   "space": "ink",
    "subject": "z"
   },
   "zero_ink_width_over_cap_height": {

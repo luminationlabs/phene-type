@@ -51,11 +51,21 @@ UNCLAIMED = (
     # renderer's union artefact, not a shape a description could state, so
     # the twelve rows stay open here and are gated on the builds instead.
     "G_outline_nick_over_lc_stem",
+    # INVARIANT (tools/measure_two_stroke_junctions.py, 2026-12-02): section
+    # b's junction density at the J's turn and the U's springs under the
+    # heavier and straight reference rules.  A density ratio is a reading of
+    # the evaluator's window, evidence for section b's bands, not a shape a
+    # description could state, so the five rows stay open here.
+    "J_turn_density_ratio_heavier",
+    "J_turn_density_ratio_straight",
     "K_outline_nick_over_lc_stem",
     "P_bowl_widest_reach_over_ink_width",
     "Q_outline_nick_over_lc_stem",
     "R_outline_nick_over_lc_stem",
     "S_skeleton_mirror_mismatch",
+    "U_spring_left_density_ratio_heavier",
+    "U_spring_left_density_ratio_straight",
+    "U_spring_right_density_ratio_straight",
     # These two are spelled `a@single_storey_vs_b_*`, and `@` sorts before a
     # letter, which is why they sit here in this SORTED tuple.
     "a@single_storey_vs_b_bowl_ceiling_delta",
