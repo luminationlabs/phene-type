@@ -2,39 +2,39 @@
   "$schema_note": "The owner's sign-off on each shipped build's outlines, by charstring digest.  Written ONLY by tools/specimen_signoff.py --sign, after a person has looked at the sheet that tool writes; read by tests/test_specimen_signoff.py (release), which fails for every build whose tracked digest is not the signed one.  `whole` is the same digest build-digests.json and SHIPPED_CHARSTRINGS record.  A signature is a statement a person makes; nothing here is a threshold.",
   "builds": {
     "demo-contrast/grotesque": {
-      "whole": "c1f709186f550369aa0b9928357817ba364b0e4f6e2d40d5b9cae59ac28e2026",
-      "sheet": "bcf974d25527cf7fb26e07c96120340963c09d49261a603acf231bf760bc670e",
+      "whole": "c24e457d04ff13faf2cbf62deb2dc3a43317c7b976c89c06646b1d51a8df5998",
+      "sheet": "166aa29b971693aa38838a93fd765edea667a066b801d0c9543c36677787a290",
       "signed_by": "the owner",
-      "date": "2026-11-30",
-      "note": "signed 2026-11-30 after the j's tail came level with its bottom, the k's arm came to end at the right limit, the f and the r took measured widths and the f's hook came level with its crown: the j, k, f and r are the only glyphs that moved, looked at on each sheet"
+      "date": "2026-12-03",
+      "note": "signed 2026-12-03 after the s, S and dollar sign came upright, the 5's bowl and the 3's ends took their natural arcs, the r's arm came to be cut where its crown's quadrant meets the limit, the arc solver kept exact natural legs (D J O Q e 8 f j 9 o percent question 6 y 0, at most 4 units) and the single-storey g's tail came to turn at the population's depth: looked at on each sheet"
     },
     "humanist/grotesque": {
-      "whole": "1a34f98e83898926c5cc30d4ca4d6c57e293c0afb08aae433d478365604a5e31",
-      "sheet": "cc6062273df3e12f0a3ace5d93be970f148a876234dd65533084c1396dcca54a",
+      "whole": "9b467ed258fb7852a29fde5e6b973d93472e95d16decd90917ec190ccf0409e5",
+      "sheet": "245df250381b04bf60f622ae6f6cd8dc4de674f5fe96bdec2cb197df3b3ccaf7",
       "signed_by": "the owner",
-      "date": "2026-11-30",
-      "note": "signed 2026-11-30 after the j's tail came level with its bottom, the k's arm came to end at the right limit, the f and the r took measured widths and the f's hook came level with its crown: the j, k, f and r are the only glyphs that moved, looked at on each sheet"
+      "date": "2026-12-03",
+      "note": "signed 2026-12-03 after the s, S and dollar sign came upright, the 5's bowl and the 3's ends took their natural arcs, the r's arm came to be cut where its crown's quadrant meets the limit, the arc solver kept exact natural legs (D J O Q e 8 f j 9 o percent question 6 y 0, at most 4 units) and the single-storey g's tail came to turn at the population's depth: looked at on each sheet"
     },
     "neutral-grotesque/grotesque": {
-      "whole": "9e4dc0da0479b5b459453a55192232567523031d9f942e27869ca9ee15c0b046",
-      "sheet": "89d0b29bbc77bd04b1e87d1bbadb8f0db022172161598d27601d009a96420168",
+      "whole": "c7605842266c41c0d9ded59adac768ed667dfec899b7b21582c8a0ae5eaac571",
+      "sheet": "348709445775f22e53254de73b2467d8270842bbb85064783e5ace5e8bab2b27",
       "signed_by": "the owner",
-      "date": "2026-11-30",
-      "note": "signed 2026-11-30 after the j's tail came level with its bottom, the k's arm came to end at the right limit, the f and the r took measured widths and the f's hook came level with its crown: the j, k, f and r are the only glyphs that moved, looked at on each sheet"
+      "date": "2026-12-03",
+      "note": "signed 2026-12-03 after the s, S and dollar sign came upright, the 5's bowl and the 3's ends took their natural arcs, the r's arm came to be cut where its crown's quadrant meets the limit, the arc solver kept exact natural legs (D J O Q e 8 f j 9 o percent question 6 y 0, at most 4 units) and the single-storey g's tail came to turn at the population's depth: looked at on each sheet"
     },
     "test-double-storey/grotesque": {
-      "whole": "bc9a6688a0976e84ff4eb84ee72b73e5e249ed5dcb140e429b0f992cccf6adde",
-      "sheet": "5f4edb8d5038dfc39c4c6ae784e27d194a47fd055636ed97ac5ee258162f490a",
+      "whole": "d1c405283b5065efee9e986fb62d99685f60437e2217c65ff4bbdf0a15e09831",
+      "sheet": "9dab0285ed11378738e80d3c78ed23ea32e9179f6c80c21780c1c2078a3169e7",
       "signed_by": "the owner",
-      "date": "2026-11-30",
-      "note": "signed 2026-11-30 after the j's tail came level with its bottom, the k's arm came to end at the right limit, the f and the r took measured widths and the f's hook came level with its crown: the j, k, f and r are the only glyphs that moved, looked at on each sheet"
+      "date": "2026-12-03",
+      "note": "signed 2026-12-03 after the s, S and dollar sign came upright, the 5's bowl and the 3's ends took their natural arcs, the r's arm came to be cut where its crown's quadrant meets the limit, the arc solver kept exact natural legs (D J O Q e 8 f j 9 o percent question 6 y 0, at most 4 units) and the single-storey g's tail came to turn at the population's depth: looked at on each sheet"
     },
     "test-single-storey/grotesque": {
-      "whole": "a4ce6b230bc5dfa5f1679a6f5e079d6b8651604c4cafaca579acc879791f5bfc",
-      "sheet": "3dbee9cc78a25cc0c6c0e2ba603f7372d6f221442958bf3085c8ef4bb4a04d1e",
+      "whole": "4624c77b990d2b33bc3fbcfec393e16099bec3d4f59b2b5bc82dbadba93ccb53",
+      "sheet": "874eaf518cdbe590d4e3f9ee1e9eb2a62bb0715e44af18b7f2ccaf0d291469eb",
       "signed_by": "the owner",
-      "date": "2026-11-30",
-      "note": "signed 2026-11-30 after the j's tail came level with its bottom, the k's arm came to end at the right limit, the f and the r took measured widths and the f's hook came level with its crown: the j, k, f and r are the only glyphs that moved, looked at on each sheet"
+      "date": "2026-12-03",
+      "note": "signed 2026-12-03 after the s, S and dollar sign came upright, the 5's bowl and the 3's ends took their natural arcs, the r's arm came to be cut where its crown's quadrant meets the limit, the arc solver kept exact natural legs (D J O Q e 8 f j 9 o percent question 6 y 0, at most 4 units) and the single-storey g's tail came to turn at the population's depth: looked at on each sheet"
     }
   }
 }
