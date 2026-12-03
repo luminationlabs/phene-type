@@ -8,7 +8,9 @@ carried onto the ink along the bisector where a tip is cut short of it; the
 point where a straight stem's ridge leaves its line -- and reads section b's
 window there over each arm's plain run.  Its METHOD pre-registers that it is
 trusted only while it finds, on our own outlines, the junctions the resolver
-declares: corner sites within 0.1 stem, turn sites within 0.5.  This module
+declares: corner sites within 0.1 stem of the declared node, turn sites
+within 0.5 of where the declared centreline itself leaves its stem's line
+by the turn rule's 0.05 stem (the second validation amendment, 2026-12-02).  This module
 holds that on the neutral grotesque, and holds the landed rows to the
 population bar.
 """
@@ -49,6 +51,67 @@ DECLARED = {
 }
 
 
+#: how far a stroke leaves its stem's line where the probe calls it turned,
+#: in stems -- the probe's own TURN_DEVIATION_STEMS
+DEPARTURE_STEMS = 0.05
+
+
+def _bezier(cubic, t):
+    (x0, y0), (x1, y1), (x2, y2), (x3, y3) = cubic
+    u = 1.0 - t
+    return (u ** 3 * x0 + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t ** 3 * x3,
+            u ** 3 * y0 + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t ** 3 * y3)
+
+
+def declared_departure(glyph, junction, stem, samples=400):
+    """Where the DECLARED centreline leaves its stem's line by
+    ``DEPARTURE_STEMS`` stems, on the line, or ``None``.
+
+    The stem is the straight piece ending at the junction; the curve is the
+    curved piece ending there whose tangent at the junction runs nearest the
+    stem's own direction (the stroke the stem runs on into).  The point is
+    the first one along the curve, walked from the junction, that stands
+    that far off the stem's line, carried square back onto the line: the
+    probe's turn rule (METHOD, 'locating a turn') read on the description's
+    own centreline instead of the ridge."""
+    node = junction.position
+    lines, curves = [], []
+    for segment in glyph.segments:
+        cubics = list(segment.centerline)
+        if not cubics:
+            continue
+        if math.dist(cubics[0][0], node) < 0.5:
+            path = cubics
+        elif math.dist(cubics[-1][3], node) < 0.5:
+            path = [tuple(reversed(c)) for c in reversed(cubics)]
+        else:
+            continue
+        (lines if segment.form == "line" else curves).append(path)
+    lines = [p for p in lines if math.dist(p[0][0], p[-1][3]) > 1e-6]
+    if not lines or not curves:
+        return None
+    a, b = lines[0][0][0], lines[0][-1][3]
+    length = math.dist(a, b)
+    d = ((a[0] - b[0]) / length, (a[1] - b[1]) / length)   # out of the stem
+
+    def onward(path):
+        c = path[0]
+        for q in c[1:]:
+            if math.dist(q, c[0]) > 1e-6:
+                t = (q[0] - c[0][0], q[1] - c[0][1])
+                return (t[0] * d[0] + t[1] * d[1]) / math.hypot(*t)
+        return -1.0
+    curve = max(curves, key=onward)
+    for cubic in curve:
+        for i in range(samples + 1):
+            p = _bezier(cubic, i / samples)
+            off = abs((p[0] - a[0]) * d[1] - (p[1] - a[1]) * d[0])
+            if off > DEPARTURE_STEMS * stem:
+                along = (p[0] - a[0]) * d[0] + (p[1] - a[1]) * d[1]
+                return (a[0] + along * d[0], a[1] + along * d[1])
+    return None
+
+
 @pytest.fixture(scope="module")
 def probe_mod():
     import measure_two_stroke_junctions
@@ -80,25 +143,35 @@ def ours(tmp_path_factory, probe_mod):
         left = min(calcCubicBounds(*c)[0] for contour in contours for c in contour)
         shift = pen.bounds[0] - left
         for junction in glyph.junctions:
+            stem = float(glyph.style.stem_width)
+            departure = declared_departure(glyph, junction, stem)
+            if departure is not None:
+                departure = (departure[0] + shift, departure[1])
             declared[f"{name}.{junction.id}"] = (
                 (junction.position[0] + shift, junction.position[1]),
-                float(glyph.style.stem_width))
+                stem, departure)
     profile = mw.WideProfile(str(path), "ours", "sans/grotesque", None)
     return probe_mod.read_face(profile), declared
 
 
 def test_every_declared_two_stroke_junction_is_located(ours, probe_mod):
     """METHOD's validation, on the neutral grotesque: every site the list
-    names is found, corners within 0.1 stem of the declared node and turns
-    within 0.5."""
+    names is found, corners within 0.1 stem of the declared node, turns
+    within 0.5 of where the declared centreline leaves its stem's line by
+    0.05 stem (amended 2026-12-02: the turn rule locates a departure, and a
+    tangent node is where the departure begins), other sites within 0.5 of
+    the declared node."""
     readings, declared = ours
     how = {prefix: h for prefix, _c, _k, h, _w in probe_mod.SITES}
     for prefix, key in DECLARED.items():
         assert key in declared, key
         reading = readings.get(prefix)
         assert reading is not None and not reading.get("off_ink"), prefix
-        (x, y), stem = declared[key]
-        error = math.dist((x, y), reading["site"]) / stem
+        node, stem, departure = declared[key]
+        if how[prefix] == "turn":
+            assert departure is not None, prefix
+            node = departure
+        error = math.dist(node, reading["site"]) / stem
         limit = 0.1 if how[prefix] == "corner" else 0.5
         assert error <= limit, (prefix, round(error, 3))
 

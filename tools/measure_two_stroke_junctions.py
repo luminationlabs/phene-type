@@ -563,6 +563,28 @@ METHOD: Dict[str, str] = {
         "row bar, the class bar and the cut-tip rule are unchanged; the "
         "criterion is re-evaluated over every site, old and new, and if "
         "the winner changes, nothing is applied and that is reported."),
+    "fourth amendment 2026-12-02: a turn validated like for like": (
+        "The validation's turn clause compared the located site with the "
+        "declared tangent node.  The turn rule locates a DEPARTURE -- where "
+        "the ridge stands 0.05 stem off the stem's line -- and a tangent "
+        "node is where that departure begins, so the two differ by the "
+        "curve's own run-out: a curve leaving a line along it with radius R "
+        "first stands d off the line about sqrt(2 R d) past the node, more "
+        "on a superellipse quadrant of exponent above 2, whose curvature is "
+        "zero at the node.  On a quadrant 2.3 stems tall with exponent 2.31 "
+        "(the single-storey g's tail turned where its class turns it; the "
+        "grotesque class fits 2.34) the declared centreline itself leaves "
+        "its line by 0.05 stem 0.61 stem below the node.  From this "
+        "amendment a turn site is validated against the point where the "
+        "DECLARED centreline leaves the stem's line by the same 0.05 stem, "
+        "carried square onto the line, within the same 0.5 stem; corners and "
+        "the other sites keep the declared node.  The site rule, the window "
+        "and every landed row are unchanged, and section b's evaluator, "
+        "which reads the declared node and never this validation, is "
+        "untouched.  On the six builds before the g's turn moved, the turn "
+        "sites read 0.16-0.30 stem from the declared departure (0.007-0.42 "
+        "from the node): the ridge leaves its line about 0.2 stem before the "
+        "centreline does, so the tolerance stays 0.5."),
     "the bands": (
         "A KIND's band is set from the landed rows of its sites (joint, "
         "tangent, vertex and apex separately) under the chosen rule, by the "
