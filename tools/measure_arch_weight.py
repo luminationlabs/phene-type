@@ -147,7 +147,11 @@ for _name, _ in COLUMNS:
         + ", over the lowercase stem")
 
 #: the reproduction guard's table, filled from the first run over the
-#: replication set (see the module docstring).
+#: replication set (see the module docstring).  It holds the landed rows only:
+#: ``measure_face`` emits nothing else.  The r's withdrawn fifth and descent
+#: columns read, on that first run, 1.71 / 0.98 (grotesque), 1.98 / 1.00
+#: (humanist), 2.22 / 1.00 (geometric) and 0.25 / none (serif), and
+#: ``arch_weights`` still reads them so.
 EXPECTED: Dict[str, Dict[str, float]] = {'h_arch_weight_at_crown_over_lc_stem': {'geometric-representative': 0.9,
                                          'grotesque-representative': 0.88,
                                          'humanist-representative': 0.76,
@@ -176,13 +180,6 @@ EXPECTED: Dict[str, Dict[str, float]] = {'h_arch_weight_at_crown_over_lc_stem': 
                                          'grotesque-representative': 0.86,
                                          'humanist-representative': 0.84,
                                          'serif-representative': 0.82},
- 'r_arch_weight_at_descent_over_lc_stem': {'geometric-representative': 1.0,
-                                           'grotesque-representative': 0.98,
-                                           'humanist-representative': 1.0},
- 'r_arch_weight_at_fifth_over_lc_stem': {'geometric-representative': 2.22,
-                                         'grotesque-representative': 1.71,
-                                         'humanist-representative': 1.98,
-                                         'serif-representative': 0.25},
  'u_arch_weight_at_crown_over_lc_stem': {'geometric-representative': 0.92,
                                          'grotesque-representative': 0.89,
                                          'humanist-representative': 0.78,
