@@ -371,6 +371,13 @@ SITES: Tuple[Tuple[str, str, str, str, tuple], ...] = (
     ("z_heel", "z", "joint", "corner", (0.0, 0.0)),
     ("N_top", "N", "joint", "corner", (0.0, 1.0)),
     ("N_foot", "N", "joint", "corner", (1.0, 0.0)),
+    # third amendment (2026-12-02): corners the builds' evaluator reads
+    ("two_heel", "2", "joint", "corner", (0.0, 0.0)),
+    ("four_bar_left", "4", "joint", "corner", (0.0, 0.3)),
+    ("four_stem_top", "4", "joint", "corner", (0.7, 1.0)),
+    ("five_shoulder", "5", "joint", "corner", (0.15, 0.55)),
+    ("G_spur", "G", "joint", "corner", (0.95, 0.45)),
+    ("a_stem_top", "a", "joint", "turn", ("up", 0.85, 0.5)),
     # tangents: a straight stem runs smoothly into a curve
     ("U_spring_left", "U", "tangent", "turn", ("down", 0.0, 1.0)),
     ("U_spring_right", "U", "tangent", "turn", ("down", 1.0, 1.0)),
@@ -379,6 +386,10 @@ SITES: Tuple[Tuple[str, str, str, str, tuple], ...] = (
     ("t_turn", "t", "tangent", "turn", ("down", 0.5, 0.7)),
     ("f_turn", "f", "tangent", "turn", ("up", 0.5, 0.5)),
     ("g_turn", "g", "tangent", "turn", ("down", 1.0, 0.4, "tail")),
+    # third amendment: a stroke running on where its description changes
+    # segment (a curve running on into a curve)
+    ("question_tail_top", "?", "tangent", "extreme", (1.0, 0.75)),
+    ("ampersand_crown", "&", "tangent", "extreme", (0.4, 1.0)),
     # vertices and apexes: two diagonals meet at a point
     ("v_vertex", "v", "vertex", "corner", (0.5, 0.0)),
     ("V_vertex", "V", "vertex", "corner", (0.5, 0.0)),
@@ -767,6 +778,22 @@ class Glyph:
         self.last_corner = (bisector / np.hypot(*bisector), angle)
         return site, a1, a2
 
+    def locate_extreme(self, where):
+        """A site on a smooth run: the ridge point nearest ``where``'s point
+        of the ink box (the ampersand's crown, the question mark's tail top),
+        the arms the ridge on either side to the next bend or node."""
+        x0, y0, x1, y1 = self.gg.bounds
+        anchor = (x0 + where[0] * (x1 - x0), y0 + where[1] * (y1 - y0))
+        hit = self.nearest(anchor)
+        if hit is None:
+            return None
+        bi, k = hit
+        path = self.r.branches[bi]["path"]
+        if k < 2 or k > len(path) - 3:
+            return None
+        site = np.array(self.r.font(path[k]))
+        return site, self.arm(bi, k, forward=False), self.arm(bi, k, forward=True)
+
     def locate_turn(self, where):
         """The stem's far node is the node (an end or a meeting) nearest the
         ``where`` point that has a branch leaving it in ``where``'s direction
@@ -865,7 +892,8 @@ def read_glyph(profile, ch: str, specs, band_over: float) -> Dict[str, Dict]:
     off_ink: List[str] = []
     projected: Dict[str, float] = {}
     for prefix, _ch, kind, how, where in specs:
-        hit = g.locate_corner(where) if how == "corner" else g.locate_turn(where)
+        hit = {"corner": g.locate_corner, "turn": g.locate_turn,
+               "extreme": g.locate_extreme}[how](where)
         if hit is None:
             continue
         site = np.asarray(hit[0], dtype=float)
@@ -1191,6 +1219,51 @@ METHOD: Dict[str, str] = {
         "U's springs, the f's, g's and j's turns by 0.03-0.11 under the "
         "mean rule, which decides the grotesque tangent band (TEST-PLAN "
         "section b keeps its rule until the placement is settled)."),
+    "third amendment 2026-12-02: the structures section b reads": (
+        "Committed before any population read of a new site.  Every "
+        "two-stroke junction the six builds' evaluator reads was listed by "
+        "structure; 26 were not among the 37 sites.  NEW SITES, read by the "
+        "locators above and validated on our builds first (corners within "
+        "0.1 stem of the declared node, turns and smooth-run sites within "
+        "0.5, the window within 0.03 at every build): as members of the "
+        "JOINT kind, the 2's heel (two_heel; 0.5-2.8 u), the 4's bar end "
+        "(four_bar_left; 0.1-0.7 u) and stem top (four_stem_top; 0.2-7.4 u, "
+        "window to -0.018), the 5's shoulder (five_shoulder; 2.7-5.5 u, "
+        "window to -0.030), the G's spur (G_spur; 1.5-9.6 u, window to "
+        "+0.029) and the a's stem top (a_stem_top, read as a turn up the "
+        "stem from the bowl's meeting, the hook running smoothly into the "
+        "stem on the ink; 5.5-14.2 u); as members of the TANGENT kind, the "
+        "question mark's tail top (question_tail_top, the ridge point nearest "
+        "the box's right at 0.75 of its height; 13-31 u) and the ampersand's "
+        "crown (ampersand_crown, the ridge point nearest the box's top at 0.4 "
+        "of its width; 0.8-14.5 u).  A face lacking a site is absent from its "
+        "rows, as before.  HELD, by structure, decided now and read on no "
+        "face: the 3's waist (stub tip 35-38 u off, window +0.18 to +0.20), "
+        "the comma's and semicolon's dot foot (up to 0.21 stem off, window "
+        "to -0.043), the brace cusps (corner fit unstable, window -0.12 on "
+        "one side; at the ink extreme 34-46 u off), the 2's shoulder (55-69 "
+        "u, over 0.5 stem), the a's spur at its stem foot (not found), the "
+        "M's top corners (arms under 25 degrees), the B's, D's, P's and R's "
+        "bowl-to-stem corners (9.6-12.2 u, 0.10-0.14 stem, over the 0.1 "
+        "tolerance: the bowl's thin run is placed flush with the metric line, "
+        "so its ridge stands off its centreline; the tolerance is not "
+        "relaxed for them), the e's bar end (window +0.032 on three builds, "
+        "over 0.03), the l's turn (humanist only; window +0.058) and the "
+        "G's jaw foot (the slab only; not attempted).  For section b: a "
+        "held structure is held to its PREVIOUS band for its corpus kind "
+        "(joint and tangent 0.38-1.25, vertex 0.80-1.40, the previous cap "
+        "1.40) with its PREVIOUS reference -- the longer stroke, on the "
+        "centreline -- because that band was set on that reference and a "
+        "new reference against an old band is a mixed instrument; the "
+        "reading records band_source 'prior'.  The brace cusps, under the "
+        "previous vertex floor, stay held findings.  A member of a measured "
+        "kind whose own row falls under the row bar (the single-storey g's "
+        "turn, 23 faces) takes its kind's band for its class, and its own "
+        "readings are reported as information (n, mean, sd, range, per "
+        "class).  The criterion, the 5 % threshold, the band method, the "
+        "row bar, the class bar and the cut-tip rule are unchanged; the "
+        "criterion is re-evaluated over every site, old and new, and if "
+        "the winner changes, nothing is applied and that is reported."),
     "the bands": (
         "A KIND's band is set from the landed rows of its sites (joint, "
         "tangent, vertex and apex separately) under the chosen rule, by the "
