@@ -124,6 +124,11 @@ _INK_KINDS = ("ink", "ink_inset")
 APERTURE_TOLERANCE = 0.005
 #: Aperture terminal travel clamp, fraction of the host edge's arc length (§5.1.4).
 APERTURE_CLAMP = 0.20
+#: Bisections finding where a terminal moved along its frame limit stops
+#: standing on it: 12 take a 100-unit travel to 0.03 units.
+_LIMIT_TRAVEL_BISECTIONS = 12
+#: Inset-and-rebuild rounds placing a terminal moved along its frame limit.
+_LIMIT_INSET_ITERATIONS = 3
 #: Bisections of §3.3's stop parameter.  The gap falls monotonically along the
 #: final quadrant, so this is a plain interval halving and 32 steps take the
 #: bracket to 2e-10 of the quadrant -- far below the 0.5%-of-span tolerance.
@@ -239,13 +244,20 @@ class _Glyph:
     #: site's, and is made once.
     plane_findings: set[tuple[str, str]] = field(default_factory=set)
     #: :func:`_end_at_its_extreme`'s decision per edge, HELD while the
-    #: aperture lever displaces a mouth terminal along its stroke: ``edge id
+    #: aperture lever displaces a mouth terminal: ``edge id
     #: -> "top"|"bottom"|None``.  The decision belongs to where the
     #: description places the end; the lever's trial positions do not remake
     #: the stroke's form mid-solve.
     held_extremes: dict[str, str | None] = field(default_factory=dict)
     #: the same decision as last taken freely, which the lever holds
     extreme_decisions: dict[str, str | None] = field(default_factory=dict)
+    #: :func:`_end_plane`'s cardinal per cut end, HELD while the aperture
+    #: lever moves a mouth terminal: ``node id -> "horizontal"|"vertical"|
+    #: "perpendicular"``.  The lever moves a stroke's end; it does not
+    #: re-decide how the end is cut.
+    held_planes: dict[str, str] = field(default_factory=dict)
+    #: the same cardinal as last resolved freely, which the lever holds
+    plane_decisions: dict[str, str] = field(default_factory=dict)
     #: per-edge endpoint replacements, ``(edge id, "from"|"to") -> point`` —
     #: written only by an `along` seat.
     end_overrides: dict[tuple[str, str], Point] = field(default_factory=dict)
@@ -3264,11 +3276,58 @@ def _terminal_reference(glyph: "_Glyph", node_id: str, role: str,
     return reference
 
 
-def _shear_plane_direction(reference: str, angle_deg: float, outward: Point,
-                         limits: Sequence[FrameLimit] = (),
-                         fits: Callable[[str], bool] | None = None) -> Point:
-    """Unit vector *along* a cut terminal's plane (ARCHITECTURE §5.2)."""
-    resolved = _shear_reference(reference, direction_deg(outward), limits, fits)
+def _end_plane(glyph: _Glyph, node_id: str, role: str, policy, *,
+               direction: float, position: Point, outward: Point) -> str:
+    """The cardinal a cut end's plane resolves to (ARCHITECTURE §5.2).
+
+    ``"horizontal"``, ``"vertical"`` or ``"perpendicular"``: the authored
+    plane or the genome's reference (:func:`_terminal_reference`) resolved by
+    §5.2's chain (:func:`_shear_reference`) where the end stands.  Every site
+    that reads an end's plane -- the inset's contributions, the body-box
+    check and terminal assembly -- reads it here, so they agree.
+
+    **The aperture lever moves a stroke's end; it does not re-decide how the
+    end is cut.**  The chain decides from where the end stands, and stage 5's
+    insets place the end by the plane it chose (a vertical cut on the s's
+    right limit stands on the edge, a horizontal one a face's half-width
+    inboard of it).  While :func:`_adjust_apertures` moves a mouth terminal,
+    the plane taken freely is held (``glyph.held_planes``): re-decided at a
+    trial position, the chain flips between the two cardinals as the end's
+    direction crosses a boundary, and an end placed for one plane is drawn
+    under the other -- a face reaching out of the body box, or a terminal a
+    tenth of the width inboard.  A held plane the end has turned to within
+    :data:`_MIN_CUT_PLANE_ANGLE_DEG` of cannot cut it at all, and the chain
+    decides there as it does everywhere else: a terminal moved along its
+    frame limit never goes that far (:func:`_move_along_limit`), one moved
+    along its stroke can.
+    """
+    held = glyph.held_planes.get(node_id)
+    if held is not None and _plane_cuts(held, direction):
+        return held
+    limits = glyph.nodes[node_id].limits
+    reference = _terminal_reference(
+        glyph, node_id, role, policy.shear_reference, direction=direction,
+        position=position, outward=outward, angle_deg=policy.angle,
+        limits=limits)
+    resolved = _shear_reference(
+        reference, direction, limits,
+        _face_fits(glyph, role, position, outward, policy.angle, limits))
+    glyph.plane_decisions[node_id] = resolved
+    return resolved
+
+
+def _plane_cuts(resolved: str, direction: float) -> bool:
+    """Whether a plane resolved to its cardinal can cut a stroke running at
+    ``direction``: square to it always, a cardinal from
+    :data:`_MIN_CUT_PLANE_ANGLE_DEG` off it."""
+    return (resolved == "perpendicular"
+            or _plane_separation(resolved, direction)
+            >= _MIN_CUT_PLANE_ANGLE_DEG)
+
+
+def _plane_vector(resolved: str, angle_deg: float, outward: Point) -> Point:
+    """Unit vector *along* a plane already resolved to its cardinal, turned
+    by the policy's ``angle_deg`` (ARCHITECTURE §5.2)."""
     if resolved == "horizontal":
         base = 0.0
     elif resolved == "vertical":
@@ -3346,7 +3405,6 @@ def _contributions(glyph: _Glyph
         policy = bridge.terminal_policy(glyph.environment, glyph.terminal_roles,
                                         edge.role)
         default_terminal = policy.style
-        shear_ref = policy.shear_reference
         cut_angle = policy.angle
         construction = glyph.built[edge_id]
         for key, parameter in sorted(construction.anchors.items()):
@@ -3384,19 +3442,12 @@ def _contributions(glyph: _Glyph
                     style = node.terminal or default_terminal
                     if style in _CUT_STYLES:
                         away = (-outgoing[0], -outgoing[1])
-                        reference = _terminal_reference(
-                            glyph, target, edge.role, shear_ref,
-                            direction=direction_deg(away),
-                            position=glyph.nodes[target].position,
-                            outward=away, angle_deg=cut_angle,
-                            limits=glyph.nodes[target].limits)
-                        plane = _shear_plane_direction(
-                            reference, cut_angle, away,
-                            glyph.nodes[target].limits,
-                            _face_fits(glyph, edge.role,
-                                       glyph.nodes[target].position,
-                                       away, cut_angle,
-                                       glyph.nodes[target].limits))
+                        plane = _plane_vector(
+                            _end_plane(glyph, target, edge.role, policy,
+                                       direction=direction_deg(away),
+                                       position=glyph.nodes[target].position,
+                                       outward=away),
+                            cut_angle, away)
             out.setdefault(target, []).append(
                 (edge.role, tangent, style, plane, outgoing))
     return out
@@ -3790,6 +3841,15 @@ def _adjust_apertures(glyph: _Glyph) -> None:
         original = glyph.built[host].cubics
         if host in glyph.extreme_decisions:
             glyph.held_extremes[host] = glyph.extreme_decisions[host]
+        if mouth in glyph.plane_decisions:
+            glyph.held_planes[mouth] = glyph.plane_decisions[mouth]
+        anchor = glyph.nodes[mouth]
+        travel = _limit_travel(glyph, anchor, outward, host)
+        if travel is not None:
+            _move_along_limit(glyph, counter_id, counter, mouth, host, at_start,
+                              neutral.distance, openness, tolerance, travel,
+                              APERTURE_CLAMP * host_length)
+            continue
 
         def moved(displacement: float) -> Point:
             """The mouth terminal displaced by an arc distance along its stroke.
@@ -3842,6 +3902,152 @@ def _adjust_apertures(glyph: _Glyph) -> None:
                 "warning", "aperture-clamp", f"{glyph.name}/{counter_id}",
                 f"aperture did not reach {openness:g} x its neutral throat within "
                 f"the 20% travel clamp; best effort applied"))
+
+
+def _limit_travel(glyph: _Glyph, anchor: _Anchor, outward: Point, host: str
+                  ) -> tuple[int, float, float, float] | None:
+    """How a mouth terminal on a frame limit moves along it, or ``None``.
+
+    ``(axis, sense, room back, room on)``: the axis that runs ALONG the limit
+    (``1``, the height, for a terminal on the body box's left or right; ``0``
+    for one on a metric line), the sense along it that goes back into the
+    stroke (the way the stroke leaves the end), and the room the frame leaves
+    each way, a half stroke inside its metric limits.  ``None`` for a
+    terminal on no limit or on two (a corner, where no line runs along
+    both), and for a stroke that meets its limit square, which has no
+    sense along it.
+    """
+    if len(anchor.limits) != 1:
+        return None
+    limit = anchor.limits[0]
+    axis = 1 if limit.axis == "h" else 0
+    if abs(outward[axis]) < 1e-6:
+        return None
+    sense = -math.copysign(1.0, outward[axis])
+    half = 0.5 * glyph.law.weight(glyph.alternate.edges[host].role, 0.0)
+    if axis == 1:
+        low = glyph.frame_map.y(0.0) + half
+        high = glyph.frame_map.y(1.0) - half
+    else:
+        low = glyph.frame.body_left + half
+        high = glyph.frame.body_right - half
+    here = anchor.position[axis]
+    back = (high - here) if sense > 0 else (here - low)
+    on = (here - low) if sense > 0 else (high - here)
+    return (axis, sense, max(0.0, back), max(0.0, on))
+
+
+def _move_along_limit(glyph: _Glyph, counter_id: str, counter, mouth: str,
+                      host: str, at_start: bool, neutral: float,
+                      openness: float, tolerance: float,
+                      travel: tuple[int, float, float, float],
+                      arc_clamp: float) -> None:
+    """The aperture lever on a mouth terminal that stands on a frame limit.
+
+    **A terminal standing on a frame limit opens and closes along that
+    limit, not along its stroke.**  The limit is where the description puts
+    the terminal's ink, so the letter's extents stay where they are and the
+    mouth opens by the terminal's height (or, on a horizontal limit, by its
+    horizontal position).  The population opens an s's mouth so: over its
+    72 faces the aperture spans 0.10-0.31 of the x-height while the halves'
+    offset (``s_halves_offset_over_ink_width``) moves by about 0.01 of the
+    width across that whole span.  Retracted along its stroke instead, each
+    terminal comes inboard of the opposite bowl's extreme and the letter
+    leans back: the neutral grotesque's s read -16 class sd from openness
+    1.1.
+
+    At each trial the end is placed on the limit at its new height and
+    inset as stage 5 insets it (:func:`_apply_insets`), under the cut plane
+    stage 5 chose (``glyph.held_planes``), so its cut face stands on the
+    limit wherever it goes.  An end moved along its limit turns, and
+    **travel ends where the end stops standing on the limit**: where the
+    stroke there turns parallel to the limit, past which the end is no
+    longer the stroke's reach toward it (an S's upper terminal closed down
+    its right limit past the bowl's widest point draws the bowl bulging and
+    coming back in to it), or where its held plane runs within
+    :data:`_MIN_CUT_PLANE_ANGLE_DEG` of the stroke, past which the face has
+    no measurable extent (:func:`_ink_extent`) and the end cannot be placed
+    on the limit by it.  Within that, travel is
+    ``travel``'s room each way, a half stroke inside the frame's metric
+    limits, and the 20% arc-length clamp; the solve is
+    :func:`aperture.solve_displacement`'s, which stops where the throat
+    turns.
+    """
+    axis, sense, room_back, room_on = travel
+    anchor = glyph.nodes[mouth]
+    assert anchor.authored is not None
+    authored = anchor.authored
+    start = anchor.position[axis]
+    edge = glyph.alternate.edges[host]
+    original = glyph.built[host]
+    held = glyph.held_planes.get(mouth)
+    spec = glyph.alternate.nodes[mouth]
+    policy = bridge.terminal_policy(glyph.environment, glyph.terminal_roles,
+                                    edge.role)
+    cut = (spec.terminal or policy.style) in _CUT_STYLES
+    toward = anchor.limits[0].direction
+
+    def place(displacement: float) -> None:
+        """The end on its limit, ``displacement`` along it (negative goes
+        back into the stroke, which opens), inset and its stroke rebuilt."""
+        free = start - sense * displacement
+        anchor.authored = ((free, authored[1]) if axis == 0
+                           else (authored[0], free))
+        # the inset reads the end's direction off the built stroke, so each
+        # trial starts from the stroke stage 5 built: a trial does not
+        # depend on the one before it
+        glyph.built[host] = original
+        for _ in range(_LIMIT_INSET_ITERATIONS):
+            _apply_insets(glyph, only=frozenset({mouth}))
+            glyph.built[host] = _construct_edge(glyph, edge)
+
+    def standing(displacement: float) -> bool:
+        """Whether the end placed there still runs into its limit and its
+        held plane still cuts it."""
+        place(displacement)
+        heading = normalize(_terminal_direction(glyph, host, at_start))
+        if heading[0] * toward[0] + heading[1] * toward[1] <= 0.0:
+            return False
+        return (not cut or held is None
+                or _plane_cuts(held, direction_deg(heading)))
+
+    def room(reach: float, side: float) -> float:
+        """How far, up to ``reach``, the end still stands on ``side``
+        (``-1`` back into the stroke, ``+1`` on)."""
+        if reach <= 1e-9 or standing(side * reach):
+            return reach
+        good, bad = 0.0, reach
+        for _ in range(_LIMIT_TRAVEL_BISECTIONS):
+            middle = 0.5 * (good + bad)
+            if standing(side * middle):
+                good = middle
+            else:
+                bad = middle
+        return good
+
+    def throat_of(displacement: float) -> float:
+        place(displacement)
+        walked = _edge_pieces(glyph, counter.bounds)
+        length = chord_length(glyph.built[host].cubics)
+        result = measure_throat(anchor.position, walked, host,
+                                length, 0.0 if at_start else length)
+        return result.distance if result is not None else float("inf")
+
+    # (back, on): the solve walks one side only, the side the target is on
+    if openness > 1.0:
+        limits = (room(min(arc_clamp, room_back), -1.0), 0.0)
+    else:
+        limits = (0.0, room(min(arc_clamp, room_on), 1.0))
+    displacement, converged, clamped = solve_displacement(
+        throat_of, neutral, openness, limits, tolerance)
+    throat_of(displacement)
+    anchor.authored = authored
+    if clamped or not converged:
+        glyph.diagnostics.append(Diagnostic(
+            "warning", "aperture-clamp", f"{glyph.name}/{counter_id}",
+            f"aperture did not reach {openness:g} x its neutral throat "
+            f"moving its terminal along its frame limit; best effort "
+            f"applied"))
 
 
 def _host_parameter(glyph: _Glyph, host: Edge, node_id: str) -> float | None:
@@ -4162,16 +4368,11 @@ def _check_body_box(glyph: _Glyph) -> None:
             if style in _CUT_STYLES and unit != (0.0, 0.0):
                 w_local = _nominal_width(glyph, edge_id, built, role,
                                          direction_deg(unit))
-                reference = _terminal_reference(
-                    glyph, node_id, role, policy.shear_reference,
-                    direction=direction_deg(unit), position=position,
-                    outward=unit, angle_deg=policy.angle,
-                    limits=glyph.nodes[node_id].limits)
-                plane = _shear_plane_direction(
-                    reference, policy.angle, unit,
-                    glyph.nodes[node_id].limits,
-                    _face_fits(glyph, role, position, unit, policy.angle,
-                               glyph.nodes[node_id].limits))
+                plane = _plane_vector(
+                    _end_plane(glyph, node_id, role, policy,
+                               direction=direction_deg(unit),
+                               position=position, outward=unit),
+                    policy.angle, unit)
                 sine = abs(cross(plane, unit))
                 face_half = (0.5 * w_local * abs(plane[0]) / sine
                              if sine > 1e-6 else 0.5 * w_local)
@@ -4882,10 +5083,9 @@ def _assemble_terminals(glyph: _Glyph, pieces: Sequence[_Piece]
                 position = glyph.nodes[node_id].position
                 unit = (math.cos(math.radians(outward)),
                         math.sin(math.radians(outward)))
-                reference = _terminal_reference(
-                    glyph, node_id, role, policy.shear_reference,
-                    direction=outward, position=position, outward=unit,
-                    angle_deg=angle, limits=glyph.nodes[node_id].limits)
+                plane = _end_plane(glyph, node_id, role, policy,
+                                   direction=outward, position=position,
+                                   outward=unit)
                 spec = glyph.alternate.terminals.get(node_id)
                 finish = spec.finish if spec is not None else None
                 swell = None
@@ -4905,12 +5105,7 @@ def _assemble_terminals(glyph: _Glyph, pieces: Sequence[_Piece]
                     id=node_id, style=style, swell=swell,
                     position=(round(position[0], 6), round(position[1], 6)),
                     direction_deg=round(outward, 6),
-                    shear_reference=_shear_reference(
-                        reference, outward,
-                        glyph.nodes[node_id].limits,
-                        _face_fits(
-                            glyph, role, position, unit,
-                            angle, glyph.nodes[node_id].limits)),
+                    shear_reference=plane,
                     shear_angle_deg=angle, segment=piece.segment.id,
                     which_end=which_end))
     terminals.sort(key=lambda t: t.id)

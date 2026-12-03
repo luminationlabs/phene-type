@@ -61,9 +61,7 @@ HELD = {("neutral-grotesque", "s_halves_offset_over_ink_width"): 0.0169,
 #: Each dial alone at the ends of its slider, and the weight with the width
 #: and with the x-height at the corners: the settings that moved the lean.
 #: The weight multiplies both stem weights, as the playground's knob does.
-#: ``roles.aperture.openness`` is not here: the aperture lever retracts the
-#: s's terminals along their strokes, which moves the lean by its own cause
-#: (docs/PLAN.md).
+#: ``roles.aperture.openness`` has its own slider below.
 SWEEPS = (
     {},
     {"weight": 0.4}, {"weight": 0.7}, {"weight": 1.4},
@@ -151,13 +149,11 @@ def test_the_rows_are_landed_by_class(rows):
             "sans/geometric", "sans/grotesque", "sans/humanist", "serif"}
 
 
-@pytest.mark.parametrize("name,klass", GENOMES)
-def test_the_lean_stays_in_its_class_band_as_the_dials_turn(
-        corpus, tmp_path, rows, name, klass):
-    """The pre-registered decision rule, s and S both, at the style's own
-    values and at every setting of :data:`SWEEPS`."""
+def _outside(corpus, tmp_path, rows, name, klass, settings) -> list:
+    """Every reading outside its class band (or past its held reading)
+    over ``settings``."""
     out = []
-    for setting in SWEEPS:
+    for setting in settings:
         got = _reading(corpus, tmp_path, _genome(name, setting))
         if got is None:
             continue
@@ -171,4 +167,30 @@ def test_the_lean_stays_in_its_class_band_as_the_dials_turn(
             if abs(got[row] - cls["mean"]) > bound:
                 out.append((setting, row, round(got[row], 4),
                             round(cls["mean"], 4), round(cls["sd"], 4)))
-    assert out == []
+    return out
+
+
+@pytest.mark.parametrize("name,klass", GENOMES)
+def test_the_lean_stays_in_its_class_band_as_the_dials_turn(
+        corpus, tmp_path, rows, name, klass):
+    """The pre-registered decision rule, s and S both, at the style's own
+    values and at every setting of :data:`SWEEPS`."""
+    assert _outside(corpus, tmp_path, rows, name, klass, SWEEPS) == []
+
+
+#: The aperture lever across its slider (0.5 to 1.5, the points
+#: ``tests/test_dial_ranges.py`` draws whole).
+OPENNESS = (0.5, 0.7, 0.9, 0.95, 0.98, 1.02, 1.05, 1.1, 1.3, 1.5)
+
+
+@pytest.mark.parametrize("name,klass", GENOMES)
+def test_the_lean_stays_in_its_class_band_as_the_aperture_opens(
+        corpus, tmp_path, rows, name, klass):
+    """A terminal standing on a frame limit opens and closes along it.
+    Retracted along their strokes instead, the s's terminals each came
+    inboard of the opposite bowl's extreme and the letter leaned back: the
+    neutral grotesque's s read -0.040 of the ink width at openness 1.04
+    and -0.151 at 1.1 (-3 and -12 class sd), the S -0.119 at 1.1, where
+    the population's offset is flat across its whole aperture range."""
+    settings = [{"roles.aperture.openness": value} for value in OPENNESS]
+    assert _outside(corpus, tmp_path, rows, name, klass, settings) == []

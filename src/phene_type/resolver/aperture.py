@@ -109,7 +109,9 @@ def solve_displacement(throat_of: Callable[[float], float], neutral: float,
 
     ``throat_of`` measures the throat with the mouth terminal displaced by a
     signed arc distance along its own stroke (positive extends the stroke,
-    which closes the mouth).  ``limits`` is ``(retract, extend)``: the retract
+    which closes the mouth), or, for a terminal standing on a frame limit,
+    a signed distance along that limit (positive away from the way the
+    stroke leaves it).  ``limits`` is ``(retract, extend)``: the retract
     side is the 20% arc-length travel clamp; the extend side is additionally
     capped by frame containment (DESCRIPTION-SPEC §5.1.4 — the frame wins
     over the arc-length clamp).  Returns

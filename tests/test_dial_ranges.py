@@ -162,6 +162,35 @@ def test_every_aperture_draws_whole_across_the_openness_slider(corpus,
     assert broken == {}
 
 
+def test_a_terminal_on_its_frame_limit_closes_along_it(corpus):
+    """The neutral grotesque's s stands both terminals on the body box,
+    cut vertically.  Closed along its strokes, a terminal had no travel
+    (the box held it) and the s did not close at all below its style's
+    openness; along its limit, it closes until its vertical cut would run
+    within 30 degrees of the stroke: at 0.9 it reaches its throat, each
+    terminal on its edge, and at 0.8 it stops part of the way."""
+    base = api.load_genome("neutral-grotesque")
+
+    def drawn(openness):
+        genome = base.with_params({"roles.aperture.openness": openness})
+        result = api.build(corpus, genome, renderer=RENDERER, seed=SEED,
+                           epoch=0, glyphs=["s"])
+        glyph = result.resolved["s"]
+        frame = glyph.frame
+        ends = {t.id: t.position for t in glyph.terminals}
+        clamps = [d for d in result.diagnostics if d.code == "aperture-clamp"]
+        return ends, frame, clamps
+
+    ends, frame, _ = drawn(1.0)
+    closed, _, clamps = drawn(0.9)
+    assert clamps == []
+    assert closed["start"][0] == pytest.approx(frame.body_right, abs=0.5)
+    assert closed["end"][0] == pytest.approx(frame.body_left, abs=0.5)
+    assert closed["start"][1] < ends["start"][1] - 5.0
+    assert closed["end"][1] > ends["end"][1] + 5.0
+    assert drawn(0.8)[2] != []
+
+
 def _band_glyphs(corpus, genome) -> list[str]:
     """Every drawn glyph whose bowl springs from a band on its stem
     (``meets: {at: 'band(<host>, inset: ...)'}``), its own or by
