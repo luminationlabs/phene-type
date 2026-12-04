@@ -415,16 +415,20 @@ def test_loop_through_nodes_are_projected(corpus):
 # aperture adjustment
 # ---------------------------------------------------------------------------
 
-def test_neutral_openness_moves_nothing(corpus, neutral, glyphs):
-    """openness 1.0 is "as authored", and requires no clamp warnings."""
+def test_neutral_openness_moves_nothing(corpus, neutral, glyphs, monkeypatch):
+    """openness 1.0 is "as authored", and requires no clamp warnings: every
+    mouth terminal stands where stage 5 placed it, as it does with the
+    aperture stage taken out."""
+    from phene_type.resolver import resolve as resolver
+
     result = resolve_with_diagnostics(corpus, neutral)
     assert [d for d in result.diagnostics if d.code == "aperture-clamp"] == []
-    s = result.glyphs["s"]
-    start = next(t for t in s.terminals if t.id == "start")
-    node = corpus.characters["s"].alternates["plain"].nodes["start"]
-    authored = (float(node.at_h.number) * s.frame.body_right,
-                float(node.at_v.number) * s.frame.x_height)
-    assert start.position == pytest.approx(authored, abs=1e-6)
+    monkeypatch.setattr(resolver, "_adjust_apertures", lambda glyph: None)
+    placed = resolve_with_diagnostics(corpus, neutral)
+    for name in ("s", "S", "dollar", "a", "six", "nine"):
+        got = {t.id: t.position for t in result.glyphs[name].terminals}
+        want = {t.id: t.position for t in placed.glyphs[name].terminals}
+        assert got == want, name
 
 
 def test_solve_displacement_respects_the_iteration_cap():

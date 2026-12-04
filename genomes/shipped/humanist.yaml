@@ -75,7 +75,7 @@
 #       name; where the name's own glyph leaves, it keeps the name and the rest
 #       each take their mean under their own key.  A held name splits nothing.
 #
-# overrides in this file: 83
+# overrides in this file: 84
 name: humanist
 version: 0
 seed: 0
@@ -962,6 +962,19 @@ tunables:
                    # (sans/humanist class mean, class spread 23.0058 > tol 3)
   tail_waist_reach: +0.006  # <- question_tail_waist_h_over_ink_width: neutral 0.649 -> 0.6550
                     # (sans/humanist class mean, class spread 0.0920 > tol 0.03)
+  terminal_inset: -0.049  # OVERRIDE row s_upper_terminal_inset_over_ink_width; R5, two recorded
+                  # bands (2026-12-03). The delta is the row's neutral, 0.049, taken off: a
+                  # reach of zero, so the s's, S's and dollar sign's upper terminal stands
+                  # ON the right limit as it stood before the reach was a freedom
+                  # (DESCRIPTION-SPEC §2: a zero reach is the limit), every outline
+                  # byte-identical. At this class's mean (0.0442) the halves' offset comes
+                  # to the class (s +0.0161 -> -0.0056, S +0.0138 -> -0.0071; humanist mean
+                  # -0.0024 / -0.0065), but the mouths close past their bands:
+                  # s_aperture_over_x_height 0.2236 -> 0.2027 against 0.2793 (sd 0.0295),
+                  # -1.89 -> -2.59 sd; S_aperture_over_cap_height 0.2227 -> 0.2096 against
+                  # 0.2818 (sd 0.0317), -1.86 -> -2.28 sd. What would lift the hold is this
+                  # family's aperture: its s and S already draw a narrower mouth than their
+                  # class, and the reach would close it further
   three@lower_end_v: -0.051  # <- three_lower_end_v_over_cap_height: neutral 0.188 -> 0.1366
                      # (sans/humanist class mean, class spread 0.1038 > tol 0.03)
   three@lower_swell: -0.067  # <- three_lower_terminal_swell_over_lc_stem: neutral 0.973 -> 0.9056

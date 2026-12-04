@@ -1313,8 +1313,10 @@ def test_the_computed_census_is_the_committed_one(corpus):
     # (`three_upper_end_v_over_cap_height`, `three_lower_end_v_over_cap_
     # height`), two out (the ink rows the two hand controls aimed at).
     # 217 -> 218 with the single-storey g's tail turn
-    # (`g_tail_turn_over_descender`).
-    assert len(ledger.row_read_neutrals()) == 218
+    # (`g_tail_turn_over_descender`); 218 -> 219 when the s's upper
+    # terminal came to stand its reach inside the right limit
+    # (`s_upper_terminal_inset_over_ink_width`).
+    assert len(ledger.row_read_neutrals()) == 219
     # the only neutral that derives is the one that converts a row's sign
     # (j's tail terminal was the other, until the j's tail end came to stand
     # level with its own bottom)

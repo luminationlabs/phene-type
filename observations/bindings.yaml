@@ -290,6 +290,7 @@ bindings:
   tail_waist_lean: {from: row(question_tail_steepest_direction_deg), claim: free}
   tail_waist_reach: {from: row(question_tail_waist_h_over_ink_width), claim: free}
   terminal_face_control: {control: row(s_terminal_face_control)}
+  terminal_inset: {from: row(s_upper_terminal_inset_over_ink_width), claim: free}
   three@lower_end_v: {from: row(three_lower_end_v_over_cap_height), claim: free}
   three@lower_swell: {from: row(three_lower_terminal_swell_over_lc_stem), claim: free}
   three@upper_end_v: {from: row(three_upper_end_v_over_cap_height), claim: free}

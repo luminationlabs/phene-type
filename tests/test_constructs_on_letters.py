@@ -735,8 +735,7 @@ def test_ink_inset_only_reads_a_class_table(tmp_path):
                         where="x")
 
 
-_S_START = "      start: {at: {h: right, v: axis(dof(terminal_face_control))}}\n"
-_S_END = "      end:   {at: mirror(start)}\n"
+_S_START_H = "h: 'ink_inset(right, dof(terminal_inset))'"
 
 
 def _s_start_corpus(tmp_path, h):
@@ -748,25 +747,18 @@ def _s_start_corpus(tmp_path, h):
     shutil.copytree(corpus_root(), root)
     path = root / "lowercase" / "s.yaml"
     text = path.read_text()
-    assert _S_START in text
-    text = text.replace(_S_START, _S_START.replace("h: right", f"h: '{h}'"),
-                        1)
-    # the lower end keeps the left limit: a point symmetry has no image of an
-    # inset that is not arithmetic, so the description states the end's own
-    assert _S_END in text
-    path.write_text(text.replace(
-        _S_END, "      end:   {at: {h: left, v: mirror(start)}}\n", 1))
+    assert _S_START_H in text
+    path.write_text(text.replace(_S_START_H, f"h: '{h}'", 1))
     return root
 
 
-def test_ink_inset_takes_a_free_reach_through_its_dof(tmp_path):
+def test_ink_inset_takes_a_free_reach_through_its_dof(corpus, tmp_path):
     """DESCRIPTION-SPEC §2: the second door.  A ``dof()`` bound to a FREE row
-    is a reach the genome carries; a freedom bound any other way is
-    refused, so the reach is always a value the genome can state."""
+    is a reach the genome carries (the s's upper terminal); a freedom bound
+    any other way is refused, so the reach is always a value the genome can
+    state."""
     from phene_type.model.placement_constructs import InkInset
 
-    corpus = load_corpus(_s_start_corpus(
-        tmp_path, "ink_inset(right, dof(side_inset))"))
     value = corpus.characters["s"].alternates["plain"].nodes["start"].at_h
     assert value.kind == "ink_inset"
     assert isinstance(value.form, InkInset)
@@ -774,35 +766,63 @@ def test_ink_inset_takes_a_free_reach_through_its_dof(tmp_path):
     # a construction carries the reach unchanged into the S
     capital = corpus.characters["S"].alternates["plain"].nodes["start"].at_h
     assert (capital.form.limit, capital.form.reach.source) == (
-        "right", "dof(side_inset)")
+        "right", "dof(terminal_inset)")
     with pytest.raises(SchemaError, match="declared freedom"):
         load_corpus(_s_start_corpus(
-            tmp_path / "control", "ink_inset(right, dof(terminal_face_control))"))
+            tmp_path, "ink_inset(right, dof(terminal_face_control))"))
 
 
-def test_an_inset_ends_plane_is_decided_once_on_its_limit(tmp_path):
+#: The cut plane each s, S and dollar upper terminal had on its limit before
+#: it stood its reach inside it (2026-12-03), which it keeps.
+_PLANES = {"neutral-grotesque": {"s": "vertical", "S": "horizontal",
+                                 "dollar": "horizontal"},
+           "demo-contrast": {"s": "horizontal", "S": "horizontal",
+                             "dollar": "horizontal"}}
+
+
+@pytest.mark.parametrize("name", sorted(_PLANES))
+def test_an_inset_ends_plane_is_decided_once_on_its_limit(name):
     """ARCHITECTURE §5.2: an end an ``ink_inset()`` places is cut on the
     plane the chain gives it standing on its limit, decided once before the
-    ink claim moves the end -- one decision per glyph, the plane the s's
-    upper terminal has on the body box's right (vertical)."""
+    ink claim moves it and held: one decision per glyph, the plane the end
+    had on the limit, and the plane it is drawn with."""
     import unittest.mock as mock
 
     from phene_type.resolver import resolve as resolver
 
-    corpus = load_corpus(_s_start_corpus(
-        tmp_path, "ink_inset(right, dof(side_inset))"))
-    genome = load_genome(genome_root() / "neutral-grotesque.yaml")
-    decided = []
+    genome = load_genome(genome_root() / f"{name}.yaml")
+    decided = {}
     original = resolver._decide_inset_planes
 
     def spy(glyph):
         original(glyph)
-        if glyph.name == "s":
-            decided.append(dict(glyph.held_planes))
+        decided.setdefault(glyph.name, []).append(dict(glyph.held_planes))
 
     with mock.patch.object(resolver, "_decide_inset_planes", spy):
-        resolve_with_diagnostics(corpus, genome, 7, glyphs=["s"])
-    assert decided == [{"start": "vertical"}]
+        result = resolve_with_diagnostics(load_corpus(), genome, 7,
+                                          glyphs=["s", "S", "dollar"])
+    for glyph, plane in _PLANES[name].items():
+        end = "body.start" if glyph == "dollar" else "start"
+        assert decided[glyph] == [{end: plane}], glyph
+        terminal = next(t for t in result.glyphs[glyph].terminals
+                        if t.id == end)
+        assert terminal.shear_reference == plane, glyph
+
+
+def test_a_reach_of_zero_is_the_limit(tmp_path):
+    """DESCRIPTION-SPEC §2: the humanist holds its s's upper terminal on the
+    right limit (its source's R5 override, a reach of zero), and the end is
+    then placed and cut exactly as ``right`` places and cuts it."""
+    genome = load_genome(genome_root() / "humanist.yaml")
+    held = resolve_with_diagnostics(load_corpus(), genome, 7,
+                                    glyphs=["s", "S", "dollar"])
+    on_limit = resolve_with_diagnostics(
+        load_corpus(_s_start_corpus(tmp_path, "right")), genome, 7,
+        glyphs=["s", "S", "dollar"],
+        # the copy no longer declares the freedom the genome sets
+        validate="none")
+    for glyph in ("s", "S", "dollar"):
+        assert held.glyphs[glyph] == on_limit.glyphs[glyph], glyph
 
 
 def test_the_ink_pass_wraps_the_inset_fixed_point_and_both_converge(tmp_path):
@@ -1321,7 +1341,10 @@ def test_the_generated_half_is_the_declaration_transformed(corpus):
                          "reflected(axis(dof(side_height)), about: 0.5)")
     assert values[4] == ("centre", "0")
     end = corpus.characters["s"].alternates["plain"].nodes["end"]
-    assert (end.at_h.source, end.at_v.source) == ("0", "0.25")
+    # the lower terminal stands on the left limit, the ink's left, while the
+    # upper stands its measured inset inside the right: only its height is
+    # the start's image
+    assert (end.at_h.source, end.at_v.source) == ("left", "0.25")
 
 
 def test_a_generated_constraint_maps_through_the_blocks_own_maps(corpus, resolved):
@@ -1953,6 +1976,9 @@ def test_a_declared_tunable_moves_nothing_until_a_genome_sets_it(corpus, resolve
         "nine@end_h": -0.017, "nine@end_v": 0.096,
         # The three's two free ends' heights (2026-12-02), on the same probe.
         "three@upper_end_v": -0.029, "three@lower_end_v": 0.052,
+        # The s's upper terminal's inset inside the right limit (2026-12-03):
+        # its class's mean, the row's four class means spreading 0.047.
+        "terminal_inset": -0.015,
         # FIVE dials, by two different rules.
         #
         # `top_corner_inboard` is R0/R3: `z_top_corner_inboard` closes on
@@ -2107,6 +2133,9 @@ def test_a_declared_tunable_moves_nothing_until_a_genome_sets_it(corpus, resolve
         "six@end_h": -0.011, "six@end_v": 0.038,
         "nine@end_h": 0.009, "nine@end_v": -0.052,
         "three@upper_end_v": 0.057, "three@lower_end_v": -0.051,
+        # held on the right limit (R5, 2026-12-03): the row's neutral taken
+        # off, a reach of zero (the source states the readings)
+        "terminal_inset": -0.049,
         # The same five, with this genome's own numbers.
         # `top_corner_inboard` reads the sans/humanist class mean
         # (0.9190 against the 0.901 neutral) rather than the grotesque one,

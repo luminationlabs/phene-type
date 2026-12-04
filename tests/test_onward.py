@@ -118,7 +118,8 @@ def _corpus_copy(tmp_path, relative, old, new):
 
 def test_refused_on_anything_but_an_arc(tmp_path):
     """s's spine is an s_curve: it has no quadrant to run on."""
-    line = "      start: {at: {h: right, v: axis(dof(terminal_face_control))}}\n"
+    line = ("      start: {at: {h: 'ink_inset(right, dof(terminal_inset))',\n"
+            "                   v: axis(dof(terminal_face_control))}}\n")
     root = _corpus_copy(tmp_path, "lowercase/s.yaml", line,
                         line.rstrip()[:-1] + ", tangent: onward}\n")
     assert "onward-not-an-arc" in {d.code for d in check_v2(load_corpus(root))}

@@ -163,12 +163,14 @@ def test_every_aperture_draws_whole_across_the_openness_slider(corpus,
 
 
 def test_a_terminal_on_its_frame_limit_closes_along_it(corpus):
-    """The neutral grotesque's s stands both terminals on the body box,
-    cut vertically.  Closed along its strokes, a terminal had no travel
-    (the box held it) and the s did not close at all below its style's
-    openness; along its limit, it closes until its vertical cut would run
-    within 30 degrees of the stroke: at 0.9 it reaches its throat, each
-    terminal on its edge, and at 0.8 it stops part of the way."""
+    """The neutral grotesque's s stands its lower terminal on the body
+    box's left and its upper its class's inset inside the right, both cut
+    vertically.  Closed along its strokes, a terminal on the box had no
+    travel (the box held it) and the s did not close at all below its
+    style's openness; along its limit -- or along the line its stated inset
+    keeps it on -- it closes until its vertical cut would run within 30
+    degrees of the stroke: at 0.9 it reaches its throat, each terminal where
+    it stood across, and at 0.8 it stops part of the way."""
     base = api.load_genome("neutral-grotesque")
 
     def drawn(openness):
@@ -184,7 +186,7 @@ def test_a_terminal_on_its_frame_limit_closes_along_it(corpus):
     ends, frame, _ = drawn(1.0)
     closed, _, clamps = drawn(0.9)
     assert clamps == []
-    assert closed["start"][0] == pytest.approx(frame.body_right, abs=0.5)
+    assert closed["start"][0] == pytest.approx(ends["start"][0], abs=0.5)
     assert closed["end"][0] == pytest.approx(frame.body_left, abs=0.5)
     assert closed["start"][1] < ends["start"][1] - 5.0
     assert closed["end"][1] > ends["end"][1] + 5.0

@@ -819,6 +819,8 @@ tunables:
                    # (sans/grotesque class mean, class spread 23.0058 > tol 3)
   tail_waist_reach: +0.037  # <- question_tail_waist_h_over_ink_width: neutral 0.649 -> 0.6861
                     # (sans/grotesque class mean, class spread 0.0920 > tol 0.03)
+  terminal_inset: -0.015  # <- s_upper_terminal_inset_over_ink_width: neutral 0.049 -> 0.0335
+                  # (sans/grotesque class mean, class spread 0.0471 > tol 0.03)
   three@lower_end_v: +0.052  # <- three_lower_end_v_over_cap_height: neutral 0.188 -> 0.2404
                      # (sans/grotesque class mean, class spread 0.1038 > tol 0.03)
   three@lower_swell: +0.04  # <- three_lower_terminal_swell_over_lc_stem: neutral 0.973 -> 1.0134

@@ -627,17 +627,20 @@ def test_serif_is_registered_and_the_shipped_names_are_untouched():
 #: the population ends them (2026-12-02).
 #: And the single-storey g on every build that draws it when its tail came
 #: to turn off its stem where its class turns it (2026-12-02).
+#: And the s, the S and the dollar sign on the four grotesque-class builds
+#: when the upper terminal came to stand its class's reach inside the right
+#: limit (2026-12-03).
 SHIPPED_CHARSTRINGS = {
     "demo-contrast":
-        "c24e457d04ff13faf2cbf62deb2dc3a43317c7b976c89c06646b1d51a8df5998",
+        "1f97318a5826637e905862392fde0a5028a93c5689cff9ad5b78956e8847e006",
     "humanist":
         "9b467ed258fb7852a29fde5e6b973d93472e95d16decd90917ec190ccf0409e5",
     "neutral-grotesque":
-        "c7605842266c41c0d9ded59adac768ed667dfec899b7b21582c8a0ae5eaac571",
+        "84a5a126338e1396fed1698ea0ccd658ffa4b0f4dd8498e73954339ea4f43649",
     "test-double-storey":
-        "d1c405283b5065efee9e986fb62d99685f60437e2217c65ff4bbdf0a15e09831",
+        "fafd83a4c69ea311c7991a91a34ff884665e8807574eca3850c520548b8c2789",
     "test-single-storey":
-        "4624c77b990d2b33bc3fbcfec393e16099bec3d4f59b2b5bc82dbadba93ccb53",
+        "c8ad91089b5ecfee42ec6da02784fbcf78e4b89aeb15dc45e39ae324b87914ca",
 }
 
 

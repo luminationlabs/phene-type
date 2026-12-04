@@ -392,8 +392,10 @@ def test_pu_the_round_added_no_ledger_row(corpus):
     # to be cut where its crown's quadrant, continued, meets the right limit
     # and its height seed (`r_arm_height`) left with its last consumer;
     # 289 -> 290 with the single-storey g's tail turn
-    # (`g_tail_turn_over_descender`)
-    assert len(rows - AUTHORED_LATER) == 290
+    # (`g_tail_turn_over_descender`); 290 -> 291 when the s's upper
+    # terminal came to stand its reach inside the right limit
+    # (`s_upper_terminal_inset_over_ink_width`)
+    assert len(rows - AUTHORED_LATER) == 291
     seeds = [k for k, r in corpus.observations.rows.items()
              if r.kind == "seed"]
     # the unmeasured column is a CEILING: the measurement grew no debt, and

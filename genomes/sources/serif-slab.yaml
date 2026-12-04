@@ -32,6 +32,22 @@ alternates: [barless]
 
 overrides:
 
+  # --- the s's upper terminal on its limit (2026-12-03) ---------------------
+  # Held for both serif drafts (the transitional extends this spec).
+  tunables.terminal_inset:
+    value: -0.049
+    row: s_upper_terminal_inset_over_ink_width
+    reason: "R5, a held reading (2026-12-03).  The delta is the row's
+      neutral, 0.049, taken off: a reach of zero, so the s's, S's and dollar
+      sign's upper terminal stands ON the right limit as it stood before the
+      reach was a freedom (DESCRIPTION-SPEC §2: a zero reach is the limit),
+      every outline byte-identical.  At the serif class's mean (0.0666) this
+      draft's s fullness, held as a ratchet in tests/test_spine_fullness.py,
+      falls from 2.215 to 2.183, away from its class; the transitional's s
+      reads 2.229 -> 2.259.  What would lift the hold is the slab s's
+      spine: it draws rounder than its dial says, and moving its upper end
+      in rounds it further"
+
   # --- the teardrop terminal (2026-10) --------------------------------------
   # Every curved free end of these roles is drawn as a teardrop WHERE its
   # description declares a swell wider than the stroke there: the serif

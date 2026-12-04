@@ -75,7 +75,7 @@
 #       name; where the name's own glyph leaves, it keeps the name and the rest
 #       each take their mean under their own key.  A held name splits nothing.
 #
-# overrides in this file: 67
+# overrides in this file: 68
 name: serif-transitional
 version: 0
 seed: 0
@@ -889,6 +889,16 @@ tunables:
                    # class mean, class spread 23.0058 > tol 3)
   tail_waist_reach: -0.036  # <- question_tail_waist_h_over_ink_width: neutral 0.649 -> 0.6131 (serif
                     # class mean, class spread 0.0920 > tol 0.03)
+  terminal_inset: -0.049  # OVERRIDE row s_upper_terminal_inset_over_ink_width; R5, a held reading
+                  # (2026-12-03). The delta is the row's neutral, 0.049, taken off: a reach
+                  # of zero, so the s's, S's and dollar sign's upper terminal stands ON the
+                  # right limit as it stood before the reach was a freedom (DESCRIPTION-SPEC
+                  # §2: a zero reach is the limit), every outline byte-identical. At the
+                  # serif class's mean (0.0666) this draft's s fullness, held as a ratchet
+                  # in tests/test_spine_fullness.py, falls from 2.215 to 2.183, away from
+                  # its class; the transitional's s reads 2.229 -> 2.259. What would lift
+                  # the hold is the slab s's spine: it draws rounder than its dial says, and
+                  # moving its upper end in rounds it further
   three@lower_end_v: -0.017  # <- three_lower_end_v_over_cap_height: neutral 0.188 -> 0.1709 (serif
                      # class mean, class spread 0.1038 > tol 0.03)
   three@lower_swell: +0.002  # <- three_lower_terminal_swell_over_lc_stem: neutral 0.973 -> 0.9755

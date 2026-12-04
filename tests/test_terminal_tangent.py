@@ -60,7 +60,8 @@ def _corpus_copy(tmp_path, *edits):
 #: s's spine is the corpus's other `s_curve`, and `start` its degree-1 terminal.
 # s's terminal face centre is a population row, reached through the control
 # the reflection forces (§4.2 refuses a dial whose image needs arithmetic).
-_S_START = "      start: {at: {h: right, v: axis(dof(terminal_face_control))}}\n"
+_S_START = ("      start: {at: {h: 'ink_inset(right, dof(terminal_inset))',\n"
+            "                   v: axis(dof(terminal_face_control))}}\n")
 
 
 # ---------------------------------------------------------------------------
@@ -116,7 +117,8 @@ def test_an_authored_terminal_tangent_replaces_the_chord_rule(tmp_path,
     root = _corpus_copy(
         tmp_path,
         ("lowercase/s.yaml", _S_START,
-         "      start: {at: {h: right, v: axis(dof(terminal_face_control))},\n"
+         "      start: {at: {h: 'ink_inset(right, dof(terminal_inset))',\n"
+         "                   v: axis(dof(terminal_face_control))},\n"
          "              tangent: horizontal}\n"))
     after = resolve_with_diagnostics(load_corpus(root), neutral, 7).glyphs["s"]
     authored = _terminal_direction(after, "start")
@@ -135,7 +137,8 @@ def test_an_unauthored_terminal_is_untouched(tmp_path, neutral):
     root = _corpus_copy(
         tmp_path,
         ("lowercase/s.yaml", _S_START,
-         "      start: {at: {h: right, v: axis(dof(terminal_face_control))},\n"
+         "      start: {at: {h: 'ink_inset(right, dof(terminal_inset))',\n"
+         "                   v: axis(dof(terminal_face_control))},\n"
          "              tangent: horizontal}\n"))
     after = resolve_with_diagnostics(load_corpus(root), neutral, 7).glyphs["s"]
     assert _terminal_direction(before, "end") == \
@@ -147,7 +150,8 @@ def test_the_mapping_form_carries_the_sibling_evidence(tmp_path):
     root = _corpus_copy(
         tmp_path,
         ("lowercase/s.yaml", _S_START,
-         "      start: {at: {h: right, v: axis(dof(terminal_face_control))},\n"
+         "      start: {at: {h: 'ink_inset(right, dof(terminal_inset))',\n"
+         "                   v: axis(dof(terminal_face_control))},\n"
          "              tangent: {direction: vertical,\n"
          "                        evidence: \"free(s_skeleton_point_rms_over_ink_width)\"}}\n"))
     node = load_corpus(root).characters["s"].alternates["plain"].nodes["start"]
@@ -162,7 +166,8 @@ def test_the_walk_sees_the_new_declaration_site(tmp_path):
     root = _corpus_copy(
         tmp_path,
         ("lowercase/s.yaml", _S_START,
-         "      start: {at: {h: right, v: axis(dof(terminal_face_control))},\n"
+         "      start: {at: {h: 'ink_inset(right, dof(terminal_inset))',\n"
+         "                   v: axis(dof(terminal_face_control))},\n"
          "              tangent: vertical}\n"))
     alternate = load_corpus(root).characters["s"].alternates["plain"]
     assert "nodes/start/tangent" in {where for where, _ in

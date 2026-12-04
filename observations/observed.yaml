@@ -411,6 +411,8 @@ observations:
     kind: neutral
   s_upper_bowl_inboard_over_ink_width:
     kind: neutral
+  s_upper_terminal_inset_over_ink_width:
+    kind: neutral
   seven_foot_centre_over_ink_width:
     kind: neutral
   six_head_end_h_over_ink_width:

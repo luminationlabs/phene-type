@@ -49,13 +49,14 @@ GENOMES = (
 #: 1.55 sd (grotesque styles) and 1.66 (humanist), the S 1.83 and 1.80, and
 #: across the sweeps up to 3.9; now the worst of the sweeps is the reading
 #: held here, 1.12 sd (grotesque s), 1.27 and 1.45 (humanist s and S).  What
-#: is left is the upper terminal's reach: it stands on the frame's right
-#: limit, where the grotesque class stands it 0.034 of the width inside the
-#: lower bowl's extreme and the humanist class 0.044, a separate placement
-#: (docs/PLAN.md).  Accepted 2026-12-02.
-HELD = {("neutral-grotesque", "s_halves_offset_over_ink_width"): 0.0169,
-        ("demo-contrast", "s_halves_offset_over_ink_width"): 0.0169,
-        ("humanist", "s_halves_offset_over_ink_width"): 0.0170,
+#: was left is the upper terminal's reach.  On the grotesque styles it now
+#: stands its class's inset inside the right limit
+#: (``s_upper_terminal_inset_over_ink_width``, 2026-12-03) and every reading
+#: of the sweeps is inside the class's sd; the humanist holds its terminal on
+#: the limit (its source's R5 override: at its class's reach its s and S
+#: mouths fall to -2.6 and -2.3 sd), so its two readings stay held.
+#: Accepted 2026-12-02.
+HELD = {("humanist", "s_halves_offset_over_ink_width"): 0.0170,
         ("humanist", "S_halves_offset_over_ink_width"): 0.0168}
 
 #: Each dial alone at the ends of its slider, and the weight with the width
@@ -205,3 +206,28 @@ def test_the_lean_stays_in_its_class_band_as_the_aperture_opens(
     the population's offset is flat across its whole aperture range."""
     settings = [{"roles.aperture.openness": value} for value in OPENNESS]
     assert _outside(corpus, tmp_path, rows, name, klass, settings) == []
+
+
+@pytest.mark.parametrize("name,klass", [g for g in GENOMES
+                                        if g[1] == "sans/grotesque"])
+def test_the_upper_terminal_stands_its_class_inset_inside_the_lower_bowl(
+        corpus, tmp_path, name, klass):
+    """The quantity the offset was made of (2026-12-03): on the grotesque
+    styles the s's and S's upper terminal stands its class's reach inside
+    the right limit (``ink_inset(right, dof(terminal_inset))``), so its ink
+    stands inside the lower bowl's extreme by the class's inset, and at
+    every openness of the slider: the lever moves an inset end along its
+    limit with its ink at the reach.  The lower terminal stays on the left
+    limit, the ink's left (its class stands it past the upper bowl's
+    extreme, -0.039, sd 0.013, where ours read -0.033)."""
+    data = json.loads((ROOT / "refdata" / "wide" / "verdicts.json")
+                      .read_text("utf-8"))
+    rows = {r["measure"]: r for r in data if r["measure"] in INSET_ROWS}
+    for value in (None,) + OPENNESS:
+        setting = {} if value is None else {"roles.aperture.openness": value}
+        got = _reading(corpus, tmp_path, _genome(name, setting))
+        for row in ("s_upper_terminal_inset_over_ink_width",
+                    "S_upper_terminal_inset_over_ink_width"):
+            cls = rows[row]["classes"][klass]
+            assert abs(got[row] - cls["mean"]) <= cls["sd"], (
+                value, row, round(got[row], 4), cls["mean"], cls["sd"])

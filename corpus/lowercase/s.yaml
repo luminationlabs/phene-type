@@ -1,5 +1,8 @@
 # The spine letter; $spine.* styles s and S together.  The lower half is the
-# upper half turned 180 degrees about the structural centre.
+# upper half turned 180 degrees about the structural centre, but for the two
+# terminals' reach: the upper terminal's ink stands a measured inset inside the
+# right limit, short of the lower bowl's side, and the lower terminal's on the
+# left limit, the ink's left.
 letter: s
 codepoint: 0x73
 frame: {vertical: x}
@@ -13,8 +16,9 @@ alternates:
       overrides:
         mirror(side): {h: right}
     nodes:
-      start: {at: {h: right, v: axis(dof(terminal_face_control))}}
-      end:   {at: mirror(start)}
+      start: {at: {h: 'ink_inset(right, dof(terminal_inset))',
+                   v: axis(dof(terminal_face_control))}}
+      end:   {at: {h: left, v: mirror(start)}}
     edges:
       spine:
         role: spine
