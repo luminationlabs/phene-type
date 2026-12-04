@@ -6730,6 +6730,15 @@
    "space": "ink",
    "subject": ">"
   },
+  "h_arch_crown_column_over_gap": {
+   "axis": "h",
+   "cross_subject": false,
+   "domain": "h-position",
+   "note": "the column at which the h's arch's centreline crowns (the extreme of its vertical ink runs' midpoints), as a fraction of the gap between its two stems' centres from the springing stem",
+   "reference": "the gap between the arch's stems' centres",
+   "space": "centreline",
+   "subject": "h"
+  },
   "h_arch_entry_skeleton_deg": {
    "axis": "none",
    "cross_subject": false,
@@ -7499,6 +7508,15 @@
    "reference": "the arch's crown",
    "space": "ink",
    "subject": "m"
+  },
+  "n_arch_crown_column_over_gap": {
+   "axis": "h",
+   "cross_subject": false,
+   "domain": "h-position",
+   "note": "the column at which the n's arch's centreline crowns (the extreme of its vertical ink runs' midpoints), as a fraction of the gap between its two stems' centres from the springing stem",
+   "reference": "the gap between the arch's stems' centres",
+   "space": "centreline",
+   "subject": "n"
   },
   "n_arch_entry_skeleton_deg": {
    "axis": "none",
@@ -10985,6 +11003,15 @@
    "reference": "lowercase stem",
    "space": "ink",
    "subject": "two"
+  },
+  "u_arch_crown_column_over_gap": {
+   "axis": "h",
+   "cross_subject": false,
+   "domain": "h-position",
+   "note": "the column at which the u's arch's centreline crowns (the extreme of its vertical ink runs' midpoints), as a fraction of the gap between its two stems' centres from the springing stem",
+   "reference": "the gap between the arch's stems' centres",
+   "space": "centreline",
+   "subject": "u"
   },
   "u_arch_ridge_at_far_fifth_over_x_height": {
    "axis": "v",

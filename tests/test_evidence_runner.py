@@ -119,7 +119,7 @@ def test_every_registered_probe_answers_the_official_run_contract():
     sys.path.insert(0, str(ROOT / "tools"))
     import probe  # noqa: E402
 
-    assert len(probe.PROBES) == 56
+    assert len(probe.PROBES) == 57
     hatch = []
     for spec in probe.PROBES:
         loaded = spec.load()

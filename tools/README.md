@@ -116,6 +116,7 @@ A module with no `PROBE` is on the escape hatch entirely: it carries a module-le
 | `measure_departure.py` | the angle a stroke leaves its host at, on the skeleton: the arch from the stem |
 | `measure_at_mouth.py` | the at sign's mouth: the white gap between its tail's tip and its rising side |
 | `measure_shoulder_notch.py` | the shoulder's notch and inner springing on n h m r; the arch's ridge a fifth across, and the springing quadrant it rises in -- centre and exponent -- with the far fifth, on n h u U |
+| `measure_arch_crown.py` | the column at which an arch's centreline crowns, as a fraction of the gap between its stems' centres, on n h u: the extreme of the arch's vertical ink runs' midpoints, crown column free |
 | `measure_arch_weight.py` | the arch's thickness at the springing run, the crown and the descent, on n and h |
 | `measure_terminal_swell.py` | how wide a curved stroke is at its free end -- a ball, a cut or a thinning -- at fourteen terminal sites of c e a r f y j 2 3 5 6 9: the widest disc the end holds, over the lowercase stem |
 | `measure_spacing_multipliers.py` | the spacing table: per face, the multiplier on the engine's area that reproduces the designer's sidebearings, per frame (lowercase / capitals and figures) and side class, read with the engine's own body-line reading |

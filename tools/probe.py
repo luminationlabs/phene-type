@@ -684,6 +684,10 @@ PROBES: Tuple[Spec, ...] = (
          "the arch's thickness perpendicular to its centreline at the "
          "springing run, the crown and the descent: the weight ramp the "
          "population draws along an arch"),
+    Spec("measure_arch_crown", ("arch-crown",),
+         "the column at which an arch's centreline crowns, as a fraction of "
+         "the gap between its stems, on n h u: where the constructor puts "
+         "the crown"),
     Spec("measure_terminal_swell", ("terminal-swell",),
          "how wide a curved stroke is at its free end -- a ball, a cut or a "
          "thinning -- at fourteen terminal sites, in lowercase stems"),
