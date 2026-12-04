@@ -759,6 +759,10 @@ PROBES: Tuple[Spec, ...] = (
          "TEST-PLAN section b's junction density where only two strokes "
          "meet -- joints, tangents, vertices, apexes -- the sites located "
          "on the ridge, the reference read under four candidate rules"),
+    Spec("measure_tail_weight", ("tail-weight",),
+         "how heavy a tail is through its turn: where its outer edge runs "
+         "at 45 degrees and where it runs horizontal, over the stem and "
+         "over the round's own reading"),
 )
 
 

@@ -897,6 +897,42 @@
    "space": "ink",
    "subject": "J"
   },
+  "J_tail_weight_45_over_O_45": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "weight",
+   "note": "the thickness of the J's tail along its outer edge's inward normal, where its outer edge runs at 45 degrees",
+   "reference": "the O's own reading by the same walk",
+   "space": "ink",
+   "subject": "J"
+  },
+  "J_tail_weight_45_over_cap_stem": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "weight",
+   "note": "the thickness of the J's tail along its outer edge's inward normal, where its outer edge runs at 45 degrees",
+   "reference": "cap stem",
+   "space": "ink",
+   "subject": "J"
+  },
+  "J_tail_weight_bottom_over_O_bottom": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "weight",
+   "note": "the thickness of the J's tail along its outer edge's inward normal, where its outer edge first runs horizontal",
+   "reference": "the O's own reading by the same walk",
+   "space": "ink",
+   "subject": "J"
+  },
+  "J_tail_weight_bottom_over_cap_stem": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "weight",
+   "note": "the thickness of the J's tail along its outer edge's inward normal, where its outer edge first runs horizontal",
+   "reference": "cap stem",
+   "space": "ink",
+   "subject": "J"
+  },
   "J_turn_density_ratio_heavier": {
    "axis": "none",
    "cross_subject": false,
@@ -1247,6 +1283,24 @@
    "domain": "ink-width",
    "note": "O: the ink bounding box's width over the face's cap height (the H glyph's ink top).  The same quantity as the shipped G_width_over_cap_height / J_width_over_cap_height / M_width_over_cap_height rows, spelled the way the later *_ink_width_over_cap_height rows are.  Against the INK box, not the advance: sidebearings are a spacing decision.  This is what a `proportions:` class in a genome sets, so a class whose letters do not share a cluster here is a class the population contradicts",
    "reference": "cap height",
+   "space": "ink",
+   "subject": "O"
+  },
+  "O_round_weight_45_over_cap_stem": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "weight",
+   "note": "the O's thickness along its outer edge's inward normal in its lower right quadrant, where its outer edge runs at 45 degrees",
+   "reference": "cap stem",
+   "space": "ink",
+   "subject": "O"
+  },
+  "O_round_weight_bottom_over_cap_stem": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "weight",
+   "note": "the O's thickness along its outer edge's inward normal in its lower right quadrant, at its bottom",
+   "reference": "cap stem",
    "space": "ink",
    "subject": "O"
   },
@@ -4833,6 +4887,24 @@
    "space": "centreline",
    "subject": "comma"
   },
+  "comma_tail_weight_45_over_lc_stem": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "weight",
+   "note": "the thickness of the comma's tail along its outer edge's inward normal, where its outer edge runs at 45 degrees",
+   "reference": "lowercase stem",
+   "space": "ink",
+   "subject": "comma"
+  },
+  "comma_tail_weight_45_over_o_45": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "weight",
+   "note": "the thickness of the comma's tail along its outer edge's inward normal, where its outer edge runs at 45 degrees",
+   "reference": "the o's own reading by the same walk",
+   "space": "ink",
+   "subject": "comma"
+  },
   "comma_tip_h_over_ink_width": {
    "axis": "h",
    "cross_subject": false,
@@ -6631,6 +6703,42 @@
    "space": "centreline",
    "subject": "g"
   },
+  "g_tail_weight_45_over_lc_stem": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "weight",
+   "note": "the thickness of the g's tail along its outer edge's inward normal, where its outer edge runs at 45 degrees",
+   "reference": "lowercase stem",
+   "space": "ink",
+   "subject": "g"
+  },
+  "g_tail_weight_45_over_o_45": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "weight",
+   "note": "the thickness of the g's tail along its outer edge's inward normal, where its outer edge runs at 45 degrees",
+   "reference": "the o's own reading by the same walk",
+   "space": "ink",
+   "subject": "g"
+  },
+  "g_tail_weight_bottom_over_lc_stem": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "weight",
+   "note": "the thickness of the g's tail along its outer edge's inward normal, where its outer edge first runs horizontal",
+   "reference": "lowercase stem",
+   "space": "ink",
+   "subject": "g"
+  },
+  "g_tail_weight_bottom_over_o_bottom": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "weight",
+   "note": "the thickness of the g's tail along its outer edge's inward normal, where its outer edge first runs horizontal",
+   "reference": "the o's own reading by the same walk",
+   "space": "ink",
+   "subject": "g"
+  },
   "grave_axis_foot_h_over_ink_width": {
    "axis": "h",
    "cross_subject": false,
@@ -7068,6 +7176,42 @@
    "domain": "length",
    "note": "the diameter of the largest disc the j's tail terminal holds within one stem of its free end, over the lowercase stem: a ball reads about a stem, a cut reads the stroke",
    "reference": "lowercase stem",
+   "space": "ink",
+   "subject": "j"
+  },
+  "j_tail_weight_45_over_lc_stem": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "weight",
+   "note": "the thickness of the j's tail along its outer edge's inward normal, where its outer edge runs at 45 degrees",
+   "reference": "lowercase stem",
+   "space": "ink",
+   "subject": "j"
+  },
+  "j_tail_weight_45_over_o_45": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "weight",
+   "note": "the thickness of the j's tail along its outer edge's inward normal, where its outer edge runs at 45 degrees",
+   "reference": "the o's own reading by the same walk",
+   "space": "ink",
+   "subject": "j"
+  },
+  "j_tail_weight_bottom_over_lc_stem": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "weight",
+   "note": "the thickness of the j's tail along its outer edge's inward normal, where its outer edge first runs horizontal",
+   "reference": "lowercase stem",
+   "space": "ink",
+   "subject": "j"
+  },
+  "j_tail_weight_bottom_over_o_bottom": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "weight",
+   "note": "the thickness of the j's tail along its outer edge's inward normal, where its outer edge first runs horizontal",
+   "reference": "the o's own reading by the same walk",
    "space": "ink",
    "subject": "j"
   },
@@ -8040,6 +8184,24 @@
    "note": "the exponent n of the superellipse the o's ring centreline follows, the median of its four quadrants' diagonal crossings; `bowl.squareness` is (n - 2) / 4 and this is its envelope's quantity, not its correlate",
    "reference": "none (a superellipse exponent)",
    "space": "centreline",
+   "subject": "o"
+  },
+  "o_round_weight_45_over_lc_stem": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "weight",
+   "note": "the o's thickness along its outer edge's inward normal in its lower right quadrant, where its outer edge runs at 45 degrees",
+   "reference": "lowercase stem",
+   "space": "ink",
+   "subject": "o"
+  },
+  "o_round_weight_bottom_over_lc_stem": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "weight",
+   "note": "the o's thickness along its outer edge's inward normal in its lower right quadrant, at its bottom",
+   "reference": "lowercase stem",
+   "space": "ink",
    "subject": "o"
   },
   "o_thick_over_lc_stem": {
@@ -9305,6 +9467,24 @@
    "note": "the height of that waist over the cap -- the frame question.yaml is written in, so the row and the placement are in one domain",
    "reference": "cap height",
    "space": "centreline",
+   "subject": "question"
+  },
+  "question_tail_weight_45_over_O_45": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "weight",
+   "note": "the thickness of the question's tail along its outer edge's inward normal, where its outer edge runs at 45 degrees",
+   "reference": "the O's own reading by the same walk",
+   "space": "ink",
+   "subject": "question"
+  },
+  "question_tail_weight_45_over_cap_stem": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "weight",
+   "note": "the thickness of the question's tail along its outer edge's inward normal, where its outer edge runs at 45 degrees",
+   "reference": "cap stem",
+   "space": "ink",
    "subject": "question"
   },
   "quotedbl_foot_over_cap_height": {
@@ -10597,6 +10777,42 @@
    "space": "centreline",
    "subject": "t"
   },
+  "t_tail_weight_45_over_lc_stem": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "weight",
+   "note": "the thickness of the t's tail along its outer edge's inward normal, where its outer edge runs at 45 degrees",
+   "reference": "lowercase stem",
+   "space": "ink",
+   "subject": "t"
+  },
+  "t_tail_weight_45_over_o_45": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "weight",
+   "note": "the thickness of the t's tail along its outer edge's inward normal, where its outer edge runs at 45 degrees",
+   "reference": "the o's own reading by the same walk",
+   "space": "ink",
+   "subject": "t"
+  },
+  "t_tail_weight_bottom_over_lc_stem": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "weight",
+   "note": "the thickness of the t's tail along its outer edge's inward normal, where its outer edge first runs horizontal",
+   "reference": "lowercase stem",
+   "space": "ink",
+   "subject": "t"
+  },
+  "t_tail_weight_bottom_over_o_bottom": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "weight",
+   "note": "the thickness of the t's tail along its outer edge's inward normal, where its outer edge first runs horizontal",
+   "reference": "the o's own reading by the same walk",
+   "space": "ink",
+   "subject": "t"
+  },
   "t_turn_density_ratio_heavier": {
    "axis": "none",
    "cross_subject": false,
@@ -11489,6 +11705,42 @@
    "domain": "h-position",
    "note": "how far left the tail's terminal reaches below the baseline, over the ink width.  The bound y_tail_terminal_off_leg_over_ink_width states the same terminal as an OFFSET from the leg's own carrier",
    "reference": "own ink width",
+   "space": "ink",
+   "subject": "y"
+  },
+  "y_tail_weight_45_over_lc_stem": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "weight",
+   "note": "the thickness of the y's tail along its outer edge's inward normal, where its outer edge runs at 45 degrees",
+   "reference": "lowercase stem",
+   "space": "ink",
+   "subject": "y"
+  },
+  "y_tail_weight_45_over_o_45": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "weight",
+   "note": "the thickness of the y's tail along its outer edge's inward normal, where its outer edge runs at 45 degrees",
+   "reference": "the o's own reading by the same walk",
+   "space": "ink",
+   "subject": "y"
+  },
+  "y_tail_weight_bottom_over_lc_stem": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "weight",
+   "note": "the thickness of the y's tail along its outer edge's inward normal, where its outer edge first runs horizontal",
+   "reference": "lowercase stem",
+   "space": "ink",
+   "subject": "y"
+  },
+  "y_tail_weight_bottom_over_o_bottom": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "weight",
+   "note": "the thickness of the y's tail along its outer edge's inward normal, where its outer edge first runs horizontal",
+   "reference": "the o's own reading by the same walk",
    "space": "ink",
    "subject": "y"
   },

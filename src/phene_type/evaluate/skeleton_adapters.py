@@ -1420,6 +1420,14 @@ OUT_OF_SCOPE: Mapping[str, str] = {
     "h_arch_weight_at_fifth_over_lc_stem": "stroke thickness — ink only, tier 2's",
     "h_arch_weight_at_crown_over_lc_stem": "stroke thickness — ink only, tier 2's",
     "u_arch_weight_at_descent_over_lc_stem": "stroke thickness — ink only, tier 2's",
+    # a tail's weight through its turn and the round's beside it, read along
+    # the outer edge's inward normal (tools/measure_tail_weight.py)
+    "g_tail_weight_45_over_lc_stem": "stroke thickness — ink only, tier 2's",
+    "j_tail_weight_45_over_lc_stem": "stroke thickness — ink only, tier 2's",
+    "o_round_weight_45_over_lc_stem": "stroke thickness — ink only, tier 2's",
+    "o_round_weight_bottom_over_lc_stem": "stroke thickness — ink only, tier 2's",
+    "O_round_weight_45_over_cap_stem": "stroke thickness — ink only, tier 2's",
+    "O_round_weight_bottom_over_cap_stem": "stroke thickness — ink only, tier 2's",
     # a whole-glyph width whose glyph is ONE STROKE.  `View.width` takes the
     # span from the frame, and ARCHITECTURE §4's inset law makes that the ink
     # body wherever a stroke's centreline is placed ON a frame limit -- which

@@ -186,7 +186,36 @@ DOMAINS = _domains()
 
 #: AGGREGATES -- population mean, then the class means, to four decimals.
 #: No face is named and no per-face reading appears in this file.
-EXPECTED: Dict[str, Dict[str, float]] = {}
+EXPECTED: Dict[str, Dict[str, float]] = {
+    "g_tail_weight_45_over_lc_stem": {"mean": 0.9577, "sans/grotesque": 0.953, "sans/humanist": 0.9685, "sans/geometric": 0.9653, "serif": 0.9364},
+    "g_tail_weight_bottom_over_lc_stem": {"mean": 0.8516, "sans/grotesque": 0.8454, "sans/humanist": 0.8295, "sans/geometric": 0.8947, "serif": 0.795},
+    "g_tail_weight_45_over_o_45": {"mean": 1.0018, "sans/grotesque": 0.9931, "sans/humanist": 1.0166, "sans/geometric": 0.9971, "serif": 1.0111},
+    "g_tail_weight_bottom_over_o_bottom": {"mean": 0.9983, "sans/grotesque": 0.9934, "sans/humanist": 0.9933, "sans/geometric": 0.9848, "serif": 1.0449},
+    "j_tail_weight_45_over_lc_stem": {"mean": 0.8454, "sans/grotesque": 1.0117, "sans/humanist": 0.9413, "sans/geometric": 0.9888, "serif": 0.6974},
+    "j_tail_weight_bottom_over_lc_stem": {"mean": 0.8006, "sans/grotesque": 0.8807, "sans/humanist": 0.8887, "sans/geometric": 0.8913, "serif": 0.6986},
+    "j_tail_weight_45_over_o_45": {"mean": 0.9566, "sans/grotesque": 1.0702, "sans/humanist": 1.0114, "sans/geometric": 1.0229, "serif": 0.8679},
+    "j_tail_weight_bottom_over_o_bottom": {"mean": 1.1799, "sans/grotesque": 1.0457, "sans/humanist": 1.1306, "sans/geometric": 0.9871, "serif": 1.3216},
+    "y_tail_weight_45_over_lc_stem": {"mean": 0.8449, "sans/grotesque": 0.92, "sans/humanist": 0.9246, "sans/geometric": 1.0046, "serif": 0.7623},
+    "y_tail_weight_bottom_over_lc_stem": {"mean": 0.9299, "sans/grotesque": 0.8993, "sans/humanist": 1.0064, "sans/geometric": 0.8861, "serif": 0.9208},
+    "y_tail_weight_45_over_o_45": {"mean": 0.9822, "sans/grotesque": 0.9721, "sans/humanist": 0.9883, "sans/geometric": 1.0357, "serif": 0.9782},
+    "y_tail_weight_bottom_over_o_bottom": {"mean": 1.4813, "sans/grotesque": 1.0663, "sans/humanist": 1.2285, "sans/geometric": 1.0017, "serif": 1.7927},
+    "t_tail_weight_45_over_lc_stem": {"mean": 1.0405, "sans/grotesque": 1.0471, "sans/humanist": 1.0222, "sans/geometric": 1.0334, "serif": 1.0455},
+    "t_tail_weight_bottom_over_lc_stem": {"mean": 1.0259, "sans/grotesque": 0.8812, "sans/humanist": 0.8745, "sans/geometric": 0.8797, "serif": 1.1692},
+    "t_tail_weight_45_over_o_45": {"mean": 1.213, "sans/grotesque": 1.108, "sans/humanist": 1.1017, "sans/geometric": 1.0857, "serif": 1.3206},
+    "t_tail_weight_bottom_over_o_bottom": {"mean": 1.668, "sans/grotesque": 1.0463, "sans/humanist": 1.1132, "sans/geometric": 1.0218, "serif": 2.2494},
+    "J_tail_weight_45_over_cap_stem": {"mean": 0.8462, "sans/grotesque": 0.9812, "sans/humanist": 0.9501, "sans/geometric": 0.987, "serif": 0.7054},
+    "J_tail_weight_bottom_over_cap_stem": {"mean": 0.8036, "sans/grotesque": 0.8769, "sans/humanist": 0.8984, "sans/geometric": 0.9243, "serif": 0.693},
+    "J_tail_weight_45_over_O_45": {"mean": 0.9582, "sans/grotesque": 1.0362, "sans/humanist": 0.9944, "sans/geometric": 1.015, "serif": 0.8933},
+    "J_tail_weight_bottom_over_O_bottom": {"mean": 1.1476, "sans/grotesque": 1.0134, "sans/humanist": 1.0932, "sans/geometric": 0.9907, "serif": 1.2815},
+    "question_tail_weight_45_over_cap_stem": {"mean": 0.8702, "sans/grotesque": 0.9026, "sans/humanist": 0.8819, "sans/geometric": 0.9057, "serif": 0.8419},
+    "question_tail_weight_45_over_O_45": {"mean": 1.0061, "sans/grotesque": 0.9538, "sans/humanist": 0.9385, "sans/geometric": 0.9302, "serif": 1.0715},
+    "comma_tail_weight_45_over_lc_stem": {"mean": 0.5605, "sans/grotesque": 0.6296, "sans/humanist": 0.669, "sans/geometric": 0.7103, "serif": 0.4843},
+    "comma_tail_weight_45_over_o_45": {"mean": 0.6489, "sans/grotesque": 0.6702, "sans/humanist": 0.7218, "sans/geometric": 0.7338, "serif": 0.6087},
+    "o_round_weight_45_over_lc_stem": {"mean": 0.8776, "sans/grotesque": 0.9461, "sans/humanist": 0.9291, "sans/geometric": 0.9666, "serif": 0.8014},
+    "o_round_weight_bottom_over_lc_stem": {"mean": 0.7074, "sans/grotesque": 0.8444, "sans/humanist": 0.8034, "sans/geometric": 0.9031, "serif": 0.5528},
+    "O_round_weight_45_over_cap_stem": {"mean": 0.8743, "sans/grotesque": 0.9481, "sans/humanist": 0.952, "sans/geometric": 0.9729, "serif": 0.783},
+    "O_round_weight_bottom_over_cap_stem": {"mean": 0.7302, "sans/grotesque": 0.8665, "sans/humanist": 0.8424, "sans/geometric": 0.9333, "serif": 0.5674},
+}
 
 #: the walk
 STEPS_PER_STEM = 40.0

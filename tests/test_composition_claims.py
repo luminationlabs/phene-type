@@ -84,6 +84,12 @@ UNCLAIMED = (
     "g_counter_ink_top_over_x_height",
     "g_loop_left_over_ink_width",
     "g_outline_nick_over_lc_stem",
+    # INVARIANT (tools/measure_tail_weight.py, 2026-12-03): the single-storey
+    # g's tail where its outer edge runs at 45 degrees, over the stem.  A
+    # stroke's thickness is the weight law's, which reads it over the round
+    # (`g_tail_weight_bottom_over_o_bottom`), not a shape a description could
+    # state, so the row stays open here.
+    "g_tail_weight_45_over_lc_stem",
     "p_outline_nick_over_lc_stem",
     "q_outline_nick_over_lc_stem",
     "s_skeleton_mirror_mismatch",
