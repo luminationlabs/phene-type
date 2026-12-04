@@ -44,7 +44,7 @@ Options, from ``genome.renderer_params["inline"]`` or the constructor
 (the constructor wins; :mod:`phene_type.render.options`): ``inline_width`` (default 0.2, the line as a fraction
 of the local weight; 0 draws no line and reproduces ``grotesque`` exactly),
 ``end_gap`` (default 1.0, in local weights), ``min_weight`` (default 0.35, in
-stems) and ``min_span`` (default 0.5, in stems).
+stems) and ``min_span`` (default 0.47, in stems).
 """
 
 from __future__ import annotations
@@ -78,8 +78,15 @@ END_GAP = 1.0
 #: A stroke thinner than this anywhere, in stems, carries no line.
 MIN_WEIGHT = 0.35
 #: Less than this left after the end gaps, in stems, and a stroke carries no
-#: line: what a dot or a quote's short stroke leaves.
-MIN_SPAN = 0.5
+#: line: what a dot or a quote's short stroke leaves.  0.47 (2026-12-03, was
+#: 0.5): a tail now runs horizontal at the round's weight, which lengthens the
+#: end gap at the comma's tip and brings the shortest lined span in the
+#: shipped builds and the previews, the comma's and the semicolon's tail on
+#: the grotesque builds, from 0.516 to 0.489 stems.  The threshold moves down
+#: by that 0.027 (0.473) so the same strokes are lined as before; no stroke on
+#: any shipped build or preview spans between 0.449 (the humanist comma,
+#: unlined before and after) and 0.489.
+MIN_SPAN = 0.47
 #: Ink left on each side of the line, as a fraction of the local weight,
 #: below which an end is drawn back.  The middle of a stroke has
 #: ``(1 - k) / 2`` -- 0.4 at the default width.

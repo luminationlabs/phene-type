@@ -57,3 +57,34 @@ def test_the_round_bottom_thins_with_the_class_contrast(rows):
     classes = rows["o_round_weight_bottom_over_lc_stem"]["classes"]
     assert classes["serif"]["mean"] < min(classes[k]["mean"] for k in SANS)
 
+
+def test_a_tail_leaves_its_stem_at_the_stem_and_bottoms_at_the_round():
+    """The weight law's tail: the stem's weight where it runs vertical, the
+    round's where it runs horizontal (ARCHITECTURE §7.2)."""
+    from phene_type.model.weight import WeightLaw
+
+    law = WeightLaw(stem=100.0, contrast=0.52, bowl_weight=1.112,
+                    crossbar_weight=0.54, shoulder_taper=0.8)
+    assert law.weight("tail", 90.0) == pytest.approx(law.weight("stem", 90.0))
+    assert law.weight("tail", 0.0) == pytest.approx(law.weight("bowl", 0.0))
+
+
+@pytest.fixture(scope="module")
+def contrasted():
+    from phene_type.resolver.resolve import resolve_with_diagnostics
+    from phene_type.schema.loader import genome_root, load_corpus, load_genome
+
+    genome = load_genome(genome_root() / "demo-contrast.yaml")
+    return resolve_with_diagnostics(load_corpus(), genome, genome.seed).glyphs
+
+
+@pytest.mark.parametrize("glyph", ("g", "J", "j", "t"))
+def test_a_stem_that_turns_into_a_tail_stays_plumb(contrasted, glyph):
+    """The stem's centreline stands at one column from its top to the node
+    it hands its tail at, on the most contrasted build: a tail heavier than
+    its stem at the join would move the node the two share on a frame limit
+    inboard of the stem's top."""
+    xs = [point[0] for segment in contrasted[glyph].segments
+          if segment.role == "stem"
+          for cubic in segment.centerline for point in (cubic[0], cubic[3])]
+    assert max(xs) - min(xs) < 1e-6, (glyph, min(xs), max(xs))

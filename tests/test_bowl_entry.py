@@ -172,11 +172,25 @@ def test_the_double_storey_a_s_foot_stays_on_its_stem_s_axis(genome):
 #: 0.6695, demo-contrast's inside-envelope 0.7029 -> 0.6896 (the whole-
 #: population map mixes double-storey g's and the geometric class's wider
 #: g's).  Nothing else moved.
+#:
+#: DECISION, 2026-12-03 -- a tail runs horizontal at the round's weight
+#: (`tools/measure_tail_weight.py`; ARCHITECTURE section 7.2).  The g's
+#: floors moved to what the heavier tail bottom reads (renderer grotesque,
+#: seed 7): the neutral grotesque and test-single-storey 0.4452 / 0.6695 ->
+#: 0.4450 / 0.6679, demo-contrast's inside-envelope 0.6896 -> 0.6856.  Held
+#: because the rows read on the g's tail itself stand at or toward their
+#: class, the turn's depth all but unmoved: the bottom over the o's bottom
+#: 0.972 -> 1.000 (demo-contrast 0.892 -> 0.993; grotesque 0.993, sd
+#: 0.047), the 45-degree reading 0.964 -> 0.973 (0.902 -> 0.915; 0.993, sd
+#: 0.045), `g_tail_turn_over_descender` -0.135 -> -0.140 (-0.144 -> -0.150;
+#: -0.111, sd 0.148), the inset at half depth 0.124 -> 0.1235 (0.119 ->
+#: 0.120; 0.111, sd 0.015), section b's g.turn 1.0705 -> 1.0640 (1.1705 ->
+#: 1.1465).  Nothing else moved.
 ACCEPTED: dict[str, dict[tuple[str, str], tuple[float, float]]] = {
     build: {
         ("d", "soft"): (0.6153, 0.6281), ("d", "inside"): (0.8733, 0.8995),
         ("q", "soft"): (0.6151, 0.6291), ("q", "inside"): (0.8731, 0.9013),
-        ("g", "soft"): (0.4452, 0.4588), ("g", "inside"): (0.6695, 0.6958),
+        ("g", "soft"): (0.4450, 0.4588), ("g", "inside"): (0.6679, 0.6958),
         ("a", "soft"): (0.5708, 0.5861),
     }
     for build in ("neutral-grotesque", "test-single-storey")
@@ -189,7 +203,7 @@ ACCEPTED["test-double-storey"] = {
 ACCEPTED["test-single-storey"].pop(("a", "soft"))
 ACCEPTED["demo-contrast"] = {
     ("d", "inside"): (0.8714, 0.8893), ("q", "inside"): (0.8705, 0.8910),
-    ("g", "inside"): (0.6896, 0.7096),
+    ("g", "inside"): (0.6856, 0.7096),
     ("a", "soft"): (0.5515, 0.5629), ("a", "inside"): (0.7713, 0.7748),
 }
 ACCEPTED["humanist"] = {

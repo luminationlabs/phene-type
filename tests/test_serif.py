@@ -633,17 +633,20 @@ def test_serif_is_registered_and_the_shipped_names_are_untouched():
 #: And n, m, h and u on every build when an arch whose far end is not a
 #: springing came to crown at its class's measured column, its springing
 #: quadrant on its stated superellipse and the crown G2 (2026-12-03).
+#: And every glyph with a tail -- comma, g, j, t, y, J, Q, the question mark,
+#: the quotes and the semicolon, and the humanist's tailed l -- when a tail
+#: came to run horizontal at the round's weight (2026-12-03).
 SHIPPED_CHARSTRINGS = {
     "demo-contrast":
-        "d4593a729e265ed9dc4351d1a6fa95f458f405f9a6ebc66f78b7891e53d2add3",
+        "ffeca6c0812ac1e422f7f57d989c4b442fe950c7fc34962e75095ff6ebcdea8b",
     "humanist":
-        "f2e2cc7d7834d93c3a1cb885240670f6efcf458807d6556e7f65d7aa1c071120",
+        "81be571ee7cccac8b1dcddffe05a53dd5c156fce581b123eebc553a79c023fbb",
     "neutral-grotesque":
-        "e48ae883dc97d771ef80c3e35ca469876accee41c288077e8568b1890ed580d2",
+        "acd6f88e86f3e0f1fa2b97bf0e9968366943d7d4378ac7399fad60df460006c2",
     "test-double-storey":
-        "f35092536f67be42c66f98a9d1ade59ceb37cc1963f268f218decf30673eaa97",
+        "487600d14d82b238af221111390e5bcf84ab93f57e3b9963b968421751cc8d36",
     "test-single-storey":
-        "7291db19c02d8db001b9caba9c02dd3a941cd37bd7c42c54ded485e96762f589",
+        "ff148a209505bdbada68ccce76aa7621e978cde0b610c4fc6771c4feeffaaaca",
 }
 
 

@@ -25,7 +25,7 @@
     "exclam bar span over cap height": 0.7219,
     "o: shipped curvature step mean": 0.534,
     "question tail foot slope deg": 1.92,
-    "question tail steepest v over tail": 0.575,
+    "question tail steepest v over tail": 0.5625,
     "s: shipped curvature step mean": 3.26
   },
   "test_falsification": {

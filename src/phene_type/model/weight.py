@@ -38,6 +38,12 @@ reaches beside it rather than at its own (ARCHITECTURE §7.2's spine row): the
 renderer passes that angle in, so this function is unchanged and the resolver
 reads it as before.
 
+A TAIL keeps the stem as its vertical reference and thins toward the
+round's horizontal, ``bowl_weight * contrast`` (2026-12-03,
+``tools/measure_tail_weight.py``): the population's tails leave their stems
+at the stem's weight and run as heavy as the o's bottom where they run
+horizontal.
+
 Units: weights are font units, angles degrees CCW from +x.
 """
 
@@ -213,6 +219,17 @@ class WeightLaw:
             # A crossbar is horizontal by anatomy; its ratio is absolute.
             return self.crossbar_weight * self.stem
         contrast = self.contrast
+        if role == "tail":
+            # A tail is drawn as heavy as the round where it runs
+            # horizontal -- its bottom reads 0.99-1.01 of the o's bottom in
+            # every sans class (`g_`/`J_tail_weight_bottom_over_o_bottom`,
+            # 2026-12-03) -- and leaves its stem at the stem's own weight,
+            # which it continues through a tangent join.  So its vertical
+            # reference stays the stem and its horizontal is the round's,
+            # ``bowl_weight * contrast``: no step where it leaves the stem,
+            # and an ink-placed node the two share (the J's and the g's
+            # `turn`) is inset by the same half-weight as the stem's top.
+            contrast = self.bowl_weight * self.contrast
         return self.reference_weight(role) * (
             contrast + (1.0 - contrast) * vertical_fraction ** DIAGONAL_EXPONENT)
 
