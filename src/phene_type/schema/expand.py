@@ -1206,10 +1206,19 @@ def _transform_terminal(transform: "_Transform", spec, where: str):
     only under a ``reframe``; a transform that REFLECTS ``v`` exchanges
     cap_height with baseline and x_height with nothing at all, which is not a
     map this table can state, so it is refused by name.
+
+    ``swell`` does not survive a ``reframe``: its row is measured on the
+    glyph that declares it, over the lowercase stem, and a reframe redraws
+    the device on another frame's stroke, whose end no row reads (C from c).
+    The image's end is its own stroke's width until a row measures it.
     """
     if spec is None:
         return spec
     finish = spec.finish
+    if finish is not None and finish.swell is not None \
+            and transform.name in _REFRAME_LINES:
+        finish = replace(finish, swell=None, swell_tunable=None, swell_source="")
+        spec = replace(spec, finish=finish)
     if finish is None or finish.plane != "on":
         return spec
     if "v" in transform.axes:
@@ -1639,11 +1648,15 @@ TRANSFORMED_FIELDS: Mapping[type, Mapping[str, str]] = {
         "line": "mapped: _REFRAME_LINES under a reframe, which moves which "
                 "metric span the frame's own top word names; refused under a "
                 "transform that reflects v",
-        "swell": "invariant: how wide an end is at its widest is a length, "
-                 "the same in every orientation of the glyph",
-        "swell_tunable": "invariant: the degree of freedom the swell names "
-                         "is one dial, whichever way the glyph is turned",
-        "swell_source": "invariant: the authored text, quoted back",
+        "swell": "mapped: _transform_terminal drops it under a reframe, whose "
+                 "stroke no swell row measures; under every other transform "
+                 "how wide an end is at its widest is a length, the same in "
+                 "every orientation of the glyph",
+        "swell_tunable": "mapped: dropped with the swell under a reframe; "
+                         "otherwise the degree of freedom the swell names is "
+                         "one dial, whichever way the glyph is turned",
+        "swell_source": "mapped: dropped with the swell under a reframe; "
+                        "otherwise the authored text, quoted back",
     },
     Same: {
         "as_edge": "mapped: transform.id()",
