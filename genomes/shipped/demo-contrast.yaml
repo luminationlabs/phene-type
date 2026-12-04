@@ -75,7 +75,7 @@
 #       name; where the name's own glyph leaves, it keeps the name and the rest
 #       each take their mean under their own key.  A held name splits nothing.
 #
-# overrides in this file: 55
+# overrides in this file: 56
 name: demo-contrast
 version: 0
 seed: 0
@@ -787,8 +787,14 @@ tunables:
               # (sans/grotesque class mean, class spread 0.0737 > tol 0.03)
   tail_taper: +0.229  # <- question_stem_foot_width_over_lc_stem: neutral 0.741 -> 0.9704
               # (sans/grotesque class mean, class spread 0.3952 > tol 0.1)
-  tail_terminal_centre: +0.04  # <- g_tail_terminal_centre_over_ink_width: neutral 0.147 -> 0.1871
-                        # (sans/grotesque class mean, class spread 0.0678 > tol 0.03)
+  tail_terminal_centre: +0.0  # OVERRIDE row g_tail_terminal_centre_over_ink_width; R5, a style choice
+                        # inside the row's band (2026-12-03). The single-storey g's tail ends
+                        # 0.147 of the ink width in from the left, the row's neutral, where the
+                        # grotesque class's mean is 0.1871 (sd 0.0894, n over the faces that draw
+                        # a free tail terminal): 0.45 class sd toward the longer tails. At the
+                        # class mean the tail's end stood well short of the bowl's left extreme
+                        # and the tail read short under its bowl; the class's spread covers tails
+                        # from that short to ones level with the bowl (0.097 is -1 sd)
   tail_terminal_height: -0.064  # <- l_tail_terminal_over_x_height: neutral 0.2 -> 0.1364 (sans/grotesque
                         # class mean, class spread 0.0659 > tol 0.03)
   tail_terminal_tip: -0.023  # <- y_tail_terminal_tip_over_ink_width: neutral 0.099 -> 0.0759

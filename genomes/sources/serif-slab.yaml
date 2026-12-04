@@ -34,6 +34,11 @@ overrides:
 
   # --- the s's upper terminal on its limit (2026-12-03) ---------------------
   # Held for both serif drafts (the transitional extends this spec).
+  # The base spec holds the single-storey g's tail end at the row's neutral
+  # (a grotesque style choice, 2026-12-03).  This class's own mean is restated
+  # here, 0.1370, so the hold does not reach this family: the override is one
+  # dial across the `extends:` chain.
+  tunables.tail_terminal_centre: {value: -0.01}
   tunables.terminal_inset:
     value: -0.049
     row: s_upper_terminal_inset_over_ink_width

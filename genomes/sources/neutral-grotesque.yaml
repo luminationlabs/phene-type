@@ -413,6 +413,18 @@ overrides:
     reason: "R5, paired with tunables.G@spur_control in the same §5.2 failure:
       the row reads 0.1512 and the family holds 0.150"
 
+  tunables.tail_terminal_centre:
+    value: 0.0
+    row: g_tail_terminal_centre_over_ink_width
+    reason: "R5, a style choice inside the row's band (2026-12-03).  The
+      single-storey g's tail ends 0.147 of the ink width in from the left, the
+      row's neutral, where the grotesque class's mean is 0.1871 (sd 0.0894, n
+      over the faces that draw a free tail terminal): 0.45 class sd toward
+      the longer tails.  At the class mean the tail's end stood well short
+      of the bowl's left extreme and the tail read short under its bowl; the
+      class's spread covers tails from that short to ones level with the
+      bowl (0.097 is -1 sd)"
+
   # --- the punctuation bodies carry a MEASURED PAD over their own ink ------
   # Each class has a landed width row, and the row is not what the body must
   # be: a mark's BODY has to hold its ink at both offsets its own turn puts it

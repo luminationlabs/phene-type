@@ -640,15 +640,15 @@ def test_serif_is_registered_and_the_shipped_names_are_untouched():
 #: to be as wide as the swell its description declares (2026-12-03).
 SHIPPED_CHARSTRINGS = {
     "demo-contrast":
-        "4b67033345dd714f7d872e37beb1f91ad1bbc55552a20909c12a5b75d3a5f973",
+        "65352a7034fed8a994ac3b18b4348123c7ba233b81a1d48036723c03232bb147",
     "humanist":
         "57d912010a218bbe48e934ea3a8e361417bb9ea32e20589b856ec22e03e417cb",
     "neutral-grotesque":
-        "5b68235e546b4628e58ade8f0ddb9e24e3838ed473e9e876e8cd80c9cbc98ff5",
+        "2ed37127bbe364a9751ef0031adbd144ae9fa7916e5e53fdf5c8aae6f6a222e8",
     "test-double-storey":
         "0fe9b0110134b0541ea6e96cd39ddc449583f7be78eb7971fb4a2605c9ea71e3",
     "test-single-storey":
-        "5c95dd86594f550ce81b7c116d78fa06e390a6a4acc9bc294ed80a43560f4ea5",
+        "5a8fbab3c656b7b189d4b34358e0a36d14b8ada452cbe1ece30d80602e326398",
 }
 
 

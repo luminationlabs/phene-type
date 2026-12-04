@@ -169,6 +169,11 @@ overrides:
   # with a class spread inside its own tolerance, so R0 gives every family the
   # 72-face mean and this family has nothing of its own to restate.
   widths.one@width: {value: 0.377622}
+  # The base spec holds the single-storey g's tail end at the row's neutral
+  # (a grotesque style choice, 2026-12-03).  This class's own mean is restated
+  # here, 0.1193, so the hold does not reach this family: the override is one
+  # dial across the `extends:` chain.
+  tunables.tail_terminal_centre: {value: -0.028}
   tunables.terminal_inset:
     value: -0.049
     row: s_upper_terminal_inset_over_ink_width

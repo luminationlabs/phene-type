@@ -1914,7 +1914,7 @@ def test_a_declared_tunable_moves_nothing_until_a_genome_sets_it(corpus, resolve
         "point_size": -0.037, "stem_free_top": 0.097, "straight_top": -0.02,
         "tail_belly_reach": 0.017, "tail_bottom_centre": 0.021,
         "tail_lower_reach": 0.054, "tail_reach": 0.044, "tail_taper": 0.229,
-        "tail_terminal_centre": 0.04, "tail_terminal_height": -0.064,
+        "tail_terminal_centre": 0.0, "tail_terminal_height": -0.064,
         "tail_terminal_tip": -0.023, "tail_turn_height": -0.149,
         "tail_waist_height": -0.026, "tail_waist_lean": -5.302,
         "tail_waist_reach": 0.037, "throat_gap": -0.063,
