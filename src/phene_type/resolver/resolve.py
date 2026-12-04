@@ -2535,10 +2535,14 @@ def _construct_arch(glyph: _Glyph, edge: Edge, start: Point, end: Point,
             blend_y = glyph.frame.baseline + span * descent
         else:
             blend_y = glyph.frame.baseline + span * (1.0 - descent)
+        # an arch whose far end is not a springing crowns at the column the
+        # population's does (``$shoulder.crown``), its springing quadrant
+        # held on its stated superellipse and the crown G2
         construction = curves.construct_arch(start, entry, apex_y, end, exponent,
                                              exit_tangent=exit_tangent,
                                              springing_exponent=springing_exponent,
-                                             blend_y=blend_y)
+                                             blend_y=blend_y,
+                                             crown=float(shoulder["crown"]))
     return _warn_arch_crown_cusp(construction, apex_weight)
 
 

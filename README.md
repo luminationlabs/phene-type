@@ -163,7 +163,7 @@ The claim is that a character is described by its structure and a small set of m
 | — Manually set | 35 (12%) |
 | Named parameters in descriptions | 264 |
 | — Shared by two or more characters | 5 |
-| Style-file values (`neutral-grotesque`) | 244 |
+| Style-file values (`neutral-grotesque`) | 245 |
 <!-- numbers: end -->
 
 <picture>

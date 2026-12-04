@@ -778,7 +778,8 @@ def construct_arch(start: Point, entry: Point, apex_y: float, end: Point,
                    exponent: float, *,
                    exit_tangent: Point | None = None,
                    springing_exponent: float | None = None,
-                   blend_y: float | None = None) -> Construction:
+                   blend_y: float | None = None,
+                   crown: float | None = None) -> Construction:
     """Springing quadrant, crown, far quadrant, and the straight run into
     ``to`` (§3.2).
 
@@ -801,10 +802,26 @@ def construct_arch(start: Point, entry: Point, apex_y: float, end: Point,
     arch with a NON-zero entry angle asymmetric about its crown, the obliquity
     being applied at one springing only.  The caller decides, structurally:
     see :func:`phene_type.resolver.resolve._arch_exit_is_a_springing`.
+
+    ``crown``, when given, is the column the crown stands at as a fraction
+    of the way from ``start`` to ``end`` (``$shoulder.crown``, the
+    population's `n_arch_crown_column_over_gap`), and it makes the arch
+    ASYMMETRIC in construction as well as in shape: the springing quadrant
+    keeps its stated superellipse -- its legs are its exponent's ``kappa``
+    of its natural legs, untouched by the crown's join -- and the far
+    quadrant meets it G2 at the crown by solving its own crown leg for the
+    springing quadrant's crown curvature, its blend leg natural (the blend
+    is G1 by contract).  A crown join the far quadrant cannot reach within
+    the leg bounds :func:`~phene_type.resolver.geometry.solve_legs` uses
+    falls back to the chain builder's shared solve and is named
+    (``arch-crown-g1``).  Without ``crown`` the crown stands at the
+    midpoint and both quadrants are solved together, as for the cap U,
+    which is symmetric.
     """
     sweep = math.copysign(1.0, end[0] - start[0]) or 1.0
     rising = math.copysign(1.0, apex_y - start[1]) or 1.0
-    apex = ((start[0] + end[0]) / 2.0, apex_y)
+    fraction = 0.5 if crown is None else crown
+    apex = (start[0] + fraction * (end[0] - start[0]), apex_y)
     blend = (end[0], start[1] if blend_y is None else blend_y)
     if (end[1] - blend[1]) * rising > 0.0:
         raise ResolveError(
@@ -819,8 +836,18 @@ def construct_arch(start: Point, entry: Point, apex_y: float, end: Point,
                 normalize(exit_tangent) if exit_tangent is not None
                 else (0.0, -rising)]
     springing = exponent if springing_exponent is None else springing_exponent
-    cubics, _exact = build_chain(points, tangents, kappa(exponent),
-                                 factors=(kappa(springing), kappa(exponent)))
+    diagnostics: tuple[Diagnostic, ...] = ()
+    held = None if crown is None else _crown_held(points, tangents, springing, exponent)
+    if held is not None:
+        cubics = held
+    else:
+        cubics, _exact = build_chain(points, tangents, kappa(exponent),
+                                     factors=(kappa(springing), kappa(exponent)))
+        if crown is not None:
+            diagnostics = (Diagnostic(
+                "warning", "arch-crown-g1", "",
+                "the far quadrant cannot meet the springing quadrant's crown "
+                "curvature within its leg bounds: the crown is solved jointly"),)
     # ``exact`` is False when the crown join is G1: with a springing quadrant
     # taller than it is wide (the population's lowercase arch) no leg pair
     # within the solver's bounds reaches the shared curvature, the join keeps
@@ -831,10 +858,43 @@ def construct_arch(start: Point, entry: Point, apex_y: float, end: Point,
     delta = sub(end, blend)
     line = (blend, (blend[0] + delta[0] / 3.0, blend[1] + delta[1] / 3.0),
             (blend[0] + 2.0 * delta[0] / 3.0, blend[1] + 2.0 * delta[1] / 3.0), end)
-    cubics = cubics + (line,)
+    cubics = tuple(cubics) + (line,)
     return Construction(cubics=cubics, anchors={"from": 0.0, "to": 1.0,
                                                 "blend": _path_parameter(
-                                                    len(cubics), len(cubics) - 1, 0.0)})
+                                                    len(cubics), len(cubics) - 1, 0.0)},
+                        diagnostics=diagnostics)
+
+
+def _crown_held(points: Sequence[Point], tangents: Sequence[Point],
+                springing: float, exponent: float) -> tuple[Cubic, Cubic] | None:
+    """An asymmetric arch's two quadrants with its springing quadrant held
+    on its stated superellipse and the crown G2 (:func:`construct_arch`),
+    or ``None`` where the far quadrant cannot meet it.
+
+    The far quadrant's crown curvature is ``(2/3)(u x delta - d1 (u x v)) /
+    d0**2`` (:func:`~phene_type.resolver.geometry.end_curvatures`), so with
+    its blend leg ``d1`` natural the crown leg ``d0`` that matches the
+    springing quadrant's crown curvature is one square root; it stands
+    inside the bounds :func:`~phene_type.resolver.geometry.solve_legs`
+    searches (a quarter to two and a half natural legs) or the join is not
+    taken."""
+    start, apex, blend = points
+    t0, t1, t2 = tangents
+    near = _natural_legs(start, t0, apex, t1)
+    legs = (kappa(springing) * near[0], kappa(springing) * near[1])
+    target = end_curvatures(start, t0, legs[0], apex, t1, legs[1])[1]
+    far = _natural_legs(apex, t1, blend, t2)
+    natural = (kappa(exponent) * far[0], kappa(exponent) * far[1])
+    delta = sub(blend, apex)
+    numerator = (2.0 / 3.0) * ((t1[0] * delta[1] - t1[1] * delta[0])
+                               - natural[1] * (t1[0] * t2[1] - t1[1] * t2[0]))
+    if abs(target) < 1e-12 or numerator / target <= 0.0:
+        return None
+    lead = math.sqrt(numerator / target)
+    if not 0.25 * natural[0] <= lead <= 2.5 * natural[0]:
+        return None
+    return (hermite(start, t0, legs[0], apex, t1, legs[1]),
+            hermite(apex, t1, lead, blend, t2, natural[1]))
 
 
 # ---------------------------------------------------------------------------

@@ -523,23 +523,13 @@ B_OUT_OF_BAND_PENDING_OWNER: dict[tuple[str, str], float] = {
     # left the table by being fixed: since the bowl's entry (2026-11-26) the
     # bowl crosses into the stem at its entry weight and its counter leaves
     # the stem along it, and the window reads 0.9824, inside the band.
-    # h's arch springs from a branch node at 0.566 of the x-height since
-    # 2026-09-28 -- the centre of the springing quadrant the population's
-    # ridge fits, where the quadrant's tangent is the stem's and the arch's
-    # ink hugs the axis -- so the 1.5-stem window at the node sees the stem
-    # alone, and reads 0.9457 against the branch band's floor of 0.95 (n, m,
-    # u and r read 1.000 at the same construction; h's window differs only
-    # by its ascender's reference).  The population's junctions carry more
-    # ink than the stem at their skeleton meeting because the crevice where
-    # the arch's outer edge leaves the stem (0.83 of the x-height on the n,
-    # `n_shoulder_notch_over_lc_stem`) is within a stem of it; ours is 1.4
-    # stems above the node and outside the window.  A site mismatch, not thin
-    # ink: the reading is pinned so that a move is a failure, and the
-    # renderer's branch fillet (PLAN, the crotch radius) is the
-    # question it points at.  DECISION, 2026-11-26: 0.9457 -> 0.9454
-    # when `_split_cubic` stopped returning a first half off the curve it
-    # was cut from (the fillets' cut pieces are now the curve itself).
-    ("h", "spring"): 0.9454,
+    # h's spring was pinned here at 0.9454 against the branch band's floor
+    # of 0.95 from 2026-09-28 (the arch's ink hugged the stem's axis, so the
+    # window at the node saw the stem alone) and left the table by being
+    # fixed: since an asymmetric arch crowns at its class's measured column
+    # with its springing quadrant on its stated superellipse (2026-12-03),
+    # the arch's outer edge leaves the stem lower and the window reads
+    # 0.9793, inside the band.
 }
 
 

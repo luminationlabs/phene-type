@@ -131,6 +131,9 @@ roles:
     fall_weight: 0.94
     squareness: 0.0
     descent: 0.72
+    # The column an asymmetric arch crowns at, over its stems' gap: the
+    # midpoint the constructor used before the column was measured.
+    crown: 0.5
 
   spine:
     # The loader's own enumeration.

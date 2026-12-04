@@ -344,6 +344,9 @@ ROLE_ROWS = (
     # different one (a centre near 0.71 and an exponent near the o's ring)
     (("roles", "shoulder", "spring"), "n_arch_spring_over_x_height"),
     (("roles", "shoulder", "squareness"), "n_arch_spring_exponent"),
+    # the column the arch crowns at (tools/measure_arch_crown.py, 2026-12-03);
+    # the cap U is symmetric and does not read it
+    (("roles", "shoulder", "crown"), "n_arch_crown_column_over_gap"),
     (("cap_roles", "shoulder", "spring"), "U_arch_spring_over_cap_height"),
     (("cap_roles", "shoulder", "squareness"), "U_arch_spring_exponent"),
     (("roles", "crossbar", "height"), "e_bar_centre_over_x_height"),

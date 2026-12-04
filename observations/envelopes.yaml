@@ -156,6 +156,12 @@ envelopes:
   shoulder.descent:
     measure: n_arch_ridge_at_far_fifth_over_x_height
     proxy: true
+  # the column the arch's centreline crowns at, as a fraction of the gap
+  # between its stems' centres from the springing stem, read with the column
+  # free on the extreme of the arch's vertical runs' midpoints
+  # (tools/measure_arch_crown.py, 2026-12-03): the dial's own quantity
+  shoulder.crown:
+    measure: n_arch_crown_column_over_gap
   # the crown's own weight over the stem, read perpendicular to the ridge at
   # the arch's crown (tools/measure_arch_weight.py, 2026-09-27); the n's
   # counter width was this envelope's proxy until the crown was measured.

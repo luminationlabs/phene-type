@@ -445,6 +445,8 @@ roles:
     taper_extent: 1.5  # OVERRIDE no row; no row: how far along the stroke the taper reaches,
                   # in stem widths. Same probe as roles.junction.taper
   shoulder:
+    crown: 0.596  # <- n_arch_crown_column_over_gap 0.5961 (sans/humanist class mean,
+           # class spread 0.0394 > tol 0.03)
     descent: 0.72  # OVERRIDE row n_arch_ridge_at_far_fifth_over_x_height; solved against
              # the row on this genome's own build (2026-09-28), as the neutral
              # grotesque's: the humanist class's arch centreline stands at 0.9258 of

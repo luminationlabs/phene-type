@@ -630,17 +630,20 @@ def test_serif_is_registered_and_the_shipped_names_are_untouched():
 #: And the s, the S and the dollar sign on the four grotesque-class builds
 #: when the upper terminal came to stand its class's reach inside the right
 #: limit (2026-12-03).
+#: And n, m, h and u on every build when an arch whose far end is not a
+#: springing came to crown at its class's measured column, its springing
+#: quadrant on its stated superellipse and the crown G2 (2026-12-03).
 SHIPPED_CHARSTRINGS = {
     "demo-contrast":
-        "1f97318a5826637e905862392fde0a5028a93c5689cff9ad5b78956e8847e006",
+        "d4593a729e265ed9dc4351d1a6fa95f458f405f9a6ebc66f78b7891e53d2add3",
     "humanist":
-        "9b467ed258fb7852a29fde5e6b973d93472e95d16decd90917ec190ccf0409e5",
+        "f2e2cc7d7834d93c3a1cb885240670f6efcf458807d6556e7f65d7aa1c071120",
     "neutral-grotesque":
-        "84a5a126338e1396fed1698ea0ccd658ffa4b0f4dd8498e73954339ea4f43649",
+        "e48ae883dc97d771ef80c3e35ca469876accee41c288077e8568b1890ed580d2",
     "test-double-storey":
-        "fafd83a4c69ea311c7991a91a34ff884665e8807574eca3850c520548b8c2789",
+        "f35092536f67be42c66f98a9d1ade59ceb37cc1963f268f218decf30673eaa97",
     "test-single-storey":
-        "c8ad91089b5ecfee42ec6da02784fbcf78e4b89aeb15dc45e39ae324b87914ca",
+        "7291db19c02d8db001b9caba9c02dd3a941cd37bd7c42c54ded485e96762f589",
 }
 
 
