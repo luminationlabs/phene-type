@@ -2,39 +2,39 @@
   "$schema_note": "The owner's sign-off on each shipped build's outlines, by charstring digest.  Written ONLY by tools/specimen_signoff.py --sign, after a person has looked at the sheet that tool writes; read by tests/test_specimen_signoff.py (release), which fails for every build whose tracked digest is not the signed one.  `whole` is the same digest build-digests.json and SHIPPED_CHARSTRINGS record.  A signature is a statement a person makes; nothing here is a threshold.",
   "builds": {
     "demo-contrast/grotesque": {
-      "whole": "c24e457d04ff13faf2cbf62deb2dc3a43317c7b976c89c06646b1d51a8df5998",
-      "sheet": "166aa29b971693aa38838a93fd765edea667a066b801d0c9543c36677787a290",
+      "whole": "4b67033345dd714f7d872e37beb1f91ad1bbc55552a20909c12a5b75d3a5f973",
+      "sheet": "681c55b1acf2bb12c725a9af199633a6868c0e958c78d6421321da40be792c2a",
       "signed_by": "the owner",
       "date": "2026-12-03",
-      "note": "signed 2026-12-03 after the s, S and dollar sign came upright, the 5's bowl and the 3's ends took their natural arcs, the r's arm came to be cut where its crown's quadrant meets the limit, the arc solver kept exact natural legs (D J O Q e 8 f j 9 o percent question 6 y 0, at most 4 units) and the single-storey g's tail came to turn at the population's depth: looked at on each sheet"
+      "note": "signed 2026-12-03 after an asymmetric arch came to crown at its class's column (n, m, h, u), a tail came to run horizontal at the round's weight (comma, g, j, t, y, J, Q, question, the quotes, semicolon; the humanist's l), a cut end still turning into its cut took its declared swell (a, c, r, 2, 3, 5) and, on the grotesque styles, the s's, S's and dollar sign's upper terminal came to stand its class's reach inside the right limit: looked at on each sheet"
     },
     "humanist/grotesque": {
-      "whole": "9b467ed258fb7852a29fde5e6b973d93472e95d16decd90917ec190ccf0409e5",
-      "sheet": "245df250381b04bf60f622ae6f6cd8dc4de674f5fe96bdec2cb197df3b3ccaf7",
+      "whole": "57d912010a218bbe48e934ea3a8e361417bb9ea32e20589b856ec22e03e417cb",
+      "sheet": "f9bf878d1dcff700266e496564aa57db506df8f214f514fa0dd1797a6e8cf0db",
       "signed_by": "the owner",
       "date": "2026-12-03",
-      "note": "signed 2026-12-03 after the s, S and dollar sign came upright, the 5's bowl and the 3's ends took their natural arcs, the r's arm came to be cut where its crown's quadrant meets the limit, the arc solver kept exact natural legs (D J O Q e 8 f j 9 o percent question 6 y 0, at most 4 units) and the single-storey g's tail came to turn at the population's depth: looked at on each sheet"
+      "note": "signed 2026-12-03 after an asymmetric arch came to crown at its class's column (n, m, h, u), a tail came to run horizontal at the round's weight (comma, g, j, t, y, J, Q, question, the quotes, semicolon; the humanist's l), a cut end still turning into its cut took its declared swell (a, c, r, 2, 3, 5) and, on the grotesque styles, the s's, S's and dollar sign's upper terminal came to stand its class's reach inside the right limit: looked at on each sheet"
     },
     "neutral-grotesque/grotesque": {
-      "whole": "c7605842266c41c0d9ded59adac768ed667dfec899b7b21582c8a0ae5eaac571",
-      "sheet": "348709445775f22e53254de73b2467d8270842bbb85064783e5ace5e8bab2b27",
+      "whole": "5b68235e546b4628e58ade8f0ddb9e24e3838ed473e9e876e8cd80c9cbc98ff5",
+      "sheet": "72f7c9c566ca2fc5372bad990c6270f70d71a9c4bf3f86140656f02c7cb0c5d7",
       "signed_by": "the owner",
       "date": "2026-12-03",
-      "note": "signed 2026-12-03 after the s, S and dollar sign came upright, the 5's bowl and the 3's ends took their natural arcs, the r's arm came to be cut where its crown's quadrant meets the limit, the arc solver kept exact natural legs (D J O Q e 8 f j 9 o percent question 6 y 0, at most 4 units) and the single-storey g's tail came to turn at the population's depth: looked at on each sheet"
+      "note": "signed 2026-12-03 after an asymmetric arch came to crown at its class's column (n, m, h, u), a tail came to run horizontal at the round's weight (comma, g, j, t, y, J, Q, question, the quotes, semicolon; the humanist's l), a cut end still turning into its cut took its declared swell (a, c, r, 2, 3, 5) and, on the grotesque styles, the s's, S's and dollar sign's upper terminal came to stand its class's reach inside the right limit: looked at on each sheet"
     },
     "test-double-storey/grotesque": {
-      "whole": "d1c405283b5065efee9e986fb62d99685f60437e2217c65ff4bbdf0a15e09831",
-      "sheet": "9dab0285ed11378738e80d3c78ed23ea32e9179f6c80c21780c1c2078a3169e7",
+      "whole": "0fe9b0110134b0541ea6e96cd39ddc449583f7be78eb7971fb4a2605c9ea71e3",
+      "sheet": "8a8f6ba64c17d5135a0ae112947840cdc06193776c882e36a97d78701862d9db",
       "signed_by": "the owner",
       "date": "2026-12-03",
-      "note": "signed 2026-12-03 after the s, S and dollar sign came upright, the 5's bowl and the 3's ends took their natural arcs, the r's arm came to be cut where its crown's quadrant meets the limit, the arc solver kept exact natural legs (D J O Q e 8 f j 9 o percent question 6 y 0, at most 4 units) and the single-storey g's tail came to turn at the population's depth: looked at on each sheet"
+      "note": "signed 2026-12-03 after an asymmetric arch came to crown at its class's column (n, m, h, u), a tail came to run horizontal at the round's weight (comma, g, j, t, y, J, Q, question, the quotes, semicolon; the humanist's l), a cut end still turning into its cut took its declared swell (a, c, r, 2, 3, 5) and, on the grotesque styles, the s's, S's and dollar sign's upper terminal came to stand its class's reach inside the right limit: looked at on each sheet"
     },
     "test-single-storey/grotesque": {
-      "whole": "4624c77b990d2b33bc3fbcfec393e16099bec3d4f59b2b5bc82dbadba93ccb53",
-      "sheet": "874eaf518cdbe590d4e3f9ee1e9eb2a62bb0715e44af18b7f2ccaf0d291469eb",
+      "whole": "5c95dd86594f550ce81b7c116d78fa06e390a6a4acc9bc294ed80a43560f4ea5",
+      "sheet": "3a513b52ce91c79fac3d073e6771996f100fb5234fc18b6f0eab1b63eb7f21e7",
       "signed_by": "the owner",
       "date": "2026-12-03",
-      "note": "signed 2026-12-03 after the s, S and dollar sign came upright, the 5's bowl and the 3's ends took their natural arcs, the r's arm came to be cut where its crown's quadrant meets the limit, the arc solver kept exact natural legs (D J O Q e 8 f j 9 o percent question 6 y 0, at most 4 units) and the single-storey g's tail came to turn at the population's depth: looked at on each sheet"
+      "note": "signed 2026-12-03 after an asymmetric arch came to crown at its class's column (n, m, h, u), a tail came to run horizontal at the round's weight (comma, g, j, t, y, J, Q, question, the quotes, semicolon; the humanist's l), a cut end still turning into its cut took its declared swell (a, c, r, 2, 3, 5) and, on the grotesque styles, the s's, S's and dollar sign's upper terminal came to stand its class's reach inside the right limit: looked at on each sheet"
     }
   }
 }
