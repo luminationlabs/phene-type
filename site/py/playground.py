@@ -73,6 +73,25 @@ MAX_OMITTED = 6
 #: Numeric genome values that are not design dials and get no slider.
 NOT_DIALS = frozenset({"metrics.upm"})
 
+#: Dials whose slider the page states itself, with a line saying what the
+#: dial does.  ``roles.junction.taper`` is the share of its width a stroke
+#: sheds as it reaches a joint; at a crossing both strokes shed it, so a
+#: stem drawn through a bar is narrower at the bar's edge (on
+#: ``neutral-grotesque``, renderer grotesque, the t's stem there is 0.97 of
+#: a stem at 0.05, 0.89 at 0.15 and 0.86 at 0.20).  The slider runs from 0,
+#: the full width into every joint, to 0.20.  The ledger's band for the dial,
+#: 0.105 to 0.344, is one minus `font_junction_over_naive_ratio`, which reads
+#: the ink in a window at the n's, m's, h's and u's joints against a naive
+#: stem-and-arch model, not this relief; it is still drawn on the slider and
+#: still bounds what a nudge or a surprise does.
+SLIDERS = {
+    "roles.junction.taper": {
+        "range": (0.0, 0.20),
+        "doc": "How much of its width a stroke sheds where it meets or "
+               "crosses another; 0 keeps the full width into the joint.",
+    },
+}
+
 #: The range a shared knob (``axes.*``) moves in.  A value outside it leaves
 #: the observed envelope and must be spelled ``beyond-observed(...)``.
 AXIS_RANGE = (0.0, 1.0)
@@ -318,6 +337,9 @@ def _dial(dial, axes) -> dict:
         low, high = band
     else:
         low, high = _fallback_range(dial.path, value)
+    stated = SLIDERS.get(dial.path, {})
+    if "range" in stated:
+        low, high = stated["range"]
     low, high = min(low, value), max(high, value)
     step = _nice_step(high - low)
     places = _decimals(step)
@@ -335,6 +357,8 @@ def _dial(dial, axes) -> dict:
         axis = axes[dial.path.split(".", 1)[1]]
         out["doc"] = axis.doc
         out["drives"] = sorted(axis.drives)
+    elif "doc" in stated:
+        out["doc"] = stated["doc"]
     return out
 
 

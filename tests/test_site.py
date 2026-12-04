@@ -185,6 +185,26 @@ def test_a_width_stated_in_stems_is_shown_as_following_the_weight():
     assert dials["widths.n@width"]["geared"] is None
 
 
+def test_the_junction_narrowing_dial_runs_from_0_to_its_stated_top():
+    """``roles.junction.taper`` has the slider the page states for it, 0 to
+    0.20, starts at the style's own value, says what it does, keeps the
+    ledger's band for the shade and the randomize buttons, and is labelled
+    in plain words by the page."""
+    path = "roles.junction.taper"
+    low, high = playground.SLIDERS[path]["range"]
+    assert (low, high) == (0.0, 0.20)
+    for style in playground.styles():
+        genome = api.load_genome(style)
+        dial = {d["path"]: d for g in playground.describe(style)["groups"]
+                for d in g["dials"]}[path]
+        assert dial["value"] == pytest.approx(float(genome.roles["junction"]["taper"]))
+        assert (dial["min"], dial["max"]) == (low, max(high, dial["value"])), style
+        assert dial["doc"] and dial["band"] is not None
+        assert dial["geared"] is None
+    app = (SITE_PY.parent / "app.js").read_text()
+    assert f'if (path === "{path}") return "Junction narrowing";' in app
+
+
 def test_a_drawn_glyph_is_the_full_builds_glyph():
     expected = real_build("neutral-grotesque")
     compiled = {g.name: g for g in expected.compiled}

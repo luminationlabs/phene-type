@@ -544,6 +544,7 @@ function label(path) {
   if (path === "weights.stem") return "Stem weight, x-height glyphs";
   if (path === "weights.cap_stem") return "Stem weight, capitals and figures";
   if (path === "metrics.x_height") return "x-height";
+  if (path === "roles.junction.taper") return "Junction narrowing";
   if (path.startsWith("axes.")) {
     const name = path.slice(5).replace(/-/g, " ");
     return name[0].toUpperCase() + name.slice(1);
