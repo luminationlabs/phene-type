@@ -164,8 +164,9 @@ class Terminal:
     which_end: str
     #: the end's swell in font units -- the diameter of the largest disc it
     #: holds -- where the description declares one (``finish: {swell:}``),
-    #: with the genome's delta folded in; ``None`` elsewhere.  Read by a
-    #: renderer drawing the ``teardrop`` style, ignored by every other.
+    #: with the genome's delta folded in; ``None`` elsewhere.  Drawn on
+    #: every terminal style: a ``teardrop``'s ball, or a cut end's width at
+    #: its cut (ARCHITECTURE section 5.2).
     swell: float | None = None
 
 

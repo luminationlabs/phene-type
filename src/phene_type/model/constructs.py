@@ -176,9 +176,10 @@ class Finish:
     #: ``swell: dof(<name>)`` -- how wide this free end is at its widest, over
     #: the lowercase stem: the diameter of the largest disc the terminal holds
     #: (tools/measure_terminal_swell.py).  ``None`` where the description
-    #: states none.  A STYLE that draws a swelling end (``teardrop``) reads it;
-    #: one that cuts the end flat ignores it, so a sans and a serif genome
-    #: share one description.
+    #: states none.  Every terminal style draws it: a ``teardrop`` as a ball
+    #: where it is wider than the stroke at the neck, and a cut end as the
+    #: stroke's width at the cut (ARCHITECTURE section 5.2), so a sans and a
+    #: serif genome share one description.
     swell: float | None = None
     swell_tunable: object | None = None        # Tunable | None
     swell_source: str = ""

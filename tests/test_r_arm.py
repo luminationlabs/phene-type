@@ -18,11 +18,11 @@ extreme and the arc turned to vertical in the last tenth of the width, cut on
 the horizontal: a hook (end heading -71.5 / -69.3 degrees, cut face 1.0 /
 0.1, late turn 0.665 / 0.500).  The readings still outside their band are
 HELD at what the builds read (seed 7, renderer grotesque): each may move
-toward its band and never further from it.  The drop reads low (0.1505
-against the grotesque class's 0.172, sd 0.014) because a cut end draws no
-swell, though the description declares one (`r@arm_swell`); the humanist's
-cut face reads 89.46 against its class's 73.90 (sd 14.89), square where the
-class leans its cut a little.
+toward its band and never further from it.  The humanist's cut face reads
+89.73 against its class's 73.90 (sd 14.89), square where the class leans its
+cut a little.  The grotesque drop read 0.1505 against the class's 0.172 (sd
+0.014) while a cut end drew no swell; cut at its declared swell
+(`r@arm_swell`, 2026-12-03) it reads 0.1717 and is in band.
 """
 from __future__ import annotations
 
@@ -47,9 +47,19 @@ BUILDS = {"neutral-grotesque": "sans/grotesque",
 
 #: readings outside their band, held where the builds read them
 HELD = {
-    "neutral-grotesque": {"r_arm_drop_over_x_height": 0.1505},
-    "demo-contrast": {"r_arm_drop_over_x_height": 0.1505},
-    "humanist": {"r_arm_cut_face_deg": 89.458},
+    "neutral-grotesque": {},
+    "demo-contrast": {},
+    # DECISION, 2026-12-03 -- the humanist r's cut face, held at 89.458, is
+    # held at 89.730 since the cut end takes its declared swell.  The cut is
+    # the same plane: the same vertical segment of the outline (x 362),
+    # lengthened from 72 to 82 units by the swell.  The face reader weighs
+    # each outline segment within reach of the tip by its length, so the
+    # longer cut weighs more against the near-level lower rail and the
+    # reading moves 0.27 degrees with no change of plane.  A reader that does
+    # not weigh by length moves the population's own face rows (the a's cut
+    # tilt on the grotesque class 36.5 -> 29.8 degrees), so it is queued
+    # rather than swapped in here.
+    "humanist": {"r_arm_cut_face_deg": 89.730},
 }
 
 #: how far a held reading may drift past what it was held at

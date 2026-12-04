@@ -86,6 +86,7 @@ definitions.
 
 from __future__ import annotations
 
+import bisect
 import math
 import dataclasses
 from dataclasses import dataclass
@@ -461,6 +462,13 @@ class _Stroke:
     #: :func:`render` for an end drawn as a ball (:func:`_set_swell`).
     swells: dict[str, tuple[float, str, float, float, float]] = \
         dataclasses.field(default_factory=dict)
+    #: ``"start"``/``"end"`` -> a cut end's declared swell: ``(the inner
+    #: rail's own length as a function of the centreline's (:class:`_RailLength`),
+    #: that length where the ease starts, that length at the cut, the inner
+    #: rail's side, the swell)``.  Set by :func:`render` for a free end that
+    #: declares ``finish.swell`` and draws no ball (:func:`_set_cut_swell`).
+    cut_swells: dict[str, tuple["_RailLength", float, float, str, float]] = \
+        dataclasses.field(default_factory=dict)
     #: A spine's WAIST: ``(u0, u1, held)`` stretches of this stroke over which
     #: the weight law reads no shallower than ``held``, the ``|sin theta|`` of
     #: the steepest point the spine reaches on that side of its inflection.
@@ -493,6 +501,18 @@ class _Stroke:
         index = min(int(position), _SAMPLES - 1)
         fraction = position - index
         return self.arc[index] + (self.arc[index + 1] - self.arc[index]) * fraction
+
+    def exact_walked(self, u: float) -> float:
+        """Arc length from the start of the centreline to ``u``, integrated
+        exactly per cubic (Gauss-Legendre on the speed), so it is smooth in
+        ``u`` within a cubic and exact at every knot."""
+        count = len(self.cubics)
+        position = min(max(u, 0.0), 1.0) * count
+        index = min(int(position), count - 1)
+        total = 0.0
+        for k in range(index):
+            total += _cubic_length(self.cubics[k], 0.0, 1.0)
+        return total + _cubic_length(self.cubics[index], 0.0, position - index)
 
     def nominal(self, u: float) -> float:
         """Full nominal weight at ``u`` (ARCHITECTURE §7.1 with the §7.2 table).
@@ -572,8 +592,11 @@ class _Stroke:
             factor *= taper.at(walked / self.length if self.length else 0.0)
         return factor
 
-    def half(self, u: float, side: str) -> float:
-        """Half-weight of one rail at ``u`` — the two are solved independently."""
+    def half(self, u: float, side: str, *, cut_swell: bool = True) -> float:
+        """Half-weight of one rail at ``u`` — the two are solved independently.
+
+        ``cut_swell=False`` reads the rail without a cut end's declared swell
+        (:func:`_set_cut_swell`), which is what that swell is measured from."""
         for which, (u_neck, outer, outer_half, inner_neck, inner_end) in \
                 self.swells.items():
             inside = (u >= u_neck) if which == "end" else (u <= u_neck)
@@ -609,6 +632,28 @@ class _Stroke:
             width = max(hi - lo, 1e-9)
             blend = min(1.0, (min(u - lo, hi - u) / width) / _INSET_BLEND)
             value -= delta * blend
+        if cut_swell:
+            for which, (rail, s0, s1, inner, swell) in self.cut_swells.items():
+                if side != inner:
+                    continue
+                # eased along the INNER RAIL'S OWN arc length (:func:`_set_cut_swell`):
+                # an ease in the parameter kinks the rail at every knot, and
+                # one in the centreline's arc length kinks it wherever the
+                # centreline's curvature steps (an arc running on into a line)
+                span = s1 - s0
+                t = 1.0 if abs(span) <= 1e-9 else (rail(self.exact_walked(u)) - s0) / span
+                if t <= 0.0:
+                    continue
+                t = min(1.0, t)
+                # the quintic smootherstep: its first and second derivatives
+                # vanish at both ends, so the rail leaves its own line with
+                # continuous curvature and runs into the cut the same way
+                ease = t * t * t * (t * (6.0 * t - 15.0) + 10.0)
+                # the outer rail keeps its own line; the inner one makes up
+                # the rest of the swell
+                outer = "right" if inner == "left" else "left"
+                target = swell - self.half(u, outer, cut_swell=False)
+                value += (target - value) * ease
         return max(1.0, value)
 
     def radius_at(self, u: float) -> float:
@@ -988,6 +1033,202 @@ def _ball_disc(stroke: "_Stroke", u: float, terminal: Terminal) -> Contour:
     edge = geom.shift(node, to_outer, outer_half)
     centre = geom.shift(edge, to_outer, -radius)
     return geom.orient_ccw(geom.ellipse_contour(centre, radius, radius))
+
+
+#: The longest run, in lowercase stems back from the cut, over which a cut
+#: end's inner rail eases to its declared swell.  Read on the population's
+#: outlines (2026-12-03, an exploratory reading, not a ledger row): the width
+#: normal to the outer edge, as a function of the distance from the cut,
+#: fitted by the stroke's own width plus a departure that eases out on this
+#: same smootherstep over a run, puts the grotesque class's run at the hook
+#: ends (a, c, f, 2, 3, 5) at a median of 3.9 stems (IQR 2.9-6.0, n 104);
+#: every other group's median fit reaches the 6-stem window (the r's arm and
+#: the j's and y's tails: 6.0, IQR 4.0-6.0, n 111 over the sans classes), so
+#: the departure belongs to the free stroke, not to its last stem.
+CUT_SWELL_RUN_STEMS = 3.9
+
+
+def _cubic_length(cubic, a: float, b: float) -> float:
+    """The arc length of one cubic between parameters ``a`` and ``b``."""
+    if b <= a:
+        return 0.0
+    half, mid = 0.5 * (b - a), 0.5 * (a + b)
+    total = 0.0
+    for x, w in _GAUSS:
+        d = cubic_tangent(cubic, mid + half * x)
+        total += w * math.hypot(d[0], d[1])
+    return half * total
+
+
+def _u_at_length(stroke: "_Stroke", length: float) -> float:
+    """The centreline parameter at exact arc length ``length`` from its start."""
+    lo, hi = 0.0, 1.0
+    for _ in range(48):
+        mid = 0.5 * (lo + hi)
+        if stroke.exact_walked(mid) < length:
+            lo = mid
+        else:
+            hi = mid
+    return 0.5 * (lo + hi)
+
+
+#: intervals per centreline cubic of the inner rail's own length
+_CUT_SWELL_SAMPLES = 32
+
+
+@dataclass(frozen=True)
+class _RailLength:
+    """One rail's own arc length as a function of the centreline's.
+
+    A rail offset ``h`` to the left of a centreline of curvature ``k`` runs
+    ``1 - h k`` times as fast as it (``1 + h k`` on the right), so where the
+    centreline's curvature steps -- an arc running on into a line -- so does
+    the rail's speed.  The speed is read at both ends of each interval, from
+    inside it, and taken linear between, so the length is smooth inside a
+    cubic and its slope steps only at a knot, where the centreline's
+    curvature does."""
+
+    starts: tuple[float, ...]        # centreline length at each interval's start
+    lengths: tuple[float, ...]       # the rail's length there
+    speeds: tuple[tuple[float, float, float], ...]   # (interval length, speed in, speed out)
+
+    def __call__(self, s: float) -> float:
+        index = max(0, min(len(self.speeds) - 1, bisect.bisect_right(self.starts, s) - 1))
+        span, a, b = self.speeds[index]
+        x = min(max(s - self.starts[index], 0.0), span)
+        return self.lengths[index] + a * x + (0.0 if span <= 0.0 else 0.5 * (b - a) * x * x / span)
+
+
+def _rail_length(stroke: "_Stroke", inner: str, plain: bool) -> _RailLength:
+    """The inner rail's own length along the stroke (:class:`_RailLength`);
+    ``plain`` reads the centreline's own length instead."""
+    count = len(stroke.cubics)
+    sign = 1.0 if inner == "left" else -1.0
+    inside = 1.5e-3                       # past the curvature reader's own reach
+    starts, lengths, speeds = [], [], []
+    walked, length = 0.0, 0.0
+    for index, cubic in enumerate(stroke.cubics):
+        for j in range(_CUT_SWELL_SAMPLES):
+            a, b = j / _CUT_SWELL_SAMPLES, (j + 1) / _CUT_SWELL_SAMPLES
+            span = _cubic_length(cubic, a, b)
+            if plain:
+                speed_in = speed_out = 1.0
+            else:
+                ua, ub = (index + a) / count, (index + b) / count
+                reach = min(inside, 0.25 * (ub - ua))
+                ua, ub = ua + reach, ub - reach
+                speed_in = max(1e-3, 1.0 - sign * stroke.curvature(ua) * stroke.half(ua, inner))
+                speed_out = max(1e-3, 1.0 - sign * stroke.curvature(ub) * stroke.half(ub, inner))
+            starts.append(walked)
+            lengths.append(length)
+            speeds.append((span, speed_in, speed_out))
+            walked += span
+            length += 0.5 * (speed_in + speed_out) * span
+    return _RailLength(tuple(starts), tuple(lengths), tuple(speeds))
+
+
+#: The least turn, in degrees, the centreline makes over its last lowercase
+#: stem before a cut for the end to take its declared swell there.  Read on
+#: the builds (2026-12-03): the ends that run straight and level into their
+#: cut -- the f's hook, the j's tail -- turn 0.0-11.6 degrees over that stem
+#: on the three shipped styles; every other swelled end turns 19.3 (the r's
+#: arm) to 78.6.  Halfway across that gap.
+CUT_SWELL_LEAST_TURN_DEG = 15.0
+
+
+def cut_swell_drawn(stroke: "_Stroke", u: float, lc_stem: float) -> bool:
+    """Whether the end at ``u`` takes its declared swell as a cut end.
+
+    Two ends do not.  An end that runs straight and level into its cut
+    (turning under ``CUT_SWELL_LEAST_TURN_DEG`` over its last stem): widened
+    on its inner rail alone, a straight run reads as a sag toward the cut,
+    not as a terminal's weight (the f's hook, the j's tail).  And an end of
+    the ``tail`` role: on the population's short tails the swell and the
+    tail's bottom read the same place, so a swell drawn at the cut moves the
+    bottom, which the tail law places at the round's measured weight (on
+    ``neutral-grotesque`` the j's bottom over its stem went from -0.97 to
+    +1.14 of its class's sd; ``demo-contrast``'s j and y from 0.99 and 1.03
+    of their own o's bottom to 1.46 and 1.62).  Both stay queued with their
+    swell rows."""
+    if stroke.segment.role == "tail":
+        return False
+    at_end = u >= 0.5
+    total = stroke.exact_walked(1.0)
+    reach = min(total, lc_stem)
+    lo, hi = ((_u_at_length(stroke, total - reach), 1.0) if at_end
+              else (0.0, _u_at_length(stroke, reach)))
+    turning = 0.0
+    previous = stroke.direction(lo)
+    for k in range(1, 65):
+        here = stroke.direction(lo + (hi - lo) * k / 64)
+        turning += math.atan2(previous[0] * here[1] - previous[1] * here[0],
+                              previous[0] * here[0] + previous[1] * here[1])
+        previous = here
+    return abs(math.degrees(turning)) >= CUT_SWELL_LEAST_TURN_DEG
+
+
+def _set_cut_swell(stroke: "_Stroke", u: float, terminal: Terminal,
+                   lc_stem: float) -> None:
+    """Give a cut end its declared swell (``finish: {swell:}``).
+
+    The swell is the stroke's width at its cut, whatever the terminal's
+    style.  The inner rail eases from its own line to it over the stroke's
+    last ``CUT_SWELL_RUN_STEMS`` lowercase stems, or over the whole stroke
+    where it is shorter, on the quintic smootherstep along the rail's own arc
+    length: it leaves its own line with continuous curvature and arrives at
+    the cut the same way, with no stretch of its own before it.  The stroke
+    grows or thins as the swell is wider or narrower than it.  The OUTER rail
+    (on the convex side of the curve the stroke ends on) keeps its own line,
+    as a teardrop's does, so the ink extreme the end was placed by stays where
+    the measured rows put it; the inner rail carries the difference.  The cut
+    is closed by :func:`_cap` on its own plane through the node, so neither
+    the plane nor the end's position moves.
+
+    The share is the population's at the hook ends: read on its outlines
+    (2026-12-03, exploratory), the inner edge carries 0.97 of an end's
+    departure from its stroke's curve at a, c, f, 2, 3 and 5 (sans median,
+    IQR 0.66-1.27, n 231).  At the r's arm and the j's and y's tails it reads
+    0.73 (IQR 0.12-1.12, n 108); of those the r's arm alone takes its swell
+    (:func:`cut_swell_drawn`), it is a shoulder as the a's hook is, and an
+    outer rail that moved there would move what its rows placed (its end
+    heading, which ``r_arm_end_deg`` reads off its outer edge).
+
+    The ease is along the inner rail's own length, not the centreline's:
+    the rail's tangent turns from the centreline's by its slope over its own
+    speed, and that speed steps wherever the centreline's curvature does, so
+    an ease along the centreline leaves the rail a corner there (2.9 degrees
+    on demo-contrast's j, where its tail's arc runs on into a line; 0.014
+    along the rail).  The rail's length depends on the ease, so it is read
+    three times."""
+    at_end = u >= 0.5
+    swell = float(terminal.swell)
+    total = stroke.exact_walked(1.0)
+    run = min(total, CUT_SWELL_RUN_STEMS * lc_stem)
+    u_run = _u_at_length(stroke, total - run if at_end else run)
+    # which side is inside the curve the stroke ends on: its net turning over
+    # the run, summed in small steps so a turn past 180 degrees keeps its sign
+    steps = 32
+    lo, hi = (u_run, 1.0) if at_end else (0.0, u_run)
+    turning = 0.0
+    previous = stroke.direction(lo)
+    for k in range(1, steps + 1):
+        here = stroke.direction(lo + (hi - lo) * k / steps)
+        turning += math.atan2(previous[0] * here[1] - previous[1] * here[0],
+                              previous[0] * here[0] + previous[1] * here[1])
+        previous = here
+    # the stroke's own left is inside the curve when it turns left along its
+    # own direction, whichever end the swell is at
+    inner = "left" if turning >= 0.0 else "right"
+    which = "end" if at_end else "start"
+    cut = 1.0 if at_end else 0.0
+    # first along the centreline's own length, then along the rail's, read
+    # again with the ease it gives
+    s_run, s_cut = stroke.exact_walked(u_run), stroke.exact_walked(cut)
+    rail = _rail_length(stroke, inner, plain=True)
+    for _ in range(3):
+        stroke.cut_swells[which] = (rail, rail(s_run), rail(s_cut), inner, swell)
+        rail = _rail_length(stroke, inner, plain=False)
+    stroke.cut_swells[which] = (rail, rail(s_run), rail(s_cut), inner, swell)
 
 
 #: The dot device's two forms.  ``square`` is the corpus default and the form
@@ -2891,6 +3132,14 @@ def render(glyph: ResolvedGlyph, *, tolerance: float = DEFAULT_TOLERANCE,
             ball_end = teardrop_drawn(stroke, 1.0, end_terminal)
             lo = _set_swell(stroke, 0.0, start_terminal) if ball_start else 0.0
             hi = _set_swell(stroke, 1.0, end_terminal) if ball_end else 1.0
+            # an end that declares a swell and draws no ball is cut at it,
+            # where it turns into its cut (:func:`cut_swell_drawn`)
+            lc_stem = float(glyph.style.dot_stem or glyph.style.stem_width)
+            for terminal, u, ball in ((start_terminal, 0.0, ball_start),
+                                      (end_terminal, 1.0, ball_end)):
+                if terminal is not None and terminal.swell is not None and not ball \
+                        and cut_swell_drawn(stroke, u, lc_stem):
+                    _set_cut_swell(stroke, u, terminal, lc_stem)
             if lo < hi:
                 spans = ((lo, hi),)
             # the swelled end itself reaches past its node, which the frame

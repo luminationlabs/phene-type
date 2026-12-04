@@ -13,7 +13,7 @@ Last updated: 2026-12-03. Every row below is a reading, not a target: run the co
 | renderers | 7: 3 standard, 4 showcase (`broadnib`, `handdrawn`, `inline`, `stencil`; built and checked, not scored) | `python -c "from phene_type import api; print(api.renderers(), api.renderers.showcase())"` |
 | reference fonts in place | 78 of 78 | `phene-type fonts check` |
 | files naming a reference font outside `refdata/fonts.yaml` | 0 | `pytest tests/test_face_names.py` |
-| fast suite | 2,207 tests | `pytest --collect-only -q` |
+| fast suite | 2,231 tests | `pytest --collect-only -q` |
 | specimen sign-off | 0 of 5 shipped builds signed on their current outlines: all five were signed on 2026-12-03 and their outlines have moved since (unsigned) | `python tools/specimen_signoff.py --check` |
 | regeneration runner | 5 default stages, 8 with `--full --suite` | `python tools/regenerate_all.py --list` |
 
