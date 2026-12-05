@@ -763,6 +763,11 @@ PROBES: Tuple[Spec, ...] = (
          "how heavy a tail is through its turn: where its outer edge runs "
          "at 45 degrees and where it runs horizontal, over the stem and "
          "over the round's own reading"),
+    Spec("measure_junction_ink", ("junction-ink",),
+         "each stroke's width square to its course as it approaches a "
+         "junction, over its own plain run: the stroke ending at a tee or "
+         "branch, the stroke passing through it, and both strokes of a "
+         "crossing"),
 )
 
 

@@ -137,6 +137,7 @@ refdata/wide/bowl_entry.json
 refdata/wide/g_tail.json
 refdata/wide/two_stroke_junctions.json
 refdata/wide/tail_weight.json
+refdata/wide/junction_ink.json
 # per-font tables, regenerated locally by their probe.
 refdata/wide/corner-orientation.json
 refdata/wide/terminal-cut.json

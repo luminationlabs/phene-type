@@ -486,6 +486,24 @@
    "space": "ink",
    "subject": "E"
   },
+  "E_tee_attaching_least_width_ratio": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "the least width of the attaching stroke at the tee of E, square to the stroke, 0.1 to 1.5 stems past the other stroke's edge, over the stroke's own plain run",
+   "reference": "the stroke's own plain run",
+   "space": "ink",
+   "subject": "E"
+  },
+  "E_tee_through_least_width_ratio": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "the least width of the through stroke at the tee of E, square to the stroke, 0.1 to 1.5 stems past the other stroke's edge, over the stroke's own plain run",
+   "reference": "the stroke's own plain run",
+   "space": "ink",
+   "subject": "E"
+  },
   "E_top_arm_end_flare_over_cap_stem": {
    "axis": "none",
    "cross_subject": false,
@@ -555,6 +573,24 @@
    "domain": "right-reach",
    "note": "the middle arm's rightmost ink from the glyph's ink-left; not the arm's own length.  E's own row is E_mid_arm_reach_over_ink_width -- one row, one quantity, one subject",
    "reference": "own ink width",
+   "space": "ink",
+   "subject": "F"
+  },
+  "F_tee_attaching_least_width_ratio": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "the least width of the attaching stroke at the tee of F, square to the stroke, 0.1 to 1.5 stems past the other stroke's edge, over the stroke's own plain run",
+   "reference": "the stroke's own plain run",
+   "space": "ink",
+   "subject": "F"
+  },
+  "F_tee_through_least_width_ratio": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "the least width of the through stroke at the tee of F, square to the stroke, 0.1 to 1.5 stems past the other stroke's edge, over the stroke's own plain run",
+   "reference": "the stroke's own plain run",
    "space": "ink",
    "subject": "F"
   },
@@ -820,6 +856,42 @@
    "space": "ink",
    "subject": "H"
   },
+  "H_tee_left_attaching_least_width_ratio": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "the least width of the attaching stroke at the tee of H, square to the stroke, 0.1 to 1.5 stems past the other stroke's edge, over the stroke's own plain run",
+   "reference": "the stroke's own plain run",
+   "space": "ink",
+   "subject": "H"
+  },
+  "H_tee_left_through_least_width_ratio": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "the least width of the through stroke at the tee of H, square to the stroke, 0.1 to 1.5 stems past the other stroke's edge, over the stroke's own plain run",
+   "reference": "the stroke's own plain run",
+   "space": "ink",
+   "subject": "H"
+  },
+  "H_tee_right_attaching_least_width_ratio": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "the least width of the attaching stroke at the tee of H, square to the stroke, 0.1 to 1.5 stems past the other stroke's edge, over the stroke's own plain run",
+   "reference": "the stroke's own plain run",
+   "space": "ink",
+   "subject": "H"
+  },
+  "H_tee_right_through_least_width_ratio": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "the least width of the through stroke at the tee of H, square to the stroke, 0.1 to 1.5 stems past the other stroke's edge, over the stroke's own plain run",
+   "reference": "the stroke's own plain run",
+   "space": "ink",
+   "subject": "H"
+  },
   "I_foot_shear_tilt_deg": {
    "axis": "none",
    "cross_subject": false,
@@ -862,6 +934,15 @@
    "domain": "ink-width",
    "note": "I: the ink bounding box's width over the face's cap height (the H glyph's ink top).  The same quantity as the shipped G_width_over_cap_height / J_width_over_cap_height / M_width_over_cap_height rows, spelled the way the later *_ink_width_over_cap_height rows are.  Against the INK box, not the advance: sidebearings are a spacing decision.  This is what a `proportions:` class in a genome sets, so a class whose letters do not share a cluster here is a class the population contradicts",
    "reference": "cap height",
+   "space": "ink",
+   "subject": "I"
+  },
+  "I_stem_least_width_ratio": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "the control: the least width of the I's stem over two 1.4-stem windows either side of its middle, over the stem's median width over its middle half",
+   "reference": "the stem's own median width",
    "space": "ink",
    "subject": "I"
   },
@@ -992,6 +1073,15 @@
    "domain": "angle",
    "note": "K: the cut plane at the arm's free end, a diagonal terminal the corpus authors on the cap line and a body-box edge at once.  The direction of the terminal's face from the horizontal, folded into 0..90: 0 a horizontal face (head, foot, flat cut on the metric line), 90 a vertical face on the body edge, 90 minus the stroke angle a face square to the stroke.  Read from the terminal's outward-facing outline (slab top, cut face), brackets and the stroke's own edges weighing nothing.  Pointed terminals (face under 0.25 stroke widths) state no plane and are not in n",
    "reference": "degrees (no denominator)",
+   "space": "ink",
+   "subject": "K"
+  },
+  "K_branch_through_least_width_ratio": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "the least width of the through stroke at the tee of K, square to the stroke, 0.1 to 1.5 stems past the other stroke's edge, over the stroke's own plain run",
+   "reference": "the stroke's own plain run",
    "space": "ink",
    "subject": "K"
   },
@@ -1937,6 +2027,24 @@
    "space": "ink",
    "subject": "T"
   },
+  "T_tee_attaching_least_width_ratio": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "the least width of the attaching stroke at the tee of T, square to the stroke, 0.1 to 1.5 stems past the other stroke's edge, over the stroke's own plain run",
+   "reference": "the stroke's own plain run",
+   "space": "ink",
+   "subject": "T"
+  },
+  "T_tee_through_least_width_ratio": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "the least width of the through stroke at the tee of T, square to the stroke, 0.1 to 1.5 stems past the other stroke's edge, over the stroke's own plain run",
+   "reference": "the stroke's own plain run",
+   "space": "ink",
+   "subject": "T"
+  },
   "U_arch_ridge_at_far_fifth_over_cap_height": {
    "axis": "v",
    "cross_subject": false,
@@ -2309,6 +2417,42 @@
    "reference": "the same window on the straight arm's where exactly one is straight, else the longer's plain run",
    "space": "ink",
    "subject": "W"
+  },
+  "X_cross_down_edge_width_ratio": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "the width of the down stroke at the crossing of X, square to the stroke, 0.1 stems past the other stroke's edge, over the stroke's own plain run",
+   "reference": "the stroke's own plain run",
+   "space": "ink",
+   "subject": "X"
+  },
+  "X_cross_down_least_width_ratio": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "the least width of the down stroke at the cross of X, square to the stroke, 0.1 to 1.5 stems past the other stroke's edge, over the stroke's own plain run",
+   "reference": "the stroke's own plain run",
+   "space": "ink",
+   "subject": "X"
+  },
+  "X_cross_up_edge_width_ratio": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "the width of the up stroke at the crossing of X, square to the stroke, 0.1 stems past the other stroke's edge, over the stroke's own plain run",
+   "reference": "the stroke's own plain run",
+   "space": "ink",
+   "subject": "X"
+  },
+  "X_cross_up_least_width_ratio": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "the least width of the up stroke at the cross of X, square to the stroke, 0.1 to 1.5 stems past the other stroke's edge, over the stroke's own plain run",
+   "reference": "the stroke's own plain run",
+   "space": "ink",
+   "subject": "X"
   },
   "X_ink_width_over_cap_height": {
    "axis": "v",
@@ -6264,6 +6408,42 @@
    "space": "centreline",
    "subject": "four"
   },
+  "four_cross_bar_edge_width_ratio": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "the width of the bar stroke at the crossing of 4, square to the stroke, 0.1 stems past the other stroke's edge, over the stroke's own plain run",
+   "reference": "the stroke's own plain run",
+   "space": "ink",
+   "subject": "4"
+  },
+  "four_cross_bar_least_width_ratio": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "the least width of the bar stroke at the cross of 4, square to the stroke, 0.1 to 1.5 stems past the other stroke's edge, over the stroke's own plain run",
+   "reference": "the stroke's own plain run",
+   "space": "ink",
+   "subject": "4"
+  },
+  "four_cross_stem_edge_width_ratio": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "the width of the stem stroke at the crossing of 4, square to the stroke, 0.1 stems past the other stroke's edge, over the stroke's own plain run",
+   "reference": "the stroke's own plain run",
+   "space": "ink",
+   "subject": "4"
+  },
+  "four_cross_stem_least_width_ratio": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "the least width of the stem stroke at the cross of 4, square to the stroke, 0.1 to 1.5 stems past the other stroke's edge, over the stroke's own plain run",
+   "reference": "the stroke's own plain run",
+   "space": "ink",
+   "subject": "4"
+  },
   "four_diagonal_angle_deg": {
    "axis": "none",
    "cross_subject": false,
@@ -6919,6 +7099,24 @@
    "space": "ink",
    "subject": "h"
   },
+  "h_branch_attaching_least_width_ratio": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "the least width of the attaching stroke at the tee of h, square to the stroke, 0.1 to 1.5 stems past the other stroke's edge, over the stroke's own plain run",
+   "reference": "the stroke's own plain run",
+   "space": "ink",
+   "subject": "h"
+  },
+  "h_branch_through_least_width_ratio": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "the least width of the through stroke at the tee of h, square to the stroke, 0.1 to 1.5 stems past the other stroke's edge, over the stroke's own plain run",
+   "reference": "the stroke's own plain run",
+   "space": "ink",
+   "subject": "h"
+  },
   "h_foot_shear_tilt_deg": {
    "axis": "none",
    "cross_subject": false,
@@ -7287,6 +7485,15 @@
    "space": "ink",
    "subject": "k"
   },
+  "k_branch_through_least_width_ratio": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "the least width of the through stroke at the tee of k, square to the stroke, 0.1 to 1.5 stems past the other stroke's edge, over the stroke's own plain run",
+   "reference": "the stroke's own plain run",
+   "space": "ink",
+   "subject": "k"
+  },
   "k_joint_height_over_body_height": {
    "axis": "none",
    "cross_subject": false,
@@ -7441,6 +7648,15 @@
    "domain": "length",
    "note": "the widest ink of the ascender head, over the stem",
    "reference": "lowercase stem width",
+   "space": "ink",
+   "subject": "l"
+  },
+  "l_stem_least_width_ratio": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "the control: the least width of the l's stem over two 1.4-stem windows either side of its middle, over the stem's median width over its middle half",
+   "reference": "the stem's own median width",
    "space": "ink",
    "subject": "l"
   },
@@ -8977,12 +9193,48 @@
    "space": "ink",
    "subject": "plus"
   },
+  "plus_cross_bar_edge_width_ratio": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "the width of the bar stroke at the crossing of +, square to the stroke, 0.1 stems past the other stroke's edge, over the stroke's own plain run",
+   "reference": "the stroke's own plain run",
+   "space": "ink",
+   "subject": "+"
+  },
+  "plus_cross_bar_least_width_ratio": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "the least width of the bar stroke at the cross of +, square to the stroke, 0.1 to 1.5 stems past the other stroke's edge, over the stroke's own plain run",
+   "reference": "the stroke's own plain run",
+   "space": "ink",
+   "subject": "+"
+  },
   "plus_cross_density_ratio": {
    "axis": "none",
    "cross_subject": false,
    "domain": "ratio",
    "note": "TEST-PLAN section b's junction density at the cross of +, read on the reference face with the evaluator's own 1.5-stem window centred on the site the skeleton locates, over the same window on the ridge at its point farthest from any node",
    "reference": "the same window on the stroke, farthest from any node",
+   "space": "ink",
+   "subject": "+"
+  },
+  "plus_cross_stem_edge_width_ratio": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "the width of the stem stroke at the crossing of +, square to the stroke, 0.1 stems past the other stroke's edge, over the stroke's own plain run",
+   "reference": "the stroke's own plain run",
+   "space": "ink",
+   "subject": "+"
+  },
+  "plus_cross_stem_least_width_ratio": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "the least width of the stem stroke at the cross of +, square to the stroke, 0.1 to 1.5 stems past the other stroke's edge, over the stroke's own plain run",
+   "reference": "the stroke's own plain run",
    "space": "ink",
    "subject": "+"
   },
@@ -11556,6 +11808,42 @@
    "reference": "own ink width",
    "space": "ink",
    "subject": "w"
+  },
+  "x_cross_down_edge_width_ratio": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "the width of the down stroke at the crossing of x, square to the stroke, 0.1 stems past the other stroke's edge, over the stroke's own plain run",
+   "reference": "the stroke's own plain run",
+   "space": "ink",
+   "subject": "x"
+  },
+  "x_cross_down_least_width_ratio": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "the least width of the down stroke at the cross of x, square to the stroke, 0.1 to 1.5 stems past the other stroke's edge, over the stroke's own plain run",
+   "reference": "the stroke's own plain run",
+   "space": "ink",
+   "subject": "x"
+  },
+  "x_cross_up_edge_width_ratio": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "the width of the up stroke at the crossing of x, square to the stroke, 0.1 stems past the other stroke's edge, over the stroke's own plain run",
+   "reference": "the stroke's own plain run",
+   "space": "ink",
+   "subject": "x"
+  },
+  "x_cross_up_least_width_ratio": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "the least width of the up stroke at the cross of x, square to the stroke, 0.1 to 1.5 stems past the other stroke's edge, over the stroke's own plain run",
+   "reference": "the stroke's own plain run",
+   "space": "ink",
+   "subject": "x"
   },
   "x_ne_shear_plane_deg": {
    "axis": "none",

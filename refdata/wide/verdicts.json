@@ -3248,6 +3248,120 @@
   "corpus": "wide2"
  },
  {
+  "batch": "junction-ink",
+  "classes": {
+   "sans/geometric": {
+    "max": 1.0,
+    "mean": 1.0,
+    "min": 1.0,
+    "n": 10,
+    "sd": 0.0
+   },
+   "sans/grotesque": {
+    "max": 1.0,
+    "mean": 1.0,
+    "min": 1.0,
+    "n": 15,
+    "sd": 0.0
+   },
+   "sans/humanist": {
+    "max": 1.0,
+    "mean": 0.9870822307692309,
+    "min": 0.851707,
+    "n": 13,
+    "sd": 0.041035727307948466
+   },
+   "serif": {
+    "max": 1.0,
+    "mean": 0.9563529090909091,
+    "min": 0.521864,
+    "n": 33,
+    "sd": 0.1000223840748796
+   }
+  },
+  "corpus": "wide2",
+  "cv": 0.0742829539389828,
+  "eta2": 0.07753179327394889,
+  "flags": [],
+  "max": 1.0,
+  "max_class_dev": 0.02317690231463504,
+  "max_class_gap": 0.04364709090909091,
+  "mean": 0.9773480985915494,
+  "measure": "E_tee_attaching_least_width_ratio",
+  "min": 0.521864,
+  "n": 71,
+  "narrow": null,
+  "range": 0.478136,
+  "sd": 0.07260030379002848,
+  "serif": {
+   "gap": -0.03922785406698581,
+   "sans_mean": 0.9955807631578949,
+   "sans_range": 0.148293,
+   "serif_mean": 0.9563529090909091
+  },
+  "tol": 0.1,
+  "unit": "ratio",
+  "verdict": "FREE",
+  "within_sd": 0.035264527845707015
+ },
+ {
+  "batch": "junction-ink",
+  "classes": {
+   "sans/geometric": {
+    "max": 1.0,
+    "mean": 1.0,
+    "min": 1.0,
+    "n": 10,
+    "sd": 0.0
+   },
+   "sans/grotesque": {
+    "max": 1.0,
+    "mean": 0.9998203333333334,
+    "min": 0.997305,
+    "n": 15,
+    "sd": 0.0006958460078685999
+   },
+   "sans/humanist": {
+    "max": 1.0,
+    "mean": 0.9913536923076923,
+    "min": 0.936197,
+    "n": 13,
+    "sd": 0.021332337215225688
+   },
+   "serif": {
+    "max": 1.0,
+    "mean": 0.9962069705882354,
+    "min": 0.976513,
+    "n": 34,
+    "sd": 0.006978009681873541
+   }
+  },
+  "corpus": "wide2",
+  "cv": 0.010455268461536727,
+  "eta2": 0.082272471460668,
+  "flags": [],
+  "max": 1.0,
+  "max_class_dev": 0.005274464439406137,
+  "max_class_gap": 0.008646307692307675,
+  "mean": 0.9966102777777779,
+  "measure": "E_tee_through_least_width_ratio",
+  "min": 0.936197,
+  "n": 72,
+  "narrow": null,
+  "range": 0.06380300000000005,
+  "sd": 0.010419828005693358,
+  "serif": {
+   "gap": -0.0007641609907120817,
+   "sans_mean": 0.9969711315789475,
+   "sans_range": 0.06380300000000005,
+   "serif_mean": 0.9962069705882354
+  },
+  "tol": 0.1,
+  "unit": "ratio",
+  "verdict": "INVARIANT",
+  "within_sd": 0.0072515482262419575
+ },
+ {
   "measure": "E_top_arm_end_flare_over_cap_stem",
   "unit": "ratio",
   "tol": 0.1,
@@ -3728,6 +3842,120 @@
   "argmax": "face-06",
   "batch": "sample-migration",
   "corpus": "wide2"
+ },
+ {
+  "batch": "junction-ink",
+  "classes": {
+   "sans/geometric": {
+    "max": 1.0,
+    "mean": 1.0,
+    "min": 1.0,
+    "n": 10,
+    "sd": 0.0
+   },
+   "sans/grotesque": {
+    "max": 1.0,
+    "mean": 1.0,
+    "min": 1.0,
+    "n": 15,
+    "sd": 0.0
+   },
+   "sans/humanist": {
+    "max": 1.0,
+    "mean": 0.9871953846153846,
+    "min": 0.851707,
+    "n": 13,
+    "sd": 0.041017676536135944
+   },
+   "serif": {
+    "max": 1.0,
+    "mean": 0.9530714848484848,
+    "min": 0.498437,
+    "n": 33,
+    "sd": 0.10540051027868687
+   }
+  },
+  "corpus": "wide2",
+  "cv": 0.07833673100824576,
+  "eta2": 0.08159221450803528,
+  "flags": [],
+  "max": 1.0,
+  "max_class_dev": 0.024754326335959614,
+  "max_class_gap": 0.04692851515151519,
+  "mean": 0.9758436478873239,
+  "measure": "F_tee_attaching_least_width_ratio",
+  "min": 0.498437,
+  "n": 71,
+  "narrow": null,
+  "range": 0.501563,
+  "sd": 0.07644440135065458,
+  "serif": {
+   "gap": -0.04254798883572575,
+   "sans_mean": 0.9956194736842106,
+   "sans_range": 0.148293,
+   "serif_mean": 0.9530714848484848
+  },
+  "tol": 0.1,
+  "unit": "ratio",
+  "verdict": "FREE",
+  "within_sd": 0.036604546703705707
+ },
+ {
+  "batch": "junction-ink",
+  "classes": {
+   "sans/geometric": {
+    "max": 1.0,
+    "mean": 1.0,
+    "min": 1.0,
+    "n": 10,
+    "sd": 0.0
+   },
+   "sans/grotesque": {
+    "max": 1.0,
+    "mean": 1.0,
+    "min": 1.0,
+    "n": 15,
+    "sd": 0.0
+   },
+   "sans/humanist": {
+    "max": 1.0,
+    "mean": 0.9914796153846154,
+    "min": 0.934049,
+    "n": 13,
+    "sd": 0.02124081879125842
+   },
+   "serif": {
+    "max": 1.0,
+    "mean": 0.9952094705882353,
+    "min": 0.969921,
+    "n": 34,
+    "sd": 0.008558920645754397
+   }
+  },
+  "corpus": "wide2",
+  "cv": 0.010993347556132757,
+  "eta2": 0.08032697740751119,
+  "flags": [],
+  "max": 1.0,
+  "max_class_dev": 0.004737793839267459,
+  "max_class_gap": 0.008520384615384624,
+  "mean": 0.9961994027777779,
+  "measure": "F_tee_through_least_width_ratio",
+  "min": 0.934049,
+  "n": 72,
+  "narrow": null,
+  "range": 0.06595099999999998,
+  "sd": 0.010951566269947996,
+  "serif": {
+   "gap": -0.0018756609907121247,
+   "sans_mean": 0.9970851315789474,
+   "sans_range": 0.06595099999999998,
+   "serif_mean": 0.9952094705882353
+  },
+  "tol": 0.1,
+  "unit": "ratio",
+  "verdict": "INVARIANT",
+  "within_sd": 0.007449934859253205
  },
  {
   "batch": "two-stroke-junctions",
@@ -5486,6 +5714,240 @@
   "corpus": "wide2"
  },
  {
+  "batch": "junction-ink",
+  "classes": {
+   "sans/geometric": {
+    "max": 1.0,
+    "mean": 1.0,
+    "min": 1.0,
+    "n": 10,
+    "sd": 0.0
+   },
+   "sans/grotesque": {
+    "max": 1.0,
+    "mean": 1.0,
+    "min": 1.0,
+    "n": 15,
+    "sd": 0.0
+   },
+   "sans/humanist": {
+    "max": 1.006216,
+    "mean": 1.0004781538461538,
+    "min": 1.0,
+    "n": 13,
+    "sd": 0.0017240082098680118
+   },
+   "serif": {
+    "max": 1.011309,
+    "mean": 0.9977485882352942,
+    "min": 0.935651,
+    "n": 34,
+    "sd": 0.012525176938489266
+   }
+  },
+  "corpus": "wide2",
+  "cv": 0.008664096546906034,
+  "eta2": 0.020042157763706884,
+  "flags": [
+   "SERIF-OUTSIDE-SANS-RANGE"
+  ],
+  "max": 1.011309,
+  "max_class_dev": 0.0014564098491748906,
+  "max_class_gap": 0.0027295656108595745,
+  "mean": 0.9990231666666666,
+  "measure": "H_tee_left_attaching_least_width_ratio",
+  "min": 0.935651,
+  "n": 72,
+  "narrow": null,
+  "range": 0.075658,
+  "sd": 0.008655633168595796,
+  "serif": {
+   "gap": -0.002414990712074183,
+   "outside_sans_range": true,
+   "sans_mean": 1.0001635789473684,
+   "sans_range": 0.006215999999999999,
+   "serif_mean": 0.9977485882352942
+  },
+  "tol": 0.1,
+  "unit": "ratio",
+  "verdict": "INVARIANT",
+  "within_sd": 0.0035622962870893197
+ },
+ {
+  "batch": "junction-ink",
+  "classes": {
+   "sans/geometric": {
+    "max": 1.0,
+    "mean": 1.0,
+    "min": 1.0,
+    "n": 10,
+    "sd": 0.0
+   },
+   "sans/grotesque": {
+    "max": 1.0,
+    "mean": 1.0,
+    "min": 1.0,
+    "n": 15,
+    "sd": 0.0
+   },
+   "sans/humanist": {
+    "max": 1.0,
+    "mean": 0.9938821538461539,
+    "min": 0.957052,
+    "n": 13,
+    "sd": 0.014989872191172676
+   },
+   "serif": {
+    "max": 1.0,
+    "mean": 0.9952407352941177,
+    "min": 0.955898,
+    "n": 34,
+    "sd": 0.010064192792478244
+   }
+  },
+  "corpus": "wide2",
+  "cv": 0.00959037379075461,
+  "eta2": 0.06901674582423356,
+  "flags": [],
+  "max": 1.0,
+  "max_class_dev": 0.003363315640832806,
+  "max_class_gap": 0.00611784615384614,
+  "mean": 0.9966479583333334,
+  "measure": "H_tee_left_through_least_width_ratio",
+  "min": 0.955898,
+  "n": 72,
+  "narrow": null,
+  "range": 0.044101999999999975,
+  "sd": 0.009558226458209093,
+  "serif": {
+   "gap": -0.0026663173374612548,
+   "sans_mean": 0.997907052631579,
+   "sans_range": 0.042947999999999986,
+   "serif_mean": 0.9952407352941177
+  },
+  "tol": 0.1,
+  "unit": "ratio",
+  "verdict": "INVARIANT",
+  "within_sd": 0.00626351624591273
+ },
+ {
+  "batch": "junction-ink",
+  "classes": {
+   "sans/geometric": {
+    "max": 1.0,
+    "mean": 1.0,
+    "min": 1.0,
+    "n": 10,
+    "sd": 0.0
+   },
+   "sans/grotesque": {
+    "max": 1.0,
+    "mean": 1.0,
+    "min": 1.0,
+    "n": 15,
+    "sd": 0.0
+   },
+   "sans/humanist": {
+    "max": 1.006557,
+    "mean": 1.0005043846153847,
+    "min": 1.0,
+    "n": 13,
+    "sd": 0.001818584593324393
+   },
+   "serif": {
+    "max": 1.0,
+    "mean": 0.9950015294117648,
+    "min": 0.919679,
+    "n": 34,
+    "sd": 0.015885630608585923
+   }
+  },
+  "corpus": "wide2",
+  "cv": 0.01118956168862354,
+  "eta2": 0.054467412814896775,
+  "flags": [
+   "SERIF-OUTSIDE-SANS-RANGE"
+  ],
+  "max": 1.006557,
+  "max_class_dev": 0.002780012796925107,
+  "max_class_gap": 0.005502855203619927,
+  "mean": 0.9977306805555555,
+  "measure": "H_tee_right_attaching_least_width_ratio",
+  "min": 0.919679,
+  "n": 72,
+  "narrow": null,
+  "range": 0.0868779999999999,
+  "sd": 0.011164168998708736,
+  "serif": {
+   "gap": -0.005171023219814219,
+   "outside_sans_range": true,
+   "sans_mean": 1.000172552631579,
+   "sans_range": 0.006556999999999924,
+   "serif_mean": 0.9950015294117648
+  },
+  "tol": 0.1,
+  "unit": "ratio",
+  "verdict": "INVARIANT",
+  "within_sd": 0.004426053800477579
+ },
+ {
+  "batch": "junction-ink",
+  "classes": {
+   "sans/geometric": {
+    "max": 1.0,
+    "mean": 1.0,
+    "min": 1.0,
+    "n": 10,
+    "sd": 0.0
+   },
+   "sans/grotesque": {
+    "max": 1.0,
+    "mean": 1.0,
+    "min": 1.0,
+    "n": 15,
+    "sd": 0.0
+   },
+   "sans/humanist": {
+    "max": 1.0,
+    "mean": 0.9935335384615385,
+    "min": 0.95252,
+    "n": 13,
+    "sd": 0.015940364992764865
+   },
+   "serif": {
+    "max": 1.0,
+    "mean": 0.9950372941176471,
+    "min": 0.966768,
+    "n": 34,
+    "sd": 0.009370341692063586
+   }
+  },
+  "corpus": "wide2",
+  "cv": 0.009557459211760889,
+  "eta2": 0.07661186852601055,
+  "flags": [],
+  "max": 1.0,
+  "max_class_dev": 0.003523426501749201,
+  "max_class_gap": 0.006466461538461532,
+  "mean": 0.9964889444444444,
+  "measure": "H_tee_right_through_least_width_ratio",
+  "min": 0.95252,
+  "n": 72,
+  "narrow": null,
+  "range": 0.04747999999999997,
+  "sd": 0.00952390244149844,
+  "serif": {
+   "gap": -0.002750495356037219,
+   "sans_mean": 0.9977877894736843,
+   "sans_range": 0.04747999999999997,
+   "serif_mean": 0.9950372941176471
+  },
+  "tol": 0.1,
+  "unit": "ratio",
+  "verdict": "INVARIANT",
+  "within_sd": 0.006327676671207113
+ },
+ {
   "measure": "I_foot_shear_tilt_deg",
   "unit": "deg",
   "tol": 3.0,
@@ -5777,6 +6239,63 @@
   },
   "batch": "cap-width",
   "corpus": "wide2"
+ },
+ {
+  "batch": "junction-ink",
+  "classes": {
+   "sans/geometric": {
+    "max": 1.0,
+    "mean": 1.0,
+    "min": 1.0,
+    "n": 10,
+    "sd": 0.0
+   },
+   "sans/grotesque": {
+    "max": 1.0,
+    "mean": 1.0,
+    "min": 1.0,
+    "n": 15,
+    "sd": 0.0
+   },
+   "sans/humanist": {
+    "max": 1.0,
+    "mean": 0.997615923076923,
+    "min": 0.969007,
+    "n": 13,
+    "sd": 0.008595911590804277
+   },
+   "serif": {
+    "max": 1.0,
+    "mean": 0.9998298235294117,
+    "min": 0.994214,
+    "n": 34,
+    "sd": 0.000992290813634549
+   }
+  },
+  "corpus": "wide2",
+  "cv": 0.003708105967488856,
+  "eta2": 0.05750991004091417,
+  "flags": [],
+  "max": 1.0,
+  "max_class_dev": 0.001874214864028152,
+  "max_class_gap": 0.002384076923076961,
+  "mean": 0.9994891805555556,
+  "measure": "I_stem_least_width_ratio",
+  "min": 0.969007,
+  "n": 72,
+  "narrow": null,
+  "range": 0.03099300000000005,
+  "sd": 0.0037062117948586026,
+  "serif": {
+   "gap": 0.00064542879256968,
+   "sans_mean": 0.9991843947368421,
+   "sans_range": 0.03099300000000005,
+   "serif_mean": 0.9998298235294117
+  },
+  "tol": 0.1,
+  "unit": "ratio",
+  "verdict": "INVARIANT",
+  "within_sd": 0.0023970506011097062
  },
  {
   "measure": "J_depth_over_cap_height",
@@ -6649,6 +7168,63 @@
   "argmax": "face-63",
   "batch": "corner-orientation",
   "corpus": "wide2"
+ },
+ {
+  "batch": "junction-ink",
+  "classes": {
+   "sans/geometric": {
+    "max": 1.0,
+    "mean": 1.0,
+    "min": 1.0,
+    "n": 10,
+    "sd": 0.0
+   },
+   "sans/grotesque": {
+    "max": 1.0,
+    "mean": 0.9993202,
+    "min": 0.989803,
+    "n": 15,
+    "sd": 0.002632854078751805
+   },
+   "sans/humanist": {
+    "max": 1.0,
+    "mean": 0.9960744444444445,
+    "min": 0.96467,
+    "n": 9,
+    "sd": 0.011776666666666658
+   },
+   "serif": {
+    "max": 1.0,
+    "mean": 0.9931705999999999,
+    "min": 0.937188,
+    "n": 30,
+    "sd": 0.013669838516817306
+   }
+  },
+  "corpus": "wide2",
+  "cv": 0.010725522038879371,
+  "eta2": 0.07858498485598597,
+  "flags": [],
+  "max": 1.0,
+  "max_class_dev": 0.0039280095146022945,
+  "max_class_gap": 0.0068294000000000965,
+  "mean": 0.9960873593749999,
+  "measure": "K_branch_through_least_width_ratio",
+  "min": 0.937188,
+  "n": 64,
+  "narrow": null,
+  "range": 0.06281199999999998,
+  "sd": 0.010683556925625719,
+  "serif": {
+   "gap": -0.005490370588235427,
+   "sans_mean": 0.9986609705882353,
+   "sans_range": 0.03532999999999997,
+   "serif_mean": 0.9931705999999999
+  },
+  "tol": 0.1,
+  "unit": "ratio",
+  "verdict": "INVARIANT",
+  "within_sd": 0.0070198398155589415
  },
  {
   "measure": "K_ink_width_over_cap_height",
@@ -12892,6 +13468,123 @@
   "corpus": "wide2"
  },
  {
+  "batch": "junction-ink",
+  "classes": {
+   "sans/geometric": {
+    "max": 1.0,
+    "mean": 1.0,
+    "min": 1.0,
+    "n": 10,
+    "sd": 0.0
+   },
+   "sans/grotesque": {
+    "max": 1.0,
+    "mean": 1.0,
+    "min": 1.0,
+    "n": 15,
+    "sd": 0.0
+   },
+   "sans/humanist": {
+    "max": 1.011249,
+    "mean": 1.00094,
+    "min": 1.0,
+    "n": 13,
+    "sd": 0.0031090733078094905
+   },
+   "serif": {
+    "max": 1.008222,
+    "mean": 1.0002337352941177,
+    "min": 0.999724,
+    "n": 34,
+    "sd": 0.0014122834145308728
+   }
+  },
+  "corpus": "wide2",
+  "cv": 0.0016333041925836443,
+  "eta2": 0.040607405666764074,
+  "flags": [],
+  "max": 1.011249,
+  "max_class_dev": 0.0006597179926004326,
+  "max_class_gap": 0.0009399999999999409,
+  "mean": 1.0002800972222223,
+  "measure": "T_tee_attaching_least_width_ratio",
+  "min": 0.999724,
+  "n": 72,
+  "narrow": null,
+  "range": 0.011525000000000118,
+  "sd": 0.001633761676551031,
+  "serif": {
+   "gap": -8.784365325076315e-05,
+   "sans_mean": 1.0003215789473685,
+   "sans_range": 0.011249000000000065,
+   "serif_mean": 1.0002337352941177
+  },
+  "tol": 0.1,
+  "unit": "ratio",
+  "verdict": "INVARIANT",
+  "within_sd": 0.0011303391805850909
+ },
+ {
+  "batch": "junction-ink",
+  "classes": {
+   "sans/geometric": {
+    "max": 1.0,
+    "mean": 1.0,
+    "min": 1.0,
+    "n": 10,
+    "sd": 0.0
+   },
+   "sans/grotesque": {
+    "max": 1.0,
+    "mean": 1.0,
+    "min": 1.0,
+    "n": 15,
+    "sd": 0.0
+   },
+   "sans/humanist": {
+    "max": 1.0,
+    "mean": 0.9926439230769231,
+    "min": 0.927409,
+    "n": 13,
+    "sd": 0.020608955264081744
+   },
+   "serif": {
+    "max": 1.013547,
+    "mean": 0.9048960588235294,
+    "min": 0.487398,
+    "n": 34,
+    "sd": 0.13843898381202285
+   }
+  },
+  "corpus": "wide2",
+  "cv": 0.11072627186671265,
+  "eta2": 0.19484933750201794,
+  "flags": [
+   "SERIF-OUTSIDE-SANS-RANGE"
+  ],
+  "max": 1.013547,
+  "max_class_dev": 0.05123456940980472,
+  "max_class_gap": 0.09510394117647059,
+  "mean": 0.9537616250000001,
+  "measure": "T_tee_through_least_width_ratio",
+  "min": 0.487398,
+  "n": 72,
+  "narrow": null,
+  "range": 0.526149,
+  "sd": 0.10560646898578764,
+  "serif": {
+   "gap": -0.09258738854489157,
+   "outside_sans_range": true,
+   "sans_mean": 0.997483447368421,
+   "sans_range": 0.07259099999999996,
+   "serif_mean": 0.9048960588235294
+  },
+  "tol": 0.1,
+  "unit": "ratio",
+  "verdict": "FREE",
+  "within_sd": 0.03976198476902615
+ },
+ {
   "measure": "U_arch_ridge_at_far_fifth_over_cap_height",
   "unit": "frac",
   "tol": 0.03,
@@ -15325,6 +16018,234 @@
   "unit": "ratio",
   "verdict": "FREE",
   "within_sd": 0.1602024997942375
+ },
+ {
+  "batch": "junction-ink",
+  "classes": {
+   "sans/geometric": {
+    "max": 1.002254,
+    "mean": 0.990545888888889,
+    "min": 0.958144,
+    "n": 9,
+    "sd": 0.013784636370289602
+   },
+   "sans/grotesque": {
+    "max": 1.0038,
+    "mean": 0.9821863999999999,
+    "min": 0.930342,
+    "n": 15,
+    "sd": 0.0197569831010998
+   },
+   "sans/humanist": {
+    "max": 1.022836,
+    "mean": 0.9859221666666667,
+    "min": 0.935449,
+    "n": 12,
+    "sd": 0.025536388047551924
+   },
+   "serif": {
+    "max": 1.010046,
+    "mean": 0.9838593529411764,
+    "min": 0.916073,
+    "n": 34,
+    "sd": 0.02115242353029532
+   }
+  },
+  "corpus": "wide2",
+  "cv": 0.02095065702690049,
+  "eta2": 0.01512836859428815,
+  "flags": [],
+  "max": 1.022836,
+  "max_class_dev": 0.005922229271403335,
+  "max_class_gap": 0.008359488888889044,
+  "mean": 0.9847141857142857,
+  "measure": "X_cross_down_edge_width_ratio",
+  "min": 0.916073,
+  "n": 70,
+  "narrow": null,
+  "range": 0.10676300000000005,
+  "sd": 0.020630409174423592,
+  "serif": {
+   "gap": -0.00166217483660136,
+   "sans_mean": 0.9855215277777778,
+   "sans_range": 0.09249400000000008,
+   "serif_mean": 0.9838593529411764
+  },
+  "tol": 0.1,
+  "unit": "ratio",
+  "verdict": "INVARIANT",
+  "within_sd": 0.020057607762309162
+ },
+ {
+  "batch": "junction-ink",
+  "classes": {
+   "sans/geometric": {
+    "max": 0.999038,
+    "mean": 0.9856625555555555,
+    "min": 0.959056,
+    "n": 9,
+    "sd": 0.012545160741408521
+   },
+   "sans/grotesque": {
+    "max": 0.998556,
+    "mean": 0.9758160666666666,
+    "min": 0.919687,
+    "n": 15,
+    "sd": 0.021309646911557165
+   },
+   "sans/humanist": {
+    "max": 0.999957,
+    "mean": 0.9771894166666667,
+    "min": 0.933972,
+    "n": 12,
+    "sd": 0.0214705641347672
+   },
+   "serif": {
+    "max": 0.99995,
+    "mean": 0.9760638529411763,
+    "min": 0.909654,
+    "n": 34,
+    "sd": 0.02181697730935962
+   }
+  },
+  "corpus": "wide2",
+  "cv": 0.021013160011286145,
+  "eta2": 0.024501738067642956,
+  "flags": [],
+  "max": 0.999957,
+  "max_class_dev": 0.008414578138588858,
+  "max_class_gap": 0.009846488888888838,
+  "mean": 0.9774378285714286,
+  "measure": "X_cross_down_least_width_ratio",
+  "min": 0.909654,
+  "n": 70,
+  "narrow": null,
+  "range": 0.09030300000000002,
+  "sd": 0.020539057492855506,
+  "serif": {
+   "gap": -0.002671619281045867,
+   "sans_mean": 0.9787354722222221,
+   "sans_range": 0.08026999999999995,
+   "serif_mean": 0.9760638529411763
+  },
+  "tol": 0.1,
+  "unit": "ratio",
+  "verdict": "INVARIANT",
+  "within_sd": 0.019285587274273125
+ },
+ {
+  "batch": "junction-ink",
+  "classes": {
+   "sans/geometric": {
+    "max": 0.999319,
+    "mean": 0.9828221111111112,
+    "min": 0.962134,
+    "n": 9,
+    "sd": 0.012992254398721982
+   },
+   "sans/grotesque": {
+    "max": 1.00032,
+    "mean": 0.9741857333333334,
+    "min": 0.927413,
+    "n": 15,
+    "sd": 0.019582100600390392
+   },
+   "sans/humanist": {
+    "max": 1.014663,
+    "mean": 0.9787624166666667,
+    "min": 0.922358,
+    "n": 12,
+    "sd": 0.03222802470594451
+   },
+   "serif": {
+    "max": 1.066766,
+    "mean": 0.9496211176470588,
+    "min": 0.708879,
+    "n": 34,
+    "sd": 0.06934585171039638
+   }
+  },
+  "corpus": "wide2",
+  "cv": 0.054601180735767016,
+  "eta2": 0.0752409170615611,
+  "flags": [],
+  "max": 1.066766,
+  "max_class_dev": 0.01936712140819208,
+  "max_class_gap": 0.033200993464052364,
+  "mean": 0.9641493142857146,
+  "measure": "X_cross_up_edge_width_ratio",
+  "min": 0.708879,
+  "n": 70,
+  "narrow": null,
+  "range": 0.35788700000000007,
+  "sd": 0.05264369096558014,
+  "serif": {
+   "gap": -0.028249271241830076,
+   "sans_mean": 0.9778703888888889,
+   "sans_range": 0.09230500000000008,
+   "serif_mean": 0.9496211176470588
+  },
+  "tol": 0.1,
+  "unit": "ratio",
+  "verdict": "FREE",
+  "within_sd": 0.033537057853863315
+ },
+ {
+  "batch": "junction-ink",
+  "classes": {
+   "sans/geometric": {
+    "max": 0.998161,
+    "mean": 0.9763232222222222,
+    "min": 0.961392,
+    "n": 9,
+    "sd": 0.012302438749875744
+   },
+   "sans/grotesque": {
+    "max": 0.994832,
+    "mean": 0.9685288666666666,
+    "min": 0.927996,
+    "n": 15,
+    "sd": 0.01943032814540442
+   },
+   "sans/humanist": {
+    "max": 1.000064,
+    "mean": 0.9695287500000002,
+    "min": 0.916336,
+    "n": 12,
+    "sd": 0.030709109771073106
+   },
+   "serif": {
+    "max": 0.997899,
+    "mean": 0.9299430294117647,
+    "min": 0.718925,
+    "n": 34,
+    "sd": 0.06531185492207936
+   }
+  },
+  "corpus": "wide2",
+  "cv": 0.054774572569959906,
+  "eta2": 0.15797885525304226,
+  "flags": [],
+  "max": 1.000064,
+  "max_class_dev": 0.026670405575648044,
+  "max_class_gap": 0.04638019281045758,
+  "mean": 0.9509607142857143,
+  "measure": "X_cross_up_least_width_ratio",
+  "min": 0.718925,
+  "n": 70,
+  "narrow": null,
+  "range": 0.28113900000000003,
+  "sd": 0.05208846665582376,
+  "serif": {
+   "gap": -0.04086772058823562,
+   "sans_mean": 0.9708107500000003,
+   "sans_range": 0.08372800000000002,
+   "serif_mean": 0.9299430294117647
+  },
+  "tol": 0.1,
+  "unit": "ratio",
+  "verdict": "FREE",
+  "within_sd": 0.031938432897108154
  },
  {
   "measure": "X_ink_width_over_cap_height",
@@ -40645,6 +41566,240 @@
   "settles": "four_bar_height"
  },
  {
+  "batch": "junction-ink",
+  "classes": {
+   "sans/geometric": {
+    "max": 1.0,
+    "mean": 1.0,
+    "min": 1.0,
+    "n": 7,
+    "sd": 0.0
+   },
+   "sans/grotesque": {
+    "max": 1.050161,
+    "mean": 1.0035829285714286,
+    "min": 1.0,
+    "n": 14,
+    "sd": 0.013406091155569093
+   },
+   "sans/humanist": {
+    "max": 1.0367,
+    "mean": 1.0041360833333333,
+    "min": 1.0,
+    "n": 12,
+    "sd": 0.010793024788414648
+   },
+   "serif": {
+    "max": 1.000099,
+    "mean": 0.9940975555555556,
+    "min": 0.950786,
+    "n": 18,
+    "sd": 0.015538032373056244
+   }
+  },
+  "corpus": "wide2",
+  "cv": 0.013217871271466022,
+  "eta2": 0.11579607838499235,
+  "flags": [
+   "SERIF-OUTSIDE-SANS-RANGE"
+  ],
+  "max": 1.050161,
+  "max_class_dev": 0.005776704439417608,
+  "max_class_gap": 0.010038527777777695,
+  "mean": 0.9998735294117647,
+  "measure": "four_cross_bar_edge_width_ratio",
+  "min": 0.950786,
+  "n": 51,
+  "narrow": null,
+  "range": 0.09937499999999988,
+  "sd": 0.013216199599511102,
+  "serif": {
+   "gap": -0.008926505050505185,
+   "outside_sans_range": true,
+   "sans_mean": 1.0030240606060608,
+   "sans_range": 0.0501609999999999,
+   "serif_mean": 0.9940975555555556
+  },
+  "tol": 0.1,
+  "unit": "ratio",
+  "verdict": "INVARIANT",
+  "within_sd": 0.009934287079259996
+ },
+ {
+  "batch": "junction-ink",
+  "classes": {
+   "sans/geometric": {
+    "max": 1.0,
+    "mean": 1.0,
+    "min": 1.0,
+    "n": 7,
+    "sd": 0.0
+   },
+   "sans/grotesque": {
+    "max": 1.0,
+    "mean": 1.0,
+    "min": 1.0,
+    "n": 14,
+    "sd": 0.0
+   },
+   "sans/humanist": {
+    "max": 1.036699,
+    "mean": 1.00305825,
+    "min": 1.0,
+    "n": 12,
+    "sd": 0.010594088764495049
+   },
+   "serif": {
+    "max": 1.0,
+    "mean": 0.9506245555555554,
+    "min": 0.610312,
+    "n": 18,
+    "sd": 0.11434088396041756
+   }
+  },
+  "corpus": "wide2",
+  "cv": 0.0723779641166987,
+  "eta2": 0.11751128143373356,
+  "flags": [
+   "SERIF-OUTSIDE-SANS-RANGE"
+  ],
+  "max": 1.036699,
+  "max_class_dev": 0.033223471062683946,
+  "max_class_gap": 0.05243369444444468,
+  "mean": 0.9832929607843138,
+  "measure": "four_cross_bar_least_width_ratio",
+  "min": 0.610312,
+  "n": 51,
+  "narrow": null,
+  "range": 0.42638700000000007,
+  "sd": 0.07116874263184948,
+  "serif": {
+   "gap": -0.05048753535353556,
+   "outside_sans_range": true,
+   "sans_mean": 1.001112090909091,
+   "sans_range": 0.03669900000000004,
+   "serif_mean": 0.9506245555555554
+  },
+  "tol": 0.1,
+  "unit": "ratio",
+  "verdict": "FREE",
+  "within_sd": 0.031233743181228152
+ },
+ {
+  "batch": "junction-ink",
+  "classes": {
+   "sans/geometric": {
+    "max": 1.023311,
+    "mean": 1.0033324285714287,
+    "min": 1.0,
+    "n": 7,
+    "sd": 0.008809723943029172
+   },
+   "sans/grotesque": {
+    "max": 1.002762,
+    "mean": 0.9996135714285714,
+    "min": 0.991814,
+    "n": 14,
+    "sd": 0.0023623465750518776
+   },
+   "sans/humanist": {
+    "max": 1.051795,
+    "mean": 1.0027881666666667,
+    "min": 0.9764,
+    "n": 12,
+    "sd": 0.01698687919774518
+   },
+   "serif": {
+    "max": 1.027004,
+    "mean": 0.9925758333333332,
+    "min": 0.912588,
+    "n": 18,
+    "sd": 0.026174238619748418
+   }
+  },
+  "corpus": "wide2",
+  "cv": 0.018135280314552076,
+  "eta2": 0.06299398894322987,
+  "flags": [],
+  "max": 1.051795,
+  "max_class_dev": 0.005820613797863099,
+  "max_class_gap": 0.010756595238095468,
+  "mean": 0.9983870588235294,
+  "measure": "four_cross_stem_edge_width_ratio",
+  "min": 0.912588,
+  "n": 51,
+  "narrow": null,
+  "range": 0.13920700000000008,
+  "sd": 0.018106029174185898,
+  "serif": {
+   "gap": -0.008980984848484974,
+   "sans_mean": 1.0015568181818182,
+   "sans_range": 0.07539499999999999,
+   "serif_mean": 0.9925758333333332
+  },
+  "tol": 0.1,
+  "unit": "ratio",
+  "verdict": "INVARIANT",
+  "within_sd": 0.013583297083893664
+ },
+ {
+  "batch": "junction-ink",
+  "classes": {
+   "sans/geometric": {
+    "max": 1.0,
+    "mean": 0.9979878571428572,
+    "min": 0.985915,
+    "n": 7,
+    "sd": 0.00532362960233497
+   },
+   "sans/grotesque": {
+    "max": 1.0,
+    "mean": 0.9959004285714286,
+    "min": 0.980132,
+    "n": 14,
+    "sd": 0.007080535222210745
+   },
+   "sans/humanist": {
+    "max": 1.0,
+    "mean": 0.9957721666666667,
+    "min": 0.959595,
+    "n": 12,
+    "sd": 0.0117734577050811
+   },
+   "serif": {
+    "max": 1.0,
+    "mean": 0.9871828888888889,
+    "min": 0.912588,
+    "n": 18,
+    "sd": 0.024701066840234896
+   }
+  },
+  "corpus": "wide2",
+  "cv": 0.01667552041264259,
+  "eta2": 0.07241282714072443,
+  "flags": [],
+  "max": 1.0,
+  "max_class_dev": 0.005938183851958423,
+  "max_class_gap": 0.010804968253968261,
+  "mean": 0.9930799803921568,
+  "measure": "four_cross_stem_least_width_ratio",
+  "min": 0.912588,
+  "n": 51,
+  "narrow": null,
+  "range": 0.08741200000000005,
+  "sd": 0.016560125484416113,
+  "serif": {
+   "gap": -0.009113686868686743,
+   "sans_mean": 0.9962965757575757,
+   "sans_range": 0.040405000000000024,
+   "serif_mean": 0.9871828888888889
+  },
+  "tol": 0.1,
+  "unit": "ratio",
+  "verdict": "INVARIANT",
+  "within_sd": 0.012219672342465428
+ },
+ {
   "measure": "four_diagonal_angle_deg",
   "unit": "deg",
   "tol": 3.0,
@@ -45035,6 +46190,120 @@
   "corpus": "wide2"
  },
  {
+  "batch": "junction-ink",
+  "classes": {
+   "sans/geometric": {
+    "max": 0.849499,
+    "mean": 0.7183086999999999,
+    "min": 0.566775,
+    "n": 10,
+    "sd": 0.08678451512933244
+   },
+   "sans/grotesque": {
+    "max": 0.785691,
+    "mean": 0.6695995333333333,
+    "min": 0.371721,
+    "n": 15,
+    "sd": 0.10977500306202076
+   },
+   "sans/humanist": {
+    "max": 0.911183,
+    "mean": 0.7333606153846155,
+    "min": 0.665168,
+    "n": 13,
+    "sd": 0.06527280381539524
+   },
+   "serif": {
+    "max": 0.866347,
+    "mean": 0.5366413636363636,
+    "min": 0.318039,
+    "n": 33,
+    "sd": 0.13741651516052805
+   }
+  },
+  "corpus": "wide2",
+  "cv": 0.22731364746172406,
+  "eta2": 0.3714455323358522,
+  "flags": [],
+  "max": 0.911183,
+  "max_class_dev": 0.1708720967110006,
+  "max_class_gap": 0.1967192517482519,
+  "mean": 0.6263370845070421,
+  "measure": "h_branch_attaching_least_width_ratio",
+  "min": 0.318039,
+  "n": 71,
+  "narrow": null,
+  "range": 0.5931439999999999,
+  "sd": 0.14237496721983783,
+  "serif": {
+   "gap": -0.16758937320574174,
+   "sans_mean": 0.7042307368421054,
+   "sans_range": 0.5394619999999999,
+   "serif_mean": 0.5366413636363636
+  },
+  "tol": 0.1,
+  "unit": "ratio",
+  "verdict": "FREE",
+  "within_sd": 0.09981220929181912
+ },
+ {
+  "batch": "junction-ink",
+  "classes": {
+   "sans/geometric": {
+    "max": 1.0,
+    "mean": 1.0,
+    "min": 1.0,
+    "n": 10,
+    "sd": 0.0
+   },
+   "sans/grotesque": {
+    "max": 1.0,
+    "mean": 0.9968206,
+    "min": 0.98148,
+    "n": 15,
+    "sd": 0.006775506726437519
+   },
+   "sans/humanist": {
+    "max": 1.0,
+    "mean": 0.9898333076923076,
+    "min": 0.944064,
+    "n": 13,
+    "sd": 0.016586475446301697
+   },
+   "serif": {
+    "max": 1.0,
+    "mean": 0.9925126363636363,
+    "min": 0.961855,
+    "n": 33,
+    "sd": 0.012283899629744471
+   }
+  },
+  "corpus": "wide2",
+  "cv": 0.011751343067024656,
+  "eta2": 0.08146287869847767,
+  "flags": [],
+  "max": 1.0,
+  "max_class_dev": 0.00604963148897943,
+  "max_class_gap": 0.010166692307692404,
+  "mean": 0.9939867464788732,
+  "measure": "h_branch_through_least_width_ratio",
+  "min": 0.944064,
+  "n": 71,
+  "narrow": null,
+  "range": 0.055935999999999986,
+  "sd": 0.011680679261948901,
+  "serif": {
+   "gap": -0.0027542583732059756,
+   "sans_mean": 0.9952668947368423,
+   "sans_range": 0.055935999999999986,
+   "serif_mean": 0.9925126363636363
+  },
+  "tol": 0.1,
+  "unit": "ratio",
+  "verdict": "INVARIANT",
+  "within_sd": 0.008911470450620922
+ },
+ {
   "measure": "h_foot_shear_tilt_deg",
   "unit": "deg",
   "tol": 3.0,
@@ -47441,6 +48710,63 @@
   "corpus": "wide2"
  },
  {
+  "batch": "junction-ink",
+  "classes": {
+   "sans/geometric": {
+    "max": 1.0,
+    "mean": 1.0,
+    "min": 1.0,
+    "n": 10,
+    "sd": 0.0
+   },
+   "sans/grotesque": {
+    "max": 1.0,
+    "mean": 1.0,
+    "min": 1.0,
+    "n": 15,
+    "sd": 0.0
+   },
+   "sans/humanist": {
+    "max": 1.0,
+    "mean": 0.9903449,
+    "min": 0.966685,
+    "n": 10,
+    "sd": 0.015570758787262468
+   },
+   "serif": {
+    "max": 1.0,
+    "mean": 0.9846319393939394,
+    "min": 0.912967,
+    "n": 33,
+    "sd": 0.025127589402561334
+   }
+  },
+  "corpus": "wide2",
+  "cv": 0.019781127647762266,
+  "eta2": 0.13072162219008698,
+  "flags": [],
+  "max": 1.0,
+  "max_class_dev": 0.008957420112494834,
+  "max_class_gap": 0.015368060606060552,
+  "mean": 0.9911221029411765,
+  "measure": "k_branch_through_least_width_ratio",
+  "min": 0.912967,
+  "n": 68,
+  "narrow": null,
+  "range": 0.08703300000000003,
+  "sd": 0.019605512832797985,
+  "serif": {
+   "gap": -0.012609460606060607,
+   "sans_mean": 0.9972414000000001,
+   "sans_range": 0.033314999999999984,
+   "serif_mean": 0.9846319393939394
+  },
+  "tol": 0.1,
+  "unit": "ratio",
+  "verdict": "INVARIANT",
+  "within_sd": 0.010174587047455951
+ },
+ {
   "measure": "k_joint_height_over_body_height",
   "unit": "frac",
   "tol": 0.03,
@@ -48504,6 +49830,63 @@
   "argmax": "face-64",
   "batch": "serif",
   "corpus": "wide2"
+ },
+ {
+  "batch": "junction-ink",
+  "classes": {
+   "sans/geometric": {
+    "max": 1.0,
+    "mean": 1.0,
+    "min": 1.0,
+    "n": 10,
+    "sd": 0.0
+   },
+   "sans/grotesque": {
+    "max": 1.0,
+    "mean": 0.9998746666666667,
+    "min": 0.99812,
+    "n": 15,
+    "sd": 0.0004854139127246611
+   },
+   "sans/humanist": {
+    "max": 1.0,
+    "mean": 0.9976876153846154,
+    "min": 0.969939,
+    "n": 13,
+    "sd": 0.008337421299363308
+   },
+   "serif": {
+    "max": 1.0,
+    "mean": 0.9994124411764707,
+    "min": 0.991434,
+    "n": 34,
+    "sd": 0.0020135036731750646
+   }
+  },
+  "corpus": "wide2",
+  "cv": 0.0037842387738806563,
+  "eta2": 0.04338544192083506,
+  "flags": [],
+  "max": 1.0,
+  "max_class_dev": 0.0015924495708960632,
+  "max_class_gap": 0.002312384615384633,
+  "mean": 0.9992789166666667,
+  "measure": "l_stem_least_width_ratio",
+  "min": 0.969939,
+  "n": 72,
+  "narrow": null,
+  "range": 0.030061000000000004,
+  "sd": 0.003781510022371457,
+  "serif": {
+   "gap": 0.00025299380804966187,
+   "sans_mean": 0.999159447368421,
+   "sans_range": 0.030061000000000004,
+   "serif_mean": 0.9994124411764707
+  },
+  "tol": 0.1,
+  "unit": "ratio",
+  "verdict": "INVARIANT",
+  "within_sd": 0.0027090847213157585
  },
  {
   "measure": "l_tail_reach_over_ink_width",
@@ -58259,6 +59642,123 @@
   "corpus": "wide2"
  },
  {
+  "batch": "junction-ink",
+  "classes": {
+   "sans/geometric": {
+    "max": 1.0,
+    "mean": 1.0,
+    "min": 1.0,
+    "n": 10,
+    "sd": 0.0
+   },
+   "sans/grotesque": {
+    "max": 1.0,
+    "mean": 0.9999920666666665,
+    "min": 0.999925,
+    "n": 15,
+    "sd": 2.174024137949657e-05
+   },
+   "sans/humanist": {
+    "max": 1.0,
+    "mean": 1.0,
+    "min": 1.0,
+    "n": 11,
+    "sd": 0.0
+   },
+   "serif": {
+    "max": 1.076561,
+    "mean": 1.0025031785714285,
+    "min": 0.991196,
+    "n": 28,
+    "sd": 0.014617455417850866
+   }
+  },
+  "corpus": "wide2",
+  "cv": 0.009640552735992573,
+  "eta2": 0.01686239973947275,
+  "flags": [
+   "SERIF-OUTSIDE-SANS-RANGE"
+  ],
+  "max": 1.076561,
+  "max_class_dev": 0.0014083575904815196,
+  "max_class_gap": 0.0025111119047619423,
+  "mean": 1.00109328125,
+  "measure": "plus_cross_bar_edge_width_ratio",
+  "min": 0.991196,
+  "n": 64,
+  "narrow": null,
+  "range": 0.08536500000000014,
+  "sd": 0.00965109257153847,
+  "serif": {
+   "gap": 0.0025064841269839544,
+   "outside_sans_range": true,
+   "sans_mean": 0.9999966944444445,
+   "sans_range": 7.500000000004725e-05,
+   "serif_mean": 1.0025031785714285
+  },
+  "tol": 0.1,
+  "unit": "ratio",
+  "verdict": "INVARIANT",
+  "within_sd": 0.003659798914807591
+ },
+ {
+  "batch": "junction-ink",
+  "classes": {
+   "sans/geometric": {
+    "max": 1.0,
+    "mean": 1.0,
+    "min": 1.0,
+    "n": 10,
+    "sd": 0.0
+   },
+   "sans/grotesque": {
+    "max": 1.0,
+    "mean": 0.9994697333333333,
+    "min": 0.994515,
+    "n": 15,
+    "sd": 0.0015109941130010392
+   },
+   "sans/humanist": {
+    "max": 1.0,
+    "mean": 1.0,
+    "min": 1.0,
+    "n": 11,
+    "sd": 0.0
+   },
+   "serif": {
+    "max": 1.0,
+    "mean": 0.9996116785714285,
+    "min": 0.989127,
+    "n": 28,
+    "sd": 0.0020548038575146682
+   }
+  },
+  "corpus": "wide2",
+  "cv": 0.0015376366297751333,
+  "eta2": 0.019491399702816634,
+  "flags": [],
+  "max": 1.0,
+  "max_class_dev": 0.0002942584375563371,
+  "max_class_gap": 0.0005302666666666678,
+  "mean": 0.999705828125,
+  "measure": "plus_cross_bar_least_width_ratio",
+  "min": 0.989127,
+  "n": 64,
+  "narrow": null,
+  "range": 0.010873000000000022,
+  "sd": 0.0015371843003246836,
+  "serif": {
+   "gap": -0.00016737698412705448,
+   "sans_mean": 0.9997790555555556,
+   "sans_range": 0.005484999999999962,
+   "serif_mean": 0.9996116785714285
+  },
+  "tol": 0.1,
+  "unit": "ratio",
+  "verdict": "INVARIANT",
+  "within_sd": 0.0008914494926289269
+ },
+ {
   "measure": "plus_cross_density_ratio",
   "unit": "ratio",
   "tol": 0.1,
@@ -58314,6 +59814,123 @@
   },
   "batch": "junction-sites",
   "corpus": "wide2"
+ },
+ {
+  "batch": "junction-ink",
+  "classes": {
+   "sans/geometric": {
+    "max": 1.0,
+    "mean": 1.0,
+    "min": 1.0,
+    "n": 10,
+    "sd": 0.0
+   },
+   "sans/grotesque": {
+    "max": 1.0,
+    "mean": 0.9999993333333334,
+    "min": 0.999993,
+    "n": 15,
+    "sd": 1.914854215505618e-06
+   },
+   "sans/humanist": {
+    "max": 1.0,
+    "mean": 1.0,
+    "min": 1.0,
+    "n": 11,
+    "sd": 0.0
+   },
+   "serif": {
+    "max": 1.068686,
+    "mean": 1.002797,
+    "min": 0.990581,
+    "n": 28,
+    "sd": 0.01347000312078932
+   }
+  },
+  "corpus": "wide2",
+  "cv": 0.008917505215020206,
+  "eta2": 0.024539311452008033,
+  "flags": [
+   "SERIF-OUTSIDE-SANS-RANGE"
+  ],
+  "max": 1.068686,
+  "max_class_dev": 0.0015715459144628183,
+  "max_class_gap": 0.0027976666666665873,
+  "mean": 1.00122353125,
+  "measure": "plus_cross_stem_edge_width_ratio",
+  "min": 0.990581,
+  "n": 64,
+  "narrow": null,
+  "range": 0.07810499999999998,
+  "sd": 0.00892841606132282,
+  "serif": {
+   "gap": 0.002797277777777829,
+   "outside_sans_range": true,
+   "sans_mean": 0.9999997222222221,
+   "sans_range": 6.999999999979245e-06,
+   "serif_mean": 1.002797
+  },
+  "tol": 0.1,
+  "unit": "ratio",
+  "verdict": "INVARIANT",
+  "within_sd": 0.0033679794937512067
+ },
+ {
+  "batch": "junction-ink",
+  "classes": {
+   "sans/geometric": {
+    "max": 1.0,
+    "mean": 1.0,
+    "min": 1.0,
+    "n": 10,
+    "sd": 0.0
+   },
+   "sans/grotesque": {
+    "max": 1.0,
+    "mean": 0.9998308666666667,
+    "min": 0.997599,
+    "n": 15,
+    "sd": 0.0006184199759602387
+   },
+   "sans/humanist": {
+    "max": 1.0,
+    "mean": 1.0,
+    "min": 1.0,
+    "n": 11,
+    "sd": 0.0
+   },
+   "serif": {
+    "max": 1.0,
+    "mean": 0.9996015357142857,
+    "min": 0.988843,
+    "n": 28,
+    "sd": 0.002108474812681969
+   }
+  },
+  "corpus": "wide2",
+  "cv": 0.0014219725038542646,
+  "eta2": 0.01527244847739448,
+  "flags": [],
+  "max": 1.0,
+  "max_class_dev": 0.00021401454242413968,
+  "max_class_gap": 0.00039846428571432835,
+  "mean": 0.99978603125,
+  "measure": "plus_cross_stem_least_width_ratio",
+  "min": 0.988843,
+  "n": 64,
+  "narrow": null,
+  "range": 0.011156999999999972,
+  "sd": 0.0014216682461750806,
+  "serif": {
+   "gap": -0.0003279920634919886,
+   "sans_mean": 0.9999295277777777,
+   "sans_range": 0.0024009999999999865,
+   "serif_mean": 0.9996015357142857
+  },
+  "tol": 0.1,
+  "unit": "ratio",
+  "verdict": "INVARIANT",
+  "within_sd": 0.0006817236971605519
  },
  {
   "measure": "plus_foot_over_cap_height",
@@ -75140,6 +76757,234 @@
   "argmax": "face-50",
   "batch": "19",
   "corpus": "wide2"
+ },
+ {
+  "batch": "junction-ink",
+  "classes": {
+   "sans/geometric": {
+    "max": 1.00046,
+    "mean": 0.9814008,
+    "min": 0.92495,
+    "n": 10,
+    "sd": 0.02153048224056094
+   },
+   "sans/grotesque": {
+    "max": 1.004271,
+    "mean": 0.9674658666666666,
+    "min": 0.900993,
+    "n": 15,
+    "sd": 0.030531470831321048
+   },
+   "sans/humanist": {
+    "max": 1.025213,
+    "mean": 0.9628803846153846,
+    "min": 0.902385,
+    "n": 13,
+    "sd": 0.03369579791937082
+   },
+   "serif": {
+    "max": 1.011785,
+    "mean": 0.9675687096774194,
+    "min": 0.795641,
+    "n": 31,
+    "sd": 0.044077177030139254
+   }
+  },
+  "corpus": "wide2",
+  "cv": 0.03781640429856597,
+  "eta2": 0.023187971148136914,
+  "flags": [],
+  "max": 1.025213,
+  "max_class_dev": 0.013144966436867946,
+  "max_class_gap": 0.018520415384615352,
+  "mean": 0.9686676956521739,
+  "measure": "x_cross_down_edge_width_ratio",
+  "min": 0.795641,
+  "n": 69,
+  "narrow": null,
+  "range": 0.2295719999999999,
+  "sd": 0.03663152920974286,
+  "serif": {
+   "gap": -0.001995527164685873,
+   "sans_mean": 0.9695642368421052,
+   "sans_range": 0.12421999999999989,
+   "serif_mean": 0.9675687096774194
+  },
+  "tol": 0.1,
+  "unit": "ratio",
+  "verdict": "FREE",
+  "within_sd": 0.03245873200534802
+ },
+ {
+  "batch": "junction-ink",
+  "classes": {
+   "sans/geometric": {
+    "max": 0.99801,
+    "mean": 0.9772680999999999,
+    "min": 0.925315,
+    "n": 10,
+    "sd": 0.02014632374763307
+   },
+   "sans/grotesque": {
+    "max": 0.999031,
+    "mean": 0.9613443333333332,
+    "min": 0.896363,
+    "n": 15,
+    "sd": 0.030309803010310197
+   },
+   "sans/humanist": {
+    "max": 1.001962,
+    "mean": 0.9548539230769231,
+    "min": 0.888507,
+    "n": 13,
+    "sd": 0.03263900980029248
+   },
+   "serif": {
+    "max": 1.011785,
+    "mean": 0.956067064516129,
+    "min": 0.741697,
+    "n": 31,
+    "sd": 0.05286466014452092
+   }
+  },
+  "corpus": "wide2",
+  "cv": 0.04320028777498362,
+  "eta2": 0.03276476930163259,
+  "flags": [],
+  "max": 1.011785,
+  "max_class_dev": 0.01792573567313077,
+  "max_class_gap": 0.02241417692307679,
+  "mean": 0.9600583478260868,
+  "measure": "x_cross_down_least_width_ratio",
+  "min": 0.741697,
+  "n": 69,
+  "narrow": null,
+  "range": 0.2700879999999999,
+  "sd": 0.041474796906862274,
+  "serif": {
+   "gap": -0.007247330220713111,
+   "sans_mean": 0.9633143947368421,
+   "sans_range": 0.11345499999999997,
+   "serif_mean": 0.956067064516129
+  },
+  "tol": 0.1,
+  "unit": "ratio",
+  "verdict": "FREE",
+  "within_sd": 0.03398994917568916
+ },
+ {
+  "batch": "junction-ink",
+  "classes": {
+   "sans/geometric": {
+    "max": 1.001661,
+    "mean": 0.9711225000000001,
+    "min": 0.926721,
+    "n": 10,
+    "sd": 0.023495447938554653
+   },
+   "sans/grotesque": {
+    "max": 0.999645,
+    "mean": 0.9609660666666667,
+    "min": 0.897151,
+    "n": 15,
+    "sd": 0.026122665488221595
+   },
+   "sans/humanist": {
+    "max": 1.015944,
+    "mean": 0.953474076923077,
+    "min": 0.823451,
+    "n": 13,
+    "sd": 0.05534082375525553
+   },
+   "serif": {
+    "max": 1.022449,
+    "mean": 0.9160378064516128,
+    "min": 0.71839,
+    "n": 31,
+    "sd": 0.08222735670785782
+   }
+  },
+  "corpus": "wide2",
+  "cv": 0.06947128031907979,
+  "eta2": 0.12526792780988164,
+  "flags": [],
+  "max": 1.022449,
+  "max_class_dev": 0.032185216096521516,
+  "max_class_gap": 0.0550846935483873,
+  "mean": 0.9408413188405798,
+  "measure": "x_cross_up_edge_width_ratio",
+  "min": 0.71839,
+  "n": 69,
+  "narrow": null,
+  "range": 0.30405899999999997,
+  "sd": 0.06536145099694664,
+  "serif": {
+   "gap": -0.04503795670628197,
+   "sans_mean": 0.9610757631578948,
+   "sans_range": 0.19249299999999991,
+   "serif_mean": 0.9160378064516128
+  },
+  "tol": 0.1,
+  "unit": "ratio",
+  "verdict": "FREE",
+  "within_sd": 0.0467965734724724
+ },
+ {
+  "batch": "junction-ink",
+  "classes": {
+   "sans/geometric": {
+    "max": 0.99969,
+    "mean": 0.9674117999999998,
+    "min": 0.920729,
+    "n": 10,
+    "sd": 0.024985795786139492
+   },
+   "sans/grotesque": {
+    "max": 0.997916,
+    "mean": 0.9567873333333332,
+    "min": 0.903178,
+    "n": 15,
+    "sd": 0.02608653626097643
+   },
+   "sans/humanist": {
+    "max": 0.997811,
+    "mean": 0.9437074615384616,
+    "min": 0.808111,
+    "n": 13,
+    "sd": 0.052800972804509606
+   },
+   "serif": {
+    "max": 0.998556,
+    "mean": 0.8979909032258063,
+    "min": 0.648879,
+    "n": 31,
+    "sd": 0.08560903011924026
+   }
+  },
+  "corpus": "wide2",
+  "cv": 0.07465655843076273,
+  "eta2": 0.18002849866671866,
+  "flags": [],
+  "max": 0.99969,
+  "max_class_dev": 0.04084665397811795,
+  "max_class_gap": 0.0694208967741935,
+  "mean": 0.929447,
+  "measure": "x_cross_up_least_width_ratio",
+  "min": 0.648879,
+  "n": 69,
+  "narrow": null,
+  "range": 0.350811,
+  "sd": 0.06938931426379713,
+  "serif": {
+   "gap": -0.0571176494057728,
+   "sans_mean": 0.9551085526315791,
+   "sans_range": 0.19157899999999994,
+   "serif_mean": 0.8979909032258063
+  },
+  "tol": 0.1,
+  "unit": "ratio",
+  "verdict": "FREE",
+  "within_sd": 0.047370583742716445
  },
  {
   "measure": "x_ne_shear_plane_deg",

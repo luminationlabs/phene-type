@@ -46,11 +46,23 @@ UNCLAIMED = (
     "B_counter_attach_lo_over_cap_height",
     "B_counter_counter_bottom_over_cap_height",
     "B_upper_foot_over_ink_height",
+    # INVARIANT (tools/measure_junction_ink.py, 2026-12-04): a stroke's
+    # width over its own plain run where it meets another -- this row and
+    # the other 20 `_width_ratio` rows in this tuple.  A stroke's width
+    # at a junction is the renderer's relief, not a shape a description
+    # could state, so the rows stay open here.
+    "E_tee_through_least_width_ratio",
+    "F_tee_through_least_width_ratio",
     # INVARIANT (tools/measure_join_nick.py): the population draws no nick
     # in an outline an eighth of a stem long or shorter.  A nick is a
     # renderer's union artefact, not a shape a description could state, so
     # the twelve rows stay open here and are gated on the builds instead.
     "G_outline_nick_over_lc_stem",
+    "H_tee_left_attaching_least_width_ratio",
+    "H_tee_left_through_least_width_ratio",
+    "H_tee_right_attaching_least_width_ratio",
+    "H_tee_right_through_least_width_ratio",
+    "I_stem_least_width_ratio",
     # INVARIANT (tools/measure_two_stroke_junctions.py, 2026-12-02): section
     # b's junction density at the J's turn and the U's springs under the
     # heavier and straight reference rules.  A density ratio is a reading of
@@ -58,14 +70,18 @@ UNCLAIMED = (
     # description could state, so the five rows stay open here.
     "J_turn_density_ratio_heavier",
     "J_turn_density_ratio_straight",
+    "K_branch_through_least_width_ratio",
     "K_outline_nick_over_lc_stem",
     "P_bowl_widest_reach_over_ink_width",
     "Q_outline_nick_over_lc_stem",
     "R_outline_nick_over_lc_stem",
     "S_skeleton_mirror_mismatch",
+    "T_tee_attaching_least_width_ratio",
     "U_spring_left_density_ratio_heavier",
     "U_spring_left_density_ratio_straight",
     "U_spring_right_density_ratio_straight",
+    "X_cross_down_edge_width_ratio",
+    "X_cross_down_least_width_ratio",
     # These two are spelled `a@single_storey_vs_b_*`, and `@` sorts before a
     # letter, which is why they sit here in this SORTED tuple.
     "a@single_storey_vs_b_bowl_ceiling_delta",
@@ -81,6 +97,9 @@ UNCLAIMED = (
     "b_outline_nick_over_lc_stem",
     "comma_left_edge_second_riser_over_ink_width",
     "d_outline_nick_over_lc_stem",
+    "four_cross_bar_edge_width_ratio",
+    "four_cross_stem_edge_width_ratio",
+    "four_cross_stem_least_width_ratio",
     "g_counter_ink_top_over_x_height",
     "g_loop_left_over_ink_width",
     "g_outline_nick_over_lc_stem",
@@ -90,7 +109,14 @@ UNCLAIMED = (
     # (`g_tail_weight_bottom_over_o_bottom`), not a shape a description could
     # state, so the row stays open here.
     "g_tail_weight_45_over_lc_stem",
+    "h_branch_through_least_width_ratio",
+    "k_branch_through_least_width_ratio",
+    "l_stem_least_width_ratio",
     "p_outline_nick_over_lc_stem",
+    "plus_cross_bar_edge_width_ratio",
+    "plus_cross_bar_least_width_ratio",
+    "plus_cross_stem_edge_width_ratio",
+    "plus_cross_stem_least_width_ratio",
     "q_outline_nick_over_lc_stem",
     "s_skeleton_mirror_mismatch",
     # An INVARIANT row from `tools/measure_samples.py`: every face in the
