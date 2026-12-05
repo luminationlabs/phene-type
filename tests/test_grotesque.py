@@ -486,7 +486,11 @@ B_OUT_OF_BAND_PENDING_OWNER: dict[tuple[str, str], float] = {
     # strokes' plain runs read on the ridge (tools/measure_two_stroke_
     # junctions.py), and they read 0.7844 / 0.7813 inside the grotesque
     # vertex band of 0.64-1.44.
-    ("plus", "cross"): 1.4395,
+    # plus.cross (1.4395 against the cross band's 1.385) left the table on
+    # 2026-12-04: a crossing of two straight strokes at a right angle is held
+    # to the band read on the population's own square crossings, the plus
+    # and the 4 (grotesque 0.90-1.50, cap its ceiling), and since neither
+    # stroke of a square crossing is relieved it reads 1.4865, in band.
     # Phase 8 batch 4: the brace's cusp is a vertex whose two S-curves
     # arrive nearly tangent to each other, shallower still than the angle
     # brackets', and reads under the same 0.80 floor.  Since 2026-12-02 the
@@ -881,10 +885,11 @@ def test_render_glyphs_injects_renderer_params(corpus, genomes):
 # ---------------------------------------------------------------------------
 
 def test_cross_junctions_taper_every_limb(neutral):
-    """Defect 1: a ``cross`` has no privileged through-stroke, so all four
-    limbs get §5.1's relief — the rule that stopped x/t/f reading as a naive
-    boolean union."""
-    for name in ("x", "t", "f"):
+    """Defect 1: an oblique ``cross`` has no privileged through-stroke, so
+    all four limbs get §5.1's relief — the rule that stopped the x reading as
+    a naive boolean union.  A square crossing of two straight strokes is the
+    next test's."""
+    for name in ("x", "X"):
         glyph = neutral[name]
         cross = next(j for j in glyph.junctions if j.kind == "cross")
         strokes = grotesque._build_strokes(glyph)
@@ -897,6 +902,27 @@ def test_cross_junctions_taper_every_limb(neutral):
             stroke = strokes[member.segment]
             at_node = 1.0 if member.which_end == "end" else 0.0
             assert stroke.half(at_node, "left") < stroke.half(0.5, "left") - 1.0
+
+
+def test_a_square_crossing_of_straight_strokes_relieves_neither(neutral):
+    """Where two straight strokes cross square (the 4, t, f and plus) the
+    population keeps both at their plain width through the node
+    (tools/measure_junction_ink.py), and so does the renderer; the
+    ampersand's join and the dollar's crossings, each with a curved member,
+    and the x's, oblique, keep their relief."""
+    for name in ("four", "t", "f", "plus"):
+        glyph = neutral[name]
+        cross = next(j for j in glyph.junctions if j.kind == "cross")
+        assert grotesque.crosses_square(glyph, cross), name
+        strokes = grotesque._build_strokes(glyph)
+        for member in cross.members:
+            assert not strokes[member.segment].reliefs, (name, member.segment)
+    for name, junction in (("x", "cross"), ("X", "cross"), ("ampersand", "join"),
+                           ("dollar", "x.top"), ("dollar", "x.bot"),
+                           ("numbersign", "x.ul")):
+        glyph = neutral[name]
+        cross = next(j for j in glyph.junctions if j.id == junction)
+        assert not grotesque.crosses_square(glyph, cross), (name, junction)
 
 
 def test_via_down_arch_springs_from_the_opposite_frame(neutral):

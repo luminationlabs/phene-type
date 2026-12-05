@@ -2,8 +2,8 @@
   "$schema_note": "The release gates' recorded bar (EVALUATION-POPULATION \u00a72.2/\u00a72.3, TEST-PLAN \u00a7'The two tier gates').  Written ONLY by tools/record_population_gates.py; read by tests/test_population_gates.py.  Every number here is a value the tree reached, never a threshold anyone chose.",
   "notes": [],
   "recorded": {
-    "commit": "33f4801",
-    "date": "2026-12-03",
+    "commit": "3b6a191",
+    "date": "2026-12-04",
     "tool": "tools/record_population_gates.py"
   },
   "tier1": {
@@ -102,7 +102,7 @@
         "glyphs_banded": 78,
         "glyphs_below_band": 0,
         "glyphs_in_band": 52,
-        "median_inside_envelope": 0.7489,
+        "median_inside_envelope": 0.7478,
         "median_soft_iou": 0.4464,
         "n_faces": 75,
         "n_glyphs": 100
@@ -114,7 +114,7 @@
         "glyphs_below_band": 0,
         "glyphs_in_band": 66,
         "median_inside_envelope": 0.7515,
-        "median_soft_iou": 0.4265,
+        "median_soft_iou": 0.4277,
         "n_faces": 75,
         "n_glyphs": 100
       },
@@ -125,7 +125,7 @@
         "glyphs_below_band": 0,
         "glyphs_in_band": 66,
         "median_inside_envelope": 0.7515,
-        "median_soft_iou": 0.4265,
+        "median_soft_iou": 0.4277,
         "n_faces": 75,
         "n_glyphs": 100
       },
@@ -136,7 +136,7 @@
         "glyphs_below_band": 0,
         "glyphs_in_band": 66,
         "median_inside_envelope": 0.7477,
-        "median_soft_iou": 0.4255,
+        "median_soft_iou": 0.426,
         "n_faces": 75,
         "n_glyphs": 100
       }

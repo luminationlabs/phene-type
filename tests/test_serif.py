@@ -638,17 +638,19 @@ def test_serif_is_registered_and_the_shipped_names_are_untouched():
 #: came to run horizontal at the round's weight (2026-12-03).
 #: And a, c, r, 2, 3 and 5 on every build that draws them when a cut end came
 #: to be as wide as the swell its description declares (2026-12-03).
+#: And the 4, t, f and plus on every build when two straight strokes crossing
+#: square came to keep their plain width through the node (2026-12-04).
 SHIPPED_CHARSTRINGS = {
     "demo-contrast":
-        "65352a7034fed8a994ac3b18b4348123c7ba233b81a1d48036723c03232bb147",
+        "553b46ca3f2dcf5a8661ea1f913af43823c26095a5a82c517bbe8911af7b8a3d",
     "humanist":
-        "57d912010a218bbe48e934ea3a8e361417bb9ea32e20589b856ec22e03e417cb",
+        "527d9a61c126d231af967e984e31fbae7b4379e8dc3083c39b814e4afcc4c1d2",
     "neutral-grotesque":
-        "2ed37127bbe364a9751ef0031adbd144ae9fa7916e5e53fdf5c8aae6f6a222e8",
+        "cd898a543c2446c7426300b76e0c22278e96db190511973c6e6b67fa8f22b971",
     "test-double-storey":
-        "0fe9b0110134b0541ea6e96cd39ddc449583f7be78eb7971fb4a2605c9ea71e3",
+        "ea1a729c768b8f6250004089f1362b95814ccb799fb8ead2bdc5851eecd3de78",
     "test-single-storey":
-        "5a8fbab3c656b7b189d4b34358e0a36d14b8ada452cbe1ece30d80602e326398",
+        "5255ad29bb62008ddfcca51ec3f43dc44623bcd520ded1420e94ca0cb9d2e0e0",
 }
 
 

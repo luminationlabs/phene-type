@@ -23,7 +23,11 @@ Construction, in order
    as they approach the node by ``$junction.taper``, over
    ``$junction.taper_extent`` stem widths of arc length.  The through-stroke
    is never thinned: a stem that narrows at mid-height is a worse fault than a
-   dark joint.  Where the member arrives along its host, the relief is taken
+   dark joint.  At a ``cross`` both strokes pass through and both are relieved
+   where they cross obliquely (the x, the X) or where either is curved
+   through the node; where two straight strokes cross square (the 4, t, f,
+   plus) neither is, as the population draws them
+   (``tools/measure_junction_ink.py``).  Where the member arrives along its host, the relief is taken
    from the rail that faces the host's ink, in the share the host's
    centreline lies on that side of the member near the node
    (:func:`_relief_sides`): an arc leaving a loop along it thins on the
@@ -120,8 +124,11 @@ __all__ = [
     "FILLETED_JUNCTIONS",
     "GrotesqueRenderer",
     "POINTED_TAPER_WEIGHTS",
+    "SQUARE_CROSSING_DEG",
+    "STRAIGHT_THROUGH_DEG",
     "SYMMETRIC_JUNCTIONS",
     "TAPERED_JUNCTIONS",
+    "crosses_square",
     "render",
 ]
 
@@ -135,10 +142,32 @@ ACTIVE_TERMINALS = ("sheared", "pointed", "rounded", "teardrop")
 TAPERED_JUNCTIONS = ("branch", "tee", "cross")
 #: Kinds with **no privileged through-stroke**: at a ``cross`` two strokes pass
 #: through each other and neither is "the" stem, so §5.1's relief applies to
-#: every limb, through-members included.  Everywhere else the through-stroke is
-#: exempt — a stem that narrows at mid-height is a worse fault than a dark
-#: joint — which is why this is a kind test and not a member test.
+#: every limb, through-members included -- at an OBLIQUE crossing, or one with
+#: a curved member; where two straight strokes cross square neither is relieved
+#: (:data:`SQUARE_CROSSING_DEG`, :data:`STRAIGHT_THROUGH_DEG`).  Everywhere else the
+#: through-stroke is exempt — a stem that narrows at mid-height is a worse
+#: fault than a dark joint — which is why this is a kind test and not a
+#: member test.
 SYMMETRIC_JUNCTIONS = ("cross",)
+#: A crossing whose two strokes meet within this many degrees of a right
+#: angle is SQUARE, and neither stroke passing through it is relieved
+#: (:func:`crosses_square`).  An oblique crossing keeps the relief.  Placed
+#: in the gap the population's crossings leave (tools/measure_junction_ink.py,
+#: 2026-12-04): the population's square crossings stand within 1.304 degrees
+#: of square (`four_cross_angle_deg` 88.696 at its least, `plus_cross_angle_
+#: deg` 89.753) and its oblique ones at least 5.246 off it (`x_cross_angle_
+#: deg` 84.754 at its greatest, `X_cross_angle_deg` 83.594), and the
+#: tolerance is the middle of that gap.
+SQUARE_CROSSING_DEG = 3.275
+#: ... and only where both strokes are STRAIGHT through the node: a through
+#: member whose centreline turns by this many degrees or more over the
+#: relief's extent from the node keeps the relief.  The rows behind the
+#: square tolerance are a straight stem against a straight bar; a curved
+#: member's crossing angle depends on where along it the angle is read, so
+#: those rows do not reach it.  0.3 degrees is the population 4's own spread
+#: in that angle (`four_cross_angle_deg` sd 0.298): a member turning less
+#: than that reads the same angle wherever along the extent it is read.
+STRAIGHT_THROUGH_DEG = 0.3
 
 #: Fillet radius at a concave junction corner, in stem widths.
 FILLET_STEMS = 0.30
@@ -2322,19 +2351,73 @@ def _through_edges(glyph: ResolvedGlyph, junction: Junction) -> frozenset[str]:
             continue
         counts[segment.parent_edge] = counts.get(segment.parent_edge, 0) + 1
     through = frozenset(edge for edge, count in counts.items() if count >= 2)
-    if through:
-        return through
-    # No edge passes through, but two members run straight on (within
-    # _MITER_MIN_SECTOR_DEG): they are one stroke continuing, and the third
-    # attaches to them -- the y's right diagonal turning into its tail.
-    members = [m for m in junction.members if m.segment in by_id]
+    # Two members of two edges that run straight on (within
+    # _MITER_MIN_SECTOR_DEG) are one stroke continuing, whether or not
+    # another stroke also passes through: the y's right diagonal turning into
+    # its tail, or the plus's upright described as two halves meeting at the
+    # bar it crosses.
+    members = [m for m in junction.members if m.segment in by_id
+               and by_id[m.segment].parent_edge not in through]
     for index, a in enumerate(members):
         for b in members[index + 1:]:
             ea, eb = by_id[a.segment].parent_edge, by_id[b.segment].parent_edge
             if ea != eb and abs(((a.tangent_deg - b.tangent_deg) % 360.0)
                                 - 180.0) <= _MITER_MIN_SECTOR_DEG:
-                return frozenset((ea, eb))
+                return through | frozenset((ea, eb))
     return through
+
+
+def _turn_from_node(segment: Segment, which_end: str, reach: float) -> float:
+    """How far, in degrees, a member's centreline direction turns between
+    the node and ``reach`` font units of arc away from it."""
+    points: list[tuple[float, float]] = []
+    for cubic in segment.centerline:
+        points.extend(_point((cubic,), step / 64) for step in range(64))
+    points.append(tuple(segment.centerline[-1][3]))
+    if which_end == "end":
+        points.reverse()
+    if len(points) < 3:
+        return 0.0
+    walked = 0.0
+    far = len(points) - 1
+    for index in range(1, len(points)):
+        walked += math.dist(points[index - 1], points[index])
+        if walked >= reach:
+            far = index
+            break
+    ax, ay = points[1][0] - points[0][0], points[1][1] - points[0][1]
+    bx, by = (points[far][0] - points[far - 1][0], points[far][1] - points[far - 1][1])
+    return abs(math.degrees(math.atan2(ax * by - ay * bx, ax * bx + ay * by)))
+
+
+def crosses_square(glyph: ResolvedGlyph, junction: Junction) -> bool:
+    """Two STRAIGHT strokes pass through the node and cross within
+    :data:`SQUARE_CROSSING_DEG` of a right angle.
+
+    The strokes are the through members' directions taken as lines (their
+    tangents modulo 180 degrees), those within _MITER_MIN_SECTOR_DEG of each
+    other one stroke; exactly two lines must remain.  Every through member
+    must be straight through the node: its centreline turns by less than
+    :data:`STRAIGHT_THROUGH_DEG` over the relief's own extent from it."""
+    by_id = {segment.id: segment for segment in glyph.segments}
+    through = _through_edges(glyph, junction)
+    reach = float(junction.style.get("taper_extent", 0.0)) * float(glyph.style.stem_width)
+    lines: list[float] = []
+    for member in junction.members:
+        segment = by_id.get(member.segment)
+        if segment is None or segment.parent_edge not in through:
+            continue
+        if _turn_from_node(segment, member.which_end, reach) >= STRAIGHT_THROUGH_DEG:
+            return False
+        axis = member.tangent_deg % 180.0
+        if not any(min(abs(axis - other), 180.0 - abs(axis - other))
+                   <= _MITER_MIN_SECTOR_DEG for other in lines):
+            lines.append(axis)
+    if len(lines) != 2:
+        return False
+    apart = abs(lines[0] - lines[1])
+    apart = min(apart, 180.0 - apart)
+    return apart >= 90.0 - SQUARE_CROSSING_DEG
 
 
 def _inflection(stroke: _Stroke) -> float | None:
@@ -2496,7 +2579,8 @@ def _build_strokes(glyph: ResolvedGlyph) -> dict[str, _Stroke]:
             junction, is_through = found
             if junction.kind not in TAPERED_JUNCTIONS:
                 continue
-            if is_through and junction.kind not in SYMMETRIC_JUNCTIONS:
+            if is_through and (junction.kind not in SYMMETRIC_JUNCTIONS
+                               or crosses_square(glyph, junction)):
                 continue
             if _is_entry(glyph, segment, junction):
                 continue

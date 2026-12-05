@@ -2,10 +2,10 @@
   "$schema_note": "The fourteen shipped and draft builds' F7 digests: five shipped genomes and two drafts, each x {monoline, grotesque}, seed 7, epoch 0.  Written ONLY by tools/regenerate_all.py --write (which calls tools/f7_report.py); read by that driver's stage (f) and by tests/test_regenerate_all.py.  Every number here is a digest the tree produced, never a threshold anyone chose.  `whole` is the charstring digest tests/test_serif.py's SHIPPED_CHARSTRINGS also records for the five grotesque shipped builds; the two records are asserted equal, so they cannot drift apart.",
   "builds": {
     "demo-contrast/grotesque": {
-      "whole": "65352a7034fed8a994ac3b18b4348123c7ba233b81a1d48036723c03232bb147",
+      "whole": "553b46ca3f2dcf5a8661ea1f913af43823c26095a5a82c517bbe8911af7b8a3d",
       "hmtx": "5ec61daf913dbe3d433cfa1c2fc2ee93c9c15850c0cce3ee969293a19c749af4",
-      "kern": "3482983a4070e7299e115de909436b75b73177e2a814ff59359d885634c31ccb",
-      "otf": "3978a5e17a04b05fc9f8071859839cebb2ede9c8ecf5735af09c93b0feda2fc1"
+      "kern": "ce2e580b0101552cc29169c924c29583256ca10ece7ebe8c76f84148ee3f2f8b",
+      "otf": "40fb85c809eb0d38945afe599aeec190bfdc8227904208c7e6e9e5d11919558b"
     },
     "demo-contrast/monoline": {
       "whole": "a37214e87e7fa6f69606e89fbd292dc6b97dec3f2eb9df9fab119eab1d4a5de4",
@@ -14,10 +14,10 @@
       "otf": "2a30b2b6e25fb38130a9aefdedc6c8a8c01640def9dd67af3ec3f5e81cf6556e"
     },
     "humanist/grotesque": {
-      "whole": "57d912010a218bbe48e934ea3a8e361417bb9ea32e20589b856ec22e03e417cb",
+      "whole": "527d9a61c126d231af967e984e31fbae7b4379e8dc3083c39b814e4afcc4c1d2",
       "hmtx": "0778f160256f667d555382493801bf1639fed1aac07e8829523f13861e43078d",
-      "kern": "9a5b83e6819810f484ef5b3639d63ee20212340ef1a0b47162a0a051d2140a96",
-      "otf": "61a9b3ecc6371e1b716ce4db2716ff6924c3ea08d039a7b84e39d3fb08956c9e"
+      "kern": "226dc101c062797107a462eac8899e7a7028931045e607e29ec6a5426725127d",
+      "otf": "5e553e4bfdc2f9b5e37de01e51cf9d5ade9edf968a3b6adda0562bdc1ea810c0"
     },
     "humanist/monoline": {
       "whole": "6d14f837b19163c466f950cf0bf1e3d25bf2f89a99994bc14756bd6844a16251",
@@ -26,10 +26,10 @@
       "otf": "3cfc4cd03537a338ec6f47be1cba8bf4bcf95e5f64ff0d2e1de6ed2ca26d97b2"
     },
     "neutral-grotesque/grotesque": {
-      "whole": "2ed37127bbe364a9751ef0031adbd144ae9fa7916e5e53fdf5c8aae6f6a222e8",
+      "whole": "cd898a543c2446c7426300b76e0c22278e96db190511973c6e6b67fa8f22b971",
       "hmtx": "8ec9a50283e858dbae96d8e13500c003fd589bb762dca48a5468afa78f09ea87",
-      "kern": "119ff683ae8d7f61b1b051828e80fa97ba635aa3f1c13f24df77877769384cf8",
-      "otf": "94461d18a5605f8c32a91b602514f421ebac1ce5d690219e04751541b861d416"
+      "kern": "d22c0a31547ab23704916ffb2ae1fe72b975bbeae9710b193d06939505f10c56",
+      "otf": "d279b30ced59eed6735f3809aec30e40620e2ee28bc1451dfa5ad254da1e49a1"
     },
     "neutral-grotesque/monoline": {
       "whole": "f71139e602e1cdeadd25f38a0f699f9427fc381e75986507e9d7036bfb11c40f",
@@ -38,10 +38,10 @@
       "otf": "a0542bc990e24871706d88005a1e8d6f867a09f6d840ec3143c815ccb6e08bcb"
     },
     "serif-slab/grotesque": {
-      "whole": "26caf7ab77ceadf01583f611b0f1ef154446a6c83a1b9aa379582d39226de3e7",
+      "whole": "cd9e8d04965329894f83f5da4e3685a135aef1213c51d8e19ca54c55a338b3f4",
       "hmtx": "1f77de7e906caa60e550f3efae6d751aaae546e9b57d14196a581fd6ba41e45d",
-      "kern": "30ecf6a28d1789791ef81b3938ec861cfbb8d08b968c94f4c6d0a6ef185e0c0e",
-      "otf": "0bb40e2e552a851bc2e16cac99d3b51ebcc8bfdc9e6499ffab8d3dc87863974e"
+      "kern": "3f4978a014e73a99a520330e4dcd53eb3cdd03cb7df095a667fbc87b32eac824",
+      "otf": "a605385db374995a2ad60217739de336f101f6e9bb42feb1581e1b9249d7e829"
     },
     "serif-slab/monoline": {
       "whole": "f7b8ba8046961c8ab306d4ff8f4c08a090b4f33692b02ce54e46cc58c688c9ce",
@@ -50,10 +50,10 @@
       "otf": "324ccd1a03f42b1c5db607ebf0c669d1dd42be18eacf8887758bac6c9018ff1f"
     },
     "serif-transitional/grotesque": {
-      "whole": "9c2276a238312d3a9f24c322230d988999cfd62107e7fdab5c0faea93993fe2c",
+      "whole": "4a36c9fc1f23d117206111049f992057221cfd976fcb68dfb5aa7ec036a4eedf",
       "hmtx": "d62ec3a48c92f2c5d5d44e09e4136d784c04436cc08f1ec16cc147339d2d8d3c",
-      "kern": "49ee0670106f4df9a7d7b826ab55f4b1ab596468419990eb7b9830b6c7e2900a",
-      "otf": "342688ba088437ff603e7d0a4378c92896606e470a0c6db05b2cf6f0b929a3af"
+      "kern": "5b8f842c9acf98e049d868189d9cdf1fbe7d22165c66554c8db17fc1db77105d",
+      "otf": "ba725db776d2f448b01860ffad6bf858326dc2793e40f9041876ffe8ee422048"
     },
     "serif-transitional/monoline": {
       "whole": "ba72e84a50accc6c2e67c8cada3570aa2a42baf804a68abf819e3e3c25f5bf29",
@@ -62,10 +62,10 @@
       "otf": "4a60bb5665193a3254ff54ef2e483f73bfc679e9de3c0e1d1bdedb66c806c7ea"
     },
     "test-double-storey/grotesque": {
-      "whole": "0fe9b0110134b0541ea6e96cd39ddc449583f7be78eb7971fb4a2605c9ea71e3",
+      "whole": "ea1a729c768b8f6250004089f1362b95814ccb799fb8ead2bdc5851eecd3de78",
       "hmtx": "b49a507404a46819fd05f2b462f9c895168d55c7890bf4615619c8af261e5940",
-      "kern": "c5b4c8a23f60921c2b5ab442152717defde92ad7872bb40b692a85cf7ef72775",
-      "otf": "b46fa19d04ecd6e1391b120353bb4efc564679dc4936a8e3853c75e29230066f"
+      "kern": "74d5324dd47cda7062c5b1c3271d173661880c6d0749d96e55d3e45d19ad3e23",
+      "otf": "3a55a3ea34af40174d8000a8c4d6ede83663491b0889a4ae413ddcb71aed8410"
     },
     "test-double-storey/monoline": {
       "whole": "8840514c3d30be80552a33c139f72c8467153c1cae368938d5bc013a49e76bfd",
@@ -74,10 +74,10 @@
       "otf": "d711d738054b04d5b379c348dfe26a99d12c69451a0d6c8d7f2e45b631532e2f"
     },
     "test-single-storey/grotesque": {
-      "whole": "5a8fbab3c656b7b189d4b34358e0a36d14b8ada452cbe1ece30d80602e326398",
+      "whole": "5255ad29bb62008ddfcca51ec3f43dc44623bcd520ded1420e94ca0cb9d2e0e0",
       "hmtx": "f720af0ae019a09e2a151ec5b2b31b3f0d64f6344fbed565c3be0d5f8036a547",
-      "kern": "5b58f5915d340b2eb040f041797c8a61c38b43e5eebc4910d77b4c3304e327a1",
-      "otf": "8f1c1c54b5c692c4523ad03780d8bfe6f3f79dcf6a811da6fdc412a1ca18bb9d"
+      "kern": "549dd66be97f747ab7fb7b6cb493c528d69edcf699b83c6e560aa5309333a024",
+      "otf": "2ce33c09e3b0f63baef02e0dc821a24c1aada98ea642775503df50576011a362"
     },
     "test-single-storey/monoline": {
       "whole": "0439c5729796dfdbf050210692e0a304a177129840a0ab9a29064c5c80407da1",

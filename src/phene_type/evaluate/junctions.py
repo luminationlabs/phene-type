@@ -73,6 +73,8 @@ from phene_type.render.base import Contour
 __all__ = [
     "BANDS",
     "HARD_CAP",
+    "SQUARE_CROSS_BANDS",
+    "SQUARE_CROSS_POOLED",
     "JunctionDensity",
     "NAIVE_SIGNATURE",
     "WINDOW_STEMS",
@@ -141,6 +143,24 @@ POOLED_BANDS: Mapping[str, tuple[float, float]] = {
     "joint": (0.50, 1.78), "tangent": (0.60, 1.43),
     "vertex": (0.58, 1.38), "apex": (0.84, 1.76),
 }
+#: A SQUARE crossing's band per style class (TEST-PLAN section b, decision
+#: 2026-12-04): a ``cross`` whose two straight strokes cross square, as the
+#: grotesque renderer reads it (``render.grotesque.crosses_square``), is held
+#: to the band read on the population's own square crossings -- the plus
+#: (`plus_cross_density_ratio`, tools/measure_junction_sites.py) and the 4
+#: (`four_cross_density_ratio`, tools/measure_junction_ink.py) -- by the
+#: two-stroke method: the lowest (mean - 2 sd) to the highest (mean + 2 sd)
+#: over the two rows on the class, clipped to the class's observed range,
+#: rounded outward to two places.  Its hard cap is the band's own ceiling.
+#: The serif band is wide because six serif 4s read 2.19-3.25, their
+#: farthest ridge point standing on a hairline.  An oblique crossing, or one
+#: with a curved member, keeps :data:`BANDS`' ``cross`` band and its cap.
+SQUARE_CROSS_BANDS: Mapping[str, tuple[float, float]] = {
+    "sans/grotesque": (0.90, 1.50), "sans/humanist": (0.96, 1.61),
+    "sans/geometric": (0.99, 1.50), "serif": (0.93, 2.98),
+}
+#: The same over the whole population, for a build that names no class.
+SQUARE_CROSS_POOLED: tuple[float, float] = (0.90, 2.34)
 #: The two-stroke junctions whose STRUCTURE the population probe does not
 #: read (its METHOD, third amendment, 2026-12-02): the 3's waist, the dot's
 #: foot, the brace cusps, the 2's shoulder, the a's spur, the M's top
@@ -204,6 +224,9 @@ class JunctionDensity:
     #: a two-stroke junction held to its previous band (PRIOR_STRUCTURES, or
     #: a ridge that does not split into two arms at its node)
     prior: bool = False
+    #: a crossing of two straight strokes at a right angle, held to
+    #: :data:`SQUARE_CROSS_BANDS`
+    square: bool = False
 
     @property
     def ratio(self) -> float:
@@ -215,10 +238,13 @@ class JunctionDensity:
 
     @property
     def band_source(self) -> str:
-        """``"class"``, ``"pooled"`` (two-stroke, no class named),
+        """``"square"`` (a square crossing of straight strokes),
+        ``"class"``, ``"pooled"`` (two-stroke, no class named),
         ``"prior"`` (a two-stroke structure the population does not read:
         :data:`BANDS`, its previous band) or ``"kind"`` (every other
         junction, :data:`BANDS`)."""
+        if self.square and not self.window_overlap:
+            return "square"
         if self.window_overlap or not self.two_stroke:
             return "kind"
         if self.prior:
@@ -230,6 +256,8 @@ class JunctionDensity:
         if self.window_overlap:
             return OVERLAP_BAND
         source = self.band_source
+        if source == "square":
+            return SQUARE_CROSS_BANDS.get(self.style_class, SQUARE_CROSS_POOLED)
         if source == "class":
             return CLASS_BANDS[self.style_class][self.kind]
         if source == "pooled":
@@ -238,6 +266,8 @@ class JunctionDensity:
 
     @property
     def cap(self) -> float:
+        if self.band_source == "square":
+            return self.band[1]
         if self.kind in ("cross", "star"):
             return HARD_CAP[self.kind]
         source = self.band_source
@@ -459,6 +489,8 @@ def measure_glyph(glyph: ResolvedGlyph, contours: Sequence[Contour],
         contours, stem,
         [(j.id, tuple(j.position), j.kind in CORNER_KINDS)
          for j in glyph.junctions if len(j.members) == 2])
+    from phene_type.render.grotesque import crosses_square
+
     out: list[JunctionDensity] = []
     for junction in glyph.junctions:
         keep = _short_stroke_direction(glyph, junction, side)
@@ -498,7 +530,8 @@ def measure_glyph(glyph: ResolvedGlyph, contours: Sequence[Contour],
             coverage=coverage, reference=reference, reference_point=point,
             reference_clear=clear, half_window=keep is not None,
             window_overlap=overlap, reference_source=source,
-            style_class=style_class, prior=prior))
+            style_class=style_class, prior=prior,
+            square=junction.kind == "cross" and crosses_square(glyph, junction)))
     return tuple(out)
 
 
