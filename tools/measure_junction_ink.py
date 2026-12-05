@@ -48,6 +48,10 @@ What the reader cannot read is said, not guessed: a site whose ridge does not
 meet at the expected node with the expected topology (METHOD, "the node") is
 absent from that face's row, and the sidecar counts those faces per site.
 
+Amended 2026-12-04, after the first population run (METHOD, "amendment"):
+the crossing angle at every crossing, and section b's junction density at
+the 4's crossing.  Neither changes a reading the first run landed.
+
     python tools/measure_junction_ink.py --check   # reproduction guard
     python tools/measure_junction_ink.py           # -> junction_ink.json
     python tools/measure_junction_ink.py --ours    # our five shipped builds
@@ -530,6 +534,9 @@ def read_site(gg, stem: float, contours, prefix: str, expect: str,
         return None, "two strokes of the same role"
     for role, why in missing.items():
         out[role] = {"missing": why}
+    # the crossing angle: between the two strokes' fitted lines, 0-90 degrees
+    out["_angle"] = math.degrees(math.acos(min(1.0, abs(float(lines[0][1] @ lines[1][1])))))
+    out["_node"] = (float(node[0]), float(node[1]))
     return out, ""
 
 
@@ -587,7 +594,9 @@ LANDED: Tuple[str, ...] = tuple(
     f"{prefix}_{role}_edge_width_ratio"
     for prefix, _ch, expect, _a in SITES if expect == "cross"
     for role in _roles(prefix, expect)
-) + tuple(f"{prefix}_least_width_ratio" for prefix, _ch in CONTROLS)
+) + tuple(f"{prefix}_least_width_ratio" for prefix, _ch in CONTROLS) + tuple(
+    f"{prefix}_angle_deg" for prefix, _ch, expect, _a in SITES if expect == "cross"
+) + ("four_cross_density_ratio",)
 
 METHOD: Dict[str, str] = {
     "conventions": (
@@ -654,6 +663,19 @@ METHOD: Dict[str, str] = {
         "sidecar also carries each stroke's ratio at 0.1, 0.25, 0.5, 0.75, 1 "
         "and 1.5 stems past the edge and the EXTENT, the least offset past "
         "which the ratio stays within 0.01 of 1 to 1.5 stems."),
+    "amendment (2026-12-04)": (
+        "two readings added after the first population run, read with the "
+        "same locator and nothing else changed: `<site>_angle_deg` at every "
+        "crossing, the angle between the two strokes' fitted lines (0 to 90 "
+        "degrees), which separates a square crossing from an oblique one; "
+        "and `four_cross_density_ratio`, TEST-PLAN section b's junction "
+        "density at the 4's crossing, read as measure_junction_sites reads "
+        "the plus's (the evaluator's 1.5-lowercase-stem window centred on "
+        "the node, over the same window on the skeleton's ridge at its point "
+        "farthest from the glyph's free ends, meetings and crossing whose "
+        "window fits the ink box) with the node this probe locates, so that "
+        "section b's band for a square crossing can be read off the "
+        "population's own square crossings, the plus and the 4."),
     "the decision rule": (
         "pre-registered 2026-12-04 before the population was read (module "
         "docstring): per style class, N = median control - median least "
@@ -681,6 +703,22 @@ for _prefix, _ch, _expect, _a in SITES:
                          "edge, over the stroke's own plain run"),
                 "reference": "the stroke's own plain run", "space": "ink",
                 "subject": _ch}
+for _prefix, _ch, _expect, _a in SITES:
+    if _expect == "cross":
+        DOMAINS[f"{_prefix}_angle_deg"] = {
+            "axis": "none", "cross_subject": False, "domain": "angle",
+            "note": (f"the angle between the two strokes crossing at the node of {_ch}, "
+                     "between their lines fitted to the ridge 0.6 to 2 stems out, "
+                     "0 to 90 degrees"),
+            "reference": "none", "space": "ink", "subject": _ch}
+DOMAINS["four_cross_density_ratio"] = {
+    "axis": "none", "cross_subject": False, "domain": "ratio",
+    "note": ("TEST-PLAN section b's junction density at the crossing of 4, read on "
+             "the reference face with the evaluator's own 1.5-stem window centred on "
+             "the node this probe locates, over the same window on the ridge at its "
+             "point farthest from any node, as measure_junction_sites reads the plus"),
+    "reference": "the same window on the stroke, farthest from any node",
+    "space": "ink", "subject": "4"}
 for _prefix, _ch in CONTROLS:
     DOMAINS[f"{_prefix}_least_width_ratio"] = {
         "axis": "none", "cross_subject": False, "domain": "ratio",
@@ -747,6 +785,10 @@ EXPECTED: Dict[str, Dict[str, float]] = {'E_tee_attaching_least_width_ratio': {'
                                      'grotesque-representative': 1.0,
                                      'humanist-representative': 1.0,
                                      'serif-representative': 1.0},
+ 'X_cross_angle_deg': {'geometric-representative': 74.6019,
+                       'grotesque-representative': 72.2839,
+                       'humanist-representative': 83.5935,
+                       'serif-representative': 71.9829},
  'X_cross_down_edge_width_ratio': {'geometric-representative': 0.983049,
                                    'grotesque-representative': 0.930342,
                                    'humanist-representative': 0.97365,
@@ -763,10 +805,16 @@ EXPECTED: Dict[str, Dict[str, float]] = {'E_tee_attaching_least_width_ratio': {'
                                   'grotesque-representative': 0.927996,
                                   'humanist-representative': 0.969083,
                                   'serif-representative': 0.718925},
+ 'f_cross_angle_deg': {'geometric-representative': 88.478,
+                       'grotesque-representative': 88.5286},
  'f_cross_stem_edge_width_ratio': {'geometric-representative': 0.998836,
                                    'grotesque-representative': 0.990648},
  'f_cross_stem_least_width_ratio': {'geometric-representative': 0.998483,
                                     'grotesque-representative': 0.990321},
+ 'four_cross_angle_deg': {'geometric-representative': 90.0,
+                          'grotesque-representative': 90.0,
+                          'humanist-representative': 90.0,
+                          'serif-representative': 89.7441},
  'four_cross_bar_edge_width_ratio': {'geometric-representative': 1.0,
                                      'grotesque-representative': 1.0,
                                      'humanist-representative': 1.0,
@@ -775,6 +823,10 @@ EXPECTED: Dict[str, Dict[str, float]] = {'E_tee_attaching_least_width_ratio': {'
                                       'grotesque-representative': 1.0,
                                       'humanist-representative': 1.0,
                                       'serif-representative': 1.0},
+ 'four_cross_density_ratio': {'geometric-representative': 1.108326,
+                              'grotesque-representative': 0.903287,
+                              'humanist-representative': 0.987809,
+                              'serif-representative': 1.817792},
  'four_cross_stem_edge_width_ratio': {'geometric-representative': 1.0,
                                       'grotesque-representative': 1.002762,
                                       'humanist-representative': 1.0,
@@ -800,6 +852,10 @@ EXPECTED: Dict[str, Dict[str, float]] = {'E_tee_attaching_least_width_ratio': {'
                               'grotesque-representative': 1.0,
                               'humanist-representative': 1.0,
                               'serif-representative': 1.0},
+ 'plus_cross_angle_deg': {'geometric-representative': 90.0,
+                          'grotesque-representative': 90.0,
+                          'humanist-representative': 90.0,
+                          'serif-representative': 90.0},
  'plus_cross_bar_edge_width_ratio': {'geometric-representative': 1.0,
                                      'grotesque-representative': 1.0,
                                      'humanist-representative': 1.0,
@@ -816,6 +872,10 @@ EXPECTED: Dict[str, Dict[str, float]] = {'E_tee_attaching_least_width_ratio': {'
                                        'grotesque-representative': 1.0,
                                        'humanist-representative': 1.0,
                                        'serif-representative': 1.0},
+ 't_cross_angle_deg': {'geometric-representative': 90.0,
+                       'grotesque-representative': 90.0,
+                       'humanist-representative': 86.9079,
+                       'serif-representative': 84.7685},
  't_cross_stem_edge_width_ratio': {'geometric-representative': 1.0,
                                    'grotesque-representative': 1.0,
                                    'humanist-representative': 1.059846,
@@ -824,6 +884,10 @@ EXPECTED: Dict[str, Dict[str, float]] = {'E_tee_attaching_least_width_ratio': {'
                                     'grotesque-representative': 1.0,
                                     'humanist-representative': 0.87879,
                                     'serif-representative': 0.746597},
+ 'x_cross_angle_deg': {'geometric-representative': 74.2066,
+                       'grotesque-representative': 71.9292,
+                       'humanist-representative': 82.8869,
+                       'serif-representative': 83.8002},
  'x_cross_down_edge_width_ratio': {'geometric-representative': 0.92495,
                                    'grotesque-representative': 0.900993,
                                    'humanist-representative': 0.96063,
@@ -875,7 +939,12 @@ def read_glyphs(get, stem_of) -> Tuple[Dict[str, object], Dict[str, str]]:
         if found is None:
             why[prefix] = reason
             continue
+        if expect == "cross":
+            out[f"{prefix}_angle_deg"] = round(found["_angle"], 4)
+        out[f"_node/{prefix}"] = found["_node"]
         for role, reading in found.items():
+            if role.startswith("_"):
+                continue
             if "missing" in reading:
                 why[f"{prefix}_{role}"] = reading["missing"]
                 continue
@@ -915,9 +984,41 @@ def measure_face(profile) -> Dict[str, object]:
             return None
         return gg, gg.contours
     out, why = read_glyphs(get, lambda ch: _glyph_stem(profile, ch))
+    node = out.get("_node/four_cross")
+    if node is not None:
+        density = four_density(profile, node)
+        if density is not None:
+            out["four_cross_density_ratio"] = round(density, 6)
     for prefix, reason in why.items():
         out[f"{prefix}_not_read"] = reason
     return out
+
+
+def four_density(profile, node) -> Optional[float]:
+    """Section b's junction density at the 4's crossing, read as
+    ``tools/measure_junction_sites.py`` reads the plus's: the evaluator's
+    1.5-stem window (lowercase stems) centred on the node, over the same
+    window on the skeleton's ridge at its point farthest from every node the
+    glyph carries -- its free ends, its meetings and the crossing -- whose
+    window fits the ink box.  The node is this probe's: where the two
+    strokes' fitted lines cross."""
+    import measure_junction_sites as js
+    gg = profile.g("4")
+    if gg is None or not profile.lc_stem:
+        return None
+    x0, y0, x1, y1 = gg.bounds
+    graph = js.skeleton.read(gg)
+    to_font = lambda h, v: (x0 + h * (x1 - x0), y0 + v * (y1 - y0))
+    nodes = ([to_font(h, v) for h, v in graph["ends"]]
+             + [to_font(h, v) for h, v in graph["meetings"]] + [tuple(node)])
+    side = js.WINDOW_STEMS * profile.lc_stem
+    ref = js._reference(gg, graph["skeleton"], nodes, side)
+    if ref is None:
+        return None
+    den = js._coverage(gg, ref[0], ref[1], side)
+    if den <= 0.0:
+        return None
+    return js._coverage(gg, node[0], node[1], side) / den
 
 
 #: our own builds, read with the same reader (``--ours``)

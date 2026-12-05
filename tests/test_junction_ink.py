@@ -35,9 +35,9 @@ def _n(rows, measure, klass):
 
 
 def test_the_probe_lands_its_rows(rows):
-    """Thirty-two rows; the t's and f's crossings, the k's and K's arms and
+    """Thirty-seven rows; the t's and f's crossings, the k's and K's arms and
     the R's leg are read on too few faces to clear the population bar."""
-    assert len(rows) == 32
+    assert len(rows) == 37
     assert rows["plus_cross_stem_least_width_ratio"]["n"] == 64
     assert rows["four_cross_stem_least_width_ratio"]["n"] == 51
     assert "t_cross_stem_least_width_ratio" not in rows
@@ -83,3 +83,11 @@ def test_the_arch_thins_where_it_leaves_its_stem(rows):
     """The h's arch is the one stroke read here that narrows at its node."""
     for klass in DECIDING:
         assert _n(rows, "h_branch_attaching_least_width_ratio", klass) >= NARROW
+
+
+def test_square_and_oblique_crossings_do_not_overlap_in_angle(rows):
+    """The 4's and the plus's strokes cross within 1.4 degrees of square on
+    every face; the x's and the X's never come within 5 degrees of it."""
+    square = min(rows[m]["min"] for m in ("four_cross_angle_deg", "plus_cross_angle_deg"))
+    oblique = max(rows[m]["max"] for m in ("x_cross_angle_deg", "X_cross_angle_deg"))
+    assert square > 88.6 and oblique < 85.0

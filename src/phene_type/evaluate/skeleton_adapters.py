@@ -1451,6 +1451,11 @@ OUT_OF_SCOPE: Mapping[str, str] = {
     "plus_cross_bar_least_width_ratio": "stroke thickness — ink only, tier 2's",
     "plus_cross_stem_edge_width_ratio": "stroke thickness — ink only, tier 2's",
     "plus_cross_stem_least_width_ratio": "stroke thickness — ink only, tier 2's",
+    # the angle two strokes cross at, read on the outline's ridge
+    # (tools/measure_junction_ink.py): an ink reading of the crossing, which
+    # the renderer reads as square or oblique
+    "four_cross_angle_deg": "crossing angle — ink only, tier 2's",
+    "plus_cross_angle_deg": "crossing angle — ink only, tier 2's",
     # a whole-glyph width whose glyph is ONE STROKE.  `View.width` takes the
     # span from the frame, and ARCHITECTURE §4's inset law makes that the ink
     # body wherever a stroke's centreline is placed ON a frame limit -- which

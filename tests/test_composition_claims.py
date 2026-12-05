@@ -97,6 +97,11 @@ UNCLAIMED = (
     "b_outline_nick_over_lc_stem",
     "comma_left_edge_second_riser_over_ink_width",
     "d_outline_nick_over_lc_stem",
+    # INVARIANT (tools/measure_junction_ink.py, amended 2026-12-04): the
+    # 4's and the plus's strokes cross square.  The angle is the crossing's
+    # as drawn, which the description already states (a vertical stem, a
+    # horizontal bar); the reverse report keeps the rows open.
+    "four_cross_angle_deg",
     "four_cross_bar_edge_width_ratio",
     "four_cross_stem_edge_width_ratio",
     "four_cross_stem_least_width_ratio",
@@ -113,6 +118,7 @@ UNCLAIMED = (
     "k_branch_through_least_width_ratio",
     "l_stem_least_width_ratio",
     "p_outline_nick_over_lc_stem",
+    "plus_cross_angle_deg",
     "plus_cross_bar_edge_width_ratio",
     "plus_cross_bar_least_width_ratio",
     "plus_cross_stem_edge_width_ratio",

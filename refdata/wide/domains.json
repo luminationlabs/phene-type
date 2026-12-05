@@ -2418,6 +2418,15 @@
    "space": "ink",
    "subject": "W"
   },
+  "X_cross_angle_deg": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "angle",
+   "note": "the angle between the two strokes crossing at the node of X, between their lines fitted to the ridge 0.6 to 2 stems out, 0 to 90 degrees",
+   "reference": "none",
+   "space": "ink",
+   "subject": "X"
+  },
   "X_cross_down_edge_width_ratio": {
    "axis": "none",
    "cross_subject": false,
@@ -6408,6 +6417,15 @@
    "space": "centreline",
    "subject": "four"
   },
+  "four_cross_angle_deg": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "angle",
+   "note": "the angle between the two strokes crossing at the node of 4, between their lines fitted to the ridge 0.6 to 2 stems out, 0 to 90 degrees",
+   "reference": "none",
+   "space": "ink",
+   "subject": "4"
+  },
   "four_cross_bar_edge_width_ratio": {
    "axis": "none",
    "cross_subject": false,
@@ -6423,6 +6441,15 @@
    "domain": "ratio",
    "note": "the least width of the bar stroke at the cross of 4, square to the stroke, 0.1 to 1.5 stems past the other stroke's edge, over the stroke's own plain run",
    "reference": "the stroke's own plain run",
+   "space": "ink",
+   "subject": "4"
+  },
+  "four_cross_density_ratio": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "ratio",
+   "note": "TEST-PLAN section b's junction density at the crossing of 4, read on the reference face with the evaluator's own 1.5-stem window centred on the node this probe locates, over the same window on the ridge at its point farthest from any node, as measure_junction_sites reads the plus",
+   "reference": "the same window on the stroke, farthest from any node",
    "space": "ink",
    "subject": "4"
   },
@@ -9193,6 +9220,15 @@
    "space": "ink",
    "subject": "plus"
   },
+  "plus_cross_angle_deg": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "angle",
+   "note": "the angle between the two strokes crossing at the node of +, between their lines fitted to the ridge 0.6 to 2 stems out, 0 to 90 degrees",
+   "reference": "none",
+   "space": "ink",
+   "subject": "+"
+  },
   "plus_cross_bar_edge_width_ratio": {
    "axis": "none",
    "cross_subject": false,
@@ -11808,6 +11844,15 @@
    "reference": "own ink width",
    "space": "ink",
    "subject": "w"
+  },
+  "x_cross_angle_deg": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "angle",
+   "note": "the angle between the two strokes crossing at the node of x, between their lines fitted to the ridge 0.6 to 2 stems out, 0 to 90 degrees",
+   "reference": "none",
+   "space": "ink",
+   "subject": "x"
   },
   "x_cross_down_edge_width_ratio": {
    "axis": "none",

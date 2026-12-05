@@ -7,7 +7,7 @@ Last updated: 2026-12-03. Every row below is a reading, not a target: run the co
 | corpus | 101 characters OK | `phene-type validate` |
 | magnitudes in descriptions | 0 authored, 0 in the registry | `phene-type ledger --gate` |
 | ledger | 295 rows, 8 unmeasured | `phene-type ledger --gate` |
-| population evidence | 1,353 rows, 0 findings | `phene-type evidence` |
+| population evidence | 1,358 rows, 0 findings | `phene-type evidence` |
 | shipped genomes | 5 | `python -c "from phene_type import api; print(api.shipped_genomes())"` |
 | preview genomes | 1 (`serif-slab`; installed, not shipped, not signed, not in the tier record) | `python -c "from phene_type import api; print(api.preview_genomes())"` |
 | renderers | 7: 3 standard, 4 showcase (`broadnib`, `handdrawn`, `inline`, `stencil`; built and checked, not scored) | `python -c "from phene_type import api; print(api.renderers(), api.renderers.showcase())"` |
