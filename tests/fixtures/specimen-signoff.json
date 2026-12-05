@@ -2,39 +2,39 @@
   "$schema_note": "The owner's sign-off on each shipped build's outlines, by charstring digest.  Written ONLY by tools/specimen_signoff.py --sign, after a person has looked at the sheet that tool writes; read by tests/test_specimen_signoff.py (release), which fails for every build whose tracked digest is not the signed one.  `whole` is the same digest build-digests.json and SHIPPED_CHARSTRINGS record.  A signature is a statement a person makes; nothing here is a threshold.",
   "builds": {
     "demo-contrast/grotesque": {
-      "whole": "4b67033345dd714f7d872e37beb1f91ad1bbc55552a20909c12a5b75d3a5f973",
-      "sheet": "681c55b1acf2bb12c725a9af199633a6868c0e958c78d6421321da40be792c2a",
+      "whole": "553b46ca3f2dcf5a8661ea1f913af43823c26095a5a82c517bbe8911af7b8a3d",
+      "sheet": "05f233ff4535a545676b5352fc387e0e484bbe452a7eb6f1a595d426257be14a",
       "signed_by": "the owner",
-      "date": "2026-12-03",
-      "note": "signed 2026-12-03 after an asymmetric arch came to crown at its class's column (n, m, h, u), a tail came to run horizontal at the round's weight (comma, g, j, t, y, J, Q, question, the quotes, semicolon; the humanist's l), a cut end still turning into its cut took its declared swell (a, c, r, 2, 3, 5) and, on the grotesque styles, the s's, S's and dollar sign's upper terminal came to stand its class's reach inside the right limit: looked at on each sheet"
+      "date": "2026-12-04",
+      "note": "All five sheets on the outlines of 2026-12-04: the single-storey g's tail end, and the 4, t, f and plus with their square crossings at full width."
     },
     "humanist/grotesque": {
-      "whole": "57d912010a218bbe48e934ea3a8e361417bb9ea32e20589b856ec22e03e417cb",
-      "sheet": "f9bf878d1dcff700266e496564aa57db506df8f214f514fa0dd1797a6e8cf0db",
+      "whole": "527d9a61c126d231af967e984e31fbae7b4379e8dc3083c39b814e4afcc4c1d2",
+      "sheet": "ad6626d9191b5f07309cf678913d19dac1dfeb0ab0ff3addabecefd885c76f28",
       "signed_by": "the owner",
-      "date": "2026-12-03",
-      "note": "signed 2026-12-03 after an asymmetric arch came to crown at its class's column (n, m, h, u), a tail came to run horizontal at the round's weight (comma, g, j, t, y, J, Q, question, the quotes, semicolon; the humanist's l), a cut end still turning into its cut took its declared swell (a, c, r, 2, 3, 5) and, on the grotesque styles, the s's, S's and dollar sign's upper terminal came to stand its class's reach inside the right limit: looked at on each sheet"
+      "date": "2026-12-04",
+      "note": "All five sheets on the outlines of 2026-12-04: the single-storey g's tail end, and the 4, t, f and plus with their square crossings at full width."
     },
     "neutral-grotesque/grotesque": {
-      "whole": "5b68235e546b4628e58ade8f0ddb9e24e3838ed473e9e876e8cd80c9cbc98ff5",
-      "sheet": "72f7c9c566ca2fc5372bad990c6270f70d71a9c4bf3f86140656f02c7cb0c5d7",
+      "whole": "cd898a543c2446c7426300b76e0c22278e96db190511973c6e6b67fa8f22b971",
+      "sheet": "a51ede5586af4be3f109066e439706d65636d8392e8d0b5f0524e94686ef1a1b",
       "signed_by": "the owner",
-      "date": "2026-12-03",
-      "note": "signed 2026-12-03 after an asymmetric arch came to crown at its class's column (n, m, h, u), a tail came to run horizontal at the round's weight (comma, g, j, t, y, J, Q, question, the quotes, semicolon; the humanist's l), a cut end still turning into its cut took its declared swell (a, c, r, 2, 3, 5) and, on the grotesque styles, the s's, S's and dollar sign's upper terminal came to stand its class's reach inside the right limit: looked at on each sheet"
+      "date": "2026-12-04",
+      "note": "All five sheets on the outlines of 2026-12-04: the single-storey g's tail end, and the 4, t, f and plus with their square crossings at full width."
     },
     "test-double-storey/grotesque": {
-      "whole": "0fe9b0110134b0541ea6e96cd39ddc449583f7be78eb7971fb4a2605c9ea71e3",
-      "sheet": "8a8f6ba64c17d5135a0ae112947840cdc06193776c882e36a97d78701862d9db",
+      "whole": "ea1a729c768b8f6250004089f1362b95814ccb799fb8ead2bdc5851eecd3de78",
+      "sheet": "359c4cad7a00936d61572383be3c9abd33a2933ba29d764b10ddef267d7489c8",
       "signed_by": "the owner",
-      "date": "2026-12-03",
-      "note": "signed 2026-12-03 after an asymmetric arch came to crown at its class's column (n, m, h, u), a tail came to run horizontal at the round's weight (comma, g, j, t, y, J, Q, question, the quotes, semicolon; the humanist's l), a cut end still turning into its cut took its declared swell (a, c, r, 2, 3, 5) and, on the grotesque styles, the s's, S's and dollar sign's upper terminal came to stand its class's reach inside the right limit: looked at on each sheet"
+      "date": "2026-12-04",
+      "note": "All five sheets on the outlines of 2026-12-04: the single-storey g's tail end, and the 4, t, f and plus with their square crossings at full width."
     },
     "test-single-storey/grotesque": {
-      "whole": "5c95dd86594f550ce81b7c116d78fa06e390a6a4acc9bc294ed80a43560f4ea5",
-      "sheet": "3a513b52ce91c79fac3d073e6771996f100fb5234fc18b6f0eab1b63eb7f21e7",
+      "whole": "5255ad29bb62008ddfcca51ec3f43dc44623bcd520ded1420e94ca0cb9d2e0e0",
+      "sheet": "8c1454d3060174fc5ecd33db182a7b0897c4da8c9c9ec821eb6037bdebd396c5",
       "signed_by": "the owner",
-      "date": "2026-12-03",
-      "note": "signed 2026-12-03 after an asymmetric arch came to crown at its class's column (n, m, h, u), a tail came to run horizontal at the round's weight (comma, g, j, t, y, J, Q, question, the quotes, semicolon; the humanist's l), a cut end still turning into its cut took its declared swell (a, c, r, 2, 3, 5) and, on the grotesque styles, the s's, S's and dollar sign's upper terminal came to stand its class's reach inside the right limit: looked at on each sheet"
+      "date": "2026-12-04",
+      "note": "All five sheets on the outlines of 2026-12-04: the single-storey g's tail end, and the 4, t, f and plus with their square crossings at full width."
     }
   }
 }

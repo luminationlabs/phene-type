@@ -14,7 +14,7 @@ Last updated: 2026-12-03. Every row below is a reading, not a target: run the co
 | reference fonts in place | 78 of 78 | `phene-type fonts check` |
 | files naming a reference font outside `refdata/fonts.yaml` | 0 | `pytest tests/test_face_names.py` |
 | fast suite | 2,250 tests | `pytest --collect-only -q` |
-| specimen sign-off | 0 of 5 shipped builds signed on their current outlines (all 5 signed 2026-12-03; since then the single-storey g moved on three builds and the 4, t, f and plus on all five) | `python tools/specimen_signoff.py --check` |
+| specimen sign-off | 5 of 5 shipped builds signed on their current outlines (2026-12-04) | `python tools/specimen_signoff.py --check` |
 | regeneration runner | 5 default stages, 8 with `--full --suite` | `python tools/regenerate_all.py --list` |
 
 ## The documentation, in reading order
