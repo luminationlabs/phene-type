@@ -1,0 +1,71 @@
+# Stem plus one bowl closing at mid-height.
+# Alternate `round_bowl`: the bowl's level runs end partway across the
+# counter, a share of the clear width between the stem and the bowl's side,
+# where `plain` ends them one class crown step past the frame's centre.
+letter: P
+codepoint: 0x50
+frame: {vertical: cap}
+width: {cluster: cap_narrow}
+default: plain
+alternates:
+  plain:
+    nodes:
+      top:       {junction: joint, at: {h: left, v: top}}
+      foot:      {at: {h: left, v: bottom}}
+      bowl.foot: {junction: branch,
+                  at: {h: left,
+                       v: 'axis(dof(bowl_foot))'}}
+    edges:
+      stem:
+        role: stem
+        form: line
+        from: top
+        to: foot
+        through: [{node: bowl.foot}]
+      bowl:
+        role: bowl
+        form: arc
+        from: top
+        to: bowl.foot
+        through:
+          - {h: "beside(centre, away: stem)", v: top}
+          - {h: right,
+             v: 'axis(dof(bowl_widest))'}
+          - {h: "beside(centre, away: stem)", v: level(bowl.foot)}
+    counters:
+      counter: {type: closed, bounds: [stem, bowl]}
+    # a `stop`, not a terminal: the stroke ends at a meeting, and a device (a
+      # serif's slab) still belongs there.
+    terminals:
+      top: {stop: true}
+  round_bowl:
+    tags: [round_bowl]
+    nodes:
+      top:       {junction: joint, at: {h: left, v: top}}
+      foot:      {at: {h: left, v: bottom}}
+      bowl.foot: {junction: branch,
+                  at: {h: left,
+                       v: 'axis(dof(bowl_foot))'}}
+    edges:
+      stem:
+        role: stem
+        form: line
+        from: top
+        to: foot
+        through: [{node: bowl.foot}]
+      bowl:
+        role: bowl
+        form: arc
+        from: top
+        to: bowl.foot
+        through:
+          - {h: "partway(stem, side, dof(P@bowl_level_run))", v: top}
+          - {id: side, h: right,
+             v: 'axis(dof(bowl_widest))'}
+          - {h: "partway(stem, side, dof(P@bowl_level_run))", v: level(bowl.foot)}
+    counters:
+      counter: {type: closed, bounds: [stem, bowl]}
+    # a `stop`, not a terminal: the stroke ends at a meeting, and a device (a
+      # serif's slab) still belongs there.
+    terminals:
+      top: {stop: true}

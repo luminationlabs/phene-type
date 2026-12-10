@@ -1,0 +1,31 @@
+# The right single quote: one tapering stroke, hung from above the cap line.
+# Exports the stroke as `quote`.
+letter: quoteright
+codepoint: 0x2019
+frame: {vertical: cap}
+width: dof(quoteright@width)
+default: plain
+alternates:
+  plain:
+    nodes:
+      mark.top: {at: {h: 'axis(dof(top_h_control))',
+                      v: 'axis(dof(top_control))'}}
+      mark.tip: {at: {h: 'axis(dof(tip_h_control))',
+                      v: 'axis(dof(quoteright@foot_control))'}}
+    edges:
+      mark:
+        role: tail
+        form: line
+        from: mark.top
+        to: mark.tip
+        camber:
+          ratio: 'dof(bend_control)'
+        taper:
+          at: mark.tip
+          ratio: 'dof(quoteright@taper_control)'
+    counters: {}
+devices:
+  quote:
+    nodes: [mark.top, mark.tip]
+    edges: [mark]
+    ports: {top: mark.top, tip: mark.tip}

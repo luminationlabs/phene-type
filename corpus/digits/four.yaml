@@ -1,0 +1,101 @@
+# Diagonal, crossbar and stem, with the closed triangle counter.  Alternates
+# `open` (the counter left open at the top) and `pronged` (the stem carried up
+# past the bar).
+letter: four
+codepoint: 0x34
+frame: {vertical: cap}
+width: like(E)
+default: plain
+alternates:
+  plain:
+    nodes:
+      stem.top:  {junction: joint, at: {h: axis(dof(four@stem_axis)), v: top}}
+      stem.foot: {at: {h: solve, v: bottom}}
+      cross:     {junction: cross, at: {h: on(stem), v: level(bar.l)}}
+      bar.l:     {junction: joint, at: {h: left, v: axis(dof(four@bar_height))}}
+      bar.r:     {at: {h: right, v: level(bar.l)}}
+    edges:
+      stem:
+        role: stem
+        form: line
+        angle: vertical
+        from: stem.top
+        to: stem.foot
+        through: [{node: cross}]
+      diagonal: {role: arm, form: line, from: stem.top, to: bar.l}
+      bar:
+        role: crossbar
+        form: line
+        from: bar.l
+        to: bar.r
+        through: [{node: cross}]
+    counters:
+      counter: {type: closed, bounds: [stem, diagonal, bar]}
+    # a `stop`, not a terminal: the stroke ends at a meeting, and a device (a
+      # serif's slab) still belongs there.
+    terminals:
+      stem.top: {stop: true}
+  open:
+    tags: [open_top]
+    nodes:
+      apex:      {at: {h: 'axis(dof(apex_reach))',
+                       v: top}}
+      stem.free: {at: {h: axis(dof(four@stem_axis)),
+                       v: 'axis(dof(stem_free_top))'}}
+      stem.foot: {at: {h: solve, v: bottom}}
+      cross:     {junction: cross, at: {h: on(stem), v: level(bar.l)}}
+      bar.l:     {junction: joint, at: {h: left, v: axis(dof(four@bar_height))}}
+      bar.r:     {at: {h: right, v: level(bar.l)}}
+    edges:
+      stem:
+        role: stem
+        form: line
+        angle: vertical
+        from: stem.free
+        to: stem.foot
+        through: [{node: cross}]
+      diagonal: {role: arm, form: line, from: apex, to: bar.l}
+      bar:
+        role: crossbar
+        form: line
+        from: bar.l
+        to: bar.r
+        through: [{node: cross}]
+    counters: {}
+  pronged:
+    tags: [pronged]
+    disabled: true
+    reason: >-
+      no face of the reference population draws this form, so nothing about it
+      can be measured and no family may ship it on a guess.  The form stays
+      described; its seed row stays in the ledger with its provenance, parked
+      rather than closed, until a population that draws a pronged four exists.
+    nodes:
+      prong.top: {at: {h: solve, v: axis(dof(prong_top_over_cap_height))}}
+      stem.free: {at: {h: axis(dof(four@stem_axis)),
+                       v: 'axis(dof(stem_free_top))'}}
+      stem.foot: {at: {h: solve, v: bottom}}
+      cross:     {junction: cross, at: {h: on(stem), v: level(bar.l)}}
+      bar.l:     {junction: joint, at: {h: left, v: axis(dof(four@bar_height))}}
+      bar.r:     {at: {h: right, v: level(bar.l)}}
+    edges:
+      stem:
+        role: stem
+        form: line
+        angle: vertical
+        from: stem.free
+        to: stem.foot
+        through: [{node: cross}]
+      diagonal:
+        role: arm
+        form: line
+        angle: vertical
+        from: prong.top
+        to: bar.l
+      bar:
+        role: crossbar
+        form: line
+        from: bar.l
+        to: bar.r
+        through: [{node: cross}]
+    counters: {}

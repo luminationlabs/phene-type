@@ -1,0 +1,57 @@
+# Bar plus a full diagonal.  Alternate `crossed`: a cross bar on the diagonal.
+letter: seven
+codepoint: 0x37
+frame: {vertical: cap}
+width: like(E)
+default: plain
+alternates:
+  plain:
+    nodes:
+      t.l:  {at: {h: left, v: top}}
+      t.r:  {junction: joint, at: {h: axis(dof(bar_reach_control)), v: top}}
+      foot: {at: {h: axis(dof(seven@foot_control)), v: bottom}}
+    edges:
+      bar:  {role: arm, form: line, from: t.l, to: t.r}
+      diagonal:
+        role: leg
+        form: line
+        from: t.r
+        to: foot
+        camber:
+          ratio: 'dof(bow)'
+
+    counters: {}
+  crossed:
+    tags: [crossed]
+    disabled: true
+    reason: >-
+      no face of the reference population draws this form, so neither end of
+      its crossbar can be measured and no family may ship it on a guess.  The
+      form stays described; its two seed rows stay in the ledger with their
+      provenance, parked rather than closed, until a population that draws a
+      crossed seven exists.
+    symmetry:
+      kind: mirror
+      axis: {h: centre}
+      generates: {cross.r: cross.l}
+    nodes:
+      t.l:     {at: {h: left, v: top}}
+      t.r:     {junction: joint, at: {h: axis(dof(bar_reach_control)), v: top}}
+      foot:    {at: {h: axis(dof(seven@foot_control)), v: bottom}}
+      cross:   {junction: cross, at: {h: on(diagonal), v: axis(dof(crossbar_height))}}
+      cross.l: {at: {h: axis(dof(crossbar_reach)), v: level(cross)}}
+    edges:
+      bar:  {role: arm, form: line, from: t.l, to: t.r}
+      diagonal:
+        role: leg
+        form: line
+        from: t.r
+        to: foot
+        through: [{node: cross}]
+      cross_bar:
+        role: crossbar
+        form: line
+        from: cross.l
+        to: cross.r
+        through: [{node: cross}]
+    counters: {}

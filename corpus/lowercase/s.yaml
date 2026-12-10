@@ -1,0 +1,42 @@
+# The spine letter; $spine.* styles s and S together.  The lower half is the
+# upper half turned 180 degrees about the structural centre, but for the two
+# terminals' reach: the upper terminal's ink stands a measured inset inside the
+# right limit, short of the lower bowl's side, and the lower terminal's on the
+# left limit, the ink's left.
+letter: s
+codepoint: 0x73
+frame: {vertical: x}
+width: like(n)
+default: plain
+alternates:
+  plain:
+    symmetry:
+      kind: point
+      about: {h: centre, v: centre}
+      overrides:
+        mirror(side): {h: right}
+    nodes:
+      start: {at: {h: 'ink_inset(right, dof(terminal_inset))',
+                   v: axis(dof(terminal_height))}}
+      end:   {at: {h: left, v: mirror(start)}}
+    edges:
+      spine:
+        role: spine
+        form: s_curve
+        from: start
+        to: end
+        through:
+          - {id: crown, h: centre, v: top}
+          - {id: side, h: 'ink(dof(side_inset))',
+             v: axis(dof(side_height))}
+          - {id: inflection, h: centre, v: axis($spine.inflection), tangent: $spine.slope, unpaired: true}
+          - mirrored
+    counters:
+      upper: {type: aperture, bounds: [spine], opening: [start], faces: right}
+      lower: {type: aperture, bounds: [spine], opening: [end],   faces: left}
+devices:
+  # The spine as a device: the dollar sign welds it in and adds its bar.
+  spine:
+    nodes: [start, end]
+    edges: [spine]
+    ports: {start: start, end: end}

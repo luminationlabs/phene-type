@@ -1,0 +1,107 @@
+# Stem plus two bowls, the upper one smaller.  The bowls share one waist: the
+# lower leaves the stem and the upper lands on it, so the waist is one stroke.
+# Alternate `round_bowl`: the bowls' level runs, at the top and the bottom, end
+# partway across the counter -- a share of the clear width between the stem
+# and the lower bowl's side -- and the waist point where the bowls part stands
+# partway across by a share of its own, so it follows the bowls; `plain` ends
+# all three one class crown step past the centre of the frame.  The upper
+# bowl's own side is solved by the width ratio, so the share is read against
+# the lower bowl's side, which its description places.
+letter: B
+codepoint: 0x42
+frame: {vertical: cap}
+width: {cluster: cap_narrow}
+default: plain
+alternates:
+  plain:
+    landmarks:
+      waist: {v: 'axis(dof(stem_waist))'}
+    nodes:
+      top:        {junction: joint, at: {h: left, v: top}}
+      heel:       {junction: joint, at: {h: left, v: bottom}}
+      waist.stem: {junction: branch, at: {h: on(stem), v: waist}}
+      waist.fork: {junction: branch, at: {h: "beside(centre, away: stem)", v: waist}}
+    edges:
+      stem:
+        role: stem
+        form: line
+        from: top
+        to: heel
+        through: [{node: waist.stem}]
+      upper:
+        role: bowl
+        form: arc
+        from: top
+        to: waist.fork
+        through:
+          - {h: "beside(centre, away: stem)", v: top}
+          - {h: solve,
+             v: 'axis(dof(upper_widest))'}
+      lower:
+        role: bowl
+        form: arc
+        from: waist.stem
+        to: heel
+        through:
+          - {node: waist.fork}
+          - {h: right,
+             v: 'axis(dof(lower_widest))'}
+          - {h: "beside(centre, away: stem)", v: bottom}
+    relations:
+      - {kind: width-ratio, of: upper, to: lower, domain: ink,
+         value: "dof(B@upper_over_lower)"}
+    counters:
+      counter:   {type: closed, bounds: [stem, upper, lower]}
+      belly: {type: closed, bounds: [stem, lower]}
+    # a `stop`, not a terminal: the stroke ends at a meeting, and a device (a
+      # serif's slab) still belongs there.
+    terminals:
+      heel: {stop: true}
+      top:  {stop: true}
+  round_bowl:
+    tags: [round_bowl]
+    landmarks:
+      waist: {v: 'axis(dof(stem_waist))'}
+    nodes:
+      top:        {junction: joint, at: {h: left, v: top}}
+      heel:       {junction: joint, at: {h: left, v: bottom}}
+      waist.stem: {junction: branch, at: {h: on(stem), v: waist}}
+      waist.fork: {junction: branch, at: {h: "partway(stem, side, dof(B@waist_run))", v: waist}}
+    edges:
+      stem:
+        role: stem
+        form: line
+        from: top
+        to: heel
+        through: [{node: waist.stem}]
+      upper:
+        role: bowl
+        form: arc
+        from: top
+        to: waist.fork
+        through:
+          - {h: "partway(stem, side, dof(B@bowl_level_run))", v: top}
+          - {h: solve,
+             v: 'axis(dof(upper_widest))'}
+      lower:
+        role: bowl
+        form: arc
+        from: waist.stem
+        to: heel
+        through:
+          - {node: waist.fork}
+          - id: side
+            h: right
+            v: 'axis(dof(lower_widest))'
+          - {h: "partway(stem, side, dof(B@bowl_level_run))", v: bottom}
+    relations:
+      - {kind: width-ratio, of: upper, to: lower, domain: ink,
+         value: "dof(B@upper_over_lower)"}
+    counters:
+      counter:   {type: closed, bounds: [stem, upper, lower]}
+      belly: {type: closed, bounds: [stem, lower]}
+    # a `stop`, not a terminal: the stroke ends at a meeting, and a device (a
+      # serif's slab) still belongs there.
+    terminals:
+      heel: {stop: true}
+      top:  {stop: true}

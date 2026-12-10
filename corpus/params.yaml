@@ -1,0 +1,65 @@
+# Role-parameter registry (DESCRIPTION-SPEC §5): the closed set of names a
+# genome may override and a description may reference as $role.param.
+#
+# THIS FILE STATES NO NUMBER.  An entry declares only THAT A FREEDOM EXISTS --
+# its name, type, stage, bridge and, for an enum, the words it may take.  A
+# default is style and lives in genomes/base.yaml; an envelope is read off the
+# bound artifact through observations/envelopes.yaml; a class table's rows are
+# `kind: norm` rows of observations/observed.yaml, reached through
+# observations/bindings.yaml.  `schema.magnitudes.registry_magnitudes` walks
+# this file in two independent halves and must read zero in both.
+#
+# A `doc:` says WHAT THE PARAMETER IS -- its role and its unit -- and nothing
+# else.  Not a measurement, not a default, not what it used to be: each of
+# those has a file of its own, and a sentence in a data field cannot be
+# checked against any of them.  The strings are DATA, so the magnitude walk
+# masks them exactly as it masks a `#` comment.
+shoulder:
+  spring:      {stage: shape, type: number, doc: "distance of the branch from the arch's via-opposite frame extreme, in frame units (n m h r u; NOT a's hook, whose root is stem.top)"}
+  entry_angle: {stage: shape, type: degrees, doc: "arch departure from the through-stroke tangent, in degrees, rotated toward the via extreme; arch form only"}
+  squareness:  {stage: shape, type: ratio, doc: "superellipse exponent of the arch's SPRINGING quadrant = 2 + 4*squareness, dimensionless, negative below an ellipse; the population's lowercase arch rises from its stem in a quadrant rounder than an ellipse (exponent 1.7-1.9 by class) where the o's ring is squarer (2.2-2.4), so the two are not one dial. The FAR quadrant, where the arch becomes the far stem, keeps $bowl.squareness; an arch between two springings (cap U) is symmetric and uses this at both ends; arch form only"}
+  descent:     {stage: shape, type: number, doc: "distance of the far quadrant's blend point -- where the arch's curve becomes the straight run into the far stem -- from the arch's via-opposite frame extreme, in frame units, the same frame as spring; the population's lowercase arch springs low (spring ~0.57-0.61) and lands high (~0.72), which is the asymmetry of a domed shoulder. Not read where the far end is a second springing (cap U); arch form only"}
+  crown:       {stage: shape, type: number, doc: "the column an arch's crown stands at, as a fraction of the way from its springing to its far stem; the population's lowercase arch crowns past the midpoint (0.57 grotesque, 0.60 humanist) and an arch whose far end is a second springing (cap U) is symmetric and crowns at the midpoint, not reading this; arch form only"}
+  taper:       {stage: presentation, bridge: nominal-ink, type: ratio, doc: "arch-apex weight as a fraction of stem weight; replaces the contrast law on shoulder edges"}
+  rise_weight: {stage: presentation, bridge: nominal-ink, type: ratio, doc: "the arch's weight where it travels straight UP, as a fraction of stem weight: the springing run is the thin end of the population's arch, and the tangent's angle alone cannot tell it from the descent"}
+  fall_weight: {stage: presentation, bridge: nominal-ink, type: ratio, doc: "the arch's weight where it travels straight DOWN, as a fraction of stem weight: the descent is the arch's full end"}
+bowl:
+  squareness:  {stage: shape, type: ratio, doc: "superellipse exponent = 2 + 4*squareness, dimensionless; the bowls, loops and tails, and an arch's FAR quadrant (the springing quadrant has $shoulder.squareness)"}
+  weight:      {stage: presentation, bridge: nominal-ink, type: ratio, doc: "round-side stroke weight as a fraction of stem weight; rounds are drawn heavier than stems to read equal"}
+  joint_departure: {stage: shape, type: degrees, doc: "the angle in degrees at which an arc leaves a JOINT, measured off the cardinal extreme its own constructor would otherwise take, positive away from the member's first interior constraint (springing wider). Read only by an edge that declares `departs:`; a joint that does not declare it is unchanged. A family quantity, not a glyph's"}
+  attach_inset: {stage: shape, type: number, doc: "The band a bowl springs from, inset from each end of its stem, in frame units: where the bowl's CENTRELINE crosses its stem's edge. A bowl end short of its far side's level runs on from there into the stem to its axis, where the junction is; an end beyond it is the bowl's own extreme and stands on the axis at the band"}
+  entry_weight: {stage: presentation, bridge: nominal-ink, type: ratio, doc: "a band bowl's weight where its centreline crosses its stem's edge, as a fraction of stem weight, held into the stem; it replaces the junction relief at that end"}
+  entry_reach: {stage: presentation, bridge: nominal-ink, type: ratio, doc: "the arc length, in stem widths, over which a band bowl eases from its entry weight back to its own, from where it crosses its stem's edge"}
+spine:
+  inflection:  {stage: shape, type: number, doc: "v of the s inflection point, in frame units"}
+  slope:       {stage: shape, type: degrees, doc: "tangent at the inflection, in degrees, measured in PHYSICAL space after frame conversion. The adjacent-chord cone does not constrain it: the cone is reported only when the constructor's inflection COUNT disagrees"}
+  tension:     {stage: shape, type: ratio, doc: "fullness of the double curve (control-leg/chord ratio; 0.5523 = circular)"}
+  cusp:        {stage: presentation, type: enum, values: [smooth, cusped], doc: "renderer policy at the inflection"}
+crossbar:
+  height:      {stage: shape, type: number, doc: "v of the bar that closes e's eye, in frame units"}
+  weight:      {stage: presentation, bridge: nominal-ink, type: ratio, doc: "crossbar weight as a fraction of stem weight"}
+terminal:
+  style:         {stage: presentation, bridge: terminal-shear, type: enum, values: [sheared, rounded, pointed, ball, teardrop, serif, flared]}
+  shear_reference: {stage: presentation, bridge: terminal-shear, type: enum, values: [auto, perpendicular, horizontal, vertical], doc: "cut plane orientation; auto = the cardinal nearest the perpendicular, which gives s vertical shears and stems horizontal feet"}
+  angle:         {stage: presentation, bridge: terminal-shear, type: degrees, doc: "deviation from the shear_reference plane, in degrees"}
+aperture:
+  openness:    {stage: shape, type: ratio, doc: "multiplier on each aperture's authored neutral CENTERLINE throat; applies ONLY to type=aperture counters, and the ink throat scales with it. c's two-mouth opening is a structural open counter, not an aperture, and reads nothing here"}
+junction:
+  taper:        {stage: presentation, type: ratio, doc: "weight relief where strokes meet, as a fraction of the ink a naive union would carry"}
+  taper_extent: {stage: presentation, type: ratio, doc: "taper falloff distance, in stem widths"}
+  ink_trap:     {stage: presentation, type: ratio, doc: "ink-trap depth; reserved, must be 0 in v0"}
+  limb_gap:     {stage: shape, type: ratio, doc: "the default `meets: gap:` -- how far along the host member an `along`-seated limb roots, in stem widths.  Role-scoped, so one genome word moves every limb cluster at once; a site with its own gap writes `gap: $<role>.<param>` and overrides it"}
+dot:
+  width:       {stage: presentation, bridge: nominal-ink, type: ratio, doc: "the dot device's own INK WIDTH, as a fraction of the LOWERCASE stem -- the lowercase one always, whatever frame the host mark is drawn in. A dot is drawn at this ratio of the stem, or as wide as its own body leaves room for, whichever is less; that second clause is ARCHITECTURE §7.3's frame obligation stated at the device, not a width policy, and a body too narrow to hold the dot is a body stated wrong. Read only by `role: tittle` edges, so it names no glyph and a glyph that draws no dot reads nothing"}
+  shape:       {stage: shape, type: enum, values: [square, round], doc: "The form of the dot device -- the boundary drawn inside the ink box that the dot's size and the stroke's own width define. `square` is a stem-wide line with butt caps (fill ratio 1.000) and is the corpus DEFAULT; `round` is the ellipse inscribed in that same box (fill pi/4 = 0.785). Read by every `role: tittle` edge -- the period's point, the comma's head, i's and j's tittle, and the colon/semicolon/question/exclamation dots when they are authored -- so it is a property of the DEVICE and names no glyph. A lozenge is deliberately not a value here: a rare form goes through the honest seed door, not the alternate door"}
+positions:
+  optical_centre:    {stage: shape, type: number, doc: "The v, in frame units, at which a horizontal division reads as centred. Subjects: H and E alone -- B's and eight's waists do not co-vary with them and carry their own quantities. Not genome-overridable: a position wanting style is a tunable at its consumers"}
+  bowl_terminal_top: {stage: shape, type: number, doc: "Upper terminal height of the open round forms, in frame units (c, G; C via construction)"}
+classtables:
+  # A table's four columns are a `kind: norm` ledger row; what an entry
+  # states here is the declaration alone -- name, stage, bridge.
+  crown_step:
+    stage: shape
+  spur_reach:
+    stage: shape
+    bridge: nominal-ink

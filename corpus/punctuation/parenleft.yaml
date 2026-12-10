@@ -1,0 +1,28 @@
+# One bowed stroke, thick at its waist, running from above the ascender to below
+# the baseline.
+letter: parenleft
+codepoint: 0x28
+frame: {vertical: cap}
+width: dof(parenleft@width)
+default: plain
+alternates:
+  plain:
+    nodes:
+      top:  {at: {h: 'axis(dof(ink_width_control))',
+                  v: 'axis({ref: cap_height,
+                             times: dof(paren_top)})'}}
+      foot: {at: {h: 'axis(dof(ink_width_control))',
+                  v: 'axis({ref: cap_height,
+                             times: dof(paren_foot)})'}}
+    edges:
+      bow:
+        role: bowl
+        form: line
+        from: top
+        to: foot
+        camber:
+          ratio: 'dof(bow_control)'
+        taper:
+          at: [top, foot]
+          ratio: 'dof(paren_taper)'
+    counters: {}

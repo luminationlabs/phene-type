@@ -1,0 +1,21 @@
+PheneType
+Copyright 2026 Lumination Labs
+
+This product includes software developed by Lumination Labs.
+
+Licensed under the Apache License, Version 2.0 (see LICENSE), EXCEPT for
+the letterform corpus under `corpus/`, which is licensed under
+CC BY-SA 4.0 with an output exception (see LICENSE-CORPUS).  The
+path-by-path map is LICENSING.md.
+
+Fonts built with this software are unencumbered and belong to whoever
+builds them; see the output exception in LICENSE-CORPUS.
+
+Reference typefaces named in this project are named descriptively to
+record what was measured.  No affiliation or endorsement is claimed, and
+no proprietary font binary is distributed with this project in any form.
+
+The web playground (`site/py/pathops/`) contains a Python translation of
+parts of skia-pathops (https://github.com/fonttools/skia-pathops),
+Copyright (c) 2011 Google Inc., used under the BSD 3-Clause licence; the
+licence text is in that file's header.

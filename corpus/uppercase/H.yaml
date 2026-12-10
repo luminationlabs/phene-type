@@ -1,0 +1,32 @@
+# Two stems closed by a crossbar; two open counters.
+letter: H
+codepoint: 0x48
+frame: {vertical: cap}
+width: {cluster: cap_upright}
+default: plain
+alternates:
+  plain:
+    nodes:
+      l.top:  {at: {h: left, v: top}}
+      l.foot: {at: {h: left, v: bottom}}
+      r.top:  {at: {h: right, v: top}}
+      r.foot: {at: {h: right, v: bottom}}
+      bar.l:  {junction: tee, at: {h: left, v: axis($positions.optical_centre)}}
+      bar.r:  {junction: tee, at: {h: right, v: solve}}
+    edges:
+      left:
+        role: stem
+        form: line
+        from: l.top
+        to: l.foot
+        through: [{node: bar.l}]
+      right:
+        role: stem
+        form: line
+        from: r.top
+        to: r.foot
+        through: [{node: bar.r}]
+      bar: {role: crossbar, form: line, angle: horizontal, from: bar.l, to: bar.r}
+    counters:
+      upper: {type: open, bounds: [left, right, bar], opening: [l.top, r.top], faces: up}
+      lower: {type: open, bounds: [left, right, bar], opening: [l.foot, r.foot], faces: down}

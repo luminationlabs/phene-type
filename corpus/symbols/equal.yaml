@@ -1,0 +1,34 @@
+# The dash device, twice, stacked about the maths axis -- the colon's pattern
+# over the period's dot.  The two bars' heights are the shared axis and the
+# measured gap between them, one row each.
+letter: equal
+codepoint: 0x3D
+frame: {vertical: cap}
+width: dof(equal@width)
+default: plain
+alternates:
+  plain:
+    nodes: {}
+    edges: {}
+    use:
+      - device: hyphen/dash
+        weld: {left: lower}
+        share: full
+        strength: like
+        as: {dash: lower, dash.left: lower.left, dash.right: lower.right}
+        overrides:
+          lower.left:
+            v: 'axis({ref: cap_height, times: dof(equal@lower_control)})'
+          lower.right:
+            v: 'axis({ref: cap_height, times: dof(equal@lower_control)})'
+      - device: hyphen/dash
+        weld: {left: upper}
+        share: full
+        strength: like
+        as: {dash: upper, dash.left: upper.left, dash.right: upper.right}
+        overrides:
+          upper.left:
+            v: 'axis({ref: cap_height, times: dof(equal@upper_control)})'
+          upper.right:
+            v: 'axis({ref: cap_height, times: dof(equal@upper_control)})'
+    counters: {}

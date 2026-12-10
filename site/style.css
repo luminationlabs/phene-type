@@ -1,0 +1,379 @@
+:root {
+  --bg: #fbfaf7;
+  --fg: #1c1b19;
+  --muted: #6b6860;
+  --rule: #dedbd3;
+  --panel: #f3f1ec;
+  --accent: #2f5d8a;
+  --band: #d6e2ee;
+  --problem: #9a3b1e;
+  --guide: #e6e2d9;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161614;
+    --fg: #ecebe6;
+    --muted: #9c998f;
+    --rule: #34332f;
+    --panel: #1e1e1b;
+    --accent: #8db6dd;
+    --band: #2d4256;
+    --problem: #e59572;
+    --guide: #2b2a27;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 15px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+a { color: var(--accent); }
+
+.masthead, .layout, .foot {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.masthead { padding-top: 28px; padding-bottom: 8px; }
+.masthead h1 { margin: 0 0 4px; font-size: 22px; font-weight: 600; letter-spacing: 0.01em; }
+.masthead .sub { color: var(--muted); font-weight: 400; }
+.masthead p { margin: 0; max-width: 46em; color: var(--muted); }
+
+.layout {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  grid-template-areas: "controls stage";
+  gap: 32px;
+  padding-top: 20px;
+  padding-bottom: 32px;
+}
+
+/* The specimen stays in view while the dials scroll.  The preview sticks to
+   the top of the window; on a wide screen the whole stage column sticks
+   instead when it fits in the window (app.js measures it and puts
+   .stage-fits on the root element).  Neither scrolls on its own, so a wheel
+   over the preview always scrolls the page, and nothing clips a focus ring. */
+.stage {
+  grid-area: stage;
+  min-width: 0;
+  padding: 12px 0 16px;
+}
+.viewer {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding-bottom: 6px;
+  background: var(--bg);
+  box-shadow: 0 1px 0 var(--rule);
+}
+@media (min-width: 761px) {
+  .stage-fits .stage { position: sticky; top: 0; align-self: start; }
+  .stage-fits .viewer { position: static; box-shadow: none; }
+  /* a control reached by keyboard scrolls into view below a stuck preview */
+  html:not(.stage-fits) { scroll-padding-top: calc(var(--viewer-height, 0px) + 8px); }
+}
+.controls { grid-area: controls; min-width: 0; }
+
+/* --- the specimen ------------------------------------------------------- */
+
+.specimen-label {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 4px;
+}
+
+.specimen {
+  width: 100%;
+  font: inherit;
+  font-size: 18px;
+  padding: 6px 0;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  background: transparent;
+  color: var(--fg);
+}
+.specimen:focus { outline: none; border-bottom-color: var(--accent); }
+
+.preview { margin: 24px 0 8px; }
+
+#canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 52vh;
+  min-height: 120px;
+}
+
+#canvas .glyph { fill: var(--fg); }
+#canvas .glyph.failed { fill: var(--problem); opacity: 0.45; }
+#canvas .absent { fill: none; stroke: var(--muted); stroke-width: 6; stroke-dasharray: 16 12; }
+#canvas .guides line { stroke: var(--guide); stroke-width: 2; vector-effect: non-scaling-stroke; }
+
+.status { margin: 0; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; min-height: 1.5em; }
+
+.problems { margin: 8px 0 0; padding-left: 18px; font-size: 13px; color: var(--problem); }
+.drawn-note { margin: 6px 0 0; font-size: 13px; }
+
+.note { margin: 16px 0 0; font-size: 13px; color: var(--muted); max-width: 46em; }
+
+.download { margin-top: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.download-note { font-size: 13px; color: var(--muted); }
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+#build {
+  padding: 9px 16px;
+  border: 1px solid var(--fg);
+  border-radius: 4px;
+  background: var(--fg);
+  color: var(--bg);
+}
+#build:disabled { opacity: 0.45; cursor: default; }
+#build.busy { opacity: 0.7; cursor: progress; }
+
+button.link {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--accent);
+  text-decoration: underline;
+}
+button.link:disabled { color: var(--muted); text-decoration: none; cursor: default; }
+
+/* --- controls ----------------------------------------------------------- */
+
+.field label, .dial-head h2 {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.field select {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 6px 8px;
+  font: inherit;
+  color: var(--fg);
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+}
+
+.hint { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
+
+.field + .field { margin-top: 14px; }
+
+/* The renderer's own options: shown only for a renderer that has some. */
+.renderer-options {
+  margin-top: 10px;
+  padding: 8px 12px 10px;
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+}
+.renderer-options[hidden] { display: none; }
+.renderer-options-label {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  font-weight: 500;
+}
+.option-choice {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 4px 6px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+}
+.another {
+  margin-top: 4px;
+  padding: 3px 10px;
+  font-size: 13px;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+}
+.another:hover:not(:disabled) { border-color: var(--accent); }
+.another:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.another:disabled { opacity: 0.45; cursor: default; }
+
+.knobs { margin: 20px 0 8px; }
+.knobs .dial { padding: 10px 0; }
+.knobs .dial-label label { font-size: 14px; }
+
+.shuffle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+.shuffle-label {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  font-weight: 500;
+  margin-right: 4px;
+}
+.shuffle button {
+  padding: 4px 12px;
+  font-size: 13px;
+  color: var(--fg);
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+}
+.shuffle button:hover:not(:disabled) { border-color: var(--accent); }
+.shuffle button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.shuffle button:disabled { opacity: 0.45; cursor: default; }
+.shuffle button[aria-disabled="true"]:not(:disabled) { opacity: 0.6; cursor: progress; }
+
+.dial-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+}
+.dial-head h2 { margin: 0; }
+
+.group { border-bottom: 1px solid var(--rule); }
+.group:first-of-type { margin-top: 12px; border-top: 1px solid var(--rule); }
+.group summary {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  cursor: pointer;
+  font-size: 14px;
+}
+.group summary .count { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.group[open] { padding-bottom: 10px; }
+
+.dial { padding: 6px 0; }
+.dial-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.dial-label label { font-size: 13px; overflow-wrap: anywhere; }
+.dial.moved .dial-label label::after { content: " •"; color: var(--accent); }
+
+.dial-value {
+  width: 6.5em;
+  flex: none;
+  font: inherit;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--fg);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  padding: 1px 3px;
+}
+.dial-value:hover, .dial-value:focus { border-color: var(--rule); outline: none; }
+
+input[type="range"] {
+  display: block;
+  width: 100%;
+  margin: 4px 0 0;
+  accent-color: var(--accent);
+}
+
+.band { position: relative; height: 4px; margin: 1px 0 0; }
+.band-range { position: absolute; top: 0; bottom: 0; background: var(--band); border-radius: 2px; }
+.band-tick { position: absolute; top: -1px; width: 1px; height: 6px; background: var(--muted); }
+
+.foot { padding-bottom: 32px; font-size: 12px; color: var(--muted); }
+.foot p { margin: 0; border-top: 1px solid var(--rule); padding-top: 12px; }
+
+/* --- narrow screens: the letters first ---------------------------------- */
+
+@media (max-width: 760px) {
+  .masthead, .layout, .foot { padding-left: 16px; padding-right: 16px; }
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "specimen" "viewer" "foot" "controls";
+    gap: 16px;
+  }
+  /* The stage's three parts become rows of the page, so the preview alone
+     can stick: a compact bar across the top while the dials scroll under it.
+     The stage is a plain div with no role for this to hide: older WebKit and
+     Chromium drop an element with display: contents from the accessibility
+     tree, so the labelled region is the preview itself. */
+  .stage { display: contents; }
+  .specimen-field { grid-area: specimen; }
+  .stage-foot { grid-area: foot; }
+  .viewer {
+    grid-area: viewer;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    margin: 0 -16px;
+    padding: 6px 16px 6px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--rule);
+    box-shadow: none;
+  }
+  .preview { margin: 0 0 2px; }
+  #canvas { max-height: min(22vh, 160px); min-height: 64px; }
+  /* The bar keeps to a few lines however long a message is; the status is a
+     live region, so a screen reader still reads it whole. */
+  .status {
+    font-size: 12px;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
+  .problems { margin-top: 2px; max-height: 4.5em; overflow-y: auto; font-size: 12px; }
+  .note { margin-top: 0; }
+  /* a control reached by keyboard scrolls into view below the bar, not under it */
+  html { scroll-padding-top: calc(var(--viewer-height, 0px) + 8px); }
+}
+
+/* A phone on its side: the bar takes about a quarter of the height, a third
+   with problems listed, rather than nearly half. */
+@media (max-width: 760px) and (max-height: 500px) {
+  .viewer { padding-top: 4px; padding-bottom: 4px; }
+  #canvas { max-height: 15vh; min-height: 40px; }
+  .status { -webkit-line-clamp: 1; line-clamp: 1; }
+  .problems { max-height: 3em; }
+}
+
+/* On paper nothing sticks, and the whole stage prints. */
+@media print {
+  .stage, .viewer, .stage-fits .stage, .stage-fits .viewer { position: static; }
+  .viewer { box-shadow: none; }
+}

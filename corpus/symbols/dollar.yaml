@@ -1,0 +1,67 @@
+# The S with a bar through it.  The body is the s's spine, welded in as the
+# device the s exports and drawn in the cap frame: its every placement is the
+# s's own, which is the statement that this body IS the S.  The bar is one
+# upright at the centre, running from below the baseline to above the cap
+# line, and it crosses the body at the three places the s already names --
+# its crown, its inflection and its belly -- which the use's `crossings:`
+# make the dollar sign's own nodes, so the two counters the bar closes have
+# a boundary the language can walk.  The population draws the bar through on 66 of 72 faces
+# (`dollar_through_share` 0.917); the alternate breaks it at the body's
+# edge, two stubs that stop at the body's own measured ink top and bottom
+# and so state no magnitude the through form does not.
+letter: dollar
+codepoint: 0x24
+frame: {vertical: cap}
+width: dof(dollar@width)
+default: plain
+alternates:
+  plain:
+    tags: [through_bar]
+    nodes:
+      bar.foot: {at: {h: centre,
+                      v: 'ink({ref: cap_height, times: dof(dollar@bar_foot)})'}}
+      bar.top:  {at: {h: centre,
+                      v: 'ink({ref: cap_height, times: dof(dollar@bar_top)})'}}
+      x.top: {junction: cross}
+      x.mid: {junction: cross}
+      x.bot: {junction: cross}
+    edges:
+      bar: {role: stem, form: line, from: bar.foot, to: bar.top,
+            through: [{node: x.bot}, {node: x.mid}, {node: x.top}]}
+    use:
+      - device: s/spine
+        weld: {start: body}
+        share: full
+        strength: like
+        as: {spine: body, start: body.start, end: body.end}
+        crossings: {x.top: crown, x.mid: inflection, x.bot: 'mirror(crown)'}
+    # the bar crosses each bowl and closes the part of it behind the bar:
+    # two closed counters, and the two apertures open beyond it as the s's do
+    counters:
+      upper: {type: aperture, bounds: [body], opening: [body.start], faces: right}
+      lower: {type: aperture, bounds: [body], opening: [body.end],   faces: left}
+      upper.eye: {type: closed, bounds: [body, bar]}
+      lower.eye: {type: closed, bounds: [body, bar]}
+  broken:
+    tags: [broken_bar]
+    nodes:
+      upper.foot: {at: {h: centre,
+                        v: 'ink({ref: cap_height, times: dof(dollar@body_top)})'}}
+      upper.top:  {at: {h: centre,
+                        v: 'ink({ref: cap_height, times: dof(dollar@bar_top)})'}}
+      lower.foot: {at: {h: centre,
+                        v: 'ink({ref: cap_height, times: dof(dollar@bar_foot)})'}}
+      lower.top:  {at: {h: centre,
+                        v: 'ink({ref: cap_height, times: dof(dollar@body_foot)})'}}
+    edges:
+      upper: {role: stem, form: line, from: upper.foot, to: upper.top}
+      lower: {role: stem, form: line, from: lower.foot, to: lower.top}
+    use:
+      - device: s/spine
+        weld: {start: body}
+        share: full
+        strength: like
+        as: {spine: body, start: body.start, end: body.end}
+    counters:
+      upper: {type: aperture, bounds: [body], opening: [body.start], faces: right}
+      lower: {type: aperture, bounds: [body], opening: [body.end],   faces: left}

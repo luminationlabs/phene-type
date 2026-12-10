@@ -1,0 +1,53 @@
+# e's bowl without the bar.  Its opening has TWO mouth terminals, so the counter
+# is structurally `open` rather than an aperture.  Alternate `long_tail`: the
+# lower terminal arrives on the right limit at a stated direction and is cut
+# square to its stroke, as e's `long_tail` is, where `plain` arrives upright.
+letter: c
+codepoint: 0x63
+frame: {vertical: x}
+width: like(b)
+default: plain
+alternates:
+  plain:
+    nodes:
+      start: {at: {h: right, v: axis($positions.bowl_terminal_top)}}
+      # both terminals reach ink-right; the auto cut gives them horizontal
+      # faces.
+      end:   {at: {h: right, v: axis(dof(lower_terminal_control))}}
+    edges:
+      bowl:
+        role: bowl
+        form: arc
+        from: start
+        to: end
+        through:
+          - {h: centre, v: top}
+          - {h: left,  v: centre}
+          - {h: centre, v: bottom}
+    counters:
+      inner: {type: open, bounds: [bowl], opening: [start, end], faces: right}
+    terminals:
+      start: {finish: {swell: 'dof(c@upper_swell)'}}
+      end: {finish: {swell: 'dof(c@lower_swell)'}}
+  long_tail:
+    tags: [long_tail]
+    nodes:
+      start: {at: {h: right, v: axis($positions.bowl_terminal_top)}}
+      end:
+        at: {h: right, v: 'axis(dof(c@tail_height))'}
+        tangent: 'dof(c@tail_direction)'
+    edges:
+      bowl:
+        role: bowl
+        form: arc
+        from: start
+        to: end
+        through:
+          - {h: centre, v: top}
+          - {h: left,  v: centre}
+          - {h: centre, v: bottom}
+    counters:
+      inner: {type: open, bounds: [bowl], opening: [start, end], faces: right}
+    terminals:
+      start: {finish: {swell: 'dof(c@upper_swell)'}}
+      end: {finish: {plane: cross-stroke, swell: 'dof(c@lower_swell)'}}

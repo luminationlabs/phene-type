@@ -1,0 +1,27 @@
+# Two diagonals meeting on a stem: a pure convergence -- every member seats on
+# the shared node's axis, so nothing says `seat: along`.
+letter: Y
+codepoint: 0x59
+frame: {vertical: cap}
+width: like(A)
+default: plain
+alternates:
+  plain:
+    nodes:
+      nw:     {at: {h: left, v: top}}
+      ne:     {at: {h: right, v: top}}
+      crotch: {junction: branch,
+               at: {h: centre,
+                    v: 'axis(dof(crotch_height))'}}
+      foot:   {at: {h: centre, v: bottom}}
+    edges:
+      down: {role: arm, form: line, from: nw, to: crotch}
+      up:   {role: leg, form: line, from: crotch, to: ne}
+      stem: {role: stem, form: line, from: crotch, to: foot}
+    counters:
+      inner: {type: open, bounds: [down, up], opening: [nw, ne], faces: up}
+    # the plane is authored: this cut reads horizontal right across the
+    # population, so it is structure, not style.
+    terminals:
+      ne: {finish: {plane: on(cap_height)}}
+      nw: {finish: {plane: on(cap_height)}}

@@ -1,0 +1,11 @@
+# The SOURCE SPEC for the shipped genome `test-double-storey`.
+#
+# `neutral-grotesque` with ONE tag asserted, and this file is the whole of the
+# difference: same style class, same renderer, same overrides, one entry in
+# `alternates:`.  That the two test genomes differ only in alternate selection
+# is therefore structural rather than a promise kept by hand.
+
+name: test-double-storey
+extends: neutral-grotesque
+target: genomes/shipped/test-double-storey.yaml
+alternates: [double_storey]

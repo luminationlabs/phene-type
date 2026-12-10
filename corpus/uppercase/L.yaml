@@ -1,0 +1,20 @@
+# Stem plus a baseline arm; one corner.
+letter: L
+codepoint: 0x4C
+frame: {vertical: cap}
+width: dof(L@width)
+default: plain
+alternates:
+  plain:
+    nodes:
+      top:     {at: {h: left, v: top}}
+      heel:    {junction: joint, at: {h: left, v: bottom}}
+      arm.end: {at: {h: right, v: bottom}}
+    edges:
+      stem: {role: stem, form: line, from: top, to: heel}
+      arm:  {role: arm, form: line, from: heel, to: arm.end}
+    counters: {}
+    # a `stop`, not a terminal: the stroke ends at a meeting, and a device (a
+      # serif's slab) still belongs there.
+    terminals:
+      heel: {stop: true}

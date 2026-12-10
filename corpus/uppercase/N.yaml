@@ -1,0 +1,25 @@
+# Two stems plus one full diagonal; flush corners.
+letter: N
+codepoint: 0x4E
+frame: {vertical: cap}
+width: {cluster: cap_wide}
+default: plain
+alternates:
+  plain:
+    nodes:
+      l.top:  {junction: joint, at: {h: left, v: top}}
+      l.foot: {at: {h: left, v: bottom}}
+      r.top:  {at: {h: right, v: top}}
+      r.foot: {junction: joint, at: {h: right, v: bottom}}
+    edges:
+      left:  {role: stem, form: line, from: l.top, to: l.foot}
+      diag:  {role: arm, form: line, from: l.top, to: r.foot}
+      right: {role: stem, form: line, from: r.top, to: r.foot}
+    counters:
+      upper: {type: open, bounds: [left, diag, right], opening: [r.top], faces: up}
+      lower: {type: open, bounds: [left, diag, right], opening: [l.foot], faces: down}
+    # a `stop`, not a terminal: the stroke ends at a meeting, and a device (a
+      # serif's slab) still belongs there.
+    terminals:
+      l.top:  {stop: true}
+      r.foot: {stop: true}

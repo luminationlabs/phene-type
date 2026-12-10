@@ -1,0 +1,25 @@
+# x in the cap frame.
+letter: X
+codepoint: 0x58
+frame: {vertical: cap}
+width: like(A)
+default: plain
+alternates:
+  plain:
+    nodes:
+      nw:    {at: {h: left, v: top}}
+      ne:    {at: {h: right, v: top}}
+      sw:    {at: {h: left, v: bottom}}
+      se:    {at: {h: right, v: bottom}}
+      cross: {junction: cross, at: {h: centre, v: centre}}
+    edges:
+      down: {role: arm, form: line, from: nw, to: se, through: [{node: cross}]}
+      up:   {role: leg, form: line, from: sw, to: ne, through: [{node: cross}]}
+    counters: {}
+    # the plane is authored: this cut reads horizontal right across the
+    # population, so it is structure, not style.
+    terminals:
+      ne: {finish: {plane: on(cap_height)}}
+      nw: {finish: {plane: on(cap_height)}}
+      se: {finish: {plane: on(baseline)}}
+      sw: {finish: {plane: on(baseline)}}

@@ -1,0 +1,27 @@
+# A crossbar on the maths axis and an upright crossing it.  The crossbar needs
+# no height of its own: `math_axis` is the one freedom the plus, the angle
+# brackets and the tilde share, and the upright's two halves state where their
+# own ink stops above and below it.
+letter: plus
+codepoint: 0x2B
+frame: {vertical: cap}
+width: dof(plus@width)
+default: plain
+alternates:
+  plain:
+    nodes:
+      bar.left:  {at: {h: left,
+                       v: 'axis({ref: cap_height, times: dof(math_axis)})'}}
+      bar.right: {at: {h: right, v: level(bar.left)}}
+      stem.top:  {at: {h: centre,
+                       v: 'ink({ref: cap_height, times: dof(plus@top)})'}}
+      stem.foot: {at: {h: centre,
+                       v: 'ink({ref: cap_height, times: dof(plus@foot)})'}}
+      cross:     {junction: cross, at: {h: centre,
+                  v: 'axis({ref: cap_height, times: dof(math_axis)})'}}
+    edges:
+      bar:   {role: crossbar, form: line, from: bar.left, to: bar.right,
+              through: [{node: cross}]}
+      upper: {role: stem, form: line, from: stem.top, to: cross}
+      lower: {role: stem, form: line, from: cross, to: stem.foot}
+    counters: {}

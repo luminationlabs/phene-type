@@ -1,0 +1,194 @@
+# The BASE GENOME -- the style tier, and the one place a role parameter's value is
+# stated for every family at once.
+#
+# `corpus/params.yaml` declares a parameter's name, type, stage and bridge and
+# no `default:`, because a default is none of those: it is a NUMBER,
+# and a number about how a character should sit inside a freedom is STYLE.
+# BOUNDARIES §1 puts style in the style tier and calls the corpus tier "number-free
+# (F10)", so the defaults come here and the registry keeps the declaration.
+#
+# WHY ONE FILE AND NOT FOUR.  The alternative weighed was writing each
+# default into every generated genome, as a derived value with a rule of its
+# own.  It was refused for two reasons.  The first is arithmetic: a default is
+# ONE authored opinion, and copying it into four shipped genomes would report
+# it as four -- the authored count would rise by the number of families rather
+# than stay the count of decisions taken.  The second is that
+# it would be false to the tree: the four families did not each choose 0.72 for
+# `shoulder.spring`; they all inherited it, and 19 of these 26 entries are
+# ALSO written in every shipped genome as an override that names the same
+# number and says the population states none.  One file, inherited, is what
+# that actually is.
+#
+# HOW IT BINDS.  `build_environment` layers a genome's `roles:` over this
+# file's, and a registry parameter this file does not state is a LOAD ERROR
+# rather than a missing key: there is no fallback.  A family genome overrides
+# what it wants to, and `phene-type lint` counts those overrides.
+#
+# WHAT THE NUMBERS ARE.  `spine.slope` is read from its row, through the
+# conversion its envelope states.  Five of the 21 numeric entries are a
+# population row read at the
+# precision written here; the other 16 and the five enum choices are
+# AUTHORED: the value is this file's, and the row each one is judged against
+# is named by `corpus/params.yaml` plus `observations/envelopes.yaml`.
+#
+# This file states no `name:`, `serif:`, `style:` or `renderer:`: it is not a
+# family and it builds no font.  It is the floor every family stands on.
+
+roles:
+
+  aperture:
+    # A multiplier at its identity.  No row: the population measures an
+    # aperture's OPENING (e_aperture_over_x_height, the envelope's proxy) and
+    # not a multiplier on an authored throat.
+    openness: 1.0
+
+  bowl:
+    # b_attach_skeleton_lo_over_x_height, the 59-face mean 0.2248 at two
+    # places.  b's frame is the x-height band and the band form places its
+    # lower node at `inset` of it, so the row IS this parameter: where the
+    # population's medial axis branches, which is what the registry's own
+    # warrant asks for.  The GRAND mean and not a class mean, unlike the two
+    # entries below: that row is FREE, so a class mean off it would assert a
+    # separation the artifact says is not there.  The ink-domain attachment
+    # rows stay incomparable.
+    # b_bowl_entry_v_over_x_height, sans/grotesque class mean 0.249: where
+    # b's bowl's centreline crosses its stem's edge (tools/measure_bowl_entry.py).
+    attach_inset: 0.249
+    # b_bowl_entry_weight_over_lc_stem, the 72-face mean 0.598 (FREE, class
+    # spread 0.08 inside its 0.1 tolerance).
+    entry_weight: 0.598
+    # b_bowl_entry_reach_over_lc_stem, sans/grotesque class mean 2.547.
+    entry_reach: 2.547
+    # The angle an arc leaves a joint at.  No row.
+    joint_departure: 10
+    # o_ring_exponent, sans/grotesque class mean 2.3127 read through the
+    # envelope's own conversion (n - 2) / 4 = 0.078, at two places -- the
+    # exponent itself, off the o's ring skeleton (tools/measure_exponent.py);
+    # the counter's aspect ratio was only its correlate.  The class mean and
+    # not the 72-face one, as for weight and height below: the row's class
+    # spread (0.18) exceeds its tolerance, so the generator reads every
+    # family its own class (0.078 grotesque, 0.071 humanist, 0.040 serif)
+    # and this floor is the neutral grotesque's reading.  Our own ring,
+    # drawn at 2.40, read 2.42 by the same instrument, so the reader is
+    # honest to a few hundredths and the population is a real 0.1 rounder
+    # here and 0.2 across the 72.
+    squareness: 0.08
+    # o_thick_over_lc_stem, sans/grotesque class mean 1.0322 at two places.
+    # The one bowl entry the population states outright.
+    weight: 1.03
+
+  crossbar:
+    # e_bar_centre_over_x_height, sans/grotesque class mean 0.5183 at two
+    # places.
+    height: 0.52
+    # No row equals it: e_bar_weight_over_lc_stem reads 0.6532 over the 72 and
+    # this family's own bar is heavier.  Authored, and the shipped genomes all
+    # state their own.
+    weight: 0.82
+
+  junction:
+    # The default `meets: gap:`, in stem widths -- how far along the host
+    # member an `along`-seated limb roots.  No row.  Every shipped genome
+    # overrides it, so 3.0 is the floor nothing selects, which is exactly what
+    # a base value is allowed to be; it is the same 3.0 `confluence_offset`
+    # carried here before, and the same number ARCHITECTURE §5.1
+    # records for k.
+    #
+    # `confluence: point|offset` used to stand beside it and does not any
+    # more.  Its two words were the genome answering a question the corpus can
+    # now ask directly: `point` is every member seated on the axis and
+    # `offset` is one of them seated `along`, and a seat is a fact about one
+    # member, which is why it moved (DSL-REVIEW §2.2).  A genome that wants
+    # the old `point` behaviour cannot get it by setting this to 0 -- a zero
+    # gap still roots the limb on the host and splits it there -- it gets it
+    # from a corpus that does not say `seat: along`.
+    limb_gap: 3.0
+    # Reserved; must be 0 in v0.  A structural zero, not a measurement.
+    ink_trap: 0.0
+    # Weight relief where strokes meet.  The envelope's row measures what
+    # SURVIVES a joint, so the parameter is 1 - row; 0.15 is neither, and the
+    # registry's own doc cites a fit-set reading rather than the population.
+    taper: 0.15
+    # Taper falloff in stem widths.  No row.
+    taper_extent: 1.2
+
+  shoulder:
+    # Arch departure from the through-stroke tangent.  No row.
+    entry_angle: 18
+    # Where the branch leaves the arch's frame extreme.  No row: the
+    # envelope's U_springing_over_ink_height is a proxy, not the quantity.
+    spring: 0.72
+    # Arch-apex weight over stem, "measured 0.87-0.91" on the v1 fit set --
+    # a fit-set reading, not a population row.
+    taper: 0.89
+    # The arch's weight is a ramp along its length (tools/measure_arch_weight.py,
+    # 2026-09-27): half a stem leaving the stem, the crown between, a stem down
+    # the far side.  Where it travels straight up and straight down, over the
+    # stem; the 72-face means at a fifth (0.53) and four fifths (0.94) across.
+    # The genomes solve each against its row on their own build (a proxy: the
+    # rows are read where the arch is steep but not at its ends).
+    rise_weight: 0.53
+    fall_weight: 0.94
+    squareness: 0.0
+    descent: 0.72
+    # The column an asymmetric arch crowns at, over its stems' gap: the
+    # midpoint the constructor used before the column was measured.
+    crown: 0.5
+
+  spine:
+    # The loader's own enumeration.
+    cusp: smooth
+    # v of the s inflection.  No population row measures this; authored
+    # default.  A row would have to state the height at which s's skeleton
+    # changes curvature sign.
+    inflection: 0.52
+    # Tangent at the inflection, in physical space.  s_spine_angle_deg IS this
+    # quantity, read from the other end -- the envelope binds it through
+    # `as: row(s_spine_angle_deg) - 180`, so the row and the dial are one
+    # line stated under two sign conventions.  The 72-face mean is 151.0313
+    # degrees; through the conversion that is -28.9687, written here at the
+    # three places R2 gives a role parameter.  This tier has no style class,
+    # so it takes the population's own mean and every generated family takes
+    # its class's (R0).
+    slope: -28.969
+    # Fullness of the double curve.  No population row measures this;
+    # authored default.  A row would have to state the chord-to-arc ratio of
+    # the spine's two halves.
+    tension: 0.58
+
+  terminal:
+    # Deviation from the shear reference.  Every MEASURED
+    # cardinal terminal in the population is cut square, so 0 is the
+    # population's answer wherever a probe reaches -- and the roles that carry
+    # an oblique cut are the ones no probe reaches.
+    angle: 0
+    # The loader's own enumerations.
+    shear_reference: auto
+    style: sheared
+
+  dot:
+    # The dot device's FORM.  The census over the bound population is 54
+    # / square 17 / lozenge 1 of 72, so the corpus draws the minority form on
+    # purpose -- an authored choice, stated as one.
+    shape: square
+    # The dot device's own ink width in LOWERCASE stems.  The square
+    # sub-population's own mean is 1.1753; this is that number at four places,
+    # and the registry's doc is the argument for reading the square faces
+    # rather than all 72.  `period_dot_width_over_lc_stem`'s all-72 mean is
+    # 1.3846, which is why the audit calls this authored and not tool-derived.
+    width: 1.175
+
+  positions:
+    # A position is not a family dial -- the registry's own
+    # doc says so, and no shipped genome sets one -- but it is still a number
+    # about how a character sits inside a freedom, so it sits here with the rest
+    # and nothing overrides it.
+    #
+    # H_bar_centre_over_cap_height, sans/geometric class mean 0.5138 at three
+    # places; E's mid-arm centre agrees to 0.001, which is the warrant for the
+    # two consumers sharing one position.
+    optical_centre: 0.514
+    # Upper terminal height of the open round forms.  No row; the registry's
+    # warrant is a three-face sample and the probe that would close it is
+    # named in `observations/envelopes.yaml`.
+    bowl_terminal_top: 0.70

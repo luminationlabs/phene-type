@@ -1,0 +1,31 @@
+# Two stacked loops welding at the waist -- two closed counters and no stem.
+# The upper loop is the lower one scaled and centred.
+letter: eight
+codepoint: 0x38
+frame: {vertical: cap}
+width: like(E)
+default: plain
+alternates:
+  plain:
+    landmarks:
+      waist: {v: 'axis(dof(waist))'}
+    nodes: {}
+    edges:
+      upper:
+        role: bowl
+        form: ring
+        box: {top: top, bottom: waist}
+        same:
+          as: lower
+          transform: scale
+          anchor: centred
+          ratio:
+            value: "dof(upper_scale_control)"
+            domain: ink
+      lower:
+        role: bowl
+        form: ring
+        box: {left: left, right: right, top: waist, bottom: bottom}
+    counters:
+      counter:   {type: closed, bounds: [upper]}
+      belly: {type: closed, bounds: [lower]}

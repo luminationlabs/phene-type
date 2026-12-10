@@ -1,0 +1,204 @@
+# corpus/axes.yaml -- the axis registry: a few named knobs over the style
+# parameters (DESCRIPTION-SPEC "Shared knobs").
+#
+# GENERATED FILE -- do not edit by hand.
+#
+#     python tools/style_space.py --adopt
+#
+# Every number here is copied from `refdata/wide/style-axes.json`, the machine
+# artifact `tools/style_space.py` writes from the 72-face reference
+# population.  Nothing is re-derived by hand and nothing is rounded except
+# `var_explained`, which is the artifact's float at 4 places.
+#
+# HOW AN AXIS READS.  A genome sets one coordinate, `axes: {contrast: 0.7}`.
+# `t` runs over the OBSERVED envelope of that factor's score: t = 0 is the 5th
+# percentile of the score over the population, t = 1 the 95th.  Each driven
+# parameter is geared LINEARLY between its `at0` and `at1` poles, which are
+# the least-squares predictions of that parameter's measured correlate at
+# those two score values:
+#
+#     value = at0 + t * (at1 - at0)
+#
+# A `t` outside [0, 1] is legal and never silent: it is written
+# `axes: {contrast: "beyond-observed(1.3)"}`.  A genome that wants one driven
+# parameter to itself, while its axis is set, marks the pin off-axis:
+#
+#     roles: {spine: {slope: "off-axis(-18)"}}
+#
+# A plain number there is a load error: under an active axis, silence about
+# which of the two you meant is the one thing the file may not say.
+#
+# WHICH GEARINGS DRIVE, AND WHICH ARE ONLY RECORDED.  The artifact lists every
+# style parameter correlating with the factor at |r| >= 0.5.  A gearing is
+# stated in the CORRELATE'S OWN UNITS, so it may drive a parameter only when
+# the parameter IS that correlate.  One rule decides, applied by the tool and
+# not by hand: a gearing DRIVES when `genomes/base.yaml` states the parameter
+# as a role parameter AND `observations/envelopes.yaml` binds that parameter to
+# this gearing's own `measure` without `proxy: true`.  Where that binding
+# states an `as:` conversion, the gearing still drives and its poles are pushed
+# THROUGH the conversion, so `at0`/`at1` are in the dial's own units; the
+# entry keeps the expression as `as:` and the row's own readings as
+# `measured_at0`/`measured_at1`.  A conversion that is not monotone-affine
+# would not carry the straight line between the poles to a straight line, so
+# it is refused instead.  A genome WEIGHT (`weights.contrast`) has neither a
+# role parameter nor an `envelope:`, because every genome states its weights
+# itself; it drives when `tools/generate_genomes.py` writes that dial straight
+# from this gearing's own `measure`, unconverted -- the dial is then the row.
+# Everything else is kept under `not_driven:`, with the reason, so the
+# threshold is visible rather than implicit.
+#
+# That rule subsumes two corrections that were otherwise made by hand:
+# `classtables.aperture_neutral` (a duplicate of `aperture.openness`,
+# same measure, and no genome dial of its own) and `weight`'s lone gearing
+# `shoulder.taper` via `n_counter_over_lc_stem`, which STYLE-SPACE section 8
+# marks PROXY ONLY / must not be bound.
+#
+# TWO OF THE THREE AXES DRIVE NOTHING and that is the honest state of the
+# measurement, not an omission: `weight` has only a refused proxy binding and
+# `spine-asymmetry` has no declared parameter on it at all.  Setting either in
+# a genome is legal and the loader warns, loudly, that it does nothing.
+#
+# THE CONVERSION IN PRACTICE: `junction.taper`.  The row
+# `font_junction_over_naive_ratio` measures the ink a joint keeps while the
+# dial is the relief, and `observations/envelopes.yaml` states that
+# conversion, `1 - row(font_junction_over_naive_ratio)`.  The poles below are
+# the dial's own numbers, with the row's readings kept beside them.  A genome
+# that sets `contrast` and still wants its own value of a driven dial pins it
+# `off-axis(...)` -- an inherited override is such a pin.
+#
+# `spine.slope` WAS GEARED HERE, through `row(s_spine_angle_deg) - 180`, and
+# is recorded instead since 2026-11-23: its envelope now binds the spine
+# CENTRELINE's direction (`s_spine_centreline_angle_deg`), and the study's
+# correlate is the ink runs' middles, a different quantity -- so the rule
+# above records it, by `binds another row`.
+#
+# STATISTICAL FOOTING.  The factors are a varimax rotation of an 8-factor
+# solution over a 72 x 262 matrix.  Varimax is one of infinitely many
+# rotations of the same subspace: the subspace is data, the axes inside it are
+# a choice made to maximise simple structure (STYLE-SPACE section 10.4).  An
+# axis is a CONVENIENCE over the parameters, never a claim about them.  All
+# three axes here are `moderate` on the study's own three-way stability class;
+# none is strong.  The five refused factors are in STYLE-SPACE sections
+# 5.2-5.8.
+
+study:
+  artifact: refdata/wide/style-axes.json
+  doc: docs/research/STYLE-SPACE.md
+  corpus: wide2
+  generated_by: tools/style_space.py
+  gearing: LANGUAGE-V2 §13.2 axis content. t in [0,1] spans the 5th-95th percentile
+    of the factor score over the study population; each driven carrier is geared
+    linearly between at0 and at1, which are the least-squares predictions of its
+    measured correlate at those two score values. Only carriers with |r| >= 0.5
+    against the factor are listed.
+axes:
+  contrast:
+    doc: Stroke modulation and its retinue, oriented so that t = 1 is the most
+      modulated face.
+    factor: F1
+    stability: moderate
+    scores: refdata/wide/style-space.json
+    var_explained: 0.2755
+    drives:
+      weights.contrast:
+        at0: 0.8907
+        at1: 0.4274
+        r: -0.929
+        measure: o_contrast_h_over_v
+      crossbar.weight:
+        at0: 0.8199
+        at1: 0.4709
+        r: -0.885
+        measure: e_bar_weight_over_lc_stem
+      junction.taper:
+        at0: 0.1474
+        at1: 0.279
+        r: -0.839
+        measure: font_junction_over_naive_ratio
+        as: 1 - row(font_junction_over_naive_ratio)
+        measured_at0: 0.8526
+        measured_at1: 0.721
+      bowl.weight:
+        at0: 1.0161
+        at1: 1.1362
+        r: 0.801
+        measure: o_thick_over_lc_stem
+      crossbar.height:
+        at0: 0.5154
+        at1: 0.5841
+        r: 0.643
+        measure: e_bar_centre_over_x_height
+    not_driven:
+      classtables.crown_step:
+        at0: 0.023
+        at1: 0.1256
+        r: 0.867
+        measure: b_crown_offset_over_ink_width
+        why: 'no genome dial: genomes/base.yaml states no role parameter classtables.crown_step'
+      classtables.spur_reach:
+        at0: 0.028
+        at1: 0.1978
+        r: 0.798
+        measure: a_stem_inset_over_ink_width
+        why: 'no genome dial: genomes/base.yaml states no role parameter classtables.spur_reach'
+      classtables.mid_arm_reach:
+        at0: 0.9109
+        at1: 0.756
+        r: -0.737
+        measure: E_mid_arm_reach_over_ink_width
+        why: 'no genome dial: genomes/base.yaml states no role parameter classtables.mid_arm_reach'
+      classtables.top_arm_reach:
+        at0: 0.9957
+        at1: 0.9264
+        r: -0.735
+        measure: E_top_arm_reach_over_ink_width
+        why: 'no genome dial: genomes/base.yaml states no role parameter classtables.top_arm_reach'
+      bowl.squareness:
+        at0: 0.8215
+        at1: 0.6536
+        r: -0.701
+        measure: o_counter_aspect_ratio
+        why: 'binds another row: observations/envelopes.yaml judges bowl.squareness
+          against o_ring_exponent'
+      spine.slope:
+        at0: 154.7049
+        at1: 147.0127
+        r: -0.662
+        measure: s_spine_angle_deg
+        why: 'binds another row: observations/envelopes.yaml judges spine.slope
+          against s_spine_centreline_angle_deg'
+      aperture.openness:
+        at0: 0.1887
+        at1: 0.2937
+        r: 0.635
+        measure: e_aperture_over_x_height
+        why: 'proxy binding: e_aperture_over_x_height is the closest published
+          correlate of aperture.openness, not the quantity'
+      classtables.aperture_neutral:
+        at0: 0.1887
+        at1: 0.2937
+        r: 0.635
+        measure: e_aperture_over_x_height
+        why: 'no genome dial: genomes/base.yaml states no role parameter classtables.aperture_neutral'
+  spine-asymmetry:
+    doc: How far s and S depart from exact 180-degree rotational symmetry.
+    factor: F3
+    stability: moderate
+    scores: refdata/wide/style-space.json
+    var_explained: 0.0573
+    drives: {}
+  weight:
+    doc: Stem thickness against counter room.
+    factor: F4
+    stability: moderate
+    scores: refdata/wide/style-space.json
+    var_explained: 0.0534
+    drives: {}
+    not_driven:
+      shoulder.taper:
+        at0: 3.6112
+        at1: 2.4634
+        r: -0.763
+        measure: n_counter_over_lc_stem
+        why: 'binds another row: observations/envelopes.yaml judges shoulder.taper
+          against n_arch_weight_at_crown_over_lc_stem'

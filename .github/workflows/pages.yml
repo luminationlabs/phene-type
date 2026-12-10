@@ -1,0 +1,74 @@
+---
+# The web playground, published with GitHub Pages.
+#
+# `site/` is a static page that runs the engine in the visitor's browser
+# (Pyodide, with the path operations done by CanvasKit; `site/py/pathops/`
+# says why).  The only thing to build is the wheel the page installs:
+# `tools/build_site.py` builds it from the tracked files and assembles the
+# servable site in `build/site/`, and this workflow publishes that directory.
+# Nothing is fetched but the build backend, and no font binary is involved:
+# the page builds fonts on the visitor's machine and never stores one.
+#
+# It runs on every push to `main`, so the playground is the engine at the
+# tip, and by hand.  It does not run the suite: `ci.yml` does, on the same
+# push, and `tests/test_site.py` is part of it.
+#
+# ONE-TIME SETUP, in the repository's settings: Pages -> Build and
+# deployment -> Source: "GitHub Actions".  Until that is set the deploy job
+# fails and nothing else is affected.
+
+name: Pages
+
+"on":
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deployment at a time; a newer push waits for the one in flight rather
+# than cancelling a half-published site.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+
+  build:
+    name: build the site
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install the wheel builder
+        run: python -m pip install --upgrade pip build
+      - name: Assemble build/site
+        run: python tools/build_site.py
+      - name: The site carries no font binary
+        run: |
+          set -euo pipefail
+          found="$(find build/site -type f \( -name '*.otf' -o -name '*.ttf' \
+            -o -name '*.ttc' -o -name '*.woff' -o -name '*.woff2' \) -print)"
+          if [ -n "$found" ]; then
+            echo "font binary in the site:"; echo "$found"; exit 1
+          fi
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/site
+
+  deploy:
+    name: publish
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

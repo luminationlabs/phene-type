@@ -1,0 +1,49 @@
+# C plus a bar: the arc rises to a horizontal bar at a corner, the grotesque G's
+# spur.  The bar reaches ink-right and its inner end is free; below the spur the
+# bowl runs straight up the right edge before it turns.  Alternate `barless`:
+# no bar -- the bowl turns up into a short upright, the jaw, that stops free.
+letter: G
+codepoint: 0x47
+frame: {vertical: cap}
+width: like(A)
+default: plain
+alternates:
+  plain:
+    nodes:
+      start:    {at: {h: right, v: axis($positions.bowl_terminal_top)}}
+      spur:     {junction: joint, at: {h: right, v: axis(dof(G@spur_control))}}
+      bar.in:   {at: {h: axis(dof(bar_control)), v: level(spur)}}
+    edges:
+      bowl:
+        role: bowl
+        form: arc
+        from: start
+        to: spur
+        through:
+          - {h: centre, v: top}
+          - {h: left,  v: centre}
+          - {h: centre, v: bottom}
+          - {h: right,  v: axis(dof(bowl_tangency_control))}
+      bar: {role: arm, form: line, from: bar.in, to: spur}
+    counters:
+      inner: {type: open, bounds: [bowl, bar], opening: [start, bar.in], faces: up-right}
+  barless:
+    tags: [barless]
+    nodes:
+      start:    {at: {h: right, v: axis($positions.bowl_terminal_top)}}
+      jaw.foot: {junction: tangent,
+                 at: {h: right, v: axis(dof(bowl_tangency_control))}}
+      jaw.top:  {at: {h: right, v: axis(dof(G@jaw_top))}}
+    edges:
+      bowl:
+        role: bowl
+        form: arc
+        from: start
+        to: jaw.foot
+        through:
+          - {h: centre, v: top}
+          - {h: left,  v: centre}
+          - {h: centre, v: bottom}
+      jaw: {role: bowl, form: line, from: jaw.foot, to: jaw.top}
+    counters:
+      inner: {type: open, bounds: [bowl, jaw], opening: [start, jaw.top], faces: right}

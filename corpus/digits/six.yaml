@@ -1,0 +1,33 @@
+# Lower loop plus an opening arc joining it tangentially -- the g-binocular
+# attachment device.  The arc carries the glyph's left side up past the loop
+# and turns into its crown from that side's own extreme, not from the joint.
+letter: six
+codepoint: 0x36
+frame: {vertical: cap}
+width: like(E)
+default: plain
+alternates:
+  plain:
+    nodes:
+      start: {at: {h: 'axis(dof(six@end_h))',
+                   v: 'axis(dof(six@end_v))'}}
+      joint:  {junction: branch}
+    edges:
+      loop:
+        role: bowl
+        form: ring
+        box: {left: left, right: right, top: 'ink(dof(loop_ink_top))',
+              bottom: bottom}
+        through: [{node: joint}]
+      arc:
+        role: bowl
+        form: arc
+        from: start
+        to: joint
+        meets: {at: joint, host: loop, tangent: true, around: dof(six@joint_angle)}
+        through:
+          - {h: axis(dof(arc_crown)), v: top}
+          - {h: left, v: 'axis(dof(arc_widest))'}
+    counters:
+      inner: {type: closed, bounds: [loop]}
+      aperture: {type: aperture, bounds: [arc, loop], opening: [start], faces: right}

@@ -1,0 +1,46 @@
+# The period's dot plus a tail: the head above the baseline IS the period's
+# dot device, and one tail-role arc carries it below.  The head stands on the
+# right limit, as every face's does (its right edge is the mark's rightmost
+# ink); the tail leaves it from inside, at the head's middle, a share of the
+# head's width wide with its outer edge on the head's right side, so the
+# head is drawn whole -- a round head one disc, a square one one square --
+# and turns to the tip, which reaches the left limit at the depth of the
+# mark's lowest ink and is cut square to the stroke at the direction its
+# class's cut plane gives.  One node holds the stroke at the baseline.
+# Exports the whole mark as `mark`.
+letter: comma
+codepoint: 0x2C
+frame: {vertical: x}
+width: dof(comma@width)
+default: plain
+alternates:
+  plain:
+    nodes:
+      dot.top:  {at: {h: right, v: 'axis(dof(head_size))'}}
+      dot.foot: {junction: tangent, at: {h: right, v: bottom}}
+      tip: {at: {h: left, v: 'ink(dof(tip_depth))'}, tangent: 'dof(comma@tail_direction)'}
+    edges:
+      dot:
+        role: tittle
+        form: line
+        from: dot.top
+        to: dot.foot
+      tail:
+        role: tail
+        form: arc
+        from: dot.foot
+        to: tip
+        via: right
+        meets: {at: dot.foot, host: dot, seat: inside, share: 'dof(comma@tail_root)'}
+    counters: {}
+    terminals:
+      tip: {finish: {plane: cross-stroke}}
+devices:
+  # the whole mark -- head, tail and tip -- exported under one name; the
+  # semicolon's lower element is an instance of it at `share: full`.  The port
+  # is the head's TOP, the one end a consumer can reach: the foot is already a
+  # junction here and the tip is the end of the stroke.
+  mark:
+    nodes: [dot.top, dot.foot, tip]
+    edges: [dot, tail]
+    ports: {top: dot.top}

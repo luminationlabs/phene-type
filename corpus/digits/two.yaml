@@ -1,0 +1,27 @@
+# Top arc, diagonal descent, baseline bar.
+letter: two
+codepoint: 0x32
+frame: {vertical: cap}
+width: like(E)
+default: plain
+alternates:
+  plain:
+    nodes:
+      start:    {at: {h: axis(dof(start_reach)),
+                      v: 'axis(dof(upper_terminal_end))'}}
+      shoulder: {junction: tangent, at: {h: axis(dof(two@shoulder_reach)), v: axis(dof(two@shoulder_control))}}
+      b.l:      {junction: joint, at: {h: left, v: bottom}}
+      b.r:      {at: {h: right, v: bottom}}
+    edges:
+      head:
+        role: bowl
+        form: arc
+        from: start
+        to: shoulder
+        through: [{h: centre, v: top},
+                  {h: right, v: axis(dof(head_extreme_control))}]
+      diagonal:   {role: leg, form: line, from: shoulder, to: b.l}
+      bottom: {role: arm, form: line, from: b.l, to: b.r}
+    counters: {}
+    terminals:
+      start: {finish: {swell: 'dof(two@upper_swell)'}}

@@ -1,0 +1,31 @@
+# Two stems plus the middle V; the vertex lands ON the baseline.
+letter: M
+codepoint: 0x4D
+frame: {vertical: cap}
+width: dof(M@width)
+default: plain
+alternates:
+  plain:
+    nodes:
+      l.top:  {junction: joint, at: {h: left, v: top}}
+      l.foot: {at: {h: left, v: bottom}}
+      r.top:  {junction: joint, at: {h: right, v: top}}
+      r.foot: {at: {h: right, v: bottom}}
+      mid:    {junction: vertex,
+               at: {h: centre,
+                    v: 'ink(dof(vertex_depth))'}}
+    edges:
+      left:  {role: stem, form: line, from: l.top, to: l.foot}
+      d1:    {role: arm, form: line, from: l.top, to: mid,
+              meets: {at: l.top, host: left, seat: rail}}
+      d2:    {role: leg, form: line, from: mid, to: r.top,
+              meets: {at: r.top, host: right, seat: rail}}
+      right: {role: stem, form: line, from: r.top, to: r.foot}
+    counters:
+      c1: {type: open, bounds: [left, d1], opening: [l.foot], faces: down}
+      c3: {type: open, bounds: [d2, right], opening: [r.foot], faces: down}
+    # a `stop`, not a terminal: the stroke ends at a meeting, and a device (a
+      # serif's slab) still belongs there.
+    terminals:
+      l.top: {stop: true}
+      r.top: {stop: true}

@@ -1,0 +1,16 @@
+# The dash device in the widest body.
+letter: emdash
+codepoint: 0x2014
+frame: {vertical: x}
+width: dof(emdash@width)
+default: plain
+alternates:
+  plain:
+    nodes: {}
+    edges: {}
+    use:
+      - device: hyphen/dash
+        weld: {left: dash}
+        share: full
+        strength: is
+    counters: {}

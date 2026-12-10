@@ -1,0 +1,76 @@
+# P plus a leg.  The stem passes through the bowl-foot, so the joint is a branch
+# of three; the leg does not reach it -- it roots ALONG the bowl, as k's does.
+# Alternate `round_bowl`: the bowl's level runs, at its top and its waist, end
+# partway across the counter -- a share of the clear width between the stem
+# and the bowl's side -- where `plain` ends them one class crown step past
+# the centre of the frame.
+letter: R
+codepoint: 0x52
+frame: {vertical: cap}
+width: {cluster: cap_upright}
+default: plain
+alternates:
+  plain:
+    nodes:
+      top:       {junction: joint, at: {h: left, v: top}}
+      foot:      {at: {h: left, v: bottom}}
+      joint:     {junction: branch, at: {h: left, v: centre}}
+      leg.end:   {at: {h: right, v: bottom}}
+    edges:
+      stem:
+        role: stem
+        form: line
+        from: top
+        to: foot
+        through: [{node: joint}]
+      bowl:
+        role: bowl
+        form: arc
+        from: top
+        to: joint
+        through:
+          - {h: "beside(centre, away: stem)", v: top}
+          - h: axis(dof(bowl_right_reach))
+            v: axis(dof(bowl_widest_control))
+          - {h: "beside(centre, away: stem)", v: level(joint)}
+      leg: {role: leg, form: line, from: joint, to: leg.end,
+            meets: {at: joint, host: bowl, seat: along}}
+    counters:
+      counter: {type: closed, bounds: [stem, bowl]}
+    # a `stop`, not a terminal: the stroke ends at a meeting, and a device (a
+      # serif's slab) still belongs there.
+    terminals:
+      top: {stop: true}
+  round_bowl:
+    tags: [round_bowl]
+    nodes:
+      top:       {junction: joint, at: {h: left, v: top}}
+      foot:      {at: {h: left, v: bottom}}
+      joint:     {junction: branch, at: {h: left, v: centre}}
+      leg.end:   {at: {h: right, v: bottom}}
+    edges:
+      stem:
+        role: stem
+        form: line
+        from: top
+        to: foot
+        through: [{node: joint}]
+      bowl:
+        role: bowl
+        form: arc
+        from: top
+        to: joint
+        through:
+          - {h: "partway(stem, side, dof(R@bowl_level_run))", v: top}
+          - id: side
+            h: axis(dof(bowl_right_reach))
+            v: axis(dof(bowl_widest_control))
+          - {h: "partway(stem, side, dof(R@bowl_level_run))", v: level(joint)}
+      leg: {role: leg, form: line, from: joint, to: leg.end,
+            meets: {at: joint, host: bowl, seat: along}}
+    counters:
+      counter: {type: closed, bounds: [stem, bowl]}
+    # a `stop`, not a terminal: the stroke ends at a meeting, and a device (a
+      # serif's slab) still belongs there.
+    terminals:
+      top: {stop: true}

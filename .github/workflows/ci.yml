@@ -1,0 +1,497 @@
+---
+# PheneType CI.
+#
+# Every job below also runs locally against a `git archive` export of the
+# tree -- what a runner checks out: no font binary, no gitignored artifact.
+#
+# WHAT CI NEEDS AT RUNTIME, verified rather than assumed against that export:
+#
+#   * `phene-type validate`, `lint --gate`, `evidence`, `ledger --gate` and
+#     the tier-1 ratchet (`record_population_gates.py --check --tier 1`) all
+#     pass on a clean clone with ZERO font binaries and ZERO per-face raw
+#     artifacts present. They read the corpus, the ledger and the two BOUND
+#     AGGREGATE artifacts (`refdata/wide/verdicts.json`, `domains.json`),
+#     every one of which is version-controlled. What they read on the
+#     clone is what `docs/STATUS.md`'s table records (written by
+#     `tools/status_table.py`, so the counts are not restated here). So the
+#     gate job fetches NOTHING.
+#   * The pytest suite degrades gracefully. The tests that need a font
+#     binary skip through `tests/conftest.py` (`requires_proprietary_refs`,
+#     `requires_v1_fit_set` and the `slow` marker); the eleven that read an
+#     un-tracked per-face artifact (`punctuation.json`, `terminal-cut.json`,
+#     `aperture-terminal.json`, `corner-orientation.json`) skip, each naming
+#     the tool that regenerates its input. Nothing errors, nothing is silently
+#     weakened.
+#   * The suite needs the `eval` extra as well as `dev`: about ninety tests
+#     exercise the specimen sheets and the evaluation, which import Pillow
+#     and uharfbuzz. Without it they fail on ImportError, so every job that
+#     runs pytest or the regeneration driver installs `.[dev,eval]`.
+#   * No gate is weaker on a clean clone any more. Both face-name gates --
+#     `test_ec_no_corpus_comment_names_a_reference_face` and the stricter
+#     `tests/test_face_names.py` -- read their alphabet from
+#     `refdata/fonts.yaml`, which is tracked, so every name it lists is known
+#     with no font on disk. The optional
+#     `wide-corpus` job below is about MEASUREMENT, not about the gates.
+#
+# WHY NOT FETCH THE WIDE CORPUS ON EVERY RUN: every open font the manifest
+# lists (100 files, about 22 MB on 2026-12-09, weight instances included)
+# from several upstreams, for one gate that already covers the proprietary
+# names.
+# `wide-corpus` is therefore `workflow_dispatch`-only, and it fetches through
+# `tools/fetch_fonts.py`, which verifies every byte against the digests
+# committed in `refdata/fonts.yaml` and exits non-zero on any drift.
+#
+# `phene-type fonts check` is NOT in the `gates` job, deliberately: a clean
+# clone has no font at all, so it would fail every run and mean nothing. It
+# belongs where the fonts are -- `wide-corpus` here, and a developer's own
+# tree.
+#
+# The `regenerate` job runs `tools/regenerate_all.py` over the stages that
+# need no font binary, and the full run (`--full`) is inside `wide-corpus`,
+# which has the fonts.  Each job's own comment states its expected wall time.
+
+name: CI
+
+"on":
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      wide_corpus:
+        description: "Fetch and hash-verify the reference fonts refdata/fonts.yaml lists"
+        type: boolean
+        default: false
+
+env:
+  PYTHON_VERSION: "3.12"
+
+jobs:
+
+  suite:
+    name: pytest (part ${{ matrix.part }} of 4)
+    runs-on: ubuntu-latest
+    # The fast suite is about forty CPU-minutes, so it runs as four jobs side
+    # by side.  `tests/conftest.py` assigns each test to a part by a checksum
+    # of its id: the parts are disjoint and together are the whole suite
+    # (`tests/test_suite_parts.py`).  A part that fails does not cancel the
+    # others, so one run reports every failure.
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -c constraints.txt -e ".[dev,eval]"
+      - name: Run the suite
+        # THE DEFAULT SELECTION.  `addopts` in pyproject.toml parallelises it
+        # and excludes `release` and `slow`, so what runs here is the fast
+        # suite: the resolver, the renderers, spacing, the build, the
+        # population bands and the publication guards, none of which needs a
+        # font binary.  `-rs` prints the skip reasons, which is how a reviewer
+        # sees which inputs the runner did not have.
+        env:
+          PHENE_TEST_PART: ${{ matrix.part }}/4
+        run: python -m pytest tests/ -q -rs
+
+  release-checks:
+    name: pytest -m release (fontless)
+    runs-on: ubuntu-latest
+    # The `release` marker: doc consistency, the API doc against the exports,
+    # the provenance-filled checks and the runner's own identity.  These move
+    # with a DOCUMENT or with the tree's shape, not with a character or a
+    # renderer, so they are a job of their own rather than a tax on every
+    # change.  Nothing here needs a font binary; the handful of tests inside
+    # these files that do carry `slow` as well and skip.
+    #
+    # One release test runs the playground's worker under Node with the
+    # Pyodide and CanvasKit it pins (`tests/test_site_load.py`): every shipped
+    # style must describe and draw its specimen within a ceiling.  Node is
+    # pinned here; the engine is fetched by `tools/fetch_site_engine.py` at
+    # the versions `site/worker.js` names and cached on that file, and
+    # PHENE_REQUIRE_SITE_ENGINE makes a missing engine fail the job rather
+    # than skip the test.
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.22.1"
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -c constraints.txt -e ".[dev,eval]"
+      - uses: actions/cache@v4
+        with:
+          path: build/site-engine
+          key: site-engine-${{ hashFiles('site/worker.js', 'tools/fetch_site_engine.py') }}
+      - name: The browser engine the page pins
+        run: python tools/fetch_site_engine.py
+      - name: The release checks
+        env:
+          PHENE_REQUIRE_SITE_ENGINE: "1"
+        run: python -m pytest tests/ -q -rs -m release
+
+  gates:
+    name: standing gates
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -c constraints.txt -e "."
+      - name: phene-type validate
+        run: phene-type validate
+      - name: phene-type lint --gate
+        run: phene-type lint --gate
+      - name: phene-type evidence
+        run: phene-type evidence
+      - name: phene-type ledger --gate
+        run: phene-type ledger --gate
+      # The tier-1 release gate (TEST-PLAN §"The two tier gates"): the resolved
+      # skeleton against the wide corpus's population rows, ratcheted against
+      # tests/fixtures/population-gates.json.  Needs only the installed verdict
+      # artifacts, so it runs here with no font on disk; tier 2 needs the wide
+      # faces and is the suite's job on a machine that has them.
+      - name: tier 1 ratchet (record_population_gates.py --check --tier 1)
+        run: python tools/record_population_gates.py --check --tier 1
+
+  regenerate:
+    name: the regeneration driver (fontless stages)
+    runs-on: ubuntu-latest
+    # The reproducibility standard, as far as a runner with no font binary
+    # can carry it.  `tools/regenerate_all.py` runs eight stages; (a), (b)
+    # and (c) need the reference fonts the manifest lists, so
+    # this job runs (d)-(g) -- the ledger's derived values, the shipped
+    # genomes, the sixteen builds against `tests/fixtures/build-digests.json`,
+    # and the six standing gates.  Every one of those reads only
+    # version-controlled files, which is exactly the property the clean-clone
+    # rehearsal proved; a stage here
+    # that starts needing a gitignored input is a reproducibility defect and
+    # this job is where it surfaces.
+    #
+    # The full run, fonts included, is the `wide-corpus` job
+    # below -- `workflow_dispatch`-only for the same reason it always was:
+    # every open reference font and ~20 minutes of probes.
+    #
+    # EXPECTED WALL TIME: about 2 minutes of stages, plus the install.
+    # Measured on the export: (d) 0.5 s, (e) 30 s, (f) 67 s for the fourteen
+    # builds that stage then digested (the two serif builds added on
+    # 2026-12-05 cost about 30 % more), (g) 7 s -- with no wide face on disk its
+    # `record_population_gates --check` reads tier 1 only (tier 2 needs the
+    # faces and is the `wide-corpus` job's).
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -c constraints.txt -e ".[dev,eval]"
+      - name: The stage table
+        run: python tools/regenerate_all.py --list
+      - name: Stages (d)-(g) -- everything that needs no font binary
+        # No `--write`: the driver compares and never overwrites, so a
+        # difference is a failure and not a commit.
+        run: python tools/regenerate_all.py --stages d,e,f,g
+
+  wheel:
+    name: wheel build and clean install
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Build
+        run: |
+          python -m pip install --upgrade pip build
+          python -m build
+      - name: The wheel carries no font binary
+        run: |
+          python - <<'PY'
+          import glob
+          import zipfile
+          wheel, = glob.glob("dist/*.whl")
+          bad = [n for n in zipfile.ZipFile(wheel).namelist()
+                 if n.lower().endswith((".ttf", ".ttc", ".otf",
+                                        ".woff", ".woff2"))]
+          assert not bad, bad
+          print("wheel is font-binary free:", wheel)
+          # PEP 561: the typed-package marker ships beside the code
+          assert "phene_type/py.typed" in zipfile.ZipFile(wheel).namelist()
+          PY
+      - name: The explicit package list has not drifted
+        # `pyproject.toml` lists packages explicitly because a `package-dir`
+        # mapping is in play (the ledger and the two bound artifacts install
+        # as namespaced siblings). This re-derives the `phene_type*` half with
+        # setuptools' own finder, so a new sub-package cannot be omitted
+        # from a wheel silently.
+        run: |
+          python -m pip install --upgrade setuptools
+          python - <<'PY'
+          import tomllib
+          from setuptools import find_packages
+          declared = set(tomllib.load(open("pyproject.toml", "rb"))
+                         ["tool"]["setuptools"]["packages"])
+          found = set(find_packages(where="src", include=["phene_type*"]))
+          missing = found - declared
+          assert not missing, f"pyproject.toml omits {sorted(missing)}"
+          print(f"{len(found)} phene_type packages, all declared")
+          PY
+      - name: Install the wheel into a clean environment
+        run: |
+          python -m venv /tmp/clean
+          /tmp/clean/bin/python -m pip install --upgrade pip
+          /tmp/clean/bin/python -m pip install dist/*.whl
+      - name: Smoke test the installed wheel
+        # Run from /tmp so nothing resolves against the checkout.
+        working-directory: /tmp
+        run: |
+          /tmp/clean/bin/phene-type validate
+          /tmp/clean/bin/python -c "from phene_type.schema.loader import \
+            genome_root; print(genome_root() / 'neutral-grotesque.yaml')" \
+            > /tmp/genome-path
+          /tmp/clean/bin/phene-type build --genome "$(cat /tmp/genome-path)" \
+            --out /tmp/wheel-test.otf --no-specimens
+          /tmp/clean/bin/python - <<'PY'
+          from fontTools.ttLib import TTFont
+          from phene_type.schema.loader import load_corpus
+          font = TTFont("/tmp/wheel-test.otf")
+          glyphs = font["maxp"].numGlyphs
+          characters = len(load_corpus().characters)
+          print("glyphs", glyphs, "cmap", len(font.getBestCmap()),
+                "characters", characters)
+          assert characters == 101, characters
+          assert glyphs == 102, glyphs         # 101 characters + .notdef
+          assert len(font.getBestCmap()) == 101
+          PY
+      - name: The installed wheel builds the slab serif with its own renderer
+        # `serif-slab` ships (2026-12-07): installed among the shipped
+        # genomes, reached by its bare name, and drawn by the renderer its
+        # file names (`serif`) when no `--renderer` is given.  No draft file
+        # is installed and no genome is offered as a preview.
+        working-directory: /tmp
+        run: |
+          /tmp/clean/bin/phene-type build --genome serif-slab \
+            --out /tmp/wheel-slab.otf --no-specimens | tee /tmp/wheel-slab.log
+          grep -q "renderer serif, genome serif-slab" /tmp/wheel-slab.log
+          /tmp/clean/bin/python - <<'PY'
+          from fontTools.ttLib import TTFont
+          from phene_type import api
+          assert "serif-slab" in api.shipped_genomes()
+          assert api.preview_genomes() == ()
+          assert api.load_genome("serif-slab").renderer == "serif"
+          font = TTFont("/tmp/wheel-slab.otf")
+          family = font["name"].getDebugName(1)
+          assert family == "PheneType serif-slab", family
+          assert font["maxp"].numGlyphs == 102, font["maxp"].numGlyphs
+          print("serif-slab:", family, font["maxp"].numGlyphs, "glyphs")
+          PY
+
+  provenance-guard:
+    name: no proprietary font anywhere
+    runs-on: ubuntu-latest
+    # THE PRE-PUBLISH TRIPWIRE. The population's two proprietary drop-in
+    # faces (`licence: proprietary` in refdata/fonts.yaml, the one file that
+    # names them and gives their paths) are copied from a local macOS
+    # install for measurement only and may never be redistributed
+    # (refdata/LICENSE-NOTES.md); BOUNDARIES §3 extends that to any published
+    # artifact, "including from git history, not merely from the tip".
+    #
+    # The check is STRUCTURAL rather than a name grep, deliberately: names
+    # like `genomes/shipped/neutral-grotesque.yaml`, `tools/measure_owner_round.py`
+    # and `refdata/fonts.yaml`'s own entries are legitimate and always will be, so
+    # a grep for a family name can only cry wolf. What cannot legitimately exist is a
+    # FONT BINARY -- and "no font binary at all" implies "no proprietary
+    # font", which is the property that actually matters.
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0        # the whole history, not just the tip
+      - name: No font binary is tracked, and none ever was
+        run: |
+          python - <<'PY'
+          import subprocess
+
+          MAGIC = (b"\x00\x01\x00\x00", b"OTTO", b"ttcf", b"true", b"wOFF")
+          EXTS = (".ttf", ".ttc", ".otf", ".woff", ".woff2", ".pfb", ".dfont")
+
+          def run(*args):
+              return subprocess.run(args, capture_output=True, text=True,
+                                    check=True).stdout
+
+          tracked = run("git", "ls-files").split()
+          by_ext = [p for p in tracked if p.lower().endswith(EXTS)]
+          assert not by_ext, f"font binaries tracked at the tip: {by_ext}"
+
+          # every path the manifest names, the two proprietary drop-ins
+          # among them -- read from the manifest, so this job spells no face
+          # (a line scan: the runner has no PyYAML before an install step)
+          paths = {line.split(":", 1)[1].strip()
+                   for line in open("refdata/fonts.yaml", encoding="utf-8")
+                   if line.startswith("    path: ")}
+          assert len(paths) >= 78, f"manifest paths not found: {len(paths)}"
+          named = sorted(paths & set(tracked))
+          assert not named, f"reference font tracked: {named}"
+
+          objects = run("git", "rev-list", "--objects", "--all").splitlines()
+          bad = []
+          for line in objects:
+              parts = line.split(maxsplit=1)
+              sha = parts[0]
+              path = parts[1] if len(parts) > 1 else ""
+              if path.lower().endswith(EXTS):
+                  bad.append(path)
+                  continue
+              kind = subprocess.run(["git", "cat-file", "-t", sha],
+                                    capture_output=True, text=True)
+              if kind.stdout.strip() != "blob":
+                  continue
+              head = subprocess.run(["git", "cat-file", "blob", sha],
+                                    capture_output=True).stdout[:4]
+              if head.startswith(MAGIC):
+                  bad.append(path or sha)
+          assert not bad, f"font binary in history: {bad}"
+          print(f"clean: {len(tracked)} tracked files, "
+                f"{len(objects)} objects, no font binary anywhere")
+          PY
+      - name: No tracked file ties a value or a name to a measure-only face
+        # docs/BOUNDARIES.md section 3 (2026-12-09).  A face whose licence is not
+        # an open one is measure-only; its id appears in no tracked file
+        # but the manifest and this workflow.  The fast suite holds the
+        # rest of the rule (tests/test_measure_only.py); this step needs
+        # nothing installed.  Tip only: the history is not yet clean.
+        run: |
+          python - <<'PY'
+          import re
+          import subprocess
+
+          OPEN = {"OFL-1.1", "Apache-2.0", "MIT", "GUST-FL-1.0",
+                  "Bitstream-Vera"}
+          hidden, current = set(), None
+          for line in open("refdata/fonts.yaml", encoding="utf-8"):
+              if line.startswith("    id: "):
+                  current = line.split(":", 1)[1].strip()
+              elif line.startswith("    licence: ") and current:
+                  if line.split(":", 1)[1].strip().strip('"') not in OPEN:
+                      hidden.add(current)
+          assert hidden, "no measure-only face found in the manifest"
+          pattern = re.compile("|".join(re.escape(h) + r"(?![0-9])"
+                                        for h in sorted(hidden)))
+          allowed = {"refdata/fonts.yaml", ".github/workflows/ci.yml"}
+          tracked = subprocess.run(["git", "ls-files"], capture_output=True,
+                                   text=True, check=True).stdout.split()
+          hits = []
+          for path in tracked:
+              if path in allowed:
+                  continue
+              try:
+                  text = open(path, encoding="utf-8").read()
+              except (UnicodeDecodeError, OSError):
+                  continue
+              if pattern.search(text):
+                  hits.append(path)
+          assert not hits, f"a measure-only face's id in: {hits}"
+          print(f"clean: {len(hidden)} measure-only faces, "
+                f"{len(tracked)} tracked files")
+          PY
+      - name: The ignore rules actually cover every reference font
+        # Asserted against paths that do not exist on the runner -- that is
+        # the point: the rule must hold BEFORE anyone drops the file in.
+        # Every path the manifest names (the two proprietary drop-ins among
+        # them), and a font file of each format under a name and a directory
+        # nothing expects.
+        run: |
+          paths=$(sed -n 's/^    path: //p' refdata/fonts.yaml)
+          test "$(echo "$paths" | wc -l)" -ge 78 \
+            || { echo "manifest paths not found"; exit 1; }
+          for f in $paths \
+                   some/where/new.ttf some/where/new.ttc some/where/new.otf \
+                   some/where/new.woff some/where/new.woff2; do
+            git check-ignore -q --no-index "$f" \
+              || { echo "NOT IGNORED: $f"; exit 1; }
+          done
+          echo "every reference-font path is ignored"
+
+  wide-corpus:
+    name: wide corpus (optional, hash-verified)
+    runs-on: ubuntu-latest
+    if: >-
+      github.event_name == 'workflow_dispatch'
+      && inputs.wide_corpus
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -c constraints.txt -e ".[dev,eval]"
+      - name: Fetch the wide corpus
+        # `tools/fetch_fonts.py` reads `refdata/fonts.yaml`, verifies both the
+        # download and the stored result against the digests committed there,
+        # and rewrites nothing tracked -- so there is no copy-aside step and
+        # no way for a re-fetch to move the record it is checked against.
+        # It exits non-zero on any drift, so this step IS the digest check.
+        #
+        # (The hand-rolled hash loop it replaced asserted an impossible
+        # invariant: `fontTools` stamps `head.modified`
+        # at pinning time, so the stored digest of an instanced face is not
+        # reproducible by anyone.  The manifest's second digest is, and
+        # `fetch_fonts.py` checks that one -- see refdata/fonts.yaml.)
+        run: python tools/fetch_fonts.py
+      - name: Every manifest face is in place, bar the two proprietary ones
+        # Exits 1 if anything the population needs is missing or is a
+        # different face.  The two proprietary drop-ins (ids face-76 and
+        # face-77 in refdata/fonts.yaml) cannot be on a CI runner:
+        # `--expect-absent` prints them and what their absence costs, and
+        # does not fail on them (reported, not hidden).  Any OTHER absence or mismatch still fails the job.
+        run: phene-type fonts check --expect-absent face-76,face-77
+      - name: The whole regeneration, every stage
+        # Reproducibility in one command, on a checkout that has just
+        # fetched the population: fonts, the evidence artifacts from every
+        # probe, the reference subset, the ledger's derived values, the
+        # shipped genomes, the sixteen builds and the six gates -- each
+        # compared against the tracked tree, none of them written.
+        #
+        # `--expect-absent` is the drop-in contract: the two proprietary
+        # drop-ins cannot be on a CI runner, their absence is REPORTED and not hidden
+        # and any other absence still fails.
+        #
+        # Stage (c) BUILDS the style-space embedding here (it is a per-face
+        # artifact and gitignored, so a runner starts without it), then puts
+        # back the two tracked files `style_space.py` also writes and reports
+        # any move as its own difference.  It SKIPS only where there is no
+        # font to build it from.  Adds ~1 min.
+        #
+        # EXPECTED WALL TIME: 25-35 minutes, of which stage (b) is ~20 (every
+        # probe over 72 faces, cold: the per-probe cache is gitignored and a
+        # runner starts without it).
+        run: |
+          python tools/regenerate_all.py --full --expect-absent face-76,face-77
+      - name: The font-dependent tests, with the population on disk
+        # `-m slow` is the selection that needs these binaries: the evidence
+        # runner and the per-test font readers the default run skips.  The
+        # fast and `release` selections have already run in their own jobs.
+        run: python -m pytest tests/ -q -rs -m slow

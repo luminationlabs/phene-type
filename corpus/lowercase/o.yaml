@@ -1,0 +1,13 @@
+# The o device: one ring, one closed counter.
+letter: o
+codepoint: 0x6F
+frame: {vertical: x}
+width: dof(o@width)
+default: plain
+alternates:
+  plain:
+    nodes: {}
+    edges:
+      bowl: {role: bowl, form: ring}
+    counters:
+      inner: {type: closed, bounds: [bowl]}

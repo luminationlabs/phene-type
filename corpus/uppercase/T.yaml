@@ -1,0 +1,22 @@
+# A top bar with the stem hanging from its middle (tee).
+letter: T
+codepoint: 0x54
+frame: {vertical: cap}
+width: {cluster: cap_upright}
+default: plain
+alternates:
+  plain:
+    nodes:
+      bar.left:  {at: {h: left, v: top}}
+      bar.right: {at: {h: right, v: top}}
+      stem.top:  {junction: tee, at: {h: centre, v: top}}
+      foot:      {at: {h: centre, v: bottom}}
+    edges:
+      bar:
+        role: crossbar
+        form: line
+        from: bar.left
+        to: bar.right
+        through: [{node: stem.top}]
+      stem: {role: stem, form: line, from: stem.top, to: foot}
+    counters: {}

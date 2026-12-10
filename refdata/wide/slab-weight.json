@@ -1,0 +1,20 @@
+{
+ "census": {
+  "depth_over_weight_exponent": {
+   "max": 1.043,
+   "median": 0.7693,
+   "min": 0.7353,
+   "n": 4
+  },
+  "reach_over_weight_exponent": {
+   "max": 0.0,
+   "median": -0.0633,
+   "min": -0.2011,
+   "n": 4
+  }
+ },
+ "control_failed": 0,
+ "faces": 4,
+ "method": "lowercase l and H scanlines in font units across each face's weight axis: stem at half the x-height, the foot's wing at 2% of it past the stem's right flank, the depth the highest scanline still covering half the wing; each fitted as a power of the stem (least squares on the logarithms), the H's stem a control that must read 1 within 0.1",
+ "missing": []
+}

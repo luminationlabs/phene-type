@@ -1,0 +1,13 @@
+# A narrow O.
+letter: zero
+codepoint: 0x30
+frame: {vertical: cap}
+width: like(E)
+default: plain
+alternates:
+  plain:
+    nodes: {}
+    edges:
+      bowl: {role: bowl, form: ring}
+    counters:
+      inner: {type: closed, bounds: [bowl]}

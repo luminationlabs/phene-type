@@ -1,0 +1,191 @@
+{
+  "$schema_note": "The release gates' recorded bar (EVALUATION-POPULATION \u00a72.2/\u00a72.3, TEST-PLAN \u00a7'The two tier gates').  Written ONLY by tools/record_population_gates.py; read by tests/test_population_gates.py.  Every number here is a value the tree reached, never a threshold anyone chose.",
+  "notes": [],
+  "recorded": {
+    "commit": "89c0258",
+    "date": "2026-12-10",
+    "tool": "tools/record_population_gates.py"
+  },
+  "tier1": {
+    "genomes": {
+      "demo-contrast": {
+        "headline": 0.9136,
+        "inside": 74,
+        "outliers": [
+          "A_foot_gap_over_ink_width",
+          "B_belly_counter_bottom_over_cap_height",
+          "B_counter_counter_top_over_cap_height",
+          "C_aperture_over_cap_height",
+          "R_counter_top_over_cap_height",
+          "c_aperture_over_x_height",
+          "g_loop_left_over_ink_width",
+          "question_over_period_dot_height_ratio"
+        ],
+        "read": 81
+      },
+      "humanist": {
+        "headline": 0.9136,
+        "inside": 74,
+        "outliers": [
+          "C_aperture_over_cap_height",
+          "F_ink_width_over_cap_height",
+          "c_aperture_over_x_height",
+          "g_counter_counter_top_over_x_height",
+          "l_width_over_lc_stem",
+          "n_vs_u_skeleton_rms_over_lc_stem",
+          "o_counter_aspect_ratio",
+          "question_over_period_dot_height_ratio"
+        ],
+        "read": 81
+      },
+      "neutral-grotesque": {
+        "headline": 0.9506,
+        "inside": 77,
+        "outliers": [
+          "C_aperture_over_cap_height",
+          "c_aperture_over_x_height",
+          "g_counter_counter_top_over_x_height",
+          "g_loop_left_over_ink_width",
+          "question_over_period_dot_height_ratio"
+        ],
+        "read": 81
+      },
+      "serif-slab": {
+        "headline": 0.9259,
+        "inside": 75,
+        "outliers": [
+          "A_foot_gap_over_ink_width",
+          "colon_lower_over_period_width_ratio",
+          "g_counter_counter_top_over_x_height",
+          "g_loop_left_over_ink_width",
+          "n_vs_u_skeleton_rms_over_lc_stem",
+          "question_over_period_dot_height_ratio",
+          "u_counter_width_over_ink_width"
+        ],
+        "read": 81
+      },
+      "test-double-storey": {
+        "headline": 0.963,
+        "inside": 78,
+        "outliers": [
+          "C_aperture_over_cap_height",
+          "c_aperture_over_x_height",
+          "g_counter_counter_top_over_x_height",
+          "question_over_period_dot_height_ratio"
+        ],
+        "read": 81
+      },
+      "test-single-storey": {
+        "headline": 0.9136,
+        "inside": 74,
+        "outliers": [
+          "C_aperture_over_cap_height",
+          "a_bowl_bottom_skeleton_centre_over_ink_width",
+          "a_stem_inset_over_ink_width",
+          "a_stem_inset_over_lc_stem",
+          "c_aperture_over_x_height",
+          "g_counter_counter_top_over_x_height",
+          "g_loop_left_over_ink_width",
+          "question_over_period_dot_height_ratio"
+        ],
+        "read": 81
+      }
+    },
+    "what": "per shipped genome, renderer-free: the headline may not fall and the named outliers may not grow"
+  },
+  "tier2": {
+    "baseline": {
+      "commit": "94878f0",
+      "date": "2026-11-27",
+      "label": "0.1.0",
+      "pairs": {
+        "demo-contrast/grotesque": 0.7613,
+        "humanist/grotesque": 0.7478,
+        "neutral-grotesque/grotesque": 0.7439,
+        "serif-slab/serif": 0.6722,
+        "test-double-storey/grotesque": 0.7439,
+        "test-single-storey/grotesque": 0.7399
+      }
+    },
+    "exempt": {
+      "monoline": "a centreline proof cannot overlap ink \u2014 the same exemption TEST-PLAN \u00a7a gives the monoline proof from IoU"
+    },
+    "pairs": {
+      "demo-contrast/grotesque": {
+        "below_band_glyphs": [],
+        "glyphs_above_band": 15,
+        "glyphs_banded": 100,
+        "glyphs_below_band": 0,
+        "glyphs_in_band": 85,
+        "median_inside_envelope": 0.7651,
+        "median_soft_iou": 0.4222,
+        "n_faces": 75,
+        "n_glyphs": 100
+      },
+      "humanist/grotesque": {
+        "below_band_glyphs": [],
+        "glyphs_above_band": 40,
+        "glyphs_banded": 100,
+        "glyphs_below_band": 0,
+        "glyphs_in_band": 60,
+        "median_inside_envelope": 0.7525,
+        "median_soft_iou": 0.4494,
+        "n_faces": 75,
+        "n_glyphs": 100
+      },
+      "neutral-grotesque/grotesque": {
+        "below_band_glyphs": [],
+        "glyphs_above_band": 26,
+        "glyphs_banded": 100,
+        "glyphs_below_band": 0,
+        "glyphs_in_band": 74,
+        "median_inside_envelope": 0.757,
+        "median_soft_iou": 0.4346,
+        "n_faces": 75,
+        "n_glyphs": 100
+      },
+      "serif-slab/serif": {
+        "below_band_glyphs": [],
+        "glyphs_above_band": 30,
+        "glyphs_banded": 100,
+        "glyphs_below_band": 0,
+        "glyphs_in_band": 70,
+        "median_inside_envelope": 0.6746,
+        "median_soft_iou": 0.4427,
+        "n_faces": 75,
+        "n_glyphs": 100
+      },
+      "test-double-storey/grotesque": {
+        "below_band_glyphs": [],
+        "glyphs_above_band": 26,
+        "glyphs_banded": 100,
+        "glyphs_below_band": 0,
+        "glyphs_in_band": 74,
+        "median_inside_envelope": 0.757,
+        "median_soft_iou": 0.4346,
+        "n_faces": 75,
+        "n_glyphs": 100
+      },
+      "test-single-storey/grotesque": {
+        "below_band_glyphs": [],
+        "glyphs_above_band": 26,
+        "glyphs_banded": 100,
+        "glyphs_below_band": 0,
+        "glyphs_in_band": 74,
+        "median_inside_envelope": 0.757,
+        "median_soft_iou": 0.4314,
+        "n_faces": 75,
+        "n_glyphs": 100
+      }
+    },
+    "parameters": {
+      "band": "refdata/wide/population-band.json",
+      "consensus_fraction": 0.75,
+      "envelope_fraction": 0.5,
+      "x_height_px": 256
+    },
+    "renderer": "grotesque, serif",
+    "tolerance": 0.006,
+    "what": "per shipped genome x ink renderer: no glyph below the population's p05, and the median inside-envelope share no more than the tolerance below its release baseline.  Above p95 is never a failure."
+  }
+}

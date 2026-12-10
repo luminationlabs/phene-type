@@ -1,0 +1,37 @@
+# The SOURCE SPEC for the shipped genome `demo-contrast`.
+#
+# `neutral-grotesque` with ONE line of difference: a coordinate on the
+# `contrast` axis.  It is the worked example of the project's headline
+# objective -- a few named knobs drive many correlated style parameters, and
+# every individual parameter stays tweakable -- and it is deliberately the
+# smallest file that can demonstrate it.
+#
+# t = 0.8 sits high on the observed envelope: 0 is the 5th percentile of the
+# contrast factor's score over the 72-face population and 1 the 95th, so this
+# family is drawn as one of the more modulated text faces the study measured,
+# with none of the extrapolation `beyond-observed()` would mark.
+#
+# FOUR DIALS MOVE and one is pinned.  `corpus/axes.yaml` gears
+# `weights.contrast`, `crossbar.weight`, `crossbar.height` and `bowl.weight`
+# off this one number: the round's thin stroke falls to about half its thick
+# (0.82 -> 0.52, `o_contrast_h_over_v`'s fit at t = 0.8), the horizontal bars
+# thin, the round strokes thicken and the e-bar rides a little higher --
+# which is what stroke modulation IS.  The spine's lean was geared too, until
+# 2026-11-23: `spine.slope` now reads the spine centreline's own row, which
+# the study's correlate (the ink runs' middles) is not, so the axis records
+# it instead of driving it and this family takes its class's spine like
+# `neutral-grotesque` does.
+#
+# The one remaining gearing, `junction.taper`, is inherited from
+# `neutral-grotesque` as an OVERRIDE, and an inherited override is a pin by
+# rule: a dial the spec holds is a dial the axis does not write.  It too is
+# geared through its binding's `as:`, so the pin stays because the family
+# states that number, not because the units disagreed.  The pin is the escape
+# hatch doing its job, and it is stated rather than assumed.
+
+name: demo-contrast
+extends: neutral-grotesque
+target: genomes/shipped/demo-contrast.yaml
+
+axes:
+  contrast: 0.8

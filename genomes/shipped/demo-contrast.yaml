@@ -1,0 +1,984 @@
+# GENERATED FILE -- do not edit by hand.
+#
+# demo-contrast, generated from the bound 72-face population by
+# `python tools/generate_genomes.py --write` from
+# `genomes/sources/demo-contrast.yaml`.  What it overrides, it names and reasons;
+# `--check` asserts this file is the identity.
+#
+# The genome declares three things and nothing else: its place in the trade's
+# classification on the TWO AXES (serif: false, style: grotesque) -- which
+# derive the class `sans/grotesque`, whose population means fill every
+# class-scoped table -- its RENDERER (grotesque), and the alternate tags it
+# asserts (none).
+# Every number below is either a population reading, marked `<- <row>`, or an
+# OVERRIDE, marked `OVERRIDE` with the row it would have read and the
+# measurement that holds it.  `phene-type lint` counts the overrides.
+#
+# The derivation rules, stated once (tools/generate_genomes.py's RULES):
+#   R0  THE CLASS RULE.  A dial that reads a population row takes the row's own
+#       style class's mean when the row is BANDED or INVARIANT, or when the four
+#       class means spread (max - min) further than the row's own tolerance;
+#       otherwise it takes the row's 72-face population mean.  The row's own
+#       published tolerance decides -- never a judgement per dial.
+#   R1  A GROUP OF GLYPHS.  A width NAME holding several glyphs takes the mean of
+#       its members' rows under R0, and EVERY member must have a row: a mean over
+#       a subset of the members is not the name's mean, so a name one of whose
+#       members has no row is an override.  A name's members are the glyphs that
+#       REACH it -- whichever declares the `{cluster:}` or the `dof()`, plus every
+#       `like()` that chains to it.
+#   R2  GRIDS.  metrics and weights.stem / weights.cap_stem are whole font units;
+#       weights.contrast, roles and cap_roles are 3 dp; widths are on the table's
+#       own 0.001 em grid; a tunable delta is 3 dp against the neutral the ledger
+#       resolves; a dial consumed as a fraction of the em (spacing.word_space,
+#       kerning.max) is 4 dp, the grid a width already lands on.
+#   R3  TUNABLES.  A tunable's landed value is R0 over its declaration's own
+#       evidence row; the genome states landed - neutral, where the neutral is the
+#       ledger's own number for that row.
+#   R4  NO ROW.  A dial the population does not measure is an override carrying
+#       row: none and a reason that says what a row would have to state.
+#   R5  A MEASUREMENT HOLDS A VALUE.  A dial whose derived value was built and
+#       measured to break something -- a recorded population bar, a resolver
+#       diagnostic, an identity -- is an override carrying the row it would have
+#       read and the measurement that holds it.  Never a preference.
+#   R6  A CORRECTED CONTROL.  A control feature whose binding carries a
+#       `correction:` takes `tunables.<feature> = correction - neutral`, where the
+#       correction is that expression evaluated against THIS genome's own dials
+#       and the population, and the neutral is the ledger's number for the row.
+#       The delta is stated at 3 dp with its arithmetic written into the file.  It
+#       is DERIVED, not an override: nothing is authored, and a genome that changes
+#       a dial the correction reads moves the control with it.  A correction's
+#       `ledger(<row>)` reads another control row's value FOR THIS GENOME, so
+#       corrections are evaluated in DEPENDENCY order; a reference to anything but
+#       a `kind: control` row, and a cycle, are load errors naming the rows.
+#   R7  A WIDTH IS THE BODY.  A width dial is the glyph's BODY -- the box its
+#       strokes' nominal ink spans (DESCRIPTION-SPEC §1) -- and an ink-width row
+#       measures the body plus whatever ink a renderer draws past it: the serif
+#       class's slabs at a stem's foot or head.  So a member's reading under R1
+#       is its row less the ink THIS genome's own renderer draws past that
+#       glyph's body, read off the resolved glyph drawn by that renderer, left
+#       plus right, against the stroke body as the grotesque renderer draws it
+#       (the body the serif renderer reuses) or against the frame, whichever
+#       reach is longer, ink within the frame's one-unit tolerance counting as
+#       none, and only at a side whose strokes span the frame -- whose ink
+#       stands on the frame's edge or past it: a stem standing centred in a
+#       wider frame (the I) has a frame its row already made wide enough for
+#       the slabs, while a stroke reaching past the edge (the y's tail) moves
+#       with the frame as one standing on it does.  Ink both renderers draw
+#       past the frame -- a teardrop's disc, which joins the ink after the body
+#       clamp as a slab does, a tail past the edge -- is reach, read against
+#       the frame (2026-12-06).
+#       The renderer's devices are themselves measured dials, so the drawn ink
+#       lands on the row the class measures.  A renderer that draws nothing
+#       past the body (grotesque, monoline) subtracts nothing.  The reach is
+#       read at the widths it produces, to a fixed point.
+#   R8  A NAME HOLDS WHAT ITS CLASS DRAWS ALIKE.  A width name stands for its
+#       members in a class only while its mean honours each of them: lies within
+#       the member's own class sd of the member's own reading (R0, R7) -- the
+#       decision rule every pre-registered probe states.  The member the mean
+#       misses furthest leaves first and the mean is taken again over the rest,
+#       until every member left is honoured.  A member that leaves takes its own
+#       reading as `<glyph>@width`, which the resolver reads in place of the
+#       name; where the name's own glyph leaves, it keeps the name and the rest
+#       each take their mean under their own key.  A held name splits nothing.
+#       A source may state a member's own `<glyph>@width` (an override under R4
+#       or R5); that member is drawn at it and leaves the name's mean.
+#
+# overrides in this file: 61
+name: demo-contrast
+version: 0
+seed: 0
+renderer: grotesque
+serif: false
+style: grotesque
+axes:
+  contrast: 0.8  # <- source spec; gears 4 dial(s), 1 pinned off-axis
+metrics:
+  upm: 1000  # OVERRIDE no row; the em is the unit every other number in this file is
+       # stated in, so it cannot itself be a measurement over faces stated in
+       # ems. A methodology constant wearing a genome's clothes; no probe closes
+       # it
+  x_height: 518  # <- font_x_height_over_em 0.5175 (sans/grotesque class mean, class spread
+            # 0.0379 > tol 0.03) x upm 1000
+  cap_height: 693  # <- font_cap_height_over_em 0.6932 (72-face mean, class spread 0.0125 <=
+              # tol 0.03) x upm 1000
+  ascender: 738  # <- font_ascender_over_em 0.7375 (72-face mean, class spread 0.0222 <=
+            # tol 0.03) x upm 1000
+  descender: -207  # <- font_descender_over_em 0.2066 (sans/grotesque class mean, class
+             # spread 0.0333 > tol 0.03) x upm 1000
+  overshoot: 11  # <- font_overshoot_lc_top_over_x_height 0.0208 (72-face mean, class
+             # spread 0.0030 <= tol 0.03) x x_height 518
+weights:
+  stem: 85  # <- font_lc_stem_pm 84.6053 per mille (72-face mean, class spread 4.2661
+        # <= tol 15) x upm 1000 / 1000
+  cap_stem: 90  # <- font_cap_stem_pm 90.2729 per mille (72-face mean, class spread 9.7865
+            # <= tol 15) x upm 1000 / 1000
+  # contrast: 0.52006  <- axis contrast t=0.8 (0.8907 .. 0.4274, r -0.929, o_contrast_h_over_v)
+widths:
+  A@width: 0.5907  # <- A_ink_width_over_cap_height 0.8828 (sans/grotesque class mean, class
+           # spread 0.1344 > tol 0.03) x cap_height 693; C_ink_width_over_cap_height
+           # 0.8271 (sans/grotesque class mean, class spread 0.1108 > tol 0.03) x
+           # cap_height 693; G_width_over_cap_height 0.8499 (sans/grotesque class
+           # mean, class spread 0.1457 > tol 0.03) x cap_height 693;
+           # V_ink_width_over_cap_height 0.8613 (sans/grotesque class mean, class
+           # spread 0.1491 > tol 0.03) x cap_height 693; X_ink_width_over_cap_height
+           # 0.8521 (sans/grotesque class mean, class spread 0.1648 > tol 0.03) x
+           # cap_height 693; Y_ink_width_over_cap_height 0.8415 (sans/grotesque class
+           # mean, class spread 0.1362 > tol 0.03) x cap_height 693; mean of 6 =
+           # 590.75 units
+  E@width: 0.4695  # OVERRIDE row E_ink_width_over_cap_height F_ink_width_over_cap_height;
+           # cap_height 693 x 0.6775; ONE DEBT, and it is the DIGITS: none of the
+           # nine digits that share this name has a width row at all, so R1 refuses
+           # the name -- a mean over two of eleven members is not the name's mean.
+           # What a row would have to state is <digit>_ink_width_over_cap_height over
+           # the bound 72, the digit twin of the capitals' own row and the same probe
+           # shape measure_cap_width.py already runs. The value held is E's own
+           # grotesque cluster mean, which is the name's widest member and the one
+           # the digits were fitted beside
+  I@width: 0.1149  # <- I_ink_width_over_cap_height 0.1658 (sans/grotesque class mean, class
+           # spread 0.2395 > tol 0.03) x cap_height 693 = 114.88 units
+  J@width: 0.3842  # <- J_width_over_cap_height 0.5544 (sans/grotesque class mean, class
+           # spread 0.1793 > tol 0.03) x cap_height 693 = 384.20 units
+  L@width: 0.4274  # <- L_ink_width_over_cap_height 0.6168 (sans/grotesque class mean, class
+           # spread 0.1933 > tol 0.03) x cap_height 693 = 427.42 units
+  M@width: 0.6361  # <- M_width_over_cap_height 0.9530 (sans/grotesque class mean, class
+           # spread 0.2975 > tol 0.03) x cap_height 693; O_ink_width_over_cap_height
+           # 0.8961 (sans/grotesque class mean, class spread 0.0921 > tol 0.03) x
+           # cap_height 693; Q_ink_width_over_cap_height 0.9045 (sans/grotesque class
+           # mean, class spread 0.1247 > tol 0.03) x cap_height 693; mean of 3 =
+           # 636.08 units
+  W@width: 0.8813  # <- W_ink_width_over_cap_height 1.2717 (sans/grotesque class mean, class
+           # spread 0.1957 > tol 0.03) x cap_height 693 = 881.29 units
+  a@width: 0.4736  # OVERRIDE row a_ink_width_over_x_height e_width_over_x_height
+           # v_ink_width_over_x_height x_ink_width_over_x_height
+           # y_width_over_x_height; x_height 518 x 0.9143; MEASURED, and held for one
+           # change: tools/measure_lc_width.py lands the a's, v's and x's rows
+           # (2026-12-05), so every member has one and R1 would take the name at the
+           # grotesque class's mean of the five, 0.8972 of x-height (a 0.8812, e
+           # 0.8887, v 0.9058, x 0.9068, y 0.9036), every member honoured. Derived,
+           # it moves the a, e, v, x and y of every shipped build, and the humanist's
+           # by more (its class splits the name); a shipped outline moves in a change
+           # of its own, so the hold stands until that one lands
+  ampersand@width: 0.6097  # <- ampersand_ink_width_over_cap_height 0.8798 (sans/grotesque class
+                   # mean, class spread 0.1110 > tol 0.03) x cap_height 693 = 609.69 units
+  apostrophe@width: stems(1.0955)  # OVERRIDE row apostrophe_width_over_lc_stem; stem 85 x 1.0955; the row
+                    # reads 1.0957 lowercase stems over the 72 and the body is 1.0955 -- the
+                    # same number to four places. It is held rather than read only because the
+                    # straight quote shares the turned marks' pad discipline and its own
+                    # body-box check reads the same untapered weight law; landing it at the
+                    # row would be right to 0.0002 and wrong in kind
+  asciicircum@width: 0.4088  # <- asciicircum_ink_width_over_cap_height 0.5898 (sans/grotesque class
+                     # mean, class spread 0.0411 > tol 0.03) x cap_height 693 = 408.76 units
+  asciitilde@width: 0.4682  # <- asciitilde_ink_width_over_cap_height 0.6757 (sans/grotesque class
+                    # mean, class spread 0.0340 > tol 0.03) x cap_height 693 = 468.24 units
+  asterisk@width: 0.3401  # <- asterisk_five_ink_width_over_cap_height 0.4908 (sans/grotesque class
+                  # mean, class spread 0.1065 > tol 0.03) x cap_height 693 = 340.09 units
+  at@width: 0.7914  # <- at_ink_width_over_cap_height 1.1420 (72-face mean, class spread
+            # 0.0193 <= tol 0.03) x cap_height 693 = 791.41 units
+  b@width: 0.449  # OVERRIDE no row; x_height 518 x 0.8667; no row: no ink width for b, c,
+           # d, g, p, q or z. Same probe as widths.f@width -- seven rows,
+           # <x>_ink_width_over_x_height, every one of which must land before R1
+           # takes this name. It is the WIDEST membership of the six lowercase names
+           # and therefore the last of them to close, which is a fact about the
+           # corpus's `like()` chains and not about the probe
+  braceleft@width: 0.2769  # <- braceleft_ink_width_over_cap_height 0.3996 (72-face mean, class
+                   # spread 0.0293 <= tol 0.03) x cap_height 693 = 276.93 units
+  bracketleft@width: 0.1909  # <- bracketleft_ink_width_over_cap_height 0.2755 (sans/grotesque class
+                     # mean, class spread 0.0358 > tol 0.03) x cap_height 693 = 190.90 units
+  cap_narrow: 0.4999  # <- B_ink_width_over_cap_height 0.7282 (sans/grotesque class mean, class
+              # spread 0.1270 > tol 0.03) x cap_height 693; P_ink_width_over_cap_height
+              # 0.7147 (sans/grotesque class mean, class spread 0.1110 > tol 0.03) x
+              # cap_height 693; mean of 2 = 499.95 units
+  cap_upright: 0.5289  # <- H_ink_width_over_cap_height 0.7714 (sans/grotesque class mean, class
+               # spread 0.2637 > tol 0.03) x cap_height 693; R_ink_width_over_cap_height
+               # 0.7655 (sans/grotesque class mean, class spread 0.1964 > tol 0.03) x
+               # cap_height 693; S_ink_width_over_cap_height 0.7536 (sans/grotesque class
+               # mean, class spread 0.0863 > tol 0.03) x cap_height 693;
+               # T_ink_width_over_cap_height 0.7769 (sans/grotesque class mean, class
+               # spread 0.1280 > tol 0.03) x cap_height 693; U_ink_width_over_cap_height
+               # 0.7642 (sans/grotesque class mean, class spread 0.2559 > tol 0.03) x
+               # cap_height 693; Z_ink_width_over_cap_height 0.7473 (sans/grotesque class
+               # mean, class spread 0.0709 > tol 0.03) x cap_height 693; mean of 6 =
+               # 528.86 units
+  cap_wide: 0.5392  # OVERRIDE row D_ink_width_over_cap_height K_ink_width_over_cap_height
+            # N_ink_width_over_cap_height; cap_height 693 x 0.778066; R5. D K N read
+            # 0.7872 / 0.7779 / 0.7778 of cap in this class, mean 0.780964, which is
+            # 0.5412 em at cap 693 -- and that lands ON the lower edge of a dead band
+            # this dial has a swept measurement of. THE MEASUREMENT: it is K's ARM
+            # PLANE. The terminal resolves `shear_reference: horizontal` and the
+            # structural claim is intact, but `tools/measure_corner_orientation.py`'s
+            # straight-line fit across its probe band, 0.62-0.85 of cap, stops
+            # converging -- residual 18.3 against a tolerance of 10.4 -- so the probe
+            # returns 23 readings instead of 24 and K's arm is not read at all. Swept
+            # at 0.002 em: the dead band is 0.5412 to 0.5512 em and the class mean
+            # lands on its lower edge. 0.5392 em is the nearest value outside it, the
+            # probe reads 24 corners again, and K's arm reads 0.02 degrees off
+            # horizontal. 0.5392 / 693 is the 0.778066 of cap held here, still inside
+            # the class's own 0.7778-0.7872 range, which is what makes it a value the
+            # population licenses rather than a dodge. What lifts the hold is K's arm
+            # CONSTRUCTION, not this dial: the probe's fit is what fails, and a
+            # terminal that stayed straight across its own band would read at the
+            # class mean
+  colon@width: stems(1.1932)  # OVERRIDE row colon_lower_over_period_width_ratio; stem 85 x 1.1932; one
+               # dot wide, and the same dot: the population says so twice --
+               # colon_lower_over_period_width_ratio is INVARIANT at 1.0003 in this class
+               # and colon_upper_over_lower_dot_width_ratio at 1.0000 -- so this class
+               # takes exactly what widths.period@width takes, for exactly that reason
+  comma@width: stems(1.4839)  # <- comma_width_over_lc_stem 1.4839 (sans/grotesque class mean, class
+               # spread 0.2901 > tol 0.1) x stem 85 = 126.13 units
+  dollar@width: 0.4869  # <- dollar_ink_width_over_cap_height 0.7026 (sans/grotesque class mean,
+                # class spread 0.0853 > tol 0.03) x cap_height 693 = 486.88 units
+  emdash@width: 0.8218  # <- emdash_ink_width_over_em 0.8218 (sans/grotesque class mean, class
+                # spread 0.0809 > tol 0.03) x upm 1000 = 821.83 units
+  endash@width: 0.476  # <- endash_ink_width_over_em 0.4760 (sans/grotesque class mean, class
+                # spread 0.0422 > tol 0.03) x upm 1000 = 476.04 units
+  equal@width: 0.4536  # <- equal_ink_width_over_cap_height 0.6546 (72-face mean, class spread
+               # 0.0291 <= tol 0.03) x cap_height 693 = 453.61 units
+  f@width: 0.2802  # <- f_ink_width_over_x_height 0.5668 (sans/grotesque class mean, class
+           # spread 0.2318 > tol 0.03) x x_height 518; r_ink_width_over_x_height
+           # 0.5152 (sans/grotesque class mean, class spread 0.2494 > tol 0.03) x
+           # x_height 518; mean of 2 = 280.24 units
+  grave@width: stems(2.2239)  # <- grave_width_over_lc_stem 2.2239 (sans/grotesque class mean, class
+               # spread 0.1728 > tol 0.1) x stem 85 = 189.03 units
+  hyphen@width: 0.268  # <- hyphen_ink_width_over_em 0.2680 (sans/grotesque class mean, class
+                # spread 0.0367 > tol 0.03) x upm 1000 = 267.96 units
+  i@width: stems(1.175)  # OVERRIDE row period_dot_width_over_lc_stem; stem 85 x 1.175; no width
+           # row for i or l, and the class is not a width class at all:
+           # TITTLE-OVERHANG.md measured that the box has to hold i's DOT, not i's
+           # stem -- over the 38 sans faces of the bound population i's ink box IS
+           # its dot's box (dot right edge minus ink right edge 0.0000 lc stems on 38
+           # of 38). The value is therefore $dot.width's own 1.175 lowercase stems,
+           # which the registry states from the SQUARE-form sub-population's
+           # period_dot_width_over_lc_stem, expressed in ems at this genome's stem.
+           # An i_ink_width_over_lc_stem row would close it directly
+  j@width: stems(2.6705)  # OVERRIDE row j_stem_axis_over_ink_width; stem 85 x 2.6705; no width row
+           # for j, and the same frame-clause finding as widths.i@width from the
+           # other side: j's dot is welded to its stem axis at h 0.78 of the body, so
+           # the body has to hold half a dot to the right of it -- 0.5 x 1.175 stems
+           # / (1 - 0.78) = 2.6705 lowercase stems. The population puts j's dot's
+           # right edge ON j's ink right edge (median 0.0000 lc stems, 69 of 72
+           # within 0.02). Reported and not repaired here: the 0.78 the arithmetic
+           # uses is the neutral j_stem_axis_over_ink_width held before it row-read
+           # 0.765, and at 0.765 the same arithmetic gives 2.5 stems. A
+           # j_ink_width_over_lc_stem row closes both halves
+  less@width: 0.4442  # <- less_ink_width_over_cap_height 0.6409 (72-face mean, class spread
+              # 0.0203 <= tol 0.03) x cap_height 693 = 444.17 units
+  m@width: 0.7005  # OVERRIDE row m_ink_width_over_x_height w_ink_width_over_x_height;
+           # x_height 518 x 1.3524; MEASURED, and held: tools/measure_lc_width.py
+           # lands the m's and the w's rows (2026-12-05), and R1 would take the name
+           # at the grotesque class's mean of the two, 1.3792 of x-height (m 1.3888,
+           # sd 0.0767; w 1.3695, sd 0.0654), both honoured. Derived, it moves the m
+           # and the w of every shipped build; a shipped outline moves in a change of
+           # its own, so the hold stands until that one lands
+  n@width: 0.425  # OVERRIDE no row; no row: the population measures no ink width for h, n,
+           # s or u (the k's, k_ink_width_over_x_height, is landed, and a source may
+           # give the k its own width under its own key), and the name also holds the
+           # space, which has no ink at all. That makes this the ONE of the six
+           # lowercase width names a probe cannot close on its own: no ink-width row
+           # can ever have the space as a member, so R1 can never take a mean over
+           # this name's members. What closes it is therefore a GRAMMAR question and
+           # not a measurement -- either the space leaves this name (it reaches it by
+           # `like(n)`, which is a claim about the advance and not about ink), or the
+           # name's derivation states which members an ink row is averaged over.
+           # Until then the five letters' rows would be measured and unusable here,
+           # and the R5 measurement below is what holds the value. HELD IN EMS, not
+           # as a fraction of x-height: both bars it has to clear are about ABSOLUTE
+           # ink inside the box, and the stroke does not shrink with the frame. - THE
+           # RESOLVER'S OWN IDENTITY. `openness: 1.0` must move nothing
+           # (`tests/test_resolver.py::test_neutral_openness_moves_nothing`), and at
+           # 0.8095 of this frame's x-height -- 0.4193 em -- s's aperture `start`
+           # resolves 47.18 units inboard of where the description authors it, at h
+           # 1.0 of its own body. s's mouth terminal sits ON the body's right limit,
+           # so §5.2's one-limit cut rule holds it flush only while the body is wide
+           # enough for the ink the frame puts in it, and the stem (85) with contrast
+           # 0.820 crosses that threshold. Swept at 0.0005 em: 0.4203 still moves it,
+           # 0.4208 is flush. Reverting weights.stem or weights.contrast alone
+           # restores it too, which is what says this is a RATIO crossing a limit
+           # rather than one dial being wrong -- and this body is the one of the
+           # three the population states no row for, so it is the one an override may
+           # hold. - THE POPULATION BAR. Measured on tier 2 across the window: 0.4208
+           # reads median inside-envelope 0.7567 against a recorded 0.7631, 0.4225
+           # reads 0.7597, and 0.425 reads 0.7638. 0.425 em is the narrowest value
+           # that clears both
+  numbersign@width: 0.544  # <- numbersign_ink_width_over_cap_height 0.7850 (sans/grotesque class
+                    # mean, class spread 0.0930 > tol 0.03) x cap_height 693 = 543.99 units
+  o@width: 0.4805  # OVERRIDE no row; x_height 518 x 0.9276; no row: the population measures
+           # o's CONTRAST (o_contrast_h_over_v) and o's thickness
+           # (o_thick_over_lc_stem) but not o's ink width. An
+           # o_ink_width_over_x_height row is the single most-cited missing width in
+           # this table, because every other lowercase name is read against the
+           # round. This name has ONE member, so one row closes it and nothing else
+           # has to land with it -- the cheapest of the five and the one that
+           # unblocks the most reading
+  one@width: 0.2558  # OVERRIDE row one_width_over_cap_height; cap_height 693 x 0.369081; R5.
+             # The row is LANDED and its grotesque class mean is 0.4424 of cap, so
+             # R0/R1 read it -- and the digit `one` then scores 0.3812 inside the
+             # population's own envelope against 0.7749 before (soft IoU 0.4676 ->
+             # 0.2338), which is on its own most of the tier-2 median's fall from
+             # 0.7611 to 0.7567, and puts `one` BELOW the population's p05 under the
+             # humanist genome -- the one absolute of the tier-2 release gate, whose
+             # recorded bar is 0. The population's `one` is not this corpus's `one`:
+             # the row is an INK width over faces most of which draw a foot bar, and
+             # this description draws a flag and a stem, whose reach is a fraction of
+             # whatever box it is given, so a wider box lengthens the flag instead of
+             # widening the letter. What a row would have to state is the flag's own
+             # reach over the digit's ink width on the 38 faces that draw a flag at all
+             # -- the same sub-population `one_arm_over_cap_height` is already read
+             # over. On the probe queue
+  parenleft@width: 0.2567  # OVERRIDE row parenleft_ink_width_over_cap_height; cap_height 693 x
+                   # 0.37047; the row reads 0.3306 of cap in this class and the body is
+                   # 0.37047: a 20-unit pad at cap 718, measured. The bow's crest and the two
+                   # terminal faces sit on opposite sides of the mark's own centreline band,
+                   # so the mirror image needs the same room the other way round, and the
+                   # body-box check reads the UNTAPERED weight law, which over-reports a
+                   # tapering terminal's face by half its relief. At the row exactly the
+                   # mirrored paren is clipped
+  percent@width: 0.7499  # <- percent_ink_width_over_cap_height 1.0821 (sans/grotesque class mean,
+                 # class spread 0.0927 > tol 0.03) x cap_height 693 = 749.87 units
+  period@width: stems(1.1932)  # OVERRIDE row period_dot_width_over_lc_stem comma_width_over_lc_stem;
+                # stem 85 x 1.1932; the class's two members read 1.3221 and 1.4839
+                # lowercase stems in this class, mean 1.403, and the body this family
+                # draws is 1.1932 -- the SQUARE-form sub-population's number, not the
+                # round majority's. $dot.width states 1.175 stems from the 17 faces of 72
+                # that draw the dot square, which is the form this corpus draws, and the
+                # body is that plus the frame clause's own room. Reading the all-72 mean
+                # here draws the round form's dot on a square-dot family
+  plus@width: 0.463  # <- plus_ink_width_over_cap_height 0.6682 (72-face mean, class spread
+              # 0.0181 <= tol 0.03) x cap_height 693 = 463.04 units
+  question@width: 0.3836  # OVERRIDE row question_hook_width_over_cap_height; cap_height 693 x
+                  # 0.55348; the row reads 0.6170 of cap in this class -- against a 72-face
+                  # mean of 0.5535, which is what this body holds. The class's own member is
+                  # the question mark, whose hook width was fitted with its tail's lean and
+                  # its dot's placement together; taking the grotesque class's own 0.617
+                  # moves the hook without moving the tail controls that were placed against
+                  # it, and those controls are ledger rows this step may not re-place. Held
+                  # at the 72-face mean until the question's tail rows are re-read against a
+                  # class-scoped hook
+  quotedbl@width: 0.2605  # <- widths.apostrophe@width 0.0931 x quotedbl_over_single_width_ratio
+                  # 2.7982 (72-face mean, class spread 0.0849 <= tol 0.1)
+  quotedblright@width: stems(4.1477)  # OVERRIDE row quotedblright_over_single_width_ratio; stem 85 x 4.1477;
+                       # the single's body, twice, on the same pad and for the same reason -- and
+                       # the ratio between the two is LOAD-BEARING beyond the mark's own width:
+                       # the ledger's four `quotedblright_*_control` rows place each mark through
+                       # the window `widths.quoteright@width / widths.quotedblright@width`, so
+                       # generating this class at the population's 2.3047 moves the window and
+                       # squashes one mark (`quotedblright_mark_width_over_single_ratio` 1.0678
+                       # against an observed band of [0.9237, 1.0154]). The four controls are
+                       # `derive:`d from the two `quoteright_*` controls through that window --
+                       # far = (1-w) + w x top, near = w x tip, reach = w x top, start = (1-w) +
+                       # w x tip -- in two halves, because `derive:` cannot reach a genome value
+                       # and is not asked to: the `derive:` states the POPULATION's window
+                       # (`row(quotedblright_over_single_width_ratio)`, w = 1/2.3047 = 0.4339)
+                       # and the binding's `correction:` states THIS FAMILY's, over
+                       # `genome(widths.quoteright@width) / genome(widths.quotedblright@width)`
+                       # and `ledger(<the single's control>)`, evaluated by rule R6 where a
+                       # genome is in hand. This override holds the body, and it holds it for the
+                       # reason above
+  quoteright@width: stems(2.0227)  # OVERRIDE row quoteright_width_over_lc_stem; stem 85 x 2.0227; the row
+                    # reads 1.4989 lowercase stems in this class and the BODY is 2.0227. The
+                    # pad is measured, not chosen: the mark's centreline band is CENTRED in
+                    # its body -- which is what makes `quoteleft`'s turn an identity -- while
+                    # its INK is not, because its two ends have different widths and different
+                    # cut faces, so the body has to hold the ink at BOTH offsets or one of
+                    # them is clipped. Measured at the ink width exactly, the turn lost 14
+                    # units off one tip
+  slash@width: 0.3198  # <- slash_ink_width_over_cap_height 0.4615 (sans/grotesque class mean,
+               # class spread 0.0962 > tol 0.03) x cap_height 693 = 319.84 units
+  t@width: 0.2828  # <- t_width_over_x_height 0.5460 (sans/grotesque class mean, class spread
+           # 0.1170 > tol 0.03) x x_height 518 = 282.82 units
+  underscore@width: 0.4878  # <- underscore_ink_width_over_em 0.4878 (72-face mean, class spread
+                    # 0.0231 <= tol 0.03) x upm 1000 = 487.76 units
+roles:
+  aperture:
+    openness: 1.0  # OVERRIDE no row; no row: the multiplier is 1.0, which is the identity
+              # -- the family takes the corpus registry's own $aperture.openness
+              # unscaled. A dial at its no-op value states nothing the population
+              # could contradict, and it is counted so that the count does not flatter
+              # the file
+  bowl:
+    attach_inset: 0.249  # <- b_bowl_entry_v_over_x_height 0.2485 (sans/grotesque class mean,
+                  # class spread 0.1695 > tol 0.03)
+    entry_reach: 2.547  # <- b_bowl_entry_reach_over_lc_stem 2.5467 (sans/grotesque class mean,
+                 # class spread 0.2000 > tol 0.1)
+    entry_weight: 0.598  # <- b_bowl_entry_weight_over_lc_stem 0.5977 (72-face mean, class spread
+                  # 0.0815 <= tol 0.1)
+    squareness: 0.078  # <- o_ring_exponent 2.3127 (sans/grotesque class mean, class spread
+                # 0.1845 > tol 0.03) through `(row(o_ring_exponent) - 2) / 4` = 0.0782
+    # weight: 1.11218  <- axis contrast t=0.8 (1.0161 .. 1.1362, r +0.801, o_thick_over_lc_stem)
+  # height: 0.57036  <- axis contrast t=0.8 (0.5154 .. 0.5841, r +0.643, e_bar_centre_over_x_height)
+  # weight: 0.5407  <- axis contrast t=0.8 (0.8199 .. 0.4709, r -0.885, e_bar_weight_over_lc_stem)
+  junction:
+    limb_gap: 1.77  # OVERRIDE no row; no row: how far along the host member an
+              # `along`-seated limb roots, in stem widths (the `meets: gap:` default).
+              # The population lands k_joint_x_over_ink_width and
+              # K_joint_x_over_ink_width, which are the knee's own position and not
+              # the root's. Same probe as roles.junction.taper. What holds the value
+              # is TEST-PLAN §b: with the frame the population's, `k.leg.root`'s
+              # branch density reads 1.3120 against a band of 0.95-1.25, and past 1.30
+              # it also carries the NAIVE- BOOLEAN-UNION signature, which is the one
+              # thing this renderer exists not to draw -- a joint whose ink is simply
+              # two strokes overlaid. Swept: taper (0.16-0.20) and taper_extent
+              # (1.25-1.40) barely move it, and it is the LIMB GAP that does -- 1.50
+              # reads 1.3350, 1.65 reads 1.2976, 1.75 reads 1.2743, 1.76 reads 1.2781,
+              # and 1.77 is the first value at which every junction in the corpus is
+              # inside its own band with no naive signature anywhere. 1.77 is also all
+              # but the humanist family's own 1.8, which is the reading that makes it
+              # a family number rather than a dodge: a meeting whose stem is thinner
+              # roots its second limb further along
+    taper: "off-axis(0.15)"  # OVERRIDE pinned off-axis against axis contrast t=0.8 (0.1474 .. 0.279,
+           # the dial's own units through `1 -
+           # row(font_junction_over_naive_ratio)`, r -0.839,
+           # font_junction_over_naive_ratio) -- the source spec holds this dial,
+           # and a held dial is a pin; no row: no population reading of how much
+           # ink a joint sheds. The genome's own comment cites '13-17% less ink
+           # than naive' from the v1 fit set. A junction_ink_over_naive row over
+           # the bound 72 closes it
+    taper_extent: 1.2  # OVERRIDE no row; no row: how far along the stroke the taper reaches,
+                  # in stem widths. Same probe as roles.junction.taper
+  shoulder:
+    crown: 0.569  # <- n_arch_crown_column_over_gap 0.5685 (sans/grotesque class mean,
+           # class spread 0.0394 > tol 0.03)
+    descent: 0.7  # OVERRIDE row n_arch_ridge_at_far_fifth_over_x_height; solved against
+             # the row on this genome's own build (2026-09-28): the grotesque class's
+             # arch centreline stands at 0.9229 of the x-height a fifth of the way
+             # from the FAR stem's centre, and this build reads 0.918 with the blend
+             # at 0.66, 0.925 at 0.72 and 0.936 at 0.78, monotone; 0.70 lands the
+             # row. The far quadrant is the small elliptical one the arch becomes the
+             # far stem through, and this is where its curve becomes the straight run
+             # -- the height the one-quadrant construction had put the springing at,
+             # which the population's springing (0.57) never was
+    entry_angle: 0  # OVERRIDE row n_arch_ridge_at_fifth_over_x_height; the springing
+                 # quadrant's own axis crossing (2026-09-28): the population's arch rises
+                 # from its stem in a superellipse quadrant whose tangent on the stem's
+                 # axis is the stem's (fitted on the ridge at 0.2, 0.3, 0.4 and 0.5 of
+                 # the way across, RMS 0.0008 over the class mean), so the departure is
+                 # the quadrant's and the dial reads zero. The 51 degrees solved against
+                 # this row on 2026-09-27 hit the row by straightening the springing run
+                 # into a diagonal with the crown's whole turn in one spike, and turned
+                 # the cap U into a V (TEST-PLAN, 2026-10-01); the row stays the check,
+                 # read on this build beside the population's 0.855
+    fall_weight: 1.04  # OVERRIDE row n_arch_weight_at_descent_over_lc_stem; solved against the
+                 # row on this genome's own build (2026-09-27): the grotesque class's
+                 # arch reads 0.984 of the stem four fifths of the way across, heavier
+                 # than the stem itself by the far side; four fifths across the quadratic
+                 # ramp reads -0.12 x rise + 0.64 x taper + 0.48 x fall, and the pair
+                 # solves to fall 1.04 with rise 0.41 (the rise's own reason). A solve on
+                 # a proxy row
+    rise_weight: 0.41  # OVERRIDE row n_arch_weight_at_fifth_over_lc_stem; solved against the
+                 # row on this genome's own build (2026-09-27): the grotesque class's
+                 # arch reads 0.606 of the stem a fifth of the way across and 0.984 four
+                 # fifths across, and the ramp is the quadratic through the two ends and
+                 # the crown, so a fifth across reads 0.48 x rise + 0.64 x taper - 0.12 x
+                 # fall; with the taper at 0.833 the pair solves to rise 0.41, fall 1.04.
+                 # The row is read where the arch is not at its end, so the value is the
+                 # solve and the envelope binds the row as a proxy
+    spring: 0.566  # <- n_arch_spring_over_x_height 0.5665 (sans/grotesque class mean,
+            # class spread 0.0754 > tol 0.03)
+    squareness: -0.035  # <- n_arch_spring_exponent 1.8600 (sans/grotesque class mean, class
+                # spread 0.3026 > tol 0.03) through `(row(n_arch_spring_exponent) - 2) /
+                # 4` = -0.0350
+    taper: 0.833  # <- n_arch_weight_at_crown_over_lc_stem 0.8327 (sans/grotesque class
+           # mean, class spread 0.2494 > tol 0.1)
+  spine:
+    cusp: smooth  # OVERRIDE no row; not a number: an enumeration of the loader's own
+          # closed set (DESCRIPTION-SPEC §6). It is counted as an override because
+          # the file states it and the population does not
+    inflection: 0.5  # OVERRIDE no row; no row for where an s's double curve turns. The
+                # population lands s_spine_over_lc_stem (a weight) and
+                # s_reach_delta_over_ink_width (a reach), and neither is an inflection
+                # height. On the probe queue
+    slope: -15.039  # <- s_spine_centreline_angle_deg 164.9613 (sans/grotesque class mean,
+           # class spread 7.1091 > tol 3) through
+           # `row(s_spine_centreline_angle_deg) - 180` = -15.0387
+    tension: 0.644  # <- s_spine_exponent 2.3174 (sans/grotesque class mean, class spread
+             # 0.0477 > tol 0.03) through `kappa(row(s_spine_exponent))` = 0.6439
+  terminal:
+    angle: 0  # OVERRIDE no row; no row, and the reason is a failed probe rather than
+           # an unwritten one: the population's terminals are cut square to the
+           # frame in every MEASURED role -- the grotesque class reads 0 everywhere
+           # -- while the roles that carry an oblique cut (bowl, spine, tail, ear,
+           # link, loop) are exactly the ones no probe reaches, because an aperture
+           # terminal's cut plane has no ink signature the corner probe can see. 0
+           # here is the population's answer for every role it can read; the
+           # aperture-terminal probe is the named departure
+    shear_reference: auto  # OVERRIDE no row; not a number: the loader's own enumeration, as
+                     # roles.spine.cusp
+    style: sheared  # OVERRIDE no row; not a number: the loader's own enumeration, as
+           # roles.spine.cusp
+cap_roles:
+  crossbar:
+    weight: 0.866  # <- H_bar_weight_over_cap_stem 0.8655 (sans/grotesque class mean, class
+            # spread 0.3462 > tol 0.1)
+  junction:
+    limb_gap: 1.95  # OVERRIDE no row; no row, as roles.junction.limb_gap
+  shoulder:
+    fall_weight: 1.0  # OVERRIDE no row; no row: as cap_roles.shoulder.rise_weight
+    rise_weight: 1.0  # OVERRIDE no row; no row: the cap arch carries no ramp -- the
+                 # population's cap U is symmetric where its u is not (2026-09-27)
+    spring: 0.715  # <- U_arch_spring_over_cap_height 0.7147 (sans/grotesque class mean,
+            # class spread 0.0576 > tol 0.03)
+    squareness: 0.061  # <- U_arch_spring_exponent 2.2433 (sans/grotesque class mean, class
+                # spread 0.1871 > tol 0.03) through `(row(n_arch_spring_exponent) - 2) /
+                # 4` = 0.0608
+  spine:
+    tension: 0.88  # OVERRIDE no row; no row: it styles only a spine DRAWN in the cap frame
+             # -- the braces', the tilde's, the question's. The S and the dollar's
+             # body are the s's spine borrowed and read its shape-stage style where
+             # it was declared, roles.spine.tension (bound to s_spine_exponent); the
+             # population draws the S's bowls as full as the s's (S - s paired -0.05
+             # +/- 0.06). The value was fitted by sweep on the S, before it borrowed
+             # (0.70 -> 0.764, 0.80 -> 0.771, 0.88 -> 0.798, 0.95 -> 0.784)
+terminal_roles:
+  spine:
+    angle: 0  # OVERRIDE no row; square to the stroke, with
+           # terminal_roles.spine.shear_reference
+    shear_reference: perpendicular  # OVERRIDE no row; R5, a style choice (2026-12-05); no row states the
+                     # s's cut. Under `auto` the s's ends take their frame limit's upright
+                     # plane, and the stroke meets it at 39-42 degrees off square: the cut
+                     # face reads 1.495 (lower end) and 1.592 (upper) of the stroke's width
+                     # on this build. Cut square to the stroke it reads 1.000 at both. The
+                     # nearest rows are the S's (`S_upper_cut_plane_deg` grotesque 10.3, sd
+                     # 15.1; `S_lower_cut_plane_deg` 10.6, sd 15.2) and the c's (`c_lower`
+                     # 9.9, sd 10.7): faces near horizontal, read on other letters
+cap_terminal_roles:
+  spine:
+    angle: 0  # OVERRIDE no row; the face-level angle, with
+           # cap_terminal_roles.spine.shear_reference
+    shear_reference: auto  # OVERRIDE no row; not a number: the loader's own enumeration. The S's
+                     # and the dollar sign's ends keep the face-level cut, the horizontal
+                     # plane their class draws (S_upper_cut_plane_deg grotesque 10.3, sd
+                     # 15.1)
+alternates: []
+tunables:
+  B@bowl_level_run: +0.081  # <- B_upper_bowl_counter_top_straight_over_reach: neutral 0.526 -> 0.6069
+                    # (sans/grotesque class mean, class spread 0.1447 > tol 0.03)
+  B@waist_run: +0.081  # <- B_upper_bowl_counter_bottom_straight_over_reach: neutral 0.523 ->
+               # 0.6044 (sans/grotesque class mean, class spread 0.1455 > tol 0.03)
+  D@bowl_level_run: +0.043  # <- D_bowl_counter_top_straight_over_reach: neutral 0.393 -> 0.4361
+                    # (sans/grotesque class mean, class spread 0.0775 > tol 0.03)
+  G@jaw_top: +0.034  # <- G_jaw_top_over_cap_height: neutral 0.478 -> 0.5120 (sans/grotesque
+             # class mean, class spread 0.0755 > tol 0.03)
+  G@spur_control: +0.002  # OVERRIDE row G_bar_centre_over_cap_height; R5. The row reads 0.448 and
+                  # the family holds 0.450, because reading 0.448 takes G's bowl waypoint at
+                  # the frame's right limit out of §5.2's one-limit cut rule -- the ink
+                  # maximum lands at 647.0 against the body_right less a stem half of 599.5,
+                  # a cut-plane failure and not a number, measured
+  P@bowl_level_run: +0.094  # <- P_bowl_counter_top_straight_over_reach: neutral 0.506 -> 0.6005
+                    # (sans/grotesque class mean, class spread 0.1584 > tol 0.03)
+  R@bowl_level_run: +0.108  # <- R_bowl_counter_top_straight_over_reach: neutral 0.513 -> 0.6212
+                    # (sans/grotesque class mean, class spread 0.1719 > tol 0.03)
+  a@hook_swell: +0.019  # <- a_hook_terminal_swell_over_lc_stem: neutral 0.936 -> 0.9548
+                # (sans/grotesque class mean, class spread 0.1548 > tol 0.1)
+  ampersand@arm_height: -0.04  # <- ampersand_arm_v_over_cap_height: neutral 0.566 -> 0.5262
+                        # (sans/grotesque class mean, class spread 0.0593 > tol 0.03)
+  ampersand@crown: +0.022  # <- ampersand_upper_crown_h_over_ink_width: neutral 0.402 -> 0.4241
+                   # (sans/grotesque class mean, class spread 0.0356 > tol 0.03)
+  ampersand@keel: +0.015  # <- ampersand_lower_keel_h_over_ink_width: neutral 0.346 -> 0.3611
+                  # (sans/grotesque class mean, class spread 0.0452 > tol 0.03)
+  ampersand@leg: +0.034  # <- ampersand_leg_h_over_ink_width: neutral 0.872 -> 0.9059
+                 # (sans/grotesque class mean, class spread 0.0657 > tol 0.03)
+  ampersand@pinch_height: -0.02  # <- ampersand_upper_bottom_v_over_cap_height: neutral 0.533 -> 0.5130
+                          # (sans/grotesque class mean, class spread 0.0328 > tol 0.03)
+  ampersand@upper_right: +0.047  # <- ampersand_upper_right_h_over_ink_width: neutral 0.586 -> 0.6328
+                         # (sans/grotesque class mean, class spread 0.0694 > tol 0.03)
+  aperture_floor: +0.002  # <- a_aperture_floor_over_x_height: neutral 0.723 -> 0.7245
+                  # (sans/grotesque class mean, class spread 0.0809 > tol 0.03)
+  apex_reach: -0.094  # <- four_apex_h_over_ink_width: neutral 0.6 -> 0.5056 (sans/grotesque
+              # class mean, class spread 0.1807 > tol 0.03)
+  arc_bottom: +0.097  # <- nine_arc_bottom_over_ink_width: neutral 0.335 -> 0.4315
+              # (sans/grotesque class mean, class spread 0.1576 > tol 0.03)
+  arc_crown: -0.099  # <- six_arc_crown_over_ink_width: neutral 0.667 -> 0.5685 (sans/grotesque
+             # class mean, class spread 0.1668 > tol 0.03)
+  arc_widest: +0.025  # <- six_outer_extreme_v_over_ink_height: neutral 0.419 -> 0.4439
+              # (sans/grotesque class mean, class spread 0.0351 > tol 0.03)
+  arch_end: -0.035  # <- question_arch_left_terminal_v_over_cap_height: neutral 0.774 ->
+            # 0.7390 (sans/grotesque class mean, class spread 0.0856 > tol 0.03)
+  ascender_height: -0.006  # <- t_ascender_over_x_height: neutral 1.279 -> 1.2735 (sans/grotesque
+                   # class mean, class spread 0.0355 > tol 0.03)
+  asciicircum@apex: -0.024  # <- asciicircum_apex_over_cap_height: neutral 0.986 -> 0.9618
+                    # (sans/grotesque class mean, class spread 0.0333 > tol 0.03)
+  asciicircum@foot: -0.04  # <- asciicircum_foot_over_cap_height: neutral 0.464 -> 0.4236
+                    # (sans/grotesque class mean, class spread 0.0629 > tol 0.03)
+  asciitilde@end: +0.008  # <- asciitilde_end_v_over_cap_height: neutral 0.408 -> 0.4158
+                  # (sans/grotesque class mean, class spread 0.0347 > tol 0.03)
+  asciitilde@trough_height: +0.002  # <- asciitilde_trough_v_over_cap_height: neutral 0.39 -> 0.3917
+                            # (sans/grotesque class mean, class spread 0.0349 > tol 0.03)
+  asterisk@centre: -0.017  # <- asterisk_five_centre_v_over_cap_height: neutral 0.792 -> 0.7747
+                   # (sans/grotesque class mean, class spread 0.0300 > tol 0.03)
+  asterisk@lower_tip_height: -0.009  # <- asterisk_five_lower_tip_v_over_cap_height: neutral 0.582 -> 0.5735
+                             # (sans/grotesque class mean, class spread 0.0527 > tol 0.03)
+  asterisk@six_centre: -0.004  # <- asterisk_six_centre_v_over_cap_height: neutral 0.763 -> 0.7587
+                       # (sans/grotesque class mean, class spread 0.0390 > tol 0.03)
+  asterisk@six_foot: +0.006  # <- asterisk_six_foot_over_cap_height: neutral 0.489 -> 0.4948
+                     # (sans/grotesque class mean, class spread 0.0778 > tol 0.03)
+  asterisk@six_lower_tip: +0.002  # <- asterisk_six_lower_tip_h_over_ink_width: neutral 0.958 -> 0.9596
+                          # (sans/grotesque class mean, class spread 0.0347 > tol 0.03)
+  asterisk@six_upper_tip: +0.001  # <- asterisk_six_upper_tip_h_over_ink_width: neutral 0.959 -> 0.9596
+                          # (sans/grotesque class mean, class spread 0.0347 > tol 0.03)
+  asterisk@top: -0.031  # <- asterisk_five_top_over_cap_height: neutral 1.055 -> 1.0244
+                # (sans/grotesque class mean, class spread 0.0674 > tol 0.03)
+  asterisk@upper_tip_height: -0.018  # <- asterisk_five_upper_tip_v_over_cap_height: neutral 0.872 -> 0.8542
+                             # (sans/grotesque class mean, class spread 0.0334 > tol 0.03)
+  at@attach_top: -0.008  # <- at_attach_top_skeleton_v_over_cap_height: neutral 0.543 -> 0.5352
+                 # (sans/grotesque class mean, class spread 0.0527 > tol 0.03)
+  at@bowl_crown: -0.022  # <- at_bowl_crown_h_over_ink_width: neutral 0.402 -> 0.3802
+                 # (sans/grotesque class mean, class spread 0.0327 > tol 0.03)
+  at@bowl_left_height: +0.046  # <- at_bowl_left_extreme_v_over_cap_height: neutral 0.317 -> 0.3632
+                       # (sans/grotesque class mean, class spread 0.0698 > tol 0.03)
+  at@bowl_top: +0.014  # <- at_bowl_top_v_over_cap_height: neutral 0.629 -> 0.6425
+               # (sans/grotesque class mean, class spread 0.0406 > tol 0.03)
+  at@stem: -0.001  # <- at_stem_h_over_ink_width: neutral 0.664 -> 0.6632 (sans/grotesque
+           # class mean, class spread 0.0305 > tol 0.03)
+  at@sweep_bottom: +0.005  # <- at_sweep_bottom_h_over_ink_width: neutral 0.491 -> 0.4960
+                   # (sans/grotesque class mean, class spread 0.0318 > tol 0.03)
+  at@sweep_left: +0.02  # <- at_sweep_left_v_over_cap_height: neutral 0.347 -> 0.3671
+                 # (sans/grotesque class mean, class spread 0.0354 > tol 0.03)
+  at@sweep_turn: +0.018  # <- at_sweep_turn_h_over_ink_width: neutral 0.725 -> 0.7431
+                 # (sans/grotesque class mean, class spread 0.0838 > tol 0.03)
+  at@sweep_turn_height: +0.011  # <- at_sweep_turn_v_over_cap_height: neutral 0.096 -> 0.1070
+                        # (sans/grotesque class mean, class spread 0.0358 > tol 0.03)
+  at@top: +0.015  # <- at_top_over_cap_height: neutral 0.972 -> 0.9865 (sans/grotesque class
+          # mean, class spread 0.0374 > tol 0.03)
+  bar@foot: +0.035  # <- bar_foot_over_cap_height: neutral -0.256 -> -0.2209 (sans/grotesque
+            # class mean, class spread 0.0808 > tol 0.03)
+  bar_foot: -0.031  # <- exclam_bar_foot_over_x_height: neutral 0.403 -> 0.3716
+            # (sans/grotesque class mean, class spread 0.0449 > tol 0.03)
+  bar_height: -0.027  # <- A_bar_centre_over_cap_height: neutral 0.35 -> 0.3234 (sans/grotesque
+              # class mean, class spread 0.0651 > tol 0.03)
+  bar_taper: +0.093  # <- exclam_bar_taper_ratio: neutral 0.606 -> 0.6989 (sans/grotesque class
+             # mean, class spread 0.2752 > tol 0.1)
+  bar_top: -0.017  # <- exclam_height_over_cap_height: neutral 1.017 -> 0.9998
+           # (sans/grotesque class mean, class spread 0.0311 > tol 0.03)
+  bow: +0.015  # <- seven_bow_over_chord: neutral 0.016 -> 0.0306 (sans/grotesque class
+       # mean, class spread 0.0306 > tol 0.03)
+  bowl_bottom_centre: +0.005  # <- g_bowl_bottom_h_over_ink_width: neutral 0.499 -> 0.5040
+                      # (sans/grotesque class mean, class spread 0.0447 > tol 0.03)
+  bowl_left_height: -0.003  # <- a_bowl_left_extreme_v_over_x_height: neutral 0.272 -> 0.2688
+                    # (sans/grotesque class mean, class spread 0.1636 > tol 0.03)
+  bowl_tangency_control: -0.001  # OVERRIDE row G_bowl_right_tangency_over_cap_height; R5, paired with
+                         # tunables.G@spur_control in the same §5.2 failure: the row reads 0.1512
+                         # and the family holds 0.150
+  braceleft@foot: +0.003  # <- braceleft_foot_over_cap_height: neutral -0.243 -> -0.2400
+                  # (sans/grotesque class mean, class spread 0.0485 > tol 0.03)
+  braceleft@run: +0.006  # <- braceleft_run_h_over_ink_width: neutral 0.48 -> 0.4864
+                 # (sans/grotesque class mean, class spread 0.0312 > tol 0.03)
+  braceleft@run_lower: -0.004  # <- braceleft_run_lower_v_over_cap_height: neutral 0.155 -> 0.1506
+                       # (sans/grotesque class mean, class spread 0.0328 > tol 0.03)
+  braceleft@top: -0.021  # <- braceleft_top_over_cap_height: neutral 1.083 -> 1.0622
+                 # (sans/grotesque class mean, class spread 0.0438 > tol 0.03)
+  bracketleft@foot: +0.008  # <- bracketleft_foot_over_cap_height: neutral -0.238 -> -0.2299
+                    # (sans/grotesque class mean, class spread 0.0436 > tol 0.03)
+  bracketleft@top: -0.021  # <- bracketleft_top_over_cap_height: neutral 1.08 -> 1.0595
+                   # (sans/grotesque class mean, class spread 0.0517 > tol 0.03)
+  c@tail_direction: +14.693  # <- c_tail_end_direction_deg: neutral 58.49 -> 73.1862 (sans/grotesque
+                    # class mean, class spread 36.8154 > tol 3)
+  c@tail_height: +0.05  # <- c_tail_tip_v_over_x_height: neutral 0.217 -> 0.2672 (sans/grotesque
+                 # class mean, class spread 0.1885 > tol 0.03)
+  c@upper_swell: -0.015  # <- c_upper_terminal_swell_over_lc_stem: neutral 0.972 -> 0.9570
+                 # (sans/grotesque class mean, class spread 0.1469 > tol 0.1)
+  cap_joint_height: -0.06  # OVERRIDE row K_joint_height_over_body_height; R5. The row row-reads
+                    # 0.560 and the family draws 0.50. The measurement: reading the row (0.500
+                    # -> 0.560) takes K's inside-envelope share 0.6245 -> 0.5861
+  comma@tail_direction: -4.004  # <- comma_tail_cut_plane_deg: neutral -130.7 -> -134.6642 (sans/grotesque
+                        # class mean, class spread 38.7290 > tol 3, through the ledger's derive:
+                        # -90 - row(comma_tail_cut_plane_deg))
+  comma@tail_root: +0.03  # <- comma_tail_root_over_head_width_ratio: neutral 0.554 -> 0.5839
+                   # (sans/grotesque class mean, class spread 0.1543 > tol 0.1)
+  crotch_height: +0.017  # <- Y_crotch_over_cap_height: neutral 0.401 -> 0.4180 (sans/grotesque
+                 # class mean, class spread 0.0337 > tol 0.03)
+  dollar@bar_top: -0.003  # <- dollar_bar_top_over_cap_height: neutral 1.113 -> 1.1102
+                  # (sans/grotesque class mean, class spread 0.0410 > tol 0.03)
+  dollar@body_top: +0.011  # <- dollar_body_top_over_cap_height: neutral 0.959 -> 0.9698
+                   # (sans/grotesque class mean, class spread 0.0356 > tol 0.03)
+  dot_stack_gap: -0.023  # OVERRIDE row colon_upper_dot_foot_over_x_height; 0.735 -> 0.712, set
+                 # with dot_stack_top so the upper dot is the SAME SIZE as the lower one
+                 # and sits the population's own distance above it: upper foot = point_size
+                 # + colon_dot_gap_over_x_height = 0.205 + 0.507. At this class's own mean
+                 # (0.7638) with the class's own top (0.9843) the two dots stop being the
+                 # same dot -- measured, colon_upper_over_lower_dot_height_ratio 1.0905
+                 # against [0.9650, 1.0090]
+  dot_stack_top: -0.059  # OVERRIDE row colon_upper_dot_top_over_x_height; 0.976 -> 0.917 = upper
+                 # foot 0.712 + point_size 0.205. The companion of dot_stack_gap and the
+                 # same measurement holds it
+  e@tail_direction: +11.772  # <- e_tail_end_direction_deg: neutral 57.12 -> 68.8867 (sans/grotesque
+                    # class mean, class spread 26.4215 > tol 3)
+  e@tail_height: +0.048  # <- e_tail_tip_v_over_x_height: neutral 0.19 -> 0.2376 (sans/grotesque
+                 # class mean, class spread 0.1194 > tol 0.03)
+  eye_floor: +0.041  # <- g_counter_bottom_over_x_height: neutral 0.377 -> 0.4184
+             # (sans/grotesque class mean, class spread 0.0529 > tol 0.03)
+  eye_right: +0.033  # <- g_counter_right_over_ink_width: neutral 0.757 -> 0.7898
+             # (sans/grotesque class mean, class spread 0.0458 > tol 0.03)
+  f@turn_height: +0.045  # <- f_turn_v_over_x_height: neutral 1.164 -> 1.2088 (sans/grotesque class
+                 # mean, class spread 0.1100 > tol 0.03)
+  far_control: -0.017  # <- R6 corrected control: 1 - genome(widths.quoteright@width) /
+               # genome(widths.quotedblright@width) * (1 -
+               # ledger(quoteright_top_h_control)) = 0.8450 against neutral 0.862 [genome
+               # widths.quoteright@width 0.1719; genome widths.quotedblright@width
+               # 0.3526; ledger quoteright_top_h_control 0.6820]
+  five@terminal_height: +0.049  # <- five_tail_end_v_over_cap_height: neutral 0.177 -> 0.2257
+                        # (sans/grotesque class mean, class spread 0.1001 > tol 0.03)
+  flag_height: -0.016  # <- one_arm_over_cap_height: neutral 0.769 -> 0.7532 (sans/grotesque
+               # class mean, class spread 0.0354 > tol 0.03)
+  flag_taper: +0.098  # <- one_arm_taper_ratio: neutral 0.689 -> 0.7868 (sans/grotesque class
+              # mean, class spread 0.2377 > tol 0.1)
+  four@bar_height: -0.01  # <- four_bar_v_over_cap_height: neutral 0.303 -> 0.2928 (sans/grotesque
+                   # class mean, class spread 0.0348 > tol 0.03)
+  four@stem_axis: +0.012  # <- four_stem_centre_over_ink_width: neutral 0.707 -> 0.7195
+                  # (sans/grotesque class mean, class spread 0.0338 > tol 0.03)
+  g@bowl_crown_reach: +0.005  # <- g_bowl_crown_h_over_ink_width: neutral 0.502 -> 0.5066
+                      # (sans/grotesque class mean, class spread 0.0437 > tol 0.03)
+  g@loop_ink_top: +0.03  # <- g_loop_ink_top_over_x_height: neutral 0.148 -> 0.1782 (sans/grotesque
+                  # class mean, class spread 0.0455 > tol 0.03)
+  g@turn_depth: -0.028  # <- g_tail_turn_over_descender: neutral -0.083 -> -0.1111 (sans/grotesque
+                # class mean, class spread 0.0531 > tol 0.03)
+  head_size: -0.021  # OVERRIDE row comma_ink_top_over_x_height; 0.226 -> 0.205, equal to
+             # point_size. The comma-consistency ruling survives as this line rather
+             # than as a shared number in the language; the square-form
+             # sub-population's own head mean is 0.210
+  hook_crown_reach: +0.029  # <- f_hook_crown_h_over_ink_width: neutral 0.752 -> 0.7811
+                    # (sans/grotesque class mean, class spread 0.0410 > tol 0.03)
+  hook_depth: +0.116  # <- J_depth_over_cap_height: neutral -0.132 -> -0.0163 (sans/grotesque
+              # class mean, class spread 0.1748 > tol 0.03)
+  hook_ink_top: -0.091  # <- R6 corrected control: min(row(f_hook_ink_top_over_x_height),
+                # (genome(metrics.ascender) + genome(metrics.overshoot)) /
+                # genome(metrics.x_height)) = 1.4116 against neutral 1.503 [row
+                # f_hook_ink_top_over_x_height 1.4116 (sans/grotesque class mean, class
+                # spread 0.1557 > tol 0.03); genome metrics.ascender 738; genome
+                # metrics.overshoot 11; genome metrics.x_height 518; min 1.4116 1.4459 ->
+                # 1.4116]
+  hook_tip_inset: -0.008  # <- a_hook_tip_inset_over_ink_width: neutral 0.053 -> 0.0453
+                  # (sans/grotesque class mean, class spread 0.0368 > tol 0.03)
+  j@tail_swell: +0.05  # <- j_tail_terminal_swell_over_lc_stem: neutral 0.908 -> 0.9583
+                # (sans/grotesque class mean, class spread 0.1010 > tol 0.1)
+  joint_height: beyond-observed(-0.137)  # OVERRIDE row k_joint_height_over_body_height; R5. The row row-reads
+                # 0.587 and the family draws 0.45. The measurement: k's two rows (this
+                # one, 0.450 -> 0.587, and k_arm_angle_deg) take k's inside-envelope share
+                # 0.7826 -> 0.7565
+  loop_ink_top: +0.009  # <- six_loop_ink_top_over_cap_height: neutral 0.62 -> 0.6285
+                # (sans/grotesque class mean, class spread 0.0428 > tol 0.03)
+  lower_cut_reach: -0.01  # <- five_lower_terminal_shear_h_over_ink_width: neutral 0.117 -> 0.1071
+                   # (sans/grotesque class mean, class spread 0.0976 > tol 0.03)
+  near_control: +0.017  # <- R6 corrected control: genome(widths.quoteright@width) /
+                # genome(widths.quotedblright@width) * ledger(quoteright_tip_h_control) =
+                # 0.1550 against neutral 0.138 [genome widths.quoteright@width 0.1719;
+                # genome widths.quotedblright@width 0.3526; ledger
+                # quoteright_tip_h_control 0.3180]
+  nine@arc_widest: -0.043  # <- nine_outer_extreme_v_over_ink_height: neutral 0.576 -> 0.5334
+                   # (sans/grotesque class mean, class spread 0.0627 > tol 0.03)
+  nine@end_h: -0.017  # <- nine_tail_end_h_over_ink_width: neutral 0.155 -> 0.1377
+              # (sans/grotesque class mean, class spread 0.0705 > tol 0.03)
+  nine@end_v: +0.096  # <- nine_tail_end_v_over_cap_height: neutral 0.101 -> 0.1967
+              # (sans/grotesque class mean, class spread 0.1477 > tol 0.03)
+  numbersign@upper_bar: +0.006  # <- numbersign_upper_bar_v_over_cap_height: neutral 0.656 -> 0.6623
+                        # (sans/grotesque class mean, class spread 0.0405 > tol 0.03)
+  paren_foot: +0.01  # <- parenleft_foot_over_cap_height: neutral -0.254 -> -0.2439
+              # (sans/grotesque class mean, class spread 0.0665 > tol 0.03)
+  paren_taper: +0.044  # <- parenleft_terminal_over_waist_thickness_ratio: neutral 0.768 ->
+               # 0.8123 (sans/grotesque class mean, class spread 0.2451 > tol 0.1)
+  paren_top: -0.021  # <- parenleft_top_over_cap_height: neutral 1.087 -> 1.0660
+             # (sans/grotesque class mean, class spread 0.0471 > tol 0.03)
+  percent@diagonal_foot: +0.027  # <- percent_diagonal_foot_h_over_ink_width: neutral 0.206 -> 0.2330
+                         # (sans/grotesque class mean, class spread 0.0393 > tol 0.03)
+  percent@diagonal_top: -0.024  # <- percent_diagonal_top_h_over_ink_width: neutral 0.79 -> 0.7656
+                        # (sans/grotesque class mean, class spread 0.0380 > tol 0.03)
+  percent@lower_top: -0.003  # <- percent_lower_ring_top_v_over_cap_height: neutral 0.459 -> 0.4557
+                     # (sans/grotesque class mean, class spread 0.0390 > tol 0.03)
+  percent@upper_bottom: +0.005  # <- percent_upper_ring_bottom_v_over_cap_height: neutral 0.528 -> 0.5333
+                        # (sans/grotesque class mean, class spread 0.0558 > tol 0.03)
+  point_size: -0.037  # OVERRIDE row period_dot_ink_height_over_x_height; 0.242 -> 0.205. The
+              # class mean is 0.2215; the SQUARE-form sub-population's is 0.209 and the
+              # §a sweep peaks at 0.205 (period 0.8310 / 0.8574 / 0.8627 / 0.8431 /
+              # 0.8505 / 0.8369 / 0.8172 / 0.7984 over 0.185-0.22). A square-dot family
+              # sits below the all-72 number on purpose: the all-72 mean is the ROUND
+              # form's
+  quotedbl@top: -0.02  # <- quotedbl_top_over_cap_height: neutral 1.034 -> 1.0140 (sans/grotesque
+                # class mean, class spread 0.0527 > tol 0.03)
+  r@arm_swell: -0.053  # <- r_arm_terminal_swell_over_lc_stem: neutral 1.005 -> 0.9524
+               # (sans/grotesque class mean, class spread 0.1448 > tol 0.1)
+  reach_control: +0.036  # <- R6 corrected control: genome(widths.quoteright@width) /
+                 # genome(widths.quotedblright@width) * ledger(quoteright_top_h_control) =
+                 # 0.3325 against neutral 0.296 [genome widths.quoteright@width 0.1719;
+                 # genome widths.quotedblright@width 0.3526; ledger
+                 # quoteright_top_h_control 0.6820]
+  shoulder_crown: +0.068  # <- r_shoulder_crown_over_ink_width: neutral 0.745 -> 0.8125
+                  # (sans/grotesque class mean, class spread 0.1821 > tol 0.03)
+  six@end_h: +0.014  # <- six_head_end_h_over_ink_width: neutral 0.852 -> 0.8659
+             # (sans/grotesque class mean, class spread 0.0501 > tol 0.03)
+  six@end_v: -0.076  # <- six_head_end_v_over_cap_height: neutral 0.89 -> 0.8144
+             # (sans/grotesque class mean, class spread 0.1137 > tol 0.03)
+  slash@foot: +0.051  # <- slash_foot_over_cap_height: neutral -0.119 -> -0.0682 (sans/grotesque
+              # class mean, class spread 0.0787 > tol 0.03)
+  slash@top: -0.019  # <- slash_top_over_cap_height: neutral 1.054 -> 1.0347 (sans/grotesque
+             # class mean, class spread 0.0449 > tol 0.03)
+  start_control: -0.036  # <- R6 corrected control: 1 - genome(widths.quoteright@width) /
+                 # genome(widths.quotedblright@width) * (1 -
+                 # ledger(quoteright_tip_h_control)) = 0.6675 against neutral 0.704 [genome
+                 # widths.quoteright@width 0.1719; genome widths.quotedblright@width
+                 # 0.3526; ledger quoteright_tip_h_control 0.3180]
+  # stem_axis: NOT STATED (override)
+  #   NOT a value this family states: the dial is left UNSET, so j lands on
+  #   the ledger's own row-read neutral for j_stem_axis_over_ink_width. R0
+  #   would put it on the grotesque class mean; whether j should take that
+  #   is open. QUEUED
+  stem_centre: +0.06  # OVERRIDE row t_stem_centre_over_ink_width; R5. The row is FREE at mean
+               # 0.3904 over 72 faces and row-reads 0.390; the family draws 0.45. The
+               # measurement that holds it: landing 0.390 puts t BELOW the population's
+               # p05 under all four grotesque genomes -- the one absolute of the tier-2
+               # release gate, whose recorded bar is 0 -- and the median inside-envelope
+               # falls 0.7576 -> 0.7520 with it. What is missing is not a probe: it is
+               # t's crossbar construction, which is work of its own
+  stem_free_top: +0.097  # <- four_stem_free_top_over_ink_height: neutral 0.637 -> 0.7338
+                 # (sans/grotesque class mean, class spread 0.1263 > tol 0.03)
+  straight_top: -0.02  # <- apostrophe_top_over_cap_height: neutral 1.034 -> 1.0139
+                # (sans/grotesque class mean, class spread 0.0529 > tol 0.03)
+  tail_belly_reach: +0.017  # <- l_tail_waypoint_h_over_ink_width: neutral 0.6 -> 0.6175
+                    # (sans/grotesque class mean, class spread 0.1027 > tol 0.03)
+  tail_bottom_centre: +0.021  # <- j_tail_bottom_h_over_ink_width: neutral 0.268 -> 0.2888
+                      # (sans/grotesque class mean, class spread 0.0755 > tol 0.03)
+  tail_depth: +0.001  # <- g_tail_terminal_over_descender: neutral 0.322 -> 0.3230
+              # (sans/grotesque class mean, class spread 0.1224 > tol 0.03, through the
+              # ledger's derive: -row(g_tail_terminal_over_descender))
+  tail_lower_reach: +0.054  # <- question_tail_lower_h_over_ink_width: neutral 0.431 -> 0.4852
+                    # (sans/grotesque class mean, class spread 0.0940 > tol 0.03)
+  tail_reach: +0.044  # <- question_stem_foot_h_over_ink_width: neutral 0.419 -> 0.4629
+              # (sans/grotesque class mean, class spread 0.0737 > tol 0.03)
+  tail_taper: +0.229  # <- question_stem_foot_width_over_lc_stem: neutral 0.741 -> 0.9704
+              # (sans/grotesque class mean, class spread 0.3952 > tol 0.1)
+  tail_terminal_centre: +0.0  # OVERRIDE row g_tail_terminal_centre_over_ink_width; R5, a style choice
+                        # inside the row's band (2026-12-03). The single-storey g's tail ends
+                        # 0.147 of the ink width in from the left, the row's neutral, where the
+                        # grotesque class's mean is 0.1871 (sd 0.0894, n over the faces that draw
+                        # a free tail terminal): 0.45 class sd toward the longer tails. At the
+                        # class mean the tail's end stood well short of the bowl's left extreme
+                        # and the tail read short under its bowl; the class's spread covers tails
+                        # from that short to ones level with the bowl (0.097 is -1 sd)
+  tail_terminal_height: -0.064  # <- l_tail_terminal_over_x_height: neutral 0.2 -> 0.1364 (sans/grotesque
+                        # class mean, class spread 0.0659 > tol 0.03)
+  tail_terminal_tip: -0.023  # <- y_tail_terminal_tip_over_ink_width: neutral 0.099 -> 0.0759
+                     # (sans/grotesque class mean, class spread 0.1072 > tol 0.03)
+  tail_turn_height: -0.149  # <- l_turn_v_over_x_height: neutral 0.25 -> 0.1014 (sans/grotesque class
+                    # mean, class spread 0.0375 > tol 0.03)
+  tail_waist_height: -0.026  # <- question_tail_waist_v_over_cap_height: neutral 0.565 -> 0.5390
+                     # (sans/grotesque class mean, class spread 0.0604 > tol 0.03)
+  tail_waist_lean: -5.302  # <- question_tail_steepest_direction_deg: neutral 44.86 -> 39.5584
+                   # (sans/grotesque class mean, class spread 23.0058 > tol 3)
+  tail_waist_reach: +0.037  # <- question_tail_waist_h_over_ink_width: neutral 0.649 -> 0.6861
+                    # (sans/grotesque class mean, class spread 0.0920 > tol 0.03)
+  terminal_height: -0.087  # OVERRIDE row s_terminal_face_centre_over_x_height; R5, a held reading
+                   # (2026-12-05). The delta is 0.75 less the row's neutral, 0.837: the s's
+                   # upper terminal's centreline end stands at 0.75 of the x-height, where
+                   # the retired control stood it, and every outline is byte-identical (the
+                   # ink face reads 0.761; grotesque class 0.7869, sd 0.0531, n 15). Moving
+                   # it up moves the S's and the dollar sign's upper terminal with it, and
+                   # between 0.76 and 0.77 their held horizontal cut turns vertical
+                   # (S_upper_cut_plane_deg, grotesque 10.3, sd 15.1) and the S's terminal
+                   # bottom falls 0.766 -> 0.680 of the cap height (0.7559, sd 0.0503). At
+                   # 0.803, where the s's face reads 0.82, s_aperture_over_x_height reads
+                   # 0.265 against 0.2037 (sd 0.0335), +1.8 sd, where the class's own faces
+                   # at 0.82 read about 0.222. Lifting the hold wants the S and the dollar
+                   # sign on a height of their own and an s whose mouth narrows as the
+                   # population's does when its terminals shorten
+  terminal_inset: -0.015  # <- s_upper_terminal_inset_over_ink_width: neutral 0.049 -> 0.0335
+                  # (sans/grotesque class mean, class spread 0.0471 > tol 0.03)
+  three@lower_end_v: +0.052  # <- three_lower_end_v_over_cap_height: neutral 0.188 -> 0.2404
+                     # (sans/grotesque class mean, class spread 0.1038 > tol 0.03)
+  three@lower_swell: +0.04  # <- three_lower_terminal_swell_over_lc_stem: neutral 0.973 -> 1.0134
+                     # (sans/grotesque class mean, class spread 0.1078 > tol 0.1)
+  three@upper_end_v: -0.029  # <- three_upper_end_v_over_cap_height: neutral 0.808 -> 0.7790
+                     # (sans/grotesque class mean, class spread 0.0861 > tol 0.03)
+  three@upper_swell: +0.066  # <- three_upper_terminal_swell_over_lc_stem: neutral 0.907 -> 0.9730
+                     # (sans/grotesque class mean, class spread 0.1825 > tol 0.1)
+  throat_gap: -0.063  # <- e_aperture_over_x_height: neutral 0.239 -> 0.1765 (sans/grotesque
+              # class mean, class spread 0.1057 > tol 0.03)
+  tip_depth: +0.033  # <- comma_ink_depth_over_x_height: neutral -0.292 -> -0.2589
+             # (sans/grotesque class mean, class spread 0.0801 > tol 0.03)
+  tittle_gap: -0.036  # OVERRIDE row i_tittle_gap_over_x_height; 0.216 -> 0.180. Its own dial
+              # and its own measured optimum: at size 0.205 the gap sweep reads i 0.9563
+              # / 0.9711 / 0.9813 / 0.9734 / 0.9563 / 0.9417 / 0.9250 over gap
+              # 0.16-0.22, a clean peak at 0.18, which puts the tittle's ink top at
+              # 1.385 x-heights against the v1 fit set's 1.372-1.380
+  tittle_size: -0.018  # OVERRIDE row i_tittle_ink_height_over_x_height; 0.223 -> 0.205, the same
+               # family number. The class mean is 0.2039 and the square-form
+               # sub-population's 0.194
+  top_corner_inboard: +0.004  # <- z_corner_inboard_over_ink_width: neutral 0.901 -> 0.9049
+                      # (sans/grotesque class mean, class spread 0.0314 > tol 0.03)
+  turn_depth: +0.15  # <- j_turn_over_descender: neutral 0.35 -> 0.5003 (sans/grotesque class
+              # mean, class spread 0.0665 > tol 0.03)
+  turn_height: +0.157  # <- J_tail_return_over_cap_height: neutral 0.104 -> 0.2610
+               # (sans/grotesque class mean, class spread 0.2326 > tol 0.03)
+  two@upper_swell: +0.081  # <- two_upper_terminal_swell_over_lc_stem: neutral 0.917 -> 0.9982
+                   # (sans/grotesque class mean, class spread 0.1219 > tol 0.1)
+  underscore@depth: +0.012  # <- underscore_centre_over_cap_height: neutral -0.133 -> -0.1213
+                    # (sans/grotesque class mean, class spread 0.0485 > tol 0.03)
+  upper_terminal_end: -0.015  # <- two_upper_terminal_end_over_ink_height: neutral 0.729 -> 0.7141
+                      # (sans/grotesque class mean, class spread 0.0645 > tol 0.03)
+  vertex_depth: -0.065  # OVERRIDE row M_vertex_over_cap_height; R5. The row's grotesque class
+                # mean is 0.0731 against a neutral of 0.0, so R0 states +0.073 -- and
+                # reading it lifts M's vertex off the BASELINE and breaks two signed
+                # properties of the M-corner measurement: the arm's root on the stem's
+                # rail moves 702.25 -> 701.61 and M.l.top's junction density leaves its
+                # band at 1.2500000000000002 against a ceiling of 1.25. Measured again on
+                # the generated genome: §b reports `M.l.top: above band (1.250 > 1.25)`
+                # and `M.r.top` with it, in every genome that states the dial, and M
+                # becomes the worst glyph of §a at 0.5622. 0.0 is the frame's BASELINE and
+                # §0.1 exempts a frame value from the magnitude rule. The row is ROW-READ,
+                # so its neutral IS the population's 0.065 and leaving the dial UNSET
+                # lands M's vertex exactly where the measurement says it must not go; the
+                # delta -0.065 restores the 0.0
+counters:
+  area: 1.0  # OVERRIDE no row; no row, and the value is the identity: a multiplier of
+        # 1.0 on the counter-area target scales nothing. A row would state a
+        # counter's area over the square of the x-height per glyph over the bound
+        # 72; refdata/metrics/counter-areas.json holds exactly that shape for the
+        # v1 fit set and has never been run over the population
+  tolerance: 0.1  # OVERRIDE no row; no row: how far a counter may sit from its target
+             # before the resolver complains. It is a check's band and not a letterform
+             # quantity -- the population cannot state one, and the honest place for it
+             # is methodology.yaml. Reported as such rather than probed
+spacing:
+  method: profile-area  # OVERRIDE no row; not a number: the loader's own enumeration, as
+          # roles.spine.cusp
+  area: 0.14  # OVERRIDE no row; NO ROW, and the derivation claimed here is real but
+        # runs over a face and not over the population: a reference n's right
+        # sidebearing (~69 units at upm 1000) over the band with the depth cap
+        # gives ~38.6k square units = 0.14 x x_height^2 (ARCHITECTURE §9,
+        # reproduced by tools/calibrate_sidebearings.py). It is derivable from
+        # rows the population COULD state: the ten *_sidebearing_mean_over_lc_stem
+        # rows landed are punctuation only, and what is missing is
+        # n_sidebearing_mean_over_lc_stem (or the same for the flat-sided
+        # lowercase set) plus n's own counter area. With those two the multiplier
+        # is arithmetic. On the probe queue, and the one no-row dial with a stated
+        # recipe
+  depth: 0.15  # OVERRIDE no row; no row: how far into a glyph's profile the area is
+         # integrated, as a fraction of the frame. A property of the spacing METHOD
+         # rather than of a letterform; no reference face states one. Reported
+  band: [-0.02, 1.02]  # OVERRIDE no row; no row: the vertical band the profile area is taken
+        # over, in the glyph's own frame span. A method property, as
+        # spacing.depth; the two hundredths of overshoot on each end are the
+        # frame's own overshoot policy restated, not a measurement
+  word_space: 0.2499  # <- space_advance_over_em 0.2499 (72-face mean, class spread 0.0099 <=
+              # tol 0.03)
+  x_flat: 1.0172  # <- spacing_x_flat_multiplier 1.0172 (sans/grotesque class mean, class
+          # spread 0.0448 > tol 0.03)
+  x_round: 0.9262  # <- spacing_x_round_multiplier 0.9262 (sans/grotesque class mean, class
+           # spread 0.0422 > tol 0.03)
+  x_diagonal: 0.9663  # <- spacing_x_diagonal_multiplier 0.9663 (sans/grotesque class mean,
+              # class spread 0.0386 > tol 0.03)
+  x_open: 0.9716  # <- spacing_x_open_multiplier 0.9716 (72-face mean, class spread 0.0148
+          # <= tol 0.03)
+  cap_flat: 1.0415  # <- spacing_cap_flat_multiplier 1.0415 (sans/grotesque class mean, class
+            # spread 0.0445 > tol 0.03)
+  cap_round: 0.9999  # <- spacing_cap_round_multiplier 0.9999 (72-face mean, class spread
+             # 0.0289 <= tol 0.03)
+  cap_diagonal: 1.0149  # <- spacing_cap_diagonal_multiplier 1.0149 (sans/grotesque class mean,
+                # class spread 0.0332 > tol 0.03)
+  cap_open: 1.0343  # <- spacing_cap_open_multiplier 1.0343 (72-face mean, class spread 0.0127
+            # <= tol 0.03)
+  spanning: 1.0435  # <- spacing_spanning_multiplier 1.0435 (72-face mean, class spread 0.0195
+            # <= tol 0.03)
+kerning:
+  model: class-residual  # OVERRIDE no row; not a number: the loader's own enumeration, as
+         # roles.spine.cusp
+  max: 0.1431  # <- kern_max_over_em 0.1431 (72-face mean, class spread 0.0157 <= tol
+       # 0.03)
+renderer_params:
+  grotesque: {}

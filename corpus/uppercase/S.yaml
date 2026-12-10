@@ -1,0 +1,14 @@
+# S is s, drawn in the cap frame (construction).
+letter: S
+codepoint: 0x53
+frame: {vertical: cap}
+width: {cluster: cap_upright}
+construction:
+  from: s/plain
+  transform: reframe(cap)
+  strength: like
+  overrides:
+    start: {}
+    side:  {}
+asserts:
+  - "universal(S_base_over_crown)"

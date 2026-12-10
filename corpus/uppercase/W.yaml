@@ -1,0 +1,9 @@
+# W is w, drawn in the cap frame (construction).
+letter: W
+codepoint: 0x57
+frame: {vertical: cap}
+width: dof(W@width)
+construction:
+  from: w/plain
+  transform: reframe(cap)
+  strength: is

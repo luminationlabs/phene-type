@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PheneType playground</title>
+<meta name="description" content="Turn the dials of a PheneType style and watch real glyphs being computed in your browser.">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<header class="masthead">
+  <h1>PheneType <span class="sub">playground</span></h1>
+  <p>Real fonts computed from the structure of each character and measured
+  data about how typefaces are drawn, running entirely in your browser.
+  <a id="repo" href="https://github.com/luminationlabs/phene-type">Source on GitHub</a>.</p>
+</header>
+
+<main class="layout">
+  <div class="stage" id="stage">
+    <div class="specimen-field" id="specimen-field">
+      <label class="specimen-label" for="specimen">Specimen text</label>
+      <input id="specimen" class="specimen" type="text" value="Handgloves"
+             spellcheck="false" autocomplete="off" maxlength="60">
+    </div>
+    <section class="viewer" id="viewer" aria-label="Preview">
+      <figure class="preview" id="preview" aria-live="off">
+        <svg id="canvas" role="img" aria-label="Preview of the specimen text"></svg>
+      </figure>
+      <p class="status" id="status" role="status">Starting…</p>
+      <p class="drawn-note" id="drawn-note" hidden></p>
+      <ul class="problems" id="problems" aria-label="Characters not drawn" hidden></ul>
+    </section>
+    <div class="stage-foot" id="stage-foot">
+      <p class="note">The preview sets each glyph on its own advance width, without
+      kerning. The downloaded font is kerned.</p>
+      <div class="download">
+        <button id="build" type="button" disabled>Build font and download (.otf)</button>
+        <span class="download-note" id="build-note">A full build takes about ten seconds or more.</span>
+      </div>
+    </div>
+  </div>
+
+  <aside class="controls" aria-label="Controls">
+    <div class="field">
+      <label for="style">Style</label>
+      <select id="style" disabled></select>
+      <p class="hint" id="style-hint"></p>
+    </div>
+    <div class="field">
+      <label for="renderer">Renderer</label>
+      <select id="renderer" disabled aria-describedby="renderer-hint"></select>
+      <p class="hint" id="renderer-hint">Each style is drawn by its own renderer; a showcase renderer draws any style.</p>
+    </div>
+    <div class="renderer-options" id="renderer-options" role="group"
+         aria-labelledby="renderer-options-label" hidden>
+      <span class="renderer-options-label" id="renderer-options-label">Renderer options</span>
+      <div id="renderer-option-rows"></div>
+    </div>
+    <div id="knobs" class="knobs"></div>
+    <div class="shuffle" role="group" aria-labelledby="shuffle-label">
+      <span class="shuffle-label" id="shuffle-label">Randomize</span>
+      <button id="nudge" type="button" disabled>Nudge</button>
+      <button id="surprise" type="button" disabled>Surprise me</button>
+    </div>
+    <p class="hint">Nudge moves every letter-shape dial a little from where it
+    is, staying inside the measured band. Surprise me makes a new typeface
+    from the style: a different weight, width and x-height, the letters'
+    widths moved together, and the other dials near the style's own. If the
+    engine cannot draw a glyph of the specimen, it eases the surprise back
+    toward the style, at most twice. Spacing, kerning, the tunables and the
+    renderer stay as they are. Reset brings back the style and the
+    renderer's own options.</p>
+    <div class="dial-head">
+      <h2>All dials</h2>
+      <button id="reset" type="button" class="link" disabled>Reset</button>
+    </div>
+    <p class="hint">A shaded band under a slider is the range measured across
+    the reference typefaces in the ledger; the tick is the style's own value.</p>
+    <div id="groups"></div>
+  </aside>
+</main>
+
+<footer class="foot">
+  <p>The first visit downloads about 15 MB (Python, numpy, fontTools,
+  CanvasKit and the engine). Fonts you build are yours.</p>
+</footer>
+</body>
+</html>

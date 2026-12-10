@@ -1,0 +1,36 @@
+# The straight double quote: the straight apostrophe's mark, twice.
+letter: quotedbl
+codepoint: 0x22
+frame: {vertical: cap}
+width: dof(quotedbl@width)
+default: plain
+alternates:
+  plain:
+    nodes: {}
+    edges: {}
+    use:
+      - device: apostrophe/quote
+        weld: {top: left}
+        share: full
+        strength: like
+        as: {mark: left, mark.top: left.top, mark.tip: left.tip}
+        overrides:
+          left.top:
+            h: 'axis(dof(quotedbl@left_control))'
+            v: 'axis(dof(quotedbl@top))'
+          left.tip:
+            h: 'axis(dof(quotedbl@left_control))'
+            v: 'axis(dof(quotedbl@foot))'
+      - device: apostrophe/quote
+        weld: {top: right}
+        share: full
+        strength: like
+        as: {mark: right, mark.top: right.top, mark.tip: right.tip}
+        overrides:
+          right.top:
+            h: 'axis(dof(quotedbl@right_control))'
+            v: 'axis(dof(quotedbl@top))'
+          right.tip:
+            h: 'axis(dof(quotedbl@right_control))'
+            v: 'axis(dof(quotedbl@foot))'
+    counters: {}

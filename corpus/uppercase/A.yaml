@@ -1,0 +1,25 @@
+# Inverted-V frame plus a crossbar teeing onto both legs; the right half is
+# mirrored from the left.
+letter: A
+codepoint: 0x41
+frame: {vertical: cap}
+width: dof(A@width)
+default: plain
+alternates:
+  plain:
+    symmetry:
+      kind: mirror
+      axis: {h: centre}
+      maps: {down: up}
+      generates: {se: sw, bar.r: bar.l}
+    nodes:
+      apex:  {junction: apex, at: {h: centre, v: top}}
+      sw:    {at: {h: left, v: bottom}}
+      bar.l: {junction: tee, at: {h: on(down), v: 'axis(dof(bar_height))'}}
+    edges:
+      down: {role: arm, form: line, from: apex, to: sw, through: [{node: bar.l}]}
+      up:   {role: leg, form: line, from: apex, to: se, through: [{node: bar.r}]}
+      bar:  {role: crossbar, form: line, from: bar.l, to: bar.r}
+    counters:
+      counter:   {type: closed, bounds: [down, up, bar]}
+      lower: {type: open, bounds: [down, up, bar], opening: [sw, se], faces: down}

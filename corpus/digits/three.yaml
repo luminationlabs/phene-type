@@ -1,0 +1,40 @@
+# Two right-bulging bowls meeting at a pointed waist.
+letter: three
+codepoint: 0x33
+frame: {vertical: cap}
+width: like(E)
+default: plain
+alternates:
+  plain:
+    nodes:
+      start: {at: {h: axis(dof(upper_terminal_reach)),
+                   v: 'axis(dof(three@upper_end_v))'}}
+      waist: {junction: joint, at: {h: axis(dof(waist_control)), v: centre}}
+      end:   {at: {h: 'axis(dof(lower_terminal_cut))',
+                   v: 'axis(dof(three@lower_end_v))'}}
+    edges:
+      upper:
+        role: bowl
+        form: arc
+        from: start
+        to: waist
+        through:
+          - {h: centre, v: ink(1.0)}
+          - {h: solve, v: axis(dof(upper_widest_control))}
+      lower:
+        role: bowl
+        form: arc
+        from: waist
+        to: end
+        through:
+          - {h: right,  v: axis(dof(lower_widest_control))}
+          - {h: centre, v: bottom}
+    relations:
+      - {kind: width-ratio, of: upper, to: lower, domain: ink,
+         value: "dof(three@upper_over_lower)"}
+    counters:
+      upper: {type: open, bounds: [upper], opening: [start], faces: left}
+      lower: {type: open, bounds: [lower], opening: [end], faces: left}
+    terminals:
+      end: {finish: {swell: 'dof(three@lower_swell)'}}
+      start: {finish: {swell: 'dof(three@upper_swell)'}}

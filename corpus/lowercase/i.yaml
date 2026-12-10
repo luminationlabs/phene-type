@@ -1,0 +1,28 @@
+# The dotted stem.  Exports the corpus's tittle as `tittle`.
+letter: i
+codepoint: 0x69
+frame: {vertical: x}
+width: dof(i@width)
+default: plain
+alternates:
+  plain:
+    nodes:
+      top:  {at: {h: centre, v: top}}
+      foot: {at: {h: centre, v: bottom}}
+    edges:
+      stem: {role: stem, form: line, from: top, to: foot}
+      dot:
+        role: tittle
+        form: line
+        stack:
+          over: x_height
+          gap:  'dof(tittle_gap)'
+          size: 'dof(tittle_size)'
+          axis: centre
+    counters: {}
+devices:
+  # the stack j welds to its own axis, exported by name.
+  tittle:
+    nodes: [dot.top, dot.foot]
+    edges: [dot]
+    ports: {host: dot.foot}

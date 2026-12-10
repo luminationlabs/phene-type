@@ -1,0 +1,24 @@
+# The square dot device: a short stem-wide line on the baseline.  Degenerate
+# h-frame.  Exports the dot as `dot`.
+letter: period
+codepoint: 0x2E
+frame: {vertical: x}
+width: dof(period@width)
+default: plain
+alternates:
+  plain:
+    nodes:
+      dot.top:  {at: {h: centre,
+                      v: 'axis(dof(point_size))'}}
+      dot.foot: {at: {h: centre, v: bottom}}
+    edges:
+      dot: {role: tittle, form: line, from: dot.top, to: dot.foot}
+    counters: {}
+devices:
+  # the one dot, exported: the colon takes it twice, the semicolon once beside
+  # the comma, and the question and exclamation marks once each.  Two ports,
+  # because a dot has two ends and a consumer may weld either.
+  dot:
+    nodes: [dot.top, dot.foot]
+    edges: [dot]
+    ports: {foot: dot.foot, top: dot.top}

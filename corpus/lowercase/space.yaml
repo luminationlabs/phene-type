@@ -1,0 +1,5 @@
+# Metrics-only glyph (`advance_only`): no structure, no outline, no identity
+# row.
+letter: space
+codepoint: 0x20
+advance_only: true

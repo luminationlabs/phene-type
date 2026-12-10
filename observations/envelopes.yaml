@@ -1,0 +1,214 @@
+# The ENVELOPE TABLE -- the observation tier, beside the ledger and the binding table.
+#
+# An `envelope:` says WHERE MATERIAL REALITY HAS BEEN OBSERVED for a style
+# parameter: which population row the parameter is judged
+# against, whether that row is the quantity or only its closest published
+# correlate, and -- where no probe reaches it at all -- the measurement that
+# would give it one.  All three are statements ABOUT A POPULATION, which
+# BOUNDARIES §2.1 says may never be DNA; that is why they live here and not
+# in `corpus/params.yaml`.
+#
+# NO RANGES ARE WRITTEN HERE.  A declaration names its row and nothing else;
+# `phene_type.schema.envelopes.carrier_ranges` reads the observed range and
+# the per-class bands off `refdata/wide/verdicts.json` at the point of use.
+# A range cannot drift from the row it is computed from, so the declaration IS
+# the row -- zero drift by construction rather than by a check.
+#
+# ---------------------------------------------------------------------------
+# The two forms, exactly one per style parameter.
+# ---------------------------------------------------------------------------
+#
+#   measure: <row>     the style parameter is judged against this population row.
+#     proxy: true      ... which is the closest published CORRELATE and not
+#                      the quantity.  Indicative only: a proxy may never be
+#                      the parameter's own `evidence:`, and a
+#                      `beyond-observed()` judged against one warns instead
+#                      of erroring.
+#     as: <expression>  ... read through a stated CONVERSION, because the row
+#                      measures the same quantity in other terms -- the
+#                      parameter's complement (junction.taper), or the same
+#                      line under another sign convention (spine.slope).
+#                      Arithmetic over exactly one `row(<measure>)`, which
+#                      must be the row this envelope binds: the same surface a
+#                      ledger control's `derive:` takes, and evaluated the same
+#                      way -- plus the named conversions the resolver itself
+#                      applies (`kappa(...)`, a superellipse exponent as the
+#                      control-leg ratio of its quadrant cubic, which is a
+#                      curve's tension) -- so the band is READ in the parameter's own units
+#                      rather than described in prose and left in the row's.
+#                      Why the parameter is the row in other terms goes in a
+#                      comment above the entry; the expression is the only
+#                      statement anything reads, so the two cannot disagree.
+#
+#   unobserved: "<probe>"
+#                      no observation exists.  Legal, honest and COUNTED:
+#                      `phene-type lint`'s `unobserved-envelope` column is a
+#                      work list, and the string is the measurement that would
+#                      close it.  An entry with no wish is a shrug wearing the
+#                      column's clothes, and the loader refuses it.
+#
+# A style parameter with no entry here declares no envelope at all, which is a
+# different statement from `unobserved:` and is not counted.  The five enums,
+# `junction.ink_trap` (reserved at zero) and `junction.confluence_offset` are
+# in that state.
+#
+# STYLE-PARAMETER NAMES are `<role>.<param>` and `classtables.<name>` -- the corpus tier's
+# own key space, addressed from the observation tier, the same direction `bindings.yaml`
+# takes.  This file is keyed by STYLE PARAMETER where the ledger is keyed by MEASURE
+# and the binding table by FEATURE: three key spaces, three files, which is
+# why this is not a third block inside one of the others.
+#
+# Swap the ledger, swap this file with it.  The three of them are one tier.
+
+envelopes:
+  aperture.openness:
+    measure: e_aperture_over_x_height
+    proxy: true
+  bowl.attach_inset:
+    measure: b_bowl_entry_v_over_x_height
+  bowl.entry_weight:
+    measure: b_bowl_entry_weight_over_lc_stem
+  bowl.entry_reach:
+    measure: b_bowl_entry_reach_over_lc_stem
+  bowl.joint_departure:
+    unobserved: >-
+      skeleton departure tangent of a bowl leaving a stem or drop joint,
+      minus the cardinal, applied wide -- the same reading $shoulder.entry_angle
+      awaits, one junction kind over.  TRIED and REFUSED (2026-09-25,
+      tools/measure_departure.py): a ridge walk to the five's shoulder read
+      37 faces with a spread of 122 degrees (sd 45) -- a locator finding
+      different features on different faces, withdrawn before landing --
+      and on our own build the ridge's departure does not move with this
+      parameter (no shoulder found at 0, 10 or 20 degrees, 91.8 read at 30
+      where 120 would be the parameter's), because the thinned ridge past a
+      joint follows the merged ink and not the centreline's tangent.  The
+      dial keeps its hand value until an instrument reads the centreline's
+      own tangent at a joint.
+  # the superellipse exponent read off the o's ring skeleton, and the
+  # parameter is (n - 2) / 4 by ARCHITECTURE decision 24; the counter's
+  # aspect ratio was this envelope's proxy until the exponent was measured.
+  bowl.squareness:
+    measure: o_ring_exponent
+    as: (row(o_ring_exponent) - 2) / 4
+  bowl.weight:
+    measure: o_thick_over_lc_stem
+  classtables.crown_step:
+    measure: b_crown_offset_over_ink_width
+  classtables.spur_reach:
+    measure: a_stem_inset_over_ink_width
+  crossbar.height:
+    measure: e_bar_centre_over_x_height
+  crossbar.weight:
+    measure: e_bar_weight_over_lc_stem
+  dot.width:
+    measure: period_dot_width_over_lc_stem
+  # The style parameter is the RELIEF and the row measures what survives, so
+  # the parameter's quantity is one minus the row's.
+  junction.taper:
+    measure: font_junction_over_naive_ratio
+    as: 1 - row(font_junction_over_naive_ratio)
+  junction.taper_extent:
+    unobserved: 'ink-deficit falloff length at n''s branch: distance along the arch
+      at which local darkness returns to nominal, in stem widths'
+  positions.bowl_terminal_top:
+    unobserved: c's and G's upper-terminal inner-face height (c.yaml's own stated
+      construction, run over the corpus)
+  positions.optical_centre:
+    measure: H_bar_centre_over_cap_height
+  shoulder.entry_angle:
+    # the shoulder's NOTCH -- how far below the crown the arch's outer edge
+    # leaves the stem -- is the obliquity's visible correlate and the closest
+    # published one: on our own build it rises with the entry angle at a fixed
+    # springing (the calibration in tools/measure_shoulder_notch.py, 2026-09-26), but it is the springing's and the
+    # weight's too, so it indicates and never warrants.  The direct reading --
+    # the centreline's own tangent at the branch -- refused three ways on the
+    # medial axis: over the first half stem (tools/measure_departure.py, 73-85
+    # degrees for entry angles of 5-45, not monotone), and from the clean
+    # ridge beyond it fitted as a quadratic, a circle or the resolver's own
+    # arch (a54feb5: entry and springing trade off along the clean stretch).
+    # The row the angle is SOLVED against (2026-09-27): the arch's centreline
+    # a fifth of the way from the stem's centre to the far stem's, where the
+    # springing run stands clear of the junction -- a height, which the merge
+    # does not confound, monotone in the entry angle on our own build.  The
+    # row is not the angle, so the binding stays a proxy; the genomes carry
+    # the solved value with the row named on it.
+    measure: n_arch_ridge_at_fifth_over_x_height
+    proxy: true
+  # the springing quadrant's centre, fitted on the population's own ridge
+  # (tools/measure_shoulder_notch.py, 2026-09-28): the height on the stem's
+  # axis the arch's centreline rises from, as a via-opposite distance -- the
+  # dial's own quantity, read on the n whose springing it is, where it had
+  # been a proxy read on the U.  The far quadrant has its own dial below.
+  shoulder.spring:
+    measure: n_arch_spring_over_x_height
+  # the springing quadrant's exponent, fitted with its centre; the same
+  # `(n - 2) / 4` conversion as $bowl.squareness's, and every class reads
+  # BELOW 2 -- the lowercase arch rises in a quadrant rounder than an
+  # ellipse, where the o's ring is squarer, which is why it is not one dial
+  shoulder.squareness:
+    measure: n_arch_spring_exponent
+    as: (row(n_arch_spring_exponent) - 2) / 4
+  # the far quadrant's blend height -- where the arch's curve becomes the
+  # straight run into the far stem.  The row is the ridge a fifth from the
+  # far stem's centre, a height the blend moves monotonically on our own
+  # build (0.918 / 0.925 / 0.936 for 0.66 / 0.72 / 0.78, 2026-09-28) and
+  # not the blend itself, so it indicates and the dial is solved against it
+  shoulder.descent:
+    measure: n_arch_ridge_at_far_fifth_over_x_height
+    proxy: true
+  # the column the arch's centreline crowns at, as a fraction of the gap
+  # between its stems' centres from the springing stem, read with the column
+  # free on the extreme of the arch's vertical runs' midpoints
+  # (tools/measure_arch_crown.py, 2026-12-03): the dial's own quantity
+  shoulder.crown:
+    measure: n_arch_crown_column_over_gap
+  # the crown's own weight over the stem, read perpendicular to the ridge at
+  # the arch's crown (tools/measure_arch_weight.py, 2026-09-27); the n's
+  # counter width was this envelope's proxy until the crown was measured.
+  shoulder.taper:
+    measure: n_arch_weight_at_crown_over_lc_stem
+  # the two ends of the ramp: the arch's weight where it travels straight up
+  # (the springing run) and straight down (the descent).  The rows read the
+  # ramp a fifth and four fifths of the way across, where the arch is steep
+  # but not vertical, so each binds as a proxy and the genomes carry the
+  # value solved against its row on their own build, as the entry angle does.
+  shoulder.rise_weight:
+    measure: n_arch_weight_at_fifth_over_lc_stem
+    proxy: true
+  shoulder.fall_weight:
+    measure: n_arch_weight_at_descent_over_lc_stem
+    proxy: true
+  spine.inflection:
+    unobserved: run-midpoint curvature sign-change height on s's skeleton (the machinery
+      of s_skeleton_point_rms_over_ink_width re-used)
+  # The same line, stated twice.  The row is the direction of s's spine
+  # CENTRELINE where it crosses its middle, read off the thinned ink
+  # (tools/measure_spine_tangent.py), CCW from the positive x-axis travelling
+  # UPWARDS, so a back-leaning spine reads between 90 and 180.  The style
+  # parameter is a `tangent:`, and a tangent is degrees CCW from the
+  # horizontal in the resolved space -- an undirected direction, so the same
+  # line is the row's reading less a half turn.  Until 2026-11-23 this bound
+  # `s_spine_angle_deg`, the slope of the middles of the horizontal ink runs
+  # over 0.42-0.58 of the ink height: on a spine that bends through its
+  # middle those runs are long and their middles lean seven or eight degrees
+  # steeper than the centreline (s: grotesque 154.6 against 165.0, serif
+  # 148.0 against 157.9), and at that tangent the s's bowls turned in a
+  # corner into a straight spine.  That row stays evidence.
+  spine.slope:
+    measure: s_spine_centreline_angle_deg
+    as: row(s_spine_centreline_angle_deg) - 180
+  # The same quantity in other units.  The row is the superellipse exponent n
+  # of the s's spine centreline's two outer quadrants, crown and base
+  # (tools/measure_spine_fullness.py); the dial is the control-leg ratio the
+  # chain builder gives every span of the double curve, and in a quadrant
+  # whose ends are horizontal and vertical that ratio is kappa(n), the leg of
+  # the cubic that passes through the superellipse's 45-degree point
+  # (resolver/curves.py).  One dial sets every span, so the row is both
+  # quadrants' mean.  On our own s the instrument reads the dial back to
+  # +0.02 to +0.05 in n over 0.50-0.65.
+  spine.tension:
+    measure: s_spine_exponent
+    as: kappa(row(s_spine_exponent))
+  terminal.angle:
+    unobserved: cut-face orientation at s/e/c terminals (edge-direction histogram
+      over the terminal face)

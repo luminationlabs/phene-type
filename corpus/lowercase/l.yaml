@@ -1,0 +1,36 @@
+# Degenerate h-frame: one stem, and the letter's whole structural h-extent is
+# that stem.  Alternate `tailed`: t's tail-out device, drawn to l's own measure.
+letter: l
+codepoint: 0x6C
+frame: {vertical: x}
+width: like(i)
+default: plain
+alternates:
+  plain:
+    nodes:
+      top:  {at: {h: centre, v: ascender}}
+      foot: {at: {h: centre, v: bottom}}
+    edges:
+      stem: {role: stem, form: line, from: top, to: foot}
+    counters: {}
+  tailed:
+    width: like(j)
+    tags: [tailed]
+    nodes:
+      top: {at: {h: left, v: ascender}}
+    edges:
+      stem: {role: stem, form: line, from: top, to: turn}
+    use:
+      - device: t/tail-out
+        weld: {host: stem}
+        # `share: structure`: the graph, the roles and the port are t/tail-out's
+        # and are checked against it; the measures are l's own.
+        share: structure
+        overrides:
+          turn:     {h: left,
+                     v: 'axis(dof(tail_turn_height))'}
+          tail.end: {h: right,
+                     v: 'axis(dof(tail_terminal_height))'}
+          tail#0:   {h: 'axis(dof(tail_belly_reach))',
+                     v: 'axis(dof(tail_belly_depth))'}
+    counters: {}

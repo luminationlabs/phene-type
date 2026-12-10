@@ -1,0 +1,9 @@
+# slash, mirrored left-for-right (construction).
+letter: backslash
+codepoint: 0x5C
+frame: {vertical: cap}
+width: like(slash)
+construction:
+  from: slash/plain
+  transform: mirror-h
+  strength: like

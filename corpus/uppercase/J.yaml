@@ -1,0 +1,22 @@
+# Right stem into a left-hooking baseline tail.
+letter: J
+codepoint: 0x4A
+frame: {vertical: cap}
+width: dof(J@width)
+default: plain
+alternates:
+  plain:
+    nodes:
+      top:      {at: {h: right, v: top}}
+      turn:     {junction: tangent, at: {h: right, v: 'axis(dof(turn_height))'}}
+      tail.end: {at: {h: left, v: level(turn)}}
+    edges:
+      stem: {role: stem, form: line, from: top, to: turn}
+      tail:
+        role: tail
+        form: arc
+        from: turn
+        to: tail.end
+        through: [{h: centre, v: 'ink(dof(hook_depth))'}]
+    counters:
+      inner: {type: open, bounds: [stem, tail], opening: [top, tail.end], faces: up}

@@ -1,0 +1,28 @@
+# Stem plus one arch springing from it; one open counter facing down.
+letter: n
+codepoint: 0x6E
+frame: {vertical: x}
+width: dof(n@width)
+default: plain
+alternates:
+  plain:
+    nodes:
+      stem.top:  {at: {h: left, v: top}}
+      stem.foot: {at: {h: left, v: bottom}}
+      spring:    {junction: branch, at: {h: left, v: axis($shoulder.spring)}}
+      arch.foot: {at: {h: right, v: bottom}}
+    edges:
+      stem:
+        role: stem
+        form: line
+        from: stem.top
+        to: stem.foot
+        through: [{node: spring}]
+      arch:
+        role: shoulder
+        form: arch
+        from: spring
+        to: arch.foot
+        via: up
+    counters:
+      inner: {type: open, bounds: [stem, arch], opening: [stem.foot, arch.foot], faces: down}

@@ -1,0 +1,28 @@
+# Stem, branch and bowl: single-storey a's device with an ascending stem,
+# mirrored.
+letter: b
+codepoint: 0x62
+frame: {vertical: x}
+width: dof(b@width)
+default: plain
+alternates:
+  plain:
+    nodes:
+      stem.top:  {at: {h: left, v: ascender}}
+      stem.foot: {at: {h: left, v: bottom}}
+    edges:
+      stem:
+        role: stem
+        form: line
+        from: stem.top
+        to: stem.foot
+      bowl:
+        role: bowl
+        form: arc
+        meets: {at: 'band(stem, inset: $bowl.attach_inset)'}
+        through:
+          - {h: "beside(centre, away: stem)", v: top}
+          - {h: right,  v: centre}
+          - {h: "beside(centre, away: stem)", v: bottom}
+    counters:
+      bowl: {type: closed, bounds: [bowl, stem]}

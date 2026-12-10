@@ -1,0 +1,2552 @@
+# refdata/fonts.yaml — every face a derivation reads, and how to get it.
+#
+# BOUNDARIES §2 rule 7: the repository ships NO font binary (§3, and the
+# .gitignore says so).  It ships
+# THIS list instead, and one command per half of it:
+#
+#     python tools/fetch_fonts.py          # the open faces, checksum-verified
+#     <drop the proprietary files in by hand — see `obtain:` below>
+#     phene-type fonts check               # what is present, what is missing,
+#                                          # and what each absence would break
+#
+# This file is the SINGLE SOURCE OF TRUTH for population membership.  The
+# probe tools' `bound_population()` and the consensus map's population loader
+# both read it; neither infers membership from which files happen to be on
+# disk, so a half-fetched tree fails loudly instead of quietly deriving a row
+# over sixty-eight faces and calling it seventy-two.
+#
+# Provenance.  Every field here is a fact read off a tracked artifact or off
+# the file itself, never a judgement: `fetch:` from the two acquisition
+# batches' own fetch records (every per-face fact they held is here, so this
+# file is now their only home in the tree); `serif`/`style`/
+# `substyle`/`source`/`flags`/`batch` from refdata/wide/faces.json; the
+# population filter from refdata/wide/metrics-wide2.json; `version`,
+# `subfamily`, `weight` from the file's own name and OS/2 tables; `sha256`
+# and `bytes` from the file on disk.
+# refdata/wide/MANIFEST.md is the readable companion: what every derived file
+# in that directory is and how to regenerate it.  This file is the only one
+# that names a face.
+#
+# FIELDS
+#   key           the name every tool calls the face (faces.json's key, the
+#                 label in metrics-wide2.json and in every gitignored per-face
+#                 cache).  It is the face's own name, so it stays in this file
+#                 and in the caches the tools write beside the fonts.
+#   id            the face's NEUTRAL identifier, `face-NN`, never reused: the
+#                 first 78 numbered in this file's order, and every later entry
+#                 the next number free (the weight instances face-79 to
+#                 face-102, in order of face and weight).  Every TRACKED artifact other
+#                 than this file refers to a face by its id and never by its
+#                 key -- a verdict row's extreme faces, the drop-in tables
+#                 under refdata/metrics/ -- so this file is the only place a
+#                 name and the thing measured on it meet
+#                 (`phene_type.model.population.face_ids`).
+#   family        the human family name
+#   subfamily     the face's own name-table subfamily (name ID 2: "Regular",
+#                 "Italic").  `subfamily` is the OpenType spec's own word
+#                 for name ID 2; the token `style` names the STYLE AXIS
+#                 below.
+#   weight        the face's OS/2 usWeightClass
+#   serif         THE SERIF AXIS (true / false), one of the two axes the old
+#                 crossed `class:` enum was split into.  Its
+#                 two answers have the trade's names -- **serif** and
+#                 **sans** -- and those are the words a population key spells.
+#   style         THE STYLE AXIS, the trade's style word for this face:
+#                 `grotesque` / `humanist` / `geometric` for a sans, and the
+#                 serif's own historical style for a serif -- `old-style` /
+#                 `transitional` / `slab` / `didone`.  The two axes are
+#                 independent: `serif` says whether the face has serifs,
+#                 `style` says which tradition it draws in.
+#   substyle      the finer style tag the wide corpus's own labelling
+#                 carries, descriptive only and read by no verdict:
+#                 `neo-grotesque` / `gothic` / `legibility` under a grotesque,
+#                 `humanist` / `neo-grotesque` under a humanist, and the
+#                 serif's own style repeated (a serif's style axis is already
+#                 at substyle resolution, which is exactly the asymmetry the
+#                 four-group population reading pools away).
+#
+#                 THERE IS NO `class:` FIELD.  A face's population class is
+#                 DERIVED from the two axes by one function
+#                 (`phene_type.fonts.FontEntry.style_class`,
+#                 `tools/analyze_wide.py::class_of`) and stored nowhere: the
+#                 crossing is done in one place, in code, and spelled out in
+#                 the key it produces
+#                 (`sans/grotesque`, `serif`).
+#   version       the file's name-table version string (ID 5).  For a drop-in
+#                 this is the exact version the shipped numbers were derived
+#                 from; another version is a different face.
+#   licence       SPDX-ish identifier, or `proprietary`.  A licence outside
+#                 `phene_type.fonts.OPEN_LICENCES` makes the face
+#                 MEASURE-ONLY (docs/BOUNDARIES.md §3)
+#   path          where the file must sit, relative to the repository root
+#   sha256/bytes  the file at `path`, byte for byte, as this tree holds it
+#   content_sha256
+#                 the same file with the `head` table's write-time fields
+#                 (created, modified, checkSumAdjustment) zeroed.  THIS is the
+#                 identity every derivation actually depends on, and for the
+#                 44 instanced faces it is the only one a cloner can reach:
+#                 fontTools stamps `head.modified` with the clock at pinning
+#                 time, so the stored files' whole-file digests record WHEN
+#                 the corpus was fetched and cannot be reproduced by anyone,
+#                 the original tool included.  Re-pinning the same download to
+#                 the same location today gives a file of the same length that
+#                 differs from the stored one in exactly those bytes and no
+#                 others — verified for every instanced face.  `fonts check`
+#                 calls that state `rebuilt` and passes it.
+#   roles         one or more of:
+#                   population      — one of the bound 72 the probe rows and
+#                                     the ledger's derived values come from
+#                   consensus-extra — has a refdata/wide file and so feeds the
+#                                     consensus map, but is OUT of the bound
+#                                     population (a `display` or `condensed`
+#                                     flag, or a duplicate family)
+#                   drop-in         — sits under refdata/ rather than
+#                                     refdata/wide/, outside the wide sweep.
+#                                     Arial and Helvetica are placed BY HAND
+#                                     (proprietary, `obtain:` says how);
+#                                     Inter-Regular.otf is OFL and carries a
+#                                     `fetch:` like any other open face.
+#                   weight-instance — another weight of a population face
+#                                     whose download is a variable master:
+#                                     the same file pinned at another point
+#                                     of its weight axis, stored under
+#                                     refdata/weights/.  OUTSIDE the
+#                                     population: no population row, no
+#                                     consensus reading and no class table
+#                                     reads it, and its absence blocks
+#                                     nothing `fonts check` gates.
+#                 Arial and Helvetica carry BOTH `population` and `drop-in`:
+#                 they stay in the population and are required as drop-ins.
+#                 They are the ONLY two faces
+#                 in this file with no `fetch:`, and the only two `phene-type
+#                 fonts check` can report absent on a correctly fetched tree.
+#   affects       which derivations lose something when the file is absent:
+#                   population-rows  every probe row over the bound 72, the
+#                                    verdicts artifacts, the ledger values and
+#                                    class tables derived from them
+#                   consensus-map    the tier-2 envelope (evaluate/envelope.py)
+#                   population-band  refdata/wide/population-band*.json
+#                   fit-set          TEST-PLAN §a shape and §c spacing scores,
+#                                    refdata/metrics/*.json and the
+#                                    `reference-fit` genome's exam reference
+#                   slab-weight      refdata/wide/slab-weight.json: how a slab
+#                                    serif's depth and reach change across a
+#                                    weight axis (tools/measure_slab_weight.py)
+#   fetch         how tools/fetch_fonts.py gets the open file:
+#                   url        what to download
+#                   sha256     the digest of what is downloaded (for an
+#                              archive, of the extracted member).  Unlike the
+#                              stored digest this one IS exactly reproducible,
+#                              and a fetch that misses it is upstream drift.
+#                   archive    `zip` / `tar.gz` when the url is an archive
+#                   member     regex matching the member to extract
+#                   instance   fontTools.varLib.instancer location applied to
+#                              a variable font before storing; absent means
+#                              the download is a static master stored verbatim
+#   obtain        how a human gets a drop-in legitimately
+#   instance_of   for a `weight-instance`: the `id` of the population face
+#                 whose variable master it is pinned from (the same `fetch:`
+#                 url and sha256, another `instance:`)
+#
+# COUNTS (asserted by tests/test_fonts_manifest.py, never restated by hand):
+#   102 faces; 72 `population`; 5 `consensus-extra`; 3 `drop-in`;
+#   24 `weight-instance` (Arial and Helvetica are counted in both
+#   `population` and `drop-in`).  75 of them live under refdata/wide/ and are
+#   the consensus map's set; the 24 weight instances live under
+#   refdata/weights/: the four slab faces fetched as variable masters, at
+#   every hundred of each master's weight axis but the population's 400.
+#
+# One face a tool reads that is NOT listed here: tools/style_space.py labels
+# its figures with PIL using /System/Library/Fonts/Supplemental/Arial{,\ Bold}.ttf.
+# That is a chart label, not a measurement — no number derives from it, and the
+# tool falls back to PIL's default font when the path is absent.
+
+version: 1
+
+fonts:
+  - key: AlegreyaSans
+    id: face-01
+    family: "Alegreya Sans"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 2.004; ttfautohint (v1.6)"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/alegreyasans
+    path: refdata/wide/AlegreyaSans.ttf
+    sha256: 8fab634196007afca839f1e5a6fb300976daff55d8528b590ef032f01b14ea10
+    content_sha256: 3fedea9cad427b449c4f91f4ebd4f320470a20c1e56b186a972a31ca4453c726
+    bytes: 263804
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: false
+    style: humanist
+    substyle: humanist
+    source: google-mainstream
+    batch: 1
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/alegreyasans/AlegreyaSans-Regular.ttf
+      sha256: 8fab634196007afca839f1e5a6fb300976daff55d8528b590ef032f01b14ea10
+  - key: Archivo
+    id: face-02
+    family: "Archivo"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 2.001"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/archivo
+    path: refdata/wide/Archivo.ttf
+    sha256: 94555f5c7734081d388e4aaf3ee5a0951fdac01d687b46c52f5e42ddd26c014e
+    content_sha256: 89e90090b737b0e40c5f84e8365331e07a2ed4090d710f6a8638bfd5d2334deb
+    bytes: 121520
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: false
+    style: grotesque
+    substyle: neo-grotesque
+    source: google-mainstream
+    batch: 1
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/archivo/Archivo[wdth,wght].ttf
+      sha256: 0e094a7d3c7c4c25cf1310c4b30014f1dae9332220b1c2c88f4fa996f0b05053
+      instance: {wdth: 100, wght: 400}
+  - key: ArchivoNarrow
+    id: face-03
+    family: "Archivo Narrow"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 3.002"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/archivonarrow
+    path: refdata/wide/ArchivoNarrow.ttf
+    sha256: 2784c5aa2c7e9e5dc19b14798288d2d988e5147f97960ae2991a2377c4327c15
+    content_sha256: dc31f8c5281e16d1cadc97670fff2ffb6cc8f198a0f084529aa2e200b1fd4d55
+    bytes: 63740
+    roles: [consensus-extra]
+    affects: [consensus-map, population-band]
+    serif: false
+    style: grotesque
+    substyle: neo-grotesque
+    source: google-mainstream
+    batch: 2
+    flags: [condensed]
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/archivonarrow/ArchivoNarrow[wght].ttf
+      sha256: adbe027f625c8393ae0f6e174e32e233dda485bc3eda5153ce428275394ef97f
+      instance: {wght: 400}
+  - key: Arvo
+    id: face-04
+    family: "Arvo"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 1.006 2010 beta release; ttfautohint (v1.8.2)"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/arvo
+    path: refdata/wide/Arvo.ttf
+    sha256: f41bd41471ec2db7140351bdde614da5341524503598ff7fe79f3c89c13b605e
+    content_sha256: 4c2bb948755a5b77846067597094aa2f36a375b83900332c70fe54acf67e52f9
+    bytes: 38780
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: true
+    style: slab
+    substyle: slab
+    source: google-mainstream
+    batch: 2
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/arvo/Arvo-Regular.ttf
+      sha256: f41bd41471ec2db7140351bdde614da5341524503598ff7fe79f3c89c13b605e
+  - key: Asap
+    id: face-05
+    family: "Asap"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 3.002"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/asap
+    path: refdata/wide/Asap.ttf
+    sha256: 4ea7a033fafbba5aa72d4a9940b4c769265965fa227f0ce6813568007a2ca01a
+    content_sha256: 1cc6b811f113a71b3fbe63833ce6bbfe4b77ee0274a4e701dd38fb1cf57d23d2
+    bytes: 75968
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: false
+    style: grotesque
+    substyle: neo-grotesque
+    source: google-mainstream
+    batch: 1
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/asap/Asap[wdth,wght].ttf
+      sha256: 7bf29bcab72f7d00de600e964a3fc206620050d8448ddd976822378d0fe18028
+      instance: {wdth: 100, wght: 400}
+  - key: AtkinsonHyperlegible
+    id: face-06
+    family: "Atkinson Hyperlegible"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 1.006; ttfautohint (v1.8.3)"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/googlefonts/atkinson-hyperlegible/blob/main/OFL.txt
+    path: refdata/wide/AtkinsonHyperlegible.ttf
+    sha256: 7fb917c89019896d0b52ee84b7cbb3304c18cb90b19a62f5e32712bd23e97669
+    content_sha256: 73972c3aa9e349ab7fb8907ae81d52756172baef413f4bb365e776f7a5f86688
+    bytes: 54348
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: false
+    style: grotesque
+    substyle: legibility
+    source: foundry-native
+    batch: 2
+    fetch:
+      url: https://raw.githubusercontent.com/googlefonts/atkinson-hyperlegible/main/fonts/ttf/AtkinsonHyperlegible-Regular.ttf
+      sha256: 7fb917c89019896d0b52ee84b7cbb3304c18cb90b19a62f5e32712bd23e97669
+  - key: Barlow
+    id: face-07
+    family: "Barlow"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 1.408"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/barlow
+    path: refdata/wide/Barlow.ttf
+    sha256: 95aa02c7c43096e0dd44d787ba6216864a67157e402adab59b35572e0c1577ea
+    content_sha256: bf817a221b4cc402f0a601baed39b3741d09671add56c362d3d3f342d9bb8ae8
+    bytes: 104068
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: false
+    style: grotesque
+    substyle: neo-grotesque
+    source: google-mainstream
+    batch: 1
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/barlow/Barlow-Regular.ttf
+      sha256: 95aa02c7c43096e0dd44d787ba6216864a67157e402adab59b35572e0c1577ea
+  - key: Besley
+    id: face-08
+    family: "Besley"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 2.001"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/besley
+    path: refdata/wide/Besley.ttf
+    sha256: 10b304e56225b9ee5a1a579ff67039494d78c81ab7c29343d47c1612dda10f68
+    content_sha256: 279571573d03b4451e49cf5ef8c2e86fdce0a8c8b43d137023544a159d16466e
+    bytes: 60448
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: true
+    style: slab
+    substyle: slab
+    source: google-mainstream
+    batch: 2
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/besley/Besley[wght].ttf
+      sha256: 71f352d8859c787631a0978161d48497a72caa69dcae6996d6712a564df86c1e
+      instance: {wght: 400}
+  - key: Besley-500
+    id: face-79
+    family: "Besley"
+    subfamily: "Regular"
+    weight: 500
+    version: "Version 2.001"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/besley
+    path: refdata/weights/Besley-500.ttf
+    sha256: 4a85f7c8f589d0408dd03fb6e972b0f7b0dd9267478dff8bbe6fdec036d2194a
+    content_sha256: 1fa2a40ec5b1abc81628e91d171e7a6aa1e84747b75197cc0211e01c34caea9b
+    bytes: 60496
+    roles: [weight-instance]
+    affects: [slab-weight]
+    serif: true
+    style: slab
+    substyle: slab
+    source: google-mainstream
+    batch: 2
+    instance_of: face-08
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/besley/Besley[wght].ttf
+      sha256: 71f352d8859c787631a0978161d48497a72caa69dcae6996d6712a564df86c1e
+      instance: {wght: 500}
+  - key: Besley-600
+    id: face-80
+    family: "Besley"
+    subfamily: "Regular"
+    weight: 600
+    version: "Version 2.001"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/besley
+    path: refdata/weights/Besley-600.ttf
+    sha256: 124f366669643d4b765d172fc3b23c273026d3a43e7b09c3f1e508604400a244
+    content_sha256: 2cf2f47bb1646152319e58c6f475379d1c311fe5a17d35076144e3af7a86bd4d
+    bytes: 60496
+    roles: [weight-instance]
+    affects: [slab-weight]
+    serif: true
+    style: slab
+    substyle: slab
+    source: google-mainstream
+    batch: 2
+    instance_of: face-08
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/besley/Besley[wght].ttf
+      sha256: 71f352d8859c787631a0978161d48497a72caa69dcae6996d6712a564df86c1e
+      instance: {wght: 600}
+  - key: Besley-700
+    id: face-81
+    family: "Besley"
+    subfamily: "Regular"
+    weight: 700
+    version: "Version 2.001"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/besley
+    path: refdata/weights/Besley-700.ttf
+    sha256: 07384071b392d9670670b45d6c040cf1e42781341bfc9f736207905b76d97f57
+    content_sha256: b7b816a61565559d9002c505448334429b2a4109569ccca52b09199124eb294e
+    bytes: 60500
+    roles: [weight-instance]
+    affects: [slab-weight]
+    serif: true
+    style: slab
+    substyle: slab
+    source: google-mainstream
+    batch: 2
+    instance_of: face-08
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/besley/Besley[wght].ttf
+      sha256: 71f352d8859c787631a0978161d48497a72caa69dcae6996d6712a564df86c1e
+      instance: {wght: 700}
+  - key: Besley-800
+    id: face-82
+    family: "Besley"
+    subfamily: "Regular"
+    weight: 800
+    version: "Version 2.001"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/besley
+    path: refdata/weights/Besley-800.ttf
+    sha256: 0b8ffa4949e9411f30d6d2c93b1622d11d3c55ba65c01bcbdbd48080829d4b2e
+    content_sha256: 8fcaa5bb61d2003b660cda2fc59f8be86466f25757368d0c46f27f45356e7aab
+    bytes: 60496
+    roles: [weight-instance]
+    affects: [slab-weight]
+    serif: true
+    style: slab
+    substyle: slab
+    source: google-mainstream
+    batch: 2
+    instance_of: face-08
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/besley/Besley[wght].ttf
+      sha256: 71f352d8859c787631a0978161d48497a72caa69dcae6996d6712a564df86c1e
+      instance: {wght: 800}
+  - key: Besley-900
+    id: face-83
+    family: "Besley"
+    subfamily: "Regular"
+    weight: 900
+    version: "Version 2.001"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/besley
+    path: refdata/weights/Besley-900.ttf
+    sha256: 319dde116312706f62532d767198c8c00c78920b4a019910ee5ce531f5d1f546
+    content_sha256: f18a4924f11b97a9622290beebb392df3c567be40d26178e99bb6e626ab38e55
+    bytes: 60480
+    roles: [weight-instance]
+    affects: [slab-weight]
+    serif: true
+    style: slab
+    substyle: slab
+    source: google-mainstream
+    batch: 2
+    instance_of: face-08
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/besley/Besley[wght].ttf
+      sha256: 71f352d8859c787631a0978161d48497a72caa69dcae6996d6712a564df86c1e
+      instance: {wght: 900}
+  - key: Bitter
+    id: face-09
+    family: "Bitter"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 3.021"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/bitter
+    path: refdata/wide/Bitter.ttf
+    sha256: fd871b2081fafb20166d87a867f145b0a16d79e60d6b2948e6cffbf3f335992a
+    content_sha256: b7ffeac6b9ff094d2e86dea2e2015b9184d86db56511674448b1f4840b7b587c
+    bytes: 201240
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: true
+    style: slab
+    substyle: slab
+    source: google-mainstream
+    batch: 1
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/bitter/Bitter[wght].ttf
+      sha256: ef2b9a711fb02f1e5823b34da1b7450e0fc76793b7d733a8b41006e24916d4a7
+      instance: {wght: 400}
+  - key: Bitter-100
+    id: face-84
+    family: "Bitter"
+    subfamily: "Regular"
+    weight: 100
+    version: "Version 3.021"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/bitter
+    path: refdata/weights/Bitter-100.ttf
+    sha256: 15622724dcc675f952c2ca121b385b2b57fa031cfd86b63236d8379f8dcc0318
+    content_sha256: ef53e89fd455fb5295721c547b3637b8d7d101b71494d37f3c2fad2928987c26
+    bytes: 199776
+    roles: [weight-instance]
+    affects: [slab-weight]
+    serif: true
+    style: slab
+    substyle: slab
+    source: google-mainstream
+    batch: 1
+    instance_of: face-09
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/bitter/Bitter[wght].ttf
+      sha256: ef2b9a711fb02f1e5823b34da1b7450e0fc76793b7d733a8b41006e24916d4a7
+      instance: {wght: 100}
+  - key: Bitter-200
+    id: face-85
+    family: "Bitter"
+    subfamily: "Regular"
+    weight: 200
+    version: "Version 3.021"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/bitter
+    path: refdata/weights/Bitter-200.ttf
+    sha256: 2d9c5732aff954b55593f91d40e6238d52d754ea1e21c29e61710a1265acd9f9
+    content_sha256: 56aed9038c6bde17ee220d6415b564833165088e477df88e084e7a87ab2a4672
+    bytes: 201184
+    roles: [weight-instance]
+    affects: [slab-weight]
+    serif: true
+    style: slab
+    substyle: slab
+    source: google-mainstream
+    batch: 1
+    instance_of: face-09
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/bitter/Bitter[wght].ttf
+      sha256: ef2b9a711fb02f1e5823b34da1b7450e0fc76793b7d733a8b41006e24916d4a7
+      instance: {wght: 200}
+  - key: Bitter-300
+    id: face-86
+    family: "Bitter"
+    subfamily: "Regular"
+    weight: 300
+    version: "Version 3.021"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/bitter
+    path: refdata/weights/Bitter-300.ttf
+    sha256: d45317ac22dfa4c6b9e328147b33934d0d90683f1fc17c286c731227d7b38eed
+    content_sha256: 6c133bba597bea7033f19ad96312b300cc6ae45a937cef928b59fa37c1b94e5c
+    bytes: 201200
+    roles: [weight-instance]
+    affects: [slab-weight]
+    serif: true
+    style: slab
+    substyle: slab
+    source: google-mainstream
+    batch: 1
+    instance_of: face-09
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/bitter/Bitter[wght].ttf
+      sha256: ef2b9a711fb02f1e5823b34da1b7450e0fc76793b7d733a8b41006e24916d4a7
+      instance: {wght: 300}
+  - key: Bitter-500
+    id: face-87
+    family: "Bitter"
+    subfamily: "Regular"
+    weight: 500
+    version: "Version 3.021"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/bitter
+    path: refdata/weights/Bitter-500.ttf
+    sha256: c81c2225a048912fd4ee690cfae4b6bba59a6078c3426fefd8f9b1d97dd5c65a
+    content_sha256: e05e5bce01100fa6977df64d951da267973cf993ef6bc59a4fd410c8dc9e551e
+    bytes: 201484
+    roles: [weight-instance]
+    affects: [slab-weight]
+    serif: true
+    style: slab
+    substyle: slab
+    source: google-mainstream
+    batch: 1
+    instance_of: face-09
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/bitter/Bitter[wght].ttf
+      sha256: ef2b9a711fb02f1e5823b34da1b7450e0fc76793b7d733a8b41006e24916d4a7
+      instance: {wght: 500}
+  - key: Bitter-600
+    id: face-88
+    family: "Bitter"
+    subfamily: "Regular"
+    weight: 600
+    version: "Version 3.021"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/bitter
+    path: refdata/weights/Bitter-600.ttf
+    sha256: a1952f7fb5c9b5cdbdaacbe5ad4b579621a3d158a934895281a34e8b735edec4
+    content_sha256: 8b73dd1f23d0057fad0dee909a8f05b58216b605aa8c63499a5593f3ecf6cd94
+    bytes: 201468
+    roles: [weight-instance]
+    affects: [slab-weight]
+    serif: true
+    style: slab
+    substyle: slab
+    source: google-mainstream
+    batch: 1
+    instance_of: face-09
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/bitter/Bitter[wght].ttf
+      sha256: ef2b9a711fb02f1e5823b34da1b7450e0fc76793b7d733a8b41006e24916d4a7
+      instance: {wght: 600}
+  - key: Bitter-700
+    id: face-89
+    family: "Bitter"
+    subfamily: "Regular"
+    weight: 700
+    version: "Version 3.021"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/bitter
+    path: refdata/weights/Bitter-700.ttf
+    sha256: 9386479fbd5724d34519b08abe2347c0a3c4ce226a8d11527ceada35ddc4485b
+    content_sha256: daf4576346ec8e3a5ffecb683a412cde8c882ac12df835e720e3c2416a1b481f
+    bytes: 201500
+    roles: [weight-instance]
+    affects: [slab-weight]
+    serif: true
+    style: slab
+    substyle: slab
+    source: google-mainstream
+    batch: 1
+    instance_of: face-09
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/bitter/Bitter[wght].ttf
+      sha256: ef2b9a711fb02f1e5823b34da1b7450e0fc76793b7d733a8b41006e24916d4a7
+      instance: {wght: 700}
+  - key: Bitter-800
+    id: face-90
+    family: "Bitter"
+    subfamily: "Regular"
+    weight: 800
+    version: "Version 3.021"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/bitter
+    path: refdata/weights/Bitter-800.ttf
+    sha256: ed5e8ab2623700838a354fd4049c8e9c973912944f7a36f922f12e891481a860
+    content_sha256: 01260ac3eb7daaa5d385ebe7fc3667573f9305b5d2810da4ecf970384a515b49
+    bytes: 201636
+    roles: [weight-instance]
+    affects: [slab-weight]
+    serif: true
+    style: slab
+    substyle: slab
+    source: google-mainstream
+    batch: 1
+    instance_of: face-09
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/bitter/Bitter[wght].ttf
+      sha256: ef2b9a711fb02f1e5823b34da1b7450e0fc76793b7d733a8b41006e24916d4a7
+      instance: {wght: 800}
+  - key: Bitter-900
+    id: face-91
+    family: "Bitter"
+    subfamily: "Regular"
+    weight: 900
+    version: "Version 3.021"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/bitter
+    path: refdata/weights/Bitter-900.ttf
+    sha256: 3f6f911f6c1379ea2b6172100ee56dc74667bb1cff5d6177732b4d291a5d0c9a
+    content_sha256: 18228eab69977d2ac029a17b45044617b8c2e1de65dabc84532e9fb7af56a7bb
+    bytes: 201260
+    roles: [weight-instance]
+    affects: [slab-weight]
+    serif: true
+    style: slab
+    substyle: slab
+    source: google-mainstream
+    batch: 1
+    instance_of: face-09
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/bitter/Bitter[wght].ttf
+      sha256: ef2b9a711fb02f1e5823b34da1b7450e0fc76793b7d733a8b41006e24916d4a7
+      instance: {wght: 900}
+  - key: Cabin
+    id: face-10
+    family: "Cabin"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 3.001"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/cabin
+    path: refdata/wide/Cabin.ttf
+    sha256: 3ab3d51382906c9b325ac6b35284fe48c5df9518d5f301cd16c17de2931f107f
+    content_sha256: 72e58429ad6220a218730ec4a76a68d193bb563f28c50e6a679acdee3a52de04
+    bytes: 81464
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: false
+    style: humanist
+    substyle: humanist
+    source: google-mainstream
+    batch: 1
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/cabin/Cabin[wdth,wght].ttf
+      sha256: a16576e6cec01cf994c46838ed1c17ffdb62cf6da8430edfbcb011f57dd62457
+      instance: {wdth: 100, wght: 400}
+  - key: Cardo
+    id: face-11
+    family: "Cardo"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 1.0451"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/cardo
+    path: refdata/wide/Cardo.ttf
+    sha256: bcb81f376f1c3892c7026dabf2beafbd1a7ee8ae95d132ee7d4ff7d7c3988261
+    content_sha256: 51a35f693461a1a3bbb432a5a44c6a8f986853fac9440f843babe3111f57a21c
+    bytes: 400468
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: true
+    style: old-style
+    substyle: old-style
+    source: google-mainstream
+    batch: 1
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/cardo/Cardo-Regular.ttf
+      sha256: bcb81f376f1c3892c7026dabf2beafbd1a7ee8ae95d132ee7d4ff7d7c3988261
+  - key: CharisSIL
+    id: face-12
+    family: "Charis SIL"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 7.000"
+    licence: "OFL-1.1"
+    licence_url: https://software.sil.org/charis/
+    path: refdata/wide/CharisSIL.ttf
+    sha256: c03738834bd3a43c3e4a59b11878bd6ede3ee505998242ae649ed1f9cd2edcf6
+    content_sha256: 5557b3c95e462f1a81aae6b2ddf9d069631eeb004581d87719fc874d49ff3310
+    bytes: 878076
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: true
+    style: transitional
+    substyle: transitional
+    source: independent
+    batch: 2
+    fetch:
+      url: https://github.com/silnrsi/font-charis/releases/download/v7.000/Charis-7.000.zip
+      archive: zip
+      member: "Charis-7\\.000/Charis-Regular\\.ttf$"
+      sha256: c03738834bd3a43c3e4a59b11878bd6ede3ee505998242ae649ed1f9cd2edcf6
+  - key: CormorantGaramond
+    id: face-13
+    family: "Cormorant Garamond"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 4.001"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/cormorantgaramond
+    path: refdata/wide/CormorantGaramond.ttf
+    sha256: 148833a50d25d949b973e23b14ca27b5b65e1c8c6397847c3aff37e94fe5b4db
+    content_sha256: a487d106066723368d45bc719a3d67f59994132e2355d25a15b36ff1368fbb1b
+    bytes: 774016
+    roles: [consensus-extra]
+    affects: [consensus-map, population-band]
+    serif: true
+    style: didone
+    substyle: didone
+    source: google-mainstream
+    batch: 2
+    flags: [display]
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/cormorantgaramond/CormorantGaramond[wght].ttf
+      sha256: b20b7d9626dd956b2c5e558692ad328b1f19e3275e2782db4fa07670d83f35e0
+      instance: {wght: 400}
+  - key: CrimsonPro
+    id: face-14
+    family: "CrimsonPro"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 1.003"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/crimsonpro
+    path: refdata/wide/CrimsonPro.ttf
+    sha256: c6f76c726ab4bf596e4006dfa141092f1f4e36898d90c1e466f06506526af5ed
+    content_sha256: fa5961842b23098c8ad8342e5dfe1cadb2142676c17acc267c094a1f50e078fa
+    bytes: 107840
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: true
+    style: old-style
+    substyle: old-style
+    source: google-mainstream
+    batch: 1
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/crimsonpro/CrimsonPro[wght].ttf
+      sha256: 16aa9fb7300a93637da51fac03a071b2ff08b6bbf65f99c794c25f040b58af6a
+      instance: {wght: 400}
+  - key: CrimsonText
+    id: face-15
+    family: "CrimsonText"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 1.100; ttfautohint (v1.8.4)"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/crimsontext
+    path: refdata/wide/CrimsonText.ttf
+    sha256: 48e6c5d5ad1d01599d374ecb817e15890d1feb3b8a3a88e527d44c90389e1f06
+    content_sha256: 9ad3abcd844ba8e32d328542b3f3c50ece8f7d2ca1161076aad83ac4e07b4801
+    bytes: 107200
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: true
+    style: old-style
+    substyle: old-style
+    source: google-mainstream
+    batch: 1
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/crimsontext/CrimsonText-Regular.ttf
+      sha256: 48e6c5d5ad1d01599d374ecb817e15890d1feb3b8a3a88e527d44c90389e1f06
+  - key: DMSans
+    id: face-16
+    family: "DMSans"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 4.004;gftools[0.9.30]"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/dmsans
+    path: refdata/wide/DMSans.ttf
+    sha256: 5eb6a52a94f77ddf5bf75a8495a7dc203b419ad16d0bda676f64bafe29f9cbda
+    content_sha256: 84dd8d50e5749b324554436bfa5d5e3f37a2eb8af3bca49b03e2c4f878e4b78b
+    bytes: 56856
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: false
+    style: geometric
+    substyle: geometric
+    source: google-mainstream
+    batch: 1
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/dmsans/DMSans[opsz,wght].ttf
+      sha256: 8cd08d97e89c24d0aa92edd2f0f4c8ee6195eee9b7c9f154865a58b02f0c1c0d
+      instance: {opsz: 14, wght: 400}
+  - key: DejaVuSans
+    id: face-17
+    family: "DejaVu Sans"
+    subfamily: "Book"
+    weight: 400
+    version: "Version 2.37"
+    licence: "Bitstream-Vera"
+    licence_url: https://dejavu-fonts.github.io/License.html
+    path: refdata/wide/DejaVuSans.ttf
+    sha256: 7da195a74c55bef988d0d48f9508bd5d849425c1770dba5d7bfc6ce9ed848954
+    content_sha256: 10f51249ec0ae9cafe448a37e618434598c307e9fd31ebbf9ae8d1bd010abccb
+    bytes: 757076
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: false
+    style: humanist
+    substyle: humanist
+    source: independent
+    batch: 2
+    fetch:
+      url: https://github.com/dejavu-fonts/dejavu-fonts/releases/download/version_2_37/dejavu-fonts-ttf-2.37.zip
+      archive: zip
+      member: "DejaVuSans\\.ttf$"
+      sha256: 7da195a74c55bef988d0d48f9508bd5d849425c1770dba5d7bfc6ce9ed848954
+  - key: DejaVuSerif
+    id: face-18
+    family: "DejaVu Serif"
+    subfamily: "Book"
+    weight: 400
+    version: "Version 2.37"
+    licence: "Bitstream-Vera"
+    licence_url: https://dejavu-fonts.github.io/License.html
+    path: refdata/wide/DejaVuSerif.ttf
+    sha256: 42d1edeb7952f31b1f96d767ed7030b08a39e0c372b0071641518864e2bffb51
+    content_sha256: c9d2b389bc19278d05eeca92ed8a9c356b1f2b70d5f7010a7eb24459ac33aba2
+    bytes: 380132
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: true
+    style: transitional
+    substyle: transitional
+    source: independent
+    batch: 2
+    fetch:
+      url: https://github.com/dejavu-fonts/dejavu-fonts/releases/download/version_2_37/dejavu-fonts-ttf-2.37.zip
+      archive: zip
+      member: "DejaVuSerif\\.ttf$"
+      sha256: 42d1edeb7952f31b1f96d767ed7030b08a39e0c372b0071641518864e2bffb51
+  - key: Domine
+    id: face-19
+    family: "Domine"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 2.000"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/domine
+    path: refdata/wide/Domine.ttf
+    sha256: d20289966549d47822ce7f03286c8320be0189a417edb360c0cb921a8d1303f6
+    content_sha256: fa50a1b634133b48e932c6c174282804c57ef53754c4c710b3a9b760d9e86309
+    bytes: 66716
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: true
+    style: slab
+    substyle: slab
+    source: google-mainstream
+    batch: 1
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/domine/Domine[wght].ttf
+      sha256: c63552cb60c658e90c1da3e83f9e7cf203562c39cdbf5a78ba9df62d8e7a1ed7
+      instance: {wght: 400}
+  - key: Domine-500
+    id: face-92
+    family: "Domine"
+    subfamily: "Regular"
+    weight: 500
+    version: "Version 2.000"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/domine
+    path: refdata/weights/Domine-500.ttf
+    sha256: b08505d8e9798d95293786585d3b0fab174df46969b5d729348c64b0db2d11fa
+    content_sha256: 5deab059b95fe52cee8a8321071afba766e526f66251999ca72e21eacc875c51
+    bytes: 66848
+    roles: [weight-instance]
+    affects: [slab-weight]
+    serif: true
+    style: slab
+    substyle: slab
+    source: google-mainstream
+    batch: 1
+    instance_of: face-19
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/domine/Domine[wght].ttf
+      sha256: c63552cb60c658e90c1da3e83f9e7cf203562c39cdbf5a78ba9df62d8e7a1ed7
+      instance: {wght: 500}
+  - key: Domine-600
+    id: face-93
+    family: "Domine"
+    subfamily: "Regular"
+    weight: 600
+    version: "Version 2.000"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/domine
+    path: refdata/weights/Domine-600.ttf
+    sha256: 8a1b188ffd400e6d62c9b89e5f83a980dc5069819213f198afa7adee59b5637f
+    content_sha256: c7a40d2a7613a5cd7e53a4e93ba55e9ba687eb8d6b84db8ce9022036d6f25152
+    bytes: 66788
+    roles: [weight-instance]
+    affects: [slab-weight]
+    serif: true
+    style: slab
+    substyle: slab
+    source: google-mainstream
+    batch: 1
+    instance_of: face-19
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/domine/Domine[wght].ttf
+      sha256: c63552cb60c658e90c1da3e83f9e7cf203562c39cdbf5a78ba9df62d8e7a1ed7
+      instance: {wght: 600}
+  - key: Domine-700
+    id: face-94
+    family: "Domine"
+    subfamily: "Regular"
+    weight: 700
+    version: "Version 2.000"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/domine
+    path: refdata/weights/Domine-700.ttf
+    sha256: 83cf04e85889abe028c9719a7d64b9df6cde30b16c34e1f1902f19e9f54c74a3
+    content_sha256: 71552597256de0033677010b7fb5add89f20d730dd96984ce45640df5e9a5ab0
+    bytes: 66828
+    roles: [weight-instance]
+    affects: [slab-weight]
+    serif: true
+    style: slab
+    substyle: slab
+    source: google-mainstream
+    batch: 1
+    instance_of: face-19
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/domine/Domine[wght].ttf
+      sha256: c63552cb60c658e90c1da3e83f9e7cf203562c39cdbf5a78ba9df62d8e7a1ed7
+      instance: {wght: 700}
+  - key: EBGaramond
+    id: face-20
+    family: "EBGaramond"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 1.003"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/ebgaramond
+    path: refdata/wide/EBGaramond.ttf
+    sha256: baa20a5f6b99691de822d652b7923fa5528e4c77595d582ab5199c8ed5d26f55
+    content_sha256: 646ba6078099576acbe03f1c5e0a48534433b1d71acc2cbb7768f3f9ca0283fb
+    bytes: 518104
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: true
+    style: old-style
+    substyle: old-style
+    source: google-mainstream
+    batch: 1
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/ebgaramond/EBGaramond[wght].ttf
+      sha256: ef9512f92f6d579e5dc75af59a5a4b1b8b47d2eda89e00b954d44520e5369027
+      instance: {wght: 400}
+  - key: ETBembo
+    id: face-21
+    family: "ET Book (Bembo)"
+    subfamily: "RomanLF"
+    weight: 400
+    version: "Version 001.001 "
+    licence: "MIT"
+    licence_url: https://github.com/edwardtufte/et-book/blob/gh-pages/LICENSE
+    path: refdata/wide/ETBembo.ttf
+    sha256: 48a4c0e333ea34f975702a965db80c29bc831f215c3606f47b3fe14f53d0f638
+    content_sha256: b7166400e3d36d842e125045be2f46f7ce7bacb99ff2840919b8ecbde48b0ab4
+    bytes: 71688
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: true
+    style: old-style
+    substyle: old-style
+    source: independent
+    batch: 2
+    fetch:
+      url: https://raw.githubusercontent.com/edwardtufte/et-book/gh-pages/et-book/et-book-roman-line-figures/et-book-roman-line-figures.ttf
+      sha256: 48a4c0e333ea34f975702a965db80c29bc831f215c3606f47b3fe14f53d0f638
+  - key: Faustina
+    id: face-22
+    family: "Faustina"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 1.200"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/faustina
+    path: refdata/wide/Faustina.ttf
+    sha256: 428f852ff882e971a7a63de305996d95af206a5feed4ca5075f4139f19bb7217
+    content_sha256: 7069532c4741b9895590d3e9f2b2c31f919e9ab5da96d3fd9cbbc00f696700aa
+    bytes: 75092
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: true
+    style: old-style
+    substyle: old-style
+    source: google-mainstream
+    batch: 2
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/faustina/Faustina[wght].ttf
+      sha256: 2ce2606f0ee1d493873c24818a391e02606ee76ac924b3d985cbb820c0a53ea5
+      instance: {wght: 400}
+  - key: FiraSans
+    id: face-23
+    family: "FiraSans"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 4.203"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/firasans
+    path: refdata/wide/FiraSans.ttf
+    sha256: c29556a2719bf613ef3d5e070e40d903a8965d9c081beca1375dc1e6e0f93c23
+    content_sha256: 585c52ef59b89d32c4ab8b35c3f5e9b30925aa342f414c59bf9b730f6276c2e0
+    bytes: 456996
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: false
+    style: humanist
+    substyle: humanist
+    source: google-mainstream
+    batch: 1
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/firasans/FiraSans-Regular.ttf
+      sha256: c29556a2719bf613ef3d5e070e40d903a8965d9c081beca1375dc1e6e0f93c23
+  - key: Gelasio
+    id: face-24
+    family: "Gelasio"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 1.008"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/gelasio
+    path: refdata/wide/Gelasio.ttf
+    sha256: 2ea2c7291facc60dc775a79f1f0ae0f62b0b4a63777b81a75ffbaa76b9dbd6b7
+    content_sha256: 82737e64da559dce4dd5eb8cbb4f7e36d94932da4aaf864eb864a78e99f93064
+    bytes: 107588
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: true
+    style: transitional
+    substyle: transitional
+    source: google-mainstream
+    batch: 2
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/gelasio/Gelasio[wght].ttf
+      sha256: 4daecea457258c9ebeb8bc99ed3fd24353618bfad3ea4b93fa0b5d0468fc04e4
+      instance: {wght: 400}
+  - key: GentiumPlus
+    id: face-25
+    family: "Gentium Plus"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 7.000"
+    licence: "OFL-1.1"
+    licence_url: https://software.sil.org/gentium/
+    path: refdata/wide/GentiumPlus.ttf
+    sha256: 158d89548ef28f62abfc2921878fa253b833111e8d3932da7f501daef6d0eccf
+    content_sha256: 6bebcec21ccd95c9653d937190750f7bc6d2548a5729e558f73fd862e80dc38b
+    bytes: 971304
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: true
+    style: old-style
+    substyle: old-style
+    source: independent
+    batch: 2
+    fetch:
+      url: https://github.com/silnrsi/font-gentium/releases/download/v7.000/Gentium-7.000.zip
+      archive: zip
+      member: "Gentium-7\\.000/Gentium-Regular\\.ttf$"
+      sha256: 158d89548ef28f62abfc2921878fa253b833111e8d3932da7f501daef6d0eccf
+  - key: IBMPlexSans
+    id: face-26
+    family: "IBMPlexSans"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 3.201"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/ibmplexsans
+    path: refdata/wide/IBMPlexSans.ttf
+    sha256: 826cdc9ca143c461204aad19f14927195deb99b176ebce1abbfd8af67f63a2f6
+    content_sha256: 34a6c9ae065bec0203966f412d6463e2077f9060080ec773346bd6d81f950334
+    bytes: 218020
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: false
+    style: grotesque
+    substyle: neo-grotesque
+    source: google-mainstream
+    batch: 1
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexsans/IBMPlexSans[wdth,wght].ttf
+      sha256: 3b031aa4216174205bd8471f88a49b91f093169e9e87bd5262242bc5967fe2e3
+      instance: {wdth: 100, wght: 400}
+  - key: IBMPlexSansCondensed
+    id: face-27
+    family: "IBM Plex Sans Condensed"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 3.000"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/IBM/plex/blob/master/LICENSE.txt
+    path: refdata/wide/IBMPlexSansCondensed.ttf
+    sha256: 87aaee6ba9d2f80b8a3c1f6669e8c3d478b28b482f1d804917b3894694ccc12b
+    content_sha256: 93520408203d7bf5f42667091cdb8825bf5aab95f227e93855a66c703f837644
+    bytes: 200448
+    roles: [consensus-extra]
+    affects: [consensus-map, population-band]
+    serif: false
+    style: grotesque
+    substyle: neo-grotesque
+    source: foundry-native
+    batch: 2
+    flags: [condensed]
+    fetch:
+      url: https://raw.githubusercontent.com/IBM/plex/master/packages/plex-sans-condensed/fonts/complete/ttf/IBMPlexSansCondensed-Regular.ttf
+      sha256: 87aaee6ba9d2f80b8a3c1f6669e8c3d478b28b482f1d804917b3894694ccc12b
+  - key: IBMPlexSerif
+    id: face-28
+    family: "IBM Plex Serif"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 3.006"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/IBM/plex/blob/master/LICENSE.txt
+    path: refdata/wide/IBMPlexSerif.ttf
+    sha256: 6c490ccd38e856c674e0d163f3f40742a75058b7b935998dbfbc1745ba54e474
+    content_sha256: 4ccc4bd889bac17e676f293d6768d4011a47045d7a96ca7eadaa84103b43fc2f
+    bytes: 217332
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: true
+    style: transitional
+    substyle: transitional
+    source: foundry-native
+    batch: 2
+    fetch:
+      url: https://raw.githubusercontent.com/IBM/plex/master/packages/plex-serif/fonts/complete/ttf/IBMPlexSerif-Regular.ttf
+      sha256: 6c490ccd38e856c674e0d163f3f40742a75058b7b935998dbfbc1745ba54e474
+  - key: Inter
+    id: face-29
+    family: "Inter"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 4.001;git-66647c0bb"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/inter
+    path: refdata/wide/Inter.ttf
+    sha256: e6d03735959d37c44155e3bef30f33ccbeca8fb94376a097fd84f6b4fe5237c5
+    content_sha256: 4eac54c7bf7495e749100ade8f17d2cb4b908a7a5fc478d20b2ba7bbffdde63f
+    bytes: 340852
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: false
+    style: grotesque
+    substyle: neo-grotesque
+    source: google-mainstream
+    batch: 1
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/inter/Inter[opsz,wght].ttf
+      sha256: 29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031
+      instance: {opsz: 14, wght: 400}
+  - key: Jost
+    id: face-30
+    family: "Jost"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 3.710"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/jost
+    path: refdata/wide/Jost.ttf
+    sha256: 14b2465ac3c490cab233132c1f8a25e95c8bb5800263cd5457fb1be6e559b332
+    content_sha256: a47ba930f7f2d1f2e1a334a77c61cc2cb675800098191ce718a9218a853b4c80
+    bytes: 61020
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: false
+    style: geometric
+    substyle: geometric
+    source: google-mainstream
+    batch: 1
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/jost/Jost[wght].ttf
+      sha256: 6343b70971000b04c5d401c96ae08ce371086135e999d5e1e1413039c0213076
+      instance: {wght: 400}
+  - key: Junction
+    id: face-31
+    family: "Junction"
+    subfamily: "Regular"
+    weight: 500
+    version: "Version 1.056"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/theleagueof/junction/blob/master/Open%20Font%20License.markdown
+    path: refdata/wide/Junction.otf
+    sha256: ddd48df222a01c35c227d38643dcf39df8eec96a3f08828424ca02e1c7f6923f
+    content_sha256: 06a0df090a323854592e0af1affc2eab0453d6bd8bf4f122dd1a44285c1e3a4d
+    bytes: 24980
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: false
+    style: humanist
+    substyle: humanist
+    source: independent
+    batch: 2
+    fetch:
+      url: https://raw.githubusercontent.com/theleagueof/junction/master/Junction-regular.otf
+      sha256: ddd48df222a01c35c227d38643dcf39df8eec96a3f08828424ca02e1c7f6923f
+  - key: Karla
+    id: face-32
+    family: "Karla"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 2.004;gftools[0.9.33]"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/karla
+    path: refdata/wide/Karla.ttf
+    sha256: a7a1420a647e4ef3f4f969c405a0b1d3e106dbe402fd8163ab58090f4787fe7c
+    content_sha256: c248caca76288b2c691a2aa9de8520ea537b6cdb123373204b7383ed9d118a3a
+    bytes: 45884
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: false
+    style: grotesque
+    substyle: gothic
+    source: google-mainstream
+    batch: 1
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/karla/Karla[wght].ttf
+      sha256: ed3ca4cd9bdd899c543927c30bf5ff50706b24b3f2b7328e64b25f7d2a9d23dc
+      instance: {wght: 400}
+  - key: Lato
+    id: face-33
+    family: "Lato"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 2.015; 2015-08-06; http://www.latofonts.com/"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/lato
+    path: refdata/wide/Lato.ttf
+    sha256: d636e4683231f931eda222d588e944d082bfd3bdba02f928bee461c0f185b251
+    content_sha256: 4c96b1a8fbe05235721cad4f54ea9ccab31b7fe8dd3d5bd5b59cdde10189e632
+    bytes: 656568
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: false
+    style: humanist
+    substyle: humanist
+    source: google-mainstream
+    batch: 1
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/lato/Lato-Regular.ttf
+      sha256: d636e4683231f931eda222d588e944d082bfd3bdba02f928bee461c0f185b251
+  - key: Lexend
+    id: face-34
+    family: "Lexend"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 1.007"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/lexend
+    path: refdata/wide/Lexend.ttf
+    sha256: ab5022fce7163436fa3082a58ec26aa63d296186e8a215fcc1a9f8e7c4d9c1ee
+    content_sha256: 89c4d6269792eb5244767e3f7d5121d9da57d58ae42c8dc52d2326511401ad91
+    bytes: 78340
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: false
+    style: geometric
+    substyle: geometric
+    source: google-mainstream
+    batch: 1
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/lexend/Lexend[wght].ttf
+      sha256: 3add53e641fbc81da64da4bb254285e2831b52b029527bc0714e2b9610832ee6
+      instance: {wght: 400}
+  - key: LiberationSans
+    id: face-35
+    family: "Liberation Sans"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 2.1.5"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/liberationfonts/liberation-fonts/blob/main/LICENSE
+    path: refdata/wide/LiberationSans.ttf
+    sha256: 76d04c18ea243f426b7de1f3ad208e927008f961dc5945e5aad352d0dfde8ee8
+    content_sha256: 191147d072e0bd7a603159a52e34f6c31ad78863505c0d5f7034956ea1af4330
+    bytes: 410712
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: false
+    style: grotesque
+    substyle: neo-grotesque
+    source: independent
+    batch: 2
+    fetch:
+      url: https://github.com/liberationfonts/liberation-fonts/files/7261482/liberation-fonts-ttf-2.1.5.tar.gz
+      archive: tar.gz
+      member: "LiberationSans-Regular\\.ttf$"
+      sha256: 76d04c18ea243f426b7de1f3ad208e927008f961dc5945e5aad352d0dfde8ee8
+  - key: LiberationSerif
+    id: face-36
+    family: "Liberation Serif"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 2.1.5"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/liberationfonts/liberation-fonts/blob/main/LICENSE
+    path: refdata/wide/LiberationSerif.ttf
+    sha256: 058ea80864aef09a23f45cbec2bb5400bc3dfbdea01c3f10538a21fcb497fb74
+    content_sha256: 432e88d8b586fd3fe697b69fbeef89b6fe254b76a74715c92c1290c505483fd5
+    bytes: 393576
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: true
+    style: transitional
+    substyle: transitional
+    source: independent
+    batch: 2
+    fetch:
+      url: https://github.com/liberationfonts/liberation-fonts/files/7261482/liberation-fonts-ttf-2.1.5.tar.gz
+      archive: tar.gz
+      member: "LiberationSerif-Regular\\.ttf$"
+      sha256: 058ea80864aef09a23f45cbec2bb5400bc3dfbdea01c3f10538a21fcb497fb74
+  - key: LibertinusSans
+    id: face-37
+    family: "Libertinus Sans"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 7.051;RELEASE"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/alerque/libertinus/blob/master/OFL.txt
+    path: refdata/wide/LibertinusSans.otf
+    sha256: 8f897bcf5b209f7c4b2a18a688dab10b723961b87690cbf54c927d7a68e0c442
+    content_sha256: 27e09d737ef9e9d52bac9654b1e8cac1d04204ebbe9aa75d86cc1a1656681696
+    bytes: 267824
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: false
+    style: humanist
+    substyle: humanist
+    source: independent
+    batch: 2
+    fetch:
+      url: https://github.com/alerque/libertinus/releases/download/v7.051/Libertinus-7.051.zip
+      archive: zip
+      member: "LibertinusSans-Regular\\.otf$"
+      sha256: 8f897bcf5b209f7c4b2a18a688dab10b723961b87690cbf54c927d7a68e0c442
+  - key: LibertinusSerif
+    id: face-38
+    family: "Libertinus Serif"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 7.051;RELEASE"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/alerque/libertinus/blob/master/OFL.txt
+    path: refdata/wide/LibertinusSerif.otf
+    sha256: fcf06307a77367394fcb0ccb241e59eea70dba3d732be309647611224679c733
+    content_sha256: 9e89d1b6a913f3d813bd5716f71f994a69568af2211b6e30dc00e3233a03ad3b
+    bytes: 337132
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: true
+    style: old-style
+    substyle: old-style
+    source: independent
+    batch: 2
+    fetch:
+      url: https://github.com/alerque/libertinus/releases/download/v7.051/Libertinus-7.051.zip
+      archive: zip
+      member: "LibertinusSerif-Regular\\.otf$"
+      sha256: fcf06307a77367394fcb0ccb241e59eea70dba3d732be309647611224679c733
+  - key: LibreBaskerville
+    id: face-39
+    family: "LibreBaskerville"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 2.005"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/librebaskerville
+    path: refdata/wide/LibreBaskerville.ttf
+    sha256: 3a4494d8e79d7e63911bd424d9448310d84dc6b0f46db44179ea0987f4749a15
+    content_sha256: c1ebe2bc4866717e8ff9f050ff41ec26546b7554fe4ae0721d089e929a4ebd0c
+    bytes: 111572
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: true
+    style: transitional
+    substyle: transitional
+    source: google-mainstream
+    batch: 1
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/librebaskerville/LibreBaskerville[wght].ttf
+      sha256: 05a95421961341c5b2556285e8415df9db27dab4f4abe22b446b3c6a8b916c5d
+      instance: {wght: 400}
+  - key: LibreCaslonText
+    id: face-40
+    family: "LibreCaslonText"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 2.000"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/librecaslontext
+    path: refdata/wide/LibreCaslonText.ttf
+    sha256: d9be8d82f78fb1abc4fc35336796ddc07b40afc2ca106ad3732ea183fcc39e07
+    content_sha256: 17d34d542d12eef5115e46f6f24bad8c658efa058f6659ca9c88866bcdd8caf5
+    bytes: 79120
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: true
+    style: old-style
+    substyle: old-style
+    source: google-mainstream
+    batch: 1
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/librecaslontext/LibreCaslonText[wght].ttf
+      sha256: c11809dbfd5445886293d89b32bfc2584075c80e77750cf1c284113e36b8b3f4
+      instance: {wght: 400}
+  - key: LibreFranklin
+    id: face-41
+    family: "LibreFranklin"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 3.000"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/librefranklin
+    path: refdata/wide/LibreFranklin.ttf
+    sha256: 0c07231e3a704a86f8f258456662dd9c9d1fe0a8dab5bae61db25bb398d96fdb
+    content_sha256: 3a5490ba3e3c6cc83ec8790b05152baf90d7cc2af0e4a04311ad1d5ad2410e2b
+    bytes: 113340
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: false
+    style: grotesque
+    substyle: gothic
+    source: google-mainstream
+    batch: 1
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/librefranklin/LibreFranklin[wght].ttf
+      sha256: 2329f394b10ed1c71107df20fddc11e2bb1b68c1ecbb385f975b36fd64a971f8
+      instance: {wght: 400}
+  - key: Lora
+    id: face-42
+    family: "Lora"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 3.008"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/lora
+    path: refdata/wide/Lora.ttf
+    sha256: 5bbe391953fc04e114a5294ebeaf5440b5179845d8668205e37ba3de52d84856
+    content_sha256: 9042da702195ae2409a162f6c7a9042dc2aa088365b841c1be994cabb5f991ef
+    bytes: 135264
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: true
+    style: transitional
+    substyle: transitional
+    source: google-mainstream
+    batch: 1
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/lora/Lora[wght].ttf
+      sha256: 822a6621ccbe8d97d20ac88c1c41f5615c9c2c202eaa75f272cd452aac6475a7
+      instance: {wght: 400}
+  - key: Merriweather
+    id: face-43
+    family: "Merriweather"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 2.100"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/merriweather
+    path: refdata/wide/Merriweather.ttf
+    sha256: b23b62a7f87247724886c1a63169b7c8bd3bb349bdfed8a7896c916d66239e1d
+    content_sha256: 187a97a73eac16d76b47054d16d4687280458126107171dd3ec4006df36f44d0
+    bytes: 1072452
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: true
+    style: transitional
+    substyle: transitional
+    source: google-mainstream
+    batch: 1
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/merriweather/Merriweather[opsz,wdth,wght].ttf
+      sha256: d0ed0e359e396af7ad05e73dffd11a3a4c326ea0d0283c56bd9361cb2cc86a96
+      instance: {opsz: 18, wdth: 100, wght: 400}
+  - key: Montserrat
+    id: face-44
+    family: "Montserrat"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 9.000"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/montserrat
+    path: refdata/wide/Montserrat.ttf
+    sha256: 9dbbd59798a55097eae3c1f2036d894c89db7fe6234c6b7d45deee2d351a2b8c
+    content_sha256: 68a959edefee17efb1f3bb7880247423df05fd3c98cfa05242eed51f8b8abe34
+    bytes: 371760
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: false
+    style: geometric
+    substyle: geometric
+    source: google-mainstream
+    batch: 1
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/montserrat/Montserrat[wght].ttf
+      sha256: 0f7b311b2f3279e4eef9b2f968bcdbab6e28f4daeb1f049f4f278a902bcd82f7
+      instance: {wght: 400}
+  - key: Mulish
+    id: face-45
+    family: "Mulish"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 3.603"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/mulish
+    path: refdata/wide/Mulish.ttf
+    sha256: 88cb59bb069df6e16555b7b09d8d780e78f40308f863e26156e98266b273d853
+    content_sha256: fd9480948eab1bdd039211905bf68dc3733a5e30031f4fd15bd4dc96e48b589d
+    bytes: 106604
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: false
+    style: humanist
+    substyle: humanist
+    source: google-mainstream
+    batch: 1
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/mulish/Mulish[wght].ttf
+      sha256: 00f1105796291a2fdda117a0fc7f25d8e68f8010cdbb34a411f60b3bd57717ac
+      instance: {wght: 400}
+  - key: Newsreader
+    id: face-46
+    family: "Newsreader"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 1.003"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/newsreader
+    path: refdata/wide/Newsreader.ttf
+    sha256: 8a467782506618faa79de03af66907bac43721a6313fbf298be0d10f2860d5dc
+    content_sha256: 7c1cfecd2302f800cf8b720dc4fedac482eac4f4e6997e35a820efd73d1b0925
+    bytes: 118256
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: true
+    style: transitional
+    substyle: transitional
+    source: google-mainstream
+    batch: 2
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/newsreader/Newsreader[opsz,wght].ttf
+      sha256: 8a08d13f8a6c0d51be379a60af84f945f65369a67e509ee3c3bdcc421254d7c1
+      instance: {opsz: 14, wght: 400}
+  - key: NotoSans
+    id: face-47
+    family: "NotoSans"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 2.015"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/notosans
+    path: refdata/wide/NotoSans.ttf
+    sha256: 1965a6e12e399edc2bb0d28949c9ca83011751a1b61ecfedd439ffe857c17c69
+    content_sha256: c0ec8daf7cc6dbf54f4174d3bd5fccce510745d39f7ea4daa5f766a637ce5472
+    bytes: 626220
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: false
+    style: humanist
+    substyle: humanist
+    source: google-mainstream
+    batch: 1
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/notosans/NotoSans[wdth,wght].ttf
+      sha256: bfb7bb691513f12e734dc346c03a03f784912432d7e3fa8e56efcf906fe86b3d
+      instance: {wdth: 100, wght: 400}
+  - key: NotoSerif
+    id: face-48
+    family: "NotoSerif"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 2.015"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/notoserif
+    path: refdata/wide/NotoSerif.ttf
+    sha256: c443761b494891ac323538367ad095a12fd1754cd8005602612f519e1edeeca8
+    content_sha256: 1ca23f3e681330dacea4d2652a83b55aa18eb193e0113f09d4ffea4ceb142fbb
+    bytes: 508920
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: true
+    style: transitional
+    substyle: transitional
+    source: google-mainstream
+    batch: 1
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/notoserif/NotoSerif[wdth,wght].ttf
+      sha256: 4d8e6761424656867019081a1a01336f3cb086982682698714054fc33f782713
+      instance: {wdth: 100, wght: 400}
+  - key: NunitoSans
+    id: face-49
+    family: "NunitoSans"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 3.101;gftools[0.9.27]"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/nunitosans
+    path: refdata/wide/NunitoSans.ttf
+    sha256: fd80833dce149b48ebc5fd84d1248f697839633286ffa1ede3c2bb508778c6e8
+    content_sha256: 09b876d1c11441ea64f1f26b46a696433e277611b56c3241f0248bd9f58e4644
+    bytes: 113504
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: false
+    style: geometric
+    substyle: geometric
+    source: google-mainstream
+    batch: 1
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/nunitosans/NunitoSans[YTLC,opsz,wdth,wght].ttf
+      sha256: f934d7142fb4784bf828da485b7dcbd90c0c80d514e9d49a5da0ed3a1ae2491d
+      instance: {YTLC: 500, opsz: 12, wdth: 100, wght: 400}
+  - key: OpenSans
+    id: face-50
+    family: "OpenSans"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 3.003"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/opensans
+    path: refdata/wide/OpenSans.ttf
+    sha256: bd7443c0b0f1de659d94e36727f22851cc9fe78f78494b324518923e199adf40
+    content_sha256: 2307c7c0c976f3bf6c188f856009f0d19a5cba1d16b45a220065f9d78ae381c1
+    bytes: 130484
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: false
+    style: humanist
+    substyle: humanist
+    source: google-mainstream
+    batch: 1
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/opensans/OpenSans[wdth,wght].ttf
+      sha256: 36643644f318a812aab2d2ed3bb98f8cf0872527f835fe9398d95fe6b9adb878
+      instance: {wdth: 100, wght: 400}
+  - key: Oswald
+    id: face-51
+    family: "Oswald"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 4.103;gftools[0.9.33.dev8+g029e19f]"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/oswald
+    path: refdata/wide/Oswald.ttf
+    sha256: 99046682e0c2fb1623e8bc75449b05289a73591abfd9c30da9efbed125321490
+    content_sha256: 7571156eecbea81f302662f7611bc516fda9a8f72e9439efc975cadaab0a1d0f
+    bytes: 88556
+    roles: [consensus-extra]
+    affects: [consensus-map, population-band]
+    serif: false
+    style: grotesque
+    substyle: gothic
+    source: google-mainstream
+    batch: 2
+    flags: [condensed]
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/oswald/Oswald[wght].ttf
+      sha256: 5b38c246e255a12f5712d640d56bcced0472466fc68983d2d0410ec0457c2817
+      instance: {wght: 400}
+  - key: Outfit
+    id: face-52
+    family: "Outfit"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 1.100;gftools[0.9.27]"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/outfit
+    path: refdata/wide/Outfit.ttf
+    sha256: 40cc724625bc3ad746ab9d225142e826e1c1c9bde5410756cba8532bb2c819d3
+    content_sha256: 9065e7d4270c6d3b46b6925762a90a3d082a3b502700d007012776e219316f9f
+    bytes: 55220
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: false
+    style: geometric
+    substyle: geometric
+    source: google-mainstream
+    batch: 1
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/outfit/Outfit[wght].ttf
+      sha256: fc7287273e66929776e2ba54f144fe699080bec29f61bf649d70d871468aeade
+      instance: {wght: 400}
+  - key: PTSans
+    id: face-53
+    family: "PTSans"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 2.003W OFL"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/ptsans
+    path: refdata/wide/PTSans.ttf
+    sha256: 9cc831490532009bae2b3ce0d39c62adfc889060beb421593bfd9d2396d0f10a
+    content_sha256: a37e227edcfd6172c380d6d9f6ccf163b1cac50b4e211b468e49722dc667e83f
+    bytes: 442960
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: false
+    style: humanist
+    substyle: humanist
+    source: google-mainstream
+    batch: 1
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/ptsans/PT_Sans-Web-Regular.ttf
+      sha256: 9cc831490532009bae2b3ce0d39c62adfc889060beb421593bfd9d2396d0f10a
+  - key: PTSerif
+    id: face-54
+    family: "PTSerif"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 1.000W OFL"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/ptserif
+    path: refdata/wide/PTSerif.ttf
+    sha256: a4951fade06ff8f09b7673aa81ffb65a8cd409e24d3289a6dc670bc4dda2557a
+    content_sha256: 94fd7ac8151435486e3fb601071e6d9b03500f966fd58903ae7b433f0efad261
+    bytes: 359048
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: true
+    style: transitional
+    substyle: transitional
+    source: google-mainstream
+    batch: 1
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/ptserif/PT_Serif-Web-Regular.ttf
+      sha256: a4951fade06ff8f09b7673aa81ffb65a8cd409e24d3289a6dc670bc4dda2557a
+  - key: Petrona
+    id: face-55
+    family: "Petrona"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 2.001; ttfautohint (v1.8.3)"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/petrona
+    path: refdata/wide/Petrona.ttf
+    sha256: 32d7cddca3ae8041f3b0a0dff3892379e1e1fea137165ff6fab5aea08c22b778
+    content_sha256: b91cfe64feeacf480fbcce2438bd47f46c515d57b2c5013ca48ff794972f7599
+    bytes: 132252
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: true
+    style: old-style
+    substyle: old-style
+    source: google-mainstream
+    batch: 2
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/petrona/Petrona[wght].ttf
+      sha256: 0ede77fbf726541cf93ece7b721a7b069f004cb413ab205f74963560015ab075
+      instance: {wght: 400}
+  - key: PlayfairDisplay
+    id: face-56
+    family: "Playfair Display"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 1.203"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/playfairdisplay
+    path: refdata/wide/PlayfairDisplay.ttf
+    sha256: 7f5d53d0223940cb6e18fc80ae04136045830df1a8cdea6ba4e4418db6a1fafe
+    content_sha256: 84cad4d86aa0548d0b2b5a2f4fffed1e08b775a11e23b4914c52060f5376550d
+    bytes: 193700
+    roles: [consensus-extra]
+    affects: [consensus-map, population-band]
+    serif: true
+    style: didone
+    substyle: didone
+    source: google-mainstream
+    batch: 2
+    flags: [display]
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/playfairdisplay/PlayfairDisplay[wght].ttf
+      sha256: c40f2293766a503bc70cce9e512ef844a4ccb7cbcde792fe2ea31d191917d8d6
+      instance: {wght: 400}
+  - key: Poppins
+    id: face-57
+    family: "Poppins"
+    subfamily: "Regular"
+    weight: 400
+    version: "4.004"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/poppins
+    path: refdata/wide/Poppins.ttf
+    sha256: 7e65201e9b79159e2300267cc885e16c8dcef2424cdfa09a29bfb0980a94a7ba
+    content_sha256: 7bc157498eac63a1d2ac28079ed6a6956053dc8c3fd9b0d3bc0cff6134c927b7
+    bytes: 160316
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: false
+    style: geometric
+    substyle: geometric
+    source: google-mainstream
+    batch: 1
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/poppins/Poppins-Regular.ttf
+      sha256: 7e65201e9b79159e2300267cc885e16c8dcef2424cdfa09a29bfb0980a94a7ba
+  - key: PublicSans
+    id: face-58
+    family: "PublicSans"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 2.001"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/publicsans
+    path: refdata/wide/PublicSans.ttf
+    sha256: ab9cb605cb2ebac127a1d0c010e7ff47cc11be4414d9101d67230fb255db095a
+    content_sha256: 438753047214a5961eacb87dbd06d63355544c7a76fdffc15e35aa129ddebf0c
+    bytes: 61232
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: false
+    style: grotesque
+    substyle: gothic
+    source: google-mainstream
+    batch: 1
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/publicsans/PublicSans[wght].ttf
+      sha256: d75a7dc1a27eb9e336d5b33f55489d2ecb5621bf694d5c43b2415bce2ca830a8
+      instance: {wght: 400}
+  - key: Questrial
+    id: face-59
+    family: "Questrial"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 2.000; ttfautohint (v1.8.3)"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/questrial
+    path: refdata/wide/Questrial.ttf
+    sha256: 0ee7f2debabb13773fd38468b31820e11fca202a8f98c4d80b6ffcb796899b6f
+    content_sha256: c04c7819c4165320c2fe5c5ca834632b3f5d29adfbd73e66143eec2bcd84f2ff
+    bytes: 184176
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: false
+    style: geometric
+    substyle: geometric
+    source: google-mainstream
+    batch: 1
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/questrial/Questrial-Regular.ttf
+      sha256: 0ee7f2debabb13773fd38468b31820e11fca202a8f98c4d80b6ffcb796899b6f
+  - key: Raleway
+    id: face-60
+    family: "Raleway"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 4.026"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/raleway
+    path: refdata/wide/Raleway.ttf
+    sha256: 6e13670d0828df7d52c38565aa4088af9fa0e910763e0655cd892c545558d3c3
+    content_sha256: 64c3a0c529afce877d15111f32624fb027624a80da6b9c588b38ce3665f91b17
+    bytes: 164576
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: false
+    style: geometric
+    substyle: geometric
+    source: google-mainstream
+    batch: 1
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/raleway/Raleway[wght].ttf
+      sha256: 8bbcc3eb8275c388f4bcd998832f8a4b943eadbaf6a595205312774b5951aefb
+      instance: {wght: 400}
+  - key: Roboto
+    id: face-61
+    family: "Roboto"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 3.015; 2026"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/roboto
+    path: refdata/wide/Roboto.ttf
+    sha256: e4e85dc6216c2e77af112e085bb9580a6e5304f196913a2fb3e2c3e548671c56
+    content_sha256: 8bf7a6cbb804955539bbf25cbf72b3237d27172cc3973dd8b0d046bc3c0c8d7e
+    bytes: 157584
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: false
+    style: grotesque
+    substyle: neo-grotesque
+    source: google-mainstream
+    batch: 1
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/roboto/Roboto[wdth,wght].ttf
+      sha256: d7598e12c5dbef095ff8272cfc55da0250bd07fbdecbac8a530b9b277872a134
+      instance: {wdth: 100, wght: 400}
+  - key: RobotoSlab
+    id: face-62
+    family: "Roboto Slab"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 2.002"
+    licence: "Apache-2.0"
+    licence_url: https://github.com/google/fonts/tree/main/apache/robotoslab
+    path: refdata/wide/RobotoSlab.ttf
+    sha256: 4d7bb1c3e9c822dbc3c6a2e75216ce342ca284e9de47220a7c5794c4286d8573
+    content_sha256: bb5a1c1c094baf5fdf1968695f1e8890517f00aab30cee79c51f59d21cf816a5
+    bytes: 128792
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: true
+    style: slab
+    substyle: slab
+    source: google-mainstream
+    batch: 2
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/apache/robotoslab/RobotoSlab[wght].ttf
+      sha256: 786ae192477447d33c6672c3055fba7cbfe45184c9a79e77a14f15716ca05b16
+      instance: {wght: 400}
+  - key: RobotoSlab-100
+    id: face-95
+    family: "Roboto Slab"
+    subfamily: "Regular"
+    weight: 100
+    version: "Version 2.002"
+    licence: "Apache-2.0"
+    licence_url: https://github.com/google/fonts/tree/main/apache/robotoslab
+    path: refdata/weights/RobotoSlab-100.ttf
+    sha256: e755400c4c5466640f8b628bcab1fc0e905b721e78e29aa45921994dfecd1de3
+    content_sha256: e4a19a6f0debc8558311e784461f758354ff21c205fb1a1c6627d3c07d6a3d88
+    bytes: 128044
+    roles: [weight-instance]
+    affects: [slab-weight]
+    serif: true
+    style: slab
+    substyle: slab
+    source: google-mainstream
+    batch: 2
+    instance_of: face-62
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/apache/robotoslab/RobotoSlab[wght].ttf
+      sha256: 786ae192477447d33c6672c3055fba7cbfe45184c9a79e77a14f15716ca05b16
+      instance: {wght: 100}
+  - key: RobotoSlab-200
+    id: face-96
+    family: "Roboto Slab"
+    subfamily: "Regular"
+    weight: 200
+    version: "Version 2.002"
+    licence: "Apache-2.0"
+    licence_url: https://github.com/google/fonts/tree/main/apache/robotoslab
+    path: refdata/weights/RobotoSlab-200.ttf
+    sha256: a3e8586a009bebb61354fca583219f9907496db32e5f946c36f5add9c066ed0a
+    content_sha256: af5db796bd5be657cb93fe8cf0442a45de16b6e94a879e12744104c28e9ac021
+    bytes: 129252
+    roles: [weight-instance]
+    affects: [slab-weight]
+    serif: true
+    style: slab
+    substyle: slab
+    source: google-mainstream
+    batch: 2
+    instance_of: face-62
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/apache/robotoslab/RobotoSlab[wght].ttf
+      sha256: 786ae192477447d33c6672c3055fba7cbfe45184c9a79e77a14f15716ca05b16
+      instance: {wght: 200}
+  - key: RobotoSlab-300
+    id: face-97
+    family: "Roboto Slab"
+    subfamily: "Regular"
+    weight: 300
+    version: "Version 2.002"
+    licence: "Apache-2.0"
+    licence_url: https://github.com/google/fonts/tree/main/apache/robotoslab
+    path: refdata/weights/RobotoSlab-300.ttf
+    sha256: d87424230a8716d77b6055012c2e5b1846ca405df0caa2b8fdef8c9c14f859a0
+    content_sha256: 21f7bcfce37f5fb723c263a1ee41ea4e90e0430b0f1468ca3f727bf7503eaab5
+    bytes: 129268
+    roles: [weight-instance]
+    affects: [slab-weight]
+    serif: true
+    style: slab
+    substyle: slab
+    source: google-mainstream
+    batch: 2
+    instance_of: face-62
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/apache/robotoslab/RobotoSlab[wght].ttf
+      sha256: 786ae192477447d33c6672c3055fba7cbfe45184c9a79e77a14f15716ca05b16
+      instance: {wght: 300}
+  - key: RobotoSlab-500
+    id: face-98
+    family: "Roboto Slab"
+    subfamily: "Regular"
+    weight: 500
+    version: "Version 2.002"
+    licence: "Apache-2.0"
+    licence_url: https://github.com/google/fonts/tree/main/apache/robotoslab
+    path: refdata/weights/RobotoSlab-500.ttf
+    sha256: f315c956b811f5888c77d5ceffa288e90baf507e156fb07d6a2a9074a1bbde62
+    content_sha256: eaa6ef81c747e89f45c05d6edd34683b2fdc2b4bf2775d29600330e8aefea3cb
+    bytes: 129464
+    roles: [weight-instance]
+    affects: [slab-weight]
+    serif: true
+    style: slab
+    substyle: slab
+    source: google-mainstream
+    batch: 2
+    instance_of: face-62
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/apache/robotoslab/RobotoSlab[wght].ttf
+      sha256: 786ae192477447d33c6672c3055fba7cbfe45184c9a79e77a14f15716ca05b16
+      instance: {wght: 500}
+  - key: RobotoSlab-600
+    id: face-99
+    family: "Roboto Slab"
+    subfamily: "Regular"
+    weight: 600
+    version: "Version 2.002"
+    licence: "Apache-2.0"
+    licence_url: https://github.com/google/fonts/tree/main/apache/robotoslab
+    path: refdata/weights/RobotoSlab-600.ttf
+    sha256: 29da1eab1cc11f130f61716019f84a72bf7ec71c13195eb8f6e60ca426081c6d
+    content_sha256: be6cc909cefc0e5c4cb0fb426806068bd8ab5b4b161766afa2bbe6e1722effb2
+    bytes: 129644
+    roles: [weight-instance]
+    affects: [slab-weight]
+    serif: true
+    style: slab
+    substyle: slab
+    source: google-mainstream
+    batch: 2
+    instance_of: face-62
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/apache/robotoslab/RobotoSlab[wght].ttf
+      sha256: 786ae192477447d33c6672c3055fba7cbfe45184c9a79e77a14f15716ca05b16
+      instance: {wght: 600}
+  - key: RobotoSlab-700
+    id: face-100
+    family: "Roboto Slab"
+    subfamily: "Regular"
+    weight: 700
+    version: "Version 2.002"
+    licence: "Apache-2.0"
+    licence_url: https://github.com/google/fonts/tree/main/apache/robotoslab
+    path: refdata/weights/RobotoSlab-700.ttf
+    sha256: bf58b2e27f36bfe7d7467761bf3c63fc3b41cfd7d4f0078fcfcb0a0ca77c8823
+    content_sha256: 4d0e571fdc4d4d0303ce3e3980c02eedc05bd5664544c16eef22d233855086e9
+    bytes: 129564
+    roles: [weight-instance]
+    affects: [slab-weight]
+    serif: true
+    style: slab
+    substyle: slab
+    source: google-mainstream
+    batch: 2
+    instance_of: face-62
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/apache/robotoslab/RobotoSlab[wght].ttf
+      sha256: 786ae192477447d33c6672c3055fba7cbfe45184c9a79e77a14f15716ca05b16
+      instance: {wght: 700}
+  - key: RobotoSlab-800
+    id: face-101
+    family: "Roboto Slab"
+    subfamily: "Regular"
+    weight: 800
+    version: "Version 2.002"
+    licence: "Apache-2.0"
+    licence_url: https://github.com/google/fonts/tree/main/apache/robotoslab
+    path: refdata/weights/RobotoSlab-800.ttf
+    sha256: 5b1dcba8ed5393c85ec16396b367622a5ee3cc787a5bed81337aa8fa7bd0c6fd
+    content_sha256: bcdc4149b37df2912e48298d3e7081ca2a21bc59640dd1c5b684e0de4df77d07
+    bytes: 129660
+    roles: [weight-instance]
+    affects: [slab-weight]
+    serif: true
+    style: slab
+    substyle: slab
+    source: google-mainstream
+    batch: 2
+    instance_of: face-62
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/apache/robotoslab/RobotoSlab[wght].ttf
+      sha256: 786ae192477447d33c6672c3055fba7cbfe45184c9a79e77a14f15716ca05b16
+      instance: {wght: 800}
+  - key: RobotoSlab-900
+    id: face-102
+    family: "Roboto Slab"
+    subfamily: "Regular"
+    weight: 900
+    version: "Version 2.002"
+    licence: "Apache-2.0"
+    licence_url: https://github.com/google/fonts/tree/main/apache/robotoslab
+    path: refdata/weights/RobotoSlab-900.ttf
+    sha256: 4114c67a1e4252be58bb48bd06ae0a3dc571fa9ec3a3a0d3764dfaba05eee322
+    content_sha256: b90e9c9f41336de04e86b96f207a3edf836b8e7899652ac5aeab35335813467c
+    bytes: 129712
+    roles: [weight-instance]
+    affects: [slab-weight]
+    serif: true
+    style: slab
+    substyle: slab
+    source: google-mainstream
+    batch: 2
+    instance_of: face-62
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/apache/robotoslab/RobotoSlab[wght].ttf
+      sha256: 786ae192477447d33c6672c3055fba7cbfe45184c9a79e77a14f15716ca05b16
+      instance: {wght: 900}
+  - key: Rubik
+    id: face-63
+    family: "Rubik"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 2.300;gftools[0.9.30]"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/rubik
+    path: refdata/wide/Rubik.ttf
+    sha256: b1999d0e2cd4cddea0e5b6f64455c569eb5bb65f26089b376f286dc16d8a621f
+    content_sha256: aa49b5a419a6b234e5295007e3d40203881ba6e77b6fc86d4bd61c9a57f30de4
+    bytes: 212228
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: false
+    style: humanist
+    substyle: neo-grotesque
+    source: google-mainstream
+    batch: 1
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/rubik/Rubik[wght].ttf
+      sha256: 1b3a7437ba2af80e465e773ed60c5036d1ba6ace492d89046dbcf18fb31e4e88
+      instance: {wght: 400}
+  - key: SortsMillGoudy
+    id: face-64
+    family: "Sorts Mill Goudy"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 003.101 "
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/sortsmillgoudy
+    path: refdata/wide/SortsMillGoudy.ttf
+    sha256: 3a1fdc0d151b29c562ad3f3b7d7cabf007783ba4dc69444d3a98666bb614352d
+    content_sha256: a65adf33d63a4738ab3a96a5657d4a76edefd2beb89c1628394733dc960f6e37
+    bytes: 121372
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: true
+    style: old-style
+    substyle: old-style
+    source: google-mainstream
+    batch: 2
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/sortsmillgoudy/SortsMillGoudy-Regular.ttf
+      sha256: 3a1fdc0d151b29c562ad3f3b7d7cabf007783ba4dc69444d3a98666bb614352d
+  - key: SourceSans3
+    id: face-65
+    family: "SourceSans3"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 3.052;hotconv 1.1.0;makeotfexe 2.6.0"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/sourcesans3
+    path: refdata/wide/SourceSans3.ttf
+    sha256: f39c7d203822ac9286be91875eaa81745de2aea070d04c6d5bb55b493bcdea8d
+    content_sha256: d52de590ee04c5030151a406426de0fbff6e7000083ff610ac238f83b977ca2b
+    bytes: 379536
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: false
+    style: humanist
+    substyle: humanist
+    source: google-mainstream
+    batch: 1
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/sourcesans3/SourceSans3[wght].ttf
+      sha256: 042fe2cc0b933e328410d7acbd0aa6a1873dca5aef81875f4bc214b08825c7b9
+      instance: {wght: 400}
+  - key: SourceSerif4
+    id: face-66
+    family: "SourceSerif4"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 4.004;hotconv 1.0.116;makeotfexe 2.5.65601"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/sourceserif4
+    path: refdata/wide/SourceSerif4.ttf
+    sha256: cee4b0a9753ea61b8fb3425331b92b37923d31243f5b586d7a0a3ed188860573
+    content_sha256: 409cae27a5cb917b9d8cd530cb161acdce8fbb356638ab338e4873ec146ef928
+    bytes: 326472
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: true
+    style: transitional
+    substyle: transitional
+    source: google-mainstream
+    batch: 1
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/sourceserif4/SourceSerif4[opsz,wght].ttf
+      sha256: 97b2d4da6e3cb494b5a1e66ae176914d852ccabef49e0c02c0df25f3e39aca0b
+      instance: {opsz: 14, wght: 400}
+  - key: Spectral
+    id: face-67
+    family: "Spectral"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 2.005; ttfautohint (v1.8.4.7-5d5b)"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/spectral
+    path: refdata/wide/Spectral.ttf
+    sha256: c89021dc20720c8d0dcf40b0b2f6e00c13665fa8041717f581396f51b8c78f5d
+    content_sha256: 7a743424f0fa2d5a6be86065f81afa3c0037b4dfb4ba45031a25e4331afd21e9
+    bytes: 261088
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: true
+    style: transitional
+    substyle: transitional
+    source: google-mainstream
+    batch: 1
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/spectral/Spectral-Regular.ttf
+      sha256: c89021dc20720c8d0dcf40b0b2f6e00c13665fa8041717f581396f51b8c78f5d
+  - key: TeXGyreBonum
+    id: face-68
+    family: "TeX Gyre Bonum (Bookman)"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 2.004;PS 2.004;hotconv 1.0.49;makeotf.lib2.0.14853"
+    licence: "GUST-FL-1.0"
+    licence_url: https://ctan.org/tex-archive/fonts/tex-gyre
+    path: refdata/wide/TeXGyreBonum.otf
+    sha256: 8ad5a53ae61d710fe1773f4ecc7fdf6dde7df1df59faa4492a24def95077d6b3
+    content_sha256: ea347eee23fc22d72c7d2535049bdcd99525679ac92bc949a22dd59707614f06
+    bytes: 142660
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: true
+    style: old-style
+    substyle: old-style
+    source: independent
+    batch: 2
+    fetch:
+      url: https://mirrors.ctan.org/fonts/tex-gyre/opentype/texgyrebonum-regular.otf
+      sha256: 8ad5a53ae61d710fe1773f4ecc7fdf6dde7df1df59faa4492a24def95077d6b3
+  - key: TeXGyreHeros
+    id: face-69
+    family: "TeX Gyre Heros (Helvetica)"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 2.004;PS 2.004;hotconv 1.0.49;makeotf.lib2.0.14853"
+    licence: "GUST-FL-1.0"
+    licence_url: https://ctan.org/tex-archive/fonts/tex-gyre
+    path: refdata/wide/TeXGyreHeros.otf
+    sha256: 6ae1a09d5a940367b7aaaa91ee8bd8a2c333bfe193e7096e23f931357d62081f
+    content_sha256: cf756028461b918c693b3652b55c106e2ed1e591e5ac7b0e27c411d2d9de6f08
+    bytes: 133600
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: false
+    style: grotesque
+    substyle: neo-grotesque
+    source: independent
+    batch: 2
+    fetch:
+      url: https://mirrors.ctan.org/fonts/tex-gyre/opentype/texgyreheros-regular.otf
+      sha256: 6ae1a09d5a940367b7aaaa91ee8bd8a2c333bfe193e7096e23f931357d62081f
+  - key: TeXGyrePagella
+    id: face-70
+    family: "TeX Gyre Pagella (Palatino)"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 2.501;PS 2.501;ffdkm 0.1"
+    licence: "GUST-FL-1.0"
+    licence_url: https://ctan.org/tex-archive/fonts/tex-gyre
+    path: refdata/wide/TeXGyrePagella.otf
+    sha256: 44e64260716d8f2bbe412baa1ee99b7c995190ac4573177c24def0b9200438c7
+    content_sha256: 379901a371f6ce802918f0a9bd2a38794df8471f8554869c21df4c5f72a828bd
+    bytes: 218100
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: true
+    style: old-style
+    substyle: old-style
+    source: independent
+    batch: 2
+    fetch:
+      url: https://mirrors.ctan.org/fonts/tex-gyre/opentype/texgyrepagella-regular.otf
+      sha256: 44e64260716d8f2bbe412baa1ee99b7c995190ac4573177c24def0b9200438c7
+  - key: TeXGyreSchola
+    id: face-71
+    family: "TeX Gyre Schola (Century Schoolbook)"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 2.005;PS 2.005;hotconv 1.0.49;makeotf.lib2.0.14853"
+    licence: "GUST-FL-1.0"
+    licence_url: https://ctan.org/tex-archive/fonts/tex-gyre
+    path: refdata/wide/TeXGyreSchola.otf
+    sha256: 935b82e25f56b1d1276ca82793205e8ce254fbb37ebd38bedf7388cef21fbf44
+    content_sha256: d9358c3c1f77529b56071f237b79172cf3a46a37919eb7f827081f225c61dea9
+    bytes: 140596
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: true
+    style: transitional
+    substyle: transitional
+    source: independent
+    batch: 2
+    fetch:
+      url: https://mirrors.ctan.org/fonts/tex-gyre/opentype/texgyreschola-regular.otf
+      sha256: 935b82e25f56b1d1276ca82793205e8ce254fbb37ebd38bedf7388cef21fbf44
+  - key: Urbanist
+    id: face-72
+    family: "Urbanist"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 1.303"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/urbanist
+    path: refdata/wide/Urbanist.ttf
+    sha256: d6fb3760130cf09d4312572e1a9c9d7445444bea53523249d81aef96be54cf22
+    content_sha256: 1572a3e228d4f81ab95dc5933191f0f5093ec144698026403469a7e98176acef
+    bytes: 43312
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: false
+    style: geometric
+    substyle: geometric
+    source: google-mainstream
+    batch: 1
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/urbanist/Urbanist[wght].ttf
+      sha256: 748362d51eb276840e9f0023cd2d98299bf709a95fb3a5ae4ffcb624c638ebb9
+      instance: {wght: 400}
+  - key: Vollkorn
+    id: face-73
+    family: "Vollkorn"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 5.001"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/vollkorn
+    path: refdata/wide/Vollkorn.ttf
+    sha256: c4113dc1b5ba9a948ffd704e7578f04074721aee2a79ee0c6a001a8729e678b0
+    content_sha256: 2060620d70b855ca7b2d4700614ca970cf8595e957503d77333128fce562987f
+    bytes: 362160
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: true
+    style: old-style
+    substyle: old-style
+    source: google-mainstream
+    batch: 2
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/vollkorn/Vollkorn[wght].ttf
+      sha256: 4ebef434f76f80286204840354a84db79a0dc3c87deeeb791e015b70b2ade49d
+      instance: {wght: 400}
+  - key: WorkSans
+    id: face-74
+    family: "WorkSans"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 2.012"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/worksans
+    path: refdata/wide/WorkSans.ttf
+    sha256: 4edc8280916e9726e29b063a225ebb3372b6166625e07267bbc7e81f7b65abd0
+    content_sha256: f29512bda9db8140ead0b73ad0677f3043b070078471cf1cbf313d16546df003
+    bytes: 192560
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: false
+    style: grotesque
+    substyle: neo-grotesque
+    source: google-mainstream
+    batch: 1
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/worksans/WorkSans[wght].ttf
+      sha256: f50f61f2ba738e239442d40bf1069adb195c224b6a5a73a581fc2f3ed62a9f63
+      instance: {wght: 400}
+  - key: ZillaSlab
+    id: face-75
+    family: "Zilla Slab"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 1.1; 2017; ttfautohint (v1.6)"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/google/fonts/tree/main/ofl/zillaslab
+    path: refdata/wide/ZillaSlab.ttf
+    sha256: 41a4626844da9216b031308d4423045c765fe4231d99862d85d7d74509d37703
+    content_sha256: 35b71b2d7125788bfc254f8c4f1e0b8ea670a117e25e35dee6abca59b10af747
+    bytes: 270104
+    roles: [population]
+    affects: [population-rows, consensus-map, population-band]
+    serif: true
+    style: slab
+    substyle: slab
+    source: google-mainstream
+    batch: 2
+    fetch:
+      url: https://raw.githubusercontent.com/google/fonts/main/ofl/zillaslab/ZillaSlab-Regular.ttf
+      sha256: 41a4626844da9216b031308d4423045c765fe4231d99862d85d7d74509d37703
+  - key: arial
+    id: face-76
+    family: "Arial"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 5.01.2x"
+    licence: "proprietary"
+    licence_note: >-
+      Monotype Arial as shipped with macOS. Measure-only
+      (refdata/LICENSE-NOTES.md, docs/BOUNDARIES.md §3): never
+      redistributed, never tracked; its readings enter tracked files only
+      in statistics over two or more measure-only faces, never as a value,
+      row, key or label of its own.
+    path: refdata/Arial.ttf
+    sha256: 525979822591a3447cfc49d943d6f7683508e25543407871c0ed8fed05fd2bd9
+    content_sha256: 2fb3c1e0842c787cf21145bf5f1cbcf8911a9619020c3b08868d4b14e5b45512
+    bytes: 773236
+    roles: [population, drop-in]
+    affects: [population-rows, fit-set]
+    serif: false
+    style: grotesque
+    substyle: neo-grotesque
+    source: narrow-reference
+    batch: 0
+    obtain:
+      ships_with: "macOS"
+      system_path: /System/Library/Fonts/Supplemental/Arial.ttf
+      steps: >-
+        Copy the file from the system path above into refdata/Arial.ttf
+        on a machine licensed for it. The population's numbers were
+        derived from the exact version named in `version:`; anything
+        else is a different face and `fonts check` reports it as a
+        checksum mismatch. Arial also ships with Microsoft Windows (in
+        the Fonts directory under the Windows install) and with
+        Microsoft Office, but those copies are usually a different
+        version, so treat them as a face to check rather than as this
+        one.
+  - key: helvetica
+    id: face-77
+    family: "Helvetica"
+    subfamily: "Regular"
+    weight: 400
+    version: "17.0d1e1"
+    licence: "proprietary"
+    licence_note: >-
+      Apple/Linotype Helvetica as shipped with macOS. Measure-only
+      (refdata/LICENSE-NOTES.md, docs/BOUNDARIES.md §3): never
+      redistributed, never tracked; its readings enter tracked files only
+      in statistics over two or more measure-only faces, never as a value,
+      row, key or label of its own.
+    path: refdata/Helvetica.ttc
+    sha256: 25eceb458d4baf628ee0b6a135a9f8ac5ec7b2826646720834bd2bf00dfc825a
+    content_sha256: 25eceb458d4baf628ee0b6a135a9f8ac5ec7b2826646720834bd2bf00dfc825a
+    bytes: 2369592
+    roles: [population, drop-in]
+    affects: [population-rows, fit-set]
+    serif: false
+    style: grotesque
+    substyle: neo-grotesque
+    source: narrow-reference
+    batch: 0
+    obtain:
+      ships_with: "macOS"
+      system_path: /System/Library/Fonts/Helvetica.ttc
+      steps: >-
+        Copy the file from the system path above into
+        refdata/Helvetica.ttc on a machine licensed for it. It is a
+        collection; the derivations read the `Helvetica` / `Regular`
+        face out of it by name. The population's numbers were derived
+        from the version named in `version:`.
+  - key: inter_otf
+    id: face-78
+    family: "Inter"
+    subfamily: "Regular"
+    weight: 400
+    version: "Version 4.001;git-9221beed3"
+    licence: "OFL-1.1"
+    licence_url: https://github.com/rsms/inter/blob/master/LICENSE.txt
+    path: refdata/Inter-Regular.otf
+    sha256: d4f2b9e148059a15f014cb0f0b8fea8cd11bfa447dd483bedf1b0adc0e2ba799
+    content_sha256: a3339a8d7f04565dc94f7455e1f0ed8f1d599bcdaf61ac70f6c3ea47597ee002
+    bytes: 609600
+    roles: [drop-in]
+    affects: [fit-set]
+    serif: false
+    style: grotesque
+    substyle: neo-grotesque
+    source: narrow-reference
+    batch: 0
+    duplicate_of: Inter
+    fetch:
+      url: https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip
+      archive: zip
+      member: "^extras/otf/Inter-Regular\\.otf$"
+      sha256: d4f2b9e148059a15f014cb0f0b8fea8cd11bfa447dd483bedf1b0adc0e2ba799

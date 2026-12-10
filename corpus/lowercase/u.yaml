@@ -1,0 +1,29 @@
+# n rotated: an arch via down, placed by the SAME $shoulder.spring under the
+# via-opposite rule.
+letter: u
+codepoint: 0x75
+frame: {vertical: x}
+width: like(n)
+default: plain
+alternates:
+  plain:
+    nodes:
+      stem.top:  {at: {h: right, v: top}}
+      stem.foot: {at: {h: right, v: bottom}}
+      spring:    {junction: branch, at: {h: right, v: axis($shoulder.spring)}}
+      arch.top:  {at: {h: left, v: top}}
+    edges:
+      stem:
+        role: stem
+        form: line
+        from: stem.top
+        to: stem.foot
+        through: [{node: spring}]
+      arch:
+        role: shoulder
+        form: arch
+        from: spring
+        to: arch.top
+        via: down
+    counters:
+      inner: {type: open, bounds: [stem, arch], opening: [stem.top, arch.top], faces: up}

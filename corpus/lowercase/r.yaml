@@ -1,0 +1,31 @@
+# n's stem plus a shoulder-role arc with no straight descent, ending in a
+# terminal.
+letter: r
+codepoint: 0x72
+frame: {vertical: x}
+width: like(f)
+default: plain
+alternates:
+  plain:
+    nodes:
+      stem.top:  {at: {h: left, v: top}}
+      stem.foot: {at: {h: left, v: bottom}}
+      spring:    {junction: branch, at: {h: left, v: axis($shoulder.spring)}}
+      arm.end:   {at: {h: right, v: solve}, tangent: onward}
+    edges:
+      stem:
+        role: stem
+        form: line
+        from: stem.top
+        to: stem.foot
+        through: [{node: spring}]
+      shoulder:
+        role: shoulder
+        form: arc
+        from: spring
+        to: arm.end
+        through: [{h: axis(dof(shoulder_crown)), v: top}]
+    counters:
+      inner: {type: open, bounds: [stem, shoulder], opening: [stem.foot, arm.end], faces: down-right}
+    terminals:
+      arm.end: {finish: {swell: 'dof(r@arm_swell)'}}

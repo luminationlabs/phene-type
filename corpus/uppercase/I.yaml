@@ -1,0 +1,14 @@
+# Degenerate h-frame: one stem, cap frame.
+letter: I
+codepoint: 0x49
+frame: {vertical: cap}
+width: dof(I@width)
+default: plain
+alternates:
+  plain:
+    nodes:
+      top:  {at: {h: centre, v: top}}
+      foot: {at: {h: centre, v: bottom}}
+    edges:
+      stem: {role: stem, form: line, from: top, to: foot}
+    counters: {}

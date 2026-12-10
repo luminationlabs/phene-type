@@ -1,0 +1,39 @@
+# Two arches on one stem: the second arch branches off the first arch's straight
+# descent at $shoulder.spring.
+letter: m
+codepoint: 0x6D
+frame: {vertical: x}
+width: dof(m@width)
+default: plain
+alternates:
+  plain:
+    nodes:
+      stem.top:   {at: {h: left, v: top}}
+      stem.foot:  {at: {h: left, v: bottom}}
+      spring:     {junction: branch, at: {h: left, v: axis($shoulder.spring)}}
+      mid.foot:   {at: {h: centre, v: bottom}}
+      spring2:    {junction: branch, at: {h: centre, v: axis($shoulder.spring)}}
+      arch2.foot: {at: {h: right, v: bottom}}
+    edges:
+      stem:
+        role: stem
+        form: line
+        from: stem.top
+        to: stem.foot
+        through: [{node: spring}]
+      arch1:
+        role: shoulder
+        form: arch
+        from: spring
+        to: mid.foot
+        via: up
+        through: [{node: spring2}]
+      arch2:
+        role: shoulder
+        form: arch
+        from: spring2
+        to: arch2.foot
+        via: up
+    counters:
+      left:  {type: open, bounds: [stem, arch1], opening: [stem.foot, mid.foot], faces: down}
+      right: {type: open, bounds: [arch1, arch2], opening: [mid.foot, arch2.foot], faces: down}

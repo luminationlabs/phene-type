@@ -1,0 +1,32 @@
+# six rotated: an upper loop plus a closing arc to the baseline.  The arc
+# carries the glyph's right side down past the loop and turns under into its
+# bottom from that side's own extreme, not from the joint.
+letter: nine
+codepoint: 0x39
+frame: {vertical: cap}
+width: like(E)
+default: plain
+alternates:
+  plain:
+    nodes:
+      end:  {at: {h: 'axis(dof(nine@end_h))',
+                  v: 'axis(dof(nine@end_v))'}}
+      joint: {junction: branch}
+    edges:
+      loop:
+        role: bowl
+        form: ring
+        box: {left: left, right: right, top: top, bottom: axis(dof(loop_floor))}
+        through: [{node: joint}]
+      arc:
+        role: bowl
+        form: arc
+        from: joint
+        to: end
+        meets: {at: joint, host: loop, tangent: true, around: dof(nine@joint_angle)}
+        through:
+          - {h: right, v: 'axis(dof(nine@arc_widest))'}
+          - {h: axis(dof(arc_bottom)), v: bottom}
+    counters:
+      inner: {type: closed, bounds: [loop]}
+      aperture: {type: aperture, bounds: [arc, loop], opening: [end], faces: left}

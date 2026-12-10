@@ -1,0 +1,9 @@
+# d is b, mirrored left-for-right (construction).
+letter: d
+codepoint: 0x64
+frame: {vertical: x}
+width: like(b)
+construction:
+  from: b/plain
+  transform: mirror-h
+  strength: like

@@ -1,0 +1,16 @@
+# The low line: a crossbar the length of the body, below the baseline.
+letter: underscore
+codepoint: 0x5F
+frame: {vertical: cap}
+width: dof(underscore@width)
+default: plain
+alternates:
+  plain:
+    nodes:
+      low.left:  {at: {h: left,
+                       v: 'axis({ref: cap_height, times: dof(underscore@depth)})'}}
+      low.right: {at: {h: right,
+                       v: 'axis({ref: cap_height, times: dof(underscore@depth)})'}}
+    edges:
+      low: {role: crossbar, form: line, from: low.left, to: low.right}
+    counters: {}

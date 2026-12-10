@@ -1,0 +1,566 @@
+# The SOURCE SPEC for the shipped genome `serif-slab`.
+#
+# The slab serif, drawn by the `serif` renderer.  Shipped since 2026-12-07,
+# when its gated median soft IoU against its own style's references read
+# 0.7831 over the 0.75 serif bar (docs/TEST-PLAN.md).  Generated exactly like
+# the sans genomes, from class `serif`, so every derived number is measured
+# over the 34 serif faces.  `serif-transitional`, a draft in
+# `genomes/draft/`, extends this spec.
+#
+# It extends `neutral-grotesque` for the dials the population does not measure
+# at all: those are the same silences in every family.
+
+name: serif-slab
+extends: neutral-grotesque
+target: genomes/shipped/serif-slab.yaml
+serif: true
+style: slab
+renderer: serif
+renderer_params:
+  serif:
+    foot_plateau: 0.605
+    foot_bracket: 0.152
+    head_slope_deg: 0.0
+    head_drop: 0.06
+    head_plateau: 0.611   # l_head_plateau_over_lc_stem, slab median 0.6114 (measure_serif census)
+    bracket_slope_deg: 11.03   # l_foot_bracket_slope_deg, slab median 11.0333 (measure_serif census)
+    diagonal_reach_inner: 1.136       # lc_diagonal_end_inner_reach_over_lc_stem, slab median 1.1357 (measure_diagonal_reach census)
+    diagonal_reach_outer: 0.310       # lc_diagonal_end_outer_reach_over_lc_stem, slab median 0.3098 (measure_diagonal_reach census)
+    cap_diagonal_reach_inner: 1.318   # cap_diagonal_end_inner_reach_over_cap_stem, slab median 1.3184 (measure_diagonal_reach census)
+    cap_diagonal_reach_outer: 0.466   # cap_diagonal_end_outer_reach_over_cap_stem, slab median 0.4656 (measure_diagonal_reach census)
+    curve_limb_reach_inner: 0.076     # R_leg_foot_inner_reach_over_cap_stem, slab median 0.0758 (measure_diagonal_reach census)
+    depth_exponent: 0.769   # depth_over_weight_exponent, slab median 0.7693 over 4 (measure_slab_weight census, refdata/wide/slab-weight.json): rule 12
+# The G draws no bar: `G_jaw_bar_drawn` (tools/measure_slab_sites.py) reads
+# 0.088 in the serif class -- 3 of 34 faces draw an inward bar over 1.5 cap
+# stems at the jaw, the probe's own BAR -- and a class draws the bar-less
+# form when fewer than half its faces draw the bar (grotesque 1.00 and
+# humanist 0.62 keep it).  `tests/test_jaw_form.py` holds every genome's
+# tag to its class's reading.
+# The e's and the c's tails take the long form (2026-12-05): the tail ends
+# on the right limit at a stated height and direction and is cut square to
+# its stroke.  tools/measure_open_tail.py reads the six slab faces' tails
+# reaching 0.966-1.000 of the ink width, and five of the six cut both
+# within 10 degrees of square to the stroke; the plain form drew the e's
+# tail to 0.915 of the ink width, cut horizontal, and the c's arriving
+# upright.  The height and direction dials are held below.
+# R, P and D take the round bowl (2026-12-06): the bowl's level runs end
+# partway across the counter, a share of the clear width between the stem
+# and the bowl's side.  tools/measure_cap_bowl.py reads the slab faces'
+# counters running level for 0.547 (R), 0.515 (P) and 0.399 (D) of their
+# reach from the stem's flank (medians), where the plain form's
+# beside(centre) drew 0.798, 0.702 and 0.659.  The shares are held below.
+# B takes it too (2026-12-06): its level runs at the top and the bottom end
+# partway across, and the waist point where the bowls part follows them by a
+# share of its own; the slab faces' upper counter runs level for 0.557 of its
+# reach at its top and 0.538 at its bottom (medians), where plain drew 0.789
+# and 0.782.
+# The f's hook hangs (2026-12-06): it runs on past its crest and is cut
+# where its arc, continued, meets the right limit.
+# tools/measure_hook_reach.py reads the six slab faces' hooks arriving at
+# -25.9 degrees (median; serif class -18.6, every sans class -0.4 or
+# above) with the tip 0.324 of the ink width past the crest, where the
+# plain form, ended level with the crown, read +11.2 and 0.101.
+alternates: [barless, long_tail, round_bowl, hanging_hook]
+
+overrides:
+
+  # --- the s's upper terminal on its limit (2026-12-03) ---------------------
+  # Held for the slab and the transitional draft, which extends this spec.
+  # The base spec holds the single-storey g's tail end at the row's neutral
+  # (a grotesque style choice, 2026-12-03).  This class's own mean is restated
+  # here, 0.1370, so the hold does not reach this family: the override is one
+  # dial across the `extends:` chain.
+  tunables.tail_terminal_centre: {value: -0.01}
+  # The base spec cuts the lowercase s's ends square to the stroke (a
+  # grotesque style choice, 2026-12-05).  The face-level cut is restated
+  # here, so the choice does not reach this family.
+  terminal_roles.spine.shear_reference: {value: auto}
+  terminal_roles.spine.angle: {value: 0}
+  tunables.terminal_height:
+    value: -0.087
+    row: s_terminal_face_centre_over_x_height
+    reason: "R5, a held reading (2026-12-05).  The delta is 0.75 less the
+      row's neutral, 0.837: the s's upper terminal's centreline end stands at
+      0.75 of the x-height, every outline byte-identical; its ink face reads
+      0.762 against the serif class's 0.8323 (sd 0.0696).  At the class's
+      mean (-0.005) the face reads 0.849, the s's mouth opens from +1.6 to
+      +4.1 class sd (s_aperture_over_x_height 0.2294 -> 0.3065 against
+      0.1796, sd 0.0312), and the S's horizontal cut turns vertical
+      (S_upper_cut_plane_deg, serif 2.7, sd 3.8)"
+  tunables.terminal_inset:
+    value: -0.049
+    row: s_upper_terminal_inset_over_ink_width
+    reason: "R5, a held reading (2026-12-03).  The delta is the row's
+      neutral, 0.049, taken off: a reach of zero, so the s's, S's and dollar
+      sign's upper terminal stands ON the right limit as it stood before the
+      reach was a freedom (DESCRIPTION-SPEC §2: a zero reach is the limit),
+      every outline byte-identical.  At the serif class's mean (0.0666) the
+      slab's s fullness, held as a ratchet in tests/test_spine_fullness.py,
+      falls from 2.215 to 2.183, away from its class; the transitional's s
+      reads 2.229 -> 2.259.  What would lift the hold is the slab s's
+      spine: it draws rounder than its dial says, and moving its upper end
+      in rounds it further"
+
+  # --- the t's stem takes this class's mean (2026-12-05) --------------------
+  # The base spec holds the t's stem at 0.45 of its ink width (R5, on the
+  # grotesque genomes' tier-2 floor).  Under this family that hold stood the
+  # stem at 0.451 against the serif class's t_stem_centre_over_ink_width
+  # 0.3629 (sd 0.035), +2.5 sd, and the t was the one glyph below the
+  # population's p05 on tier 2.  Dropped here, the dial derives under R0 on
+  # the class mean; the slab sub-population's six faces read 0.305-0.452,
+  # median 0.398.
+  tunables.stem_centre:
+
+  # --- the teardrop terminal (2026-10)--------------------------------------
+  # Every curved free end of these roles is drawn as a teardrop WHERE its
+  # description declares a swell wider than the stroke there: the serif
+  # class swells the top of c, the hooks of a and f, the arm of r, the tails
+  # of y and j and the ends of 2, 3 and 5 to about a stem, over a stroke of
+  # about half a stem (tools/measure_terminal_swell.py); every other end of
+  # these roles keeps its cut and the devices a cut carries.
+  terminal_roles.bowl.style: &teardrop
+    value: teardrop
+    row: none
+    reason: "not a number: the loader's own enumeration.  The serif class's
+      curved free ends swell to about a stem (c's top 1.03, r's arm 1.07, y's
+      tail 0.97 stems) where the stroke behind them is about half a stem; the
+      size is each site's own row, this names the form that draws it"
+  terminal_roles.shoulder.style: *teardrop
+  terminal_roles.tail.style: *teardrop
+
+  # --- the dot device's form follows the class --------------------------------
+  # The base genome draws the dot square on purpose, the minority form of the
+  # whole population.  Split by class, the row's own class means sit on either
+  # side of tools/measure_punctuation.py's own fill bands (round 0.74-0.87,
+  # square >= 0.90): serif 0.800, so this class draws the dot round.
+  roles.dot.shape:
+    value: round
+    row: period_dot_fill_ratio
+    reason: "not a number: the loader's own enumeration, read off the row by
+      the probe's own fill bands.  period_dot_fill_ratio's serif class mean is
+      0.8002 (sd 0.064, n 34), inside the round band 0.74-0.87; per face 31 of
+      34 serif faces draw the round form, 2 the square, 1 neither (slab
+      subclass 4 / 2 of 6).  Grotesque reads 0.9036 (square, 8 of 15 faces),
+      humanist 0.8616 and geometric 0.8561 (round)"
+
+  # --- the frame follows the SUBCLASS, and that is a measurement -----------
+  # A family whose serif dials are its subclass's medians has to take its frame
+  # from the same place or it is two families at once, and the serif CLASS
+  # median x-height 0.4835 is dragged down by the old-style faces -- worth
+  # 0.04 of median soft IoU.  R5: a measurement holds the value.  The rows are
+  # the class rows the generator would otherwise read; what the artifact lacks
+  # is the SUBCLASS grain.
+  metrics.x_height:
+    value: 524
+    row: font_x_height_over_em
+    reason: "the slab subclass's own median x-height/upm 0.5242 over its 6 faces of
+      the bound population, not the serif class's 0.4796; taking the class
+      instead costs 0.04 of median soft IoU.  A subclass mean is not in the
+      bound artifact, so this is a measurement the generator cannot reach, and
+      the n = 6 cell carries the SUBSET-POPULATION caution"
+  metrics.cap_height:
+    value: 716
+    row: font_cap_height_over_em
+    reason: "the slab subclass's median 0.7155; see metrics.x_height"
+  metrics.ascender:
+    value: 767
+    row: font_ascender_over_em
+    reason: "the slab subclass's median 0.7669, and LOAD-BEARING besides:
+      src/phene_type/render/serif.py tells a lowercase ascender head (a
+      one-sided sloped wedge) from a cap-frame head (a two-sided slab) by
+      which metric line the terminal lands on, so ascender == cap makes the
+      two the same line.  The population says they are not"
+  metrics.descender:
+    value: -228
+    row: font_descender_over_em
+    reason: "the slab subclass's median -0.2275; see metrics.x_height"
+  metrics.overshoot:
+    value: 10
+    row: font_overshoot_lc_top_over_x_height
+    reason: "the slab subclass's median o-top minus x-top 0.0100; see
+      metrics.x_height"
+  weights.stem:
+    value: 91
+    row: font_lc_stem_pm
+    reason: "the slab subclass's median lc stem/upm 0.0907; see
+      metrics.x_height"
+  weights.cap_stem:
+    value: 95
+    row: font_cap_stem_pm
+    reason: "the slab subclass's median cap stem/upm 0.0954; see
+      metrics.x_height"
+  # The J follows the subclass too (2026-12-05).  A J that descends past
+  # the baseline is a trait of the old-style faces, not of the serif class:
+  # J_depth_over_cap_height reads a median of -0.304 old-style (n 14),
+  # -0.111 transitional (14) and -0.015 slab (6), and the class mean the
+  # generator reads, -0.191, is the old-style faces' pull.  The slab faces
+  # draw two J's, and the depth separates them: four stand on the baseline
+  # at the round's overshoot and are wide, with a hook that turns well up
+  # (J_width_over_cap_height 0.617-0.741, J_tail_return_over_cap_height
+  # 0.174-0.355), and two descend and are narrow (width 0.356 and 0.451,
+  # return -0.103 and -0.117).  The serif class splits the same way: width
+  # median 0.647 over its 13 faces on the baseline, 0.525 over its 23 that
+  # descend.  This family draws the baseline form, so its J's depth, its
+  # hook's return and its width are held on those four faces' medians; the
+  # holds stand on four faces.  The depth and the return move together: at
+  # the class's return (0.028) over a baseline depth the hook lies flat and
+  # the J does not resolve (its ink domain does not converge).
+  tunables.hook_depth:
+    value: +0.117
+    row: J_depth_over_cap_height
+    reason: "the median -0.01485 of the slab subclass's four faces on the
+      baseline (values -0.015385, -0.015278, -0.014423, -0.013333; the
+      subclass's other two descend, -0.208 and -0.157), against the serif
+      class mean -0.1911 (sd 0.1497, n 34) that a class read gives; the
+      delta is that median less the row's neutral -0.132.  A subclass
+      median is not in the bound artifact; the n = 4 cell carries the
+      SUBSET-POPULATION caution"
+  tunables.turn_height:
+    value: +0.195
+    row: J_tail_return_over_cap_height
+    reason: "the median 0.29857 of the same four faces (values 0.174171,
+      0.289148, 0.307994, 0.35487), against the serif class mean 0.0284
+      (sd 0.2825, n 34); the delta is that median less the row's neutral
+      0.104.  Held with tunables.hook_depth: the two are one hook's two
+      ends"
+  widths.J@width:
+    value: 0.4293
+    row: J_width_over_cap_height
+    reason: "the median 0.72242 of the same four faces (values 0.616923,
+      0.714286, 0.730556, 0.741333), against the serif class mean 0.5700
+      (sd 0.1115, n 34) that a class read gives, x cap_height 716 =
+      517.25 units, less the 88.0 units the serif renderer draws past the
+      J's body (R7, its head slab's right wing) = 429.25 units.  The hook's
+      reach follows from the width: the four faces' tail reach median is
+      3.4765 cap stems and 0.6461 of the ink width"
+  # The e's bar follows the subclass too (2026-12-05).  The rule: a dial is
+  # held on the slab subclass's median where the serif class mean the
+  # generator reads lies outside the subclass's own spread (farther from its
+  # median than one subclass sd).  e_bar_centre_over_x_height reads a median
+  # 0.600 old-style (n 14), 0.549 transitional (14) and 0.536 slab (6, sd
+  # 0.0086, every face 0.521-0.547); the class mean, 0.5737, stands 4.3
+  # slab sd above the subclass, the old-style faces' pull.  The bar is where
+  # the e's ring has its side extremes (the tee sits on the bowl), so a bar
+  # too high draws the lower half tall: at 0.574 the ring's lower quadrants
+  # were 267 units high against the upper's 189, and the bowl read
+  # egg-shaped, its lower right falling in early.
+  roles.crossbar.height:
+    value: 0.536
+    row: e_bar_centre_over_x_height
+    reason: "the slab subclass's median 0.5364 over its 6 faces (0.521,
+      0.529, 0.534, 0.539, 0.543, 0.547; sd 0.0086), against the serif
+      class mean 0.5737 (sd 0.0471, n 36) a class read gives.  A subclass
+      median is not in the bound artifact; the n = 6 cell carries the
+      SUBSET-POPULATION caution"
+  # The long tail's height and direction (2026-12-05) are held on the six
+  # slab faces' medians of tools/measure_open_tail.py's rows, the class's
+  # being the old-style and transitional faces' (e height 0.189 class,
+  # 0.161 slab; c direction 60.8 class, 69.4 slab).  Each value is the one
+  # at which the probe reads that median back off this build (renderer
+  # serif, seed 7): the height dial places the end's centreline, the row
+  # reads the tail's rightmost ink, which a square cut stands below the
+  # centreline by half its rise; the direction row reads the tail's outer
+  # edge, which arrives about 3 degrees flatter than the centreline.
+  tunables.e@tail_height:
+    value: +0.038
+    row: e_tail_tip_v_over_x_height
+    reason: "the slab subclass's median 0.1614 over its 6 faces (0.103,
+      0.106, 0.126, 0.196, 0.285, 0.321), against the serif class mean
+      0.1890 (n 33); at +0.038 the probe reads 0.1622 off this build.
+      The n = 6 cell carries the SUBSET-POPULATION caution"
+  tunables.e@tail_direction:
+    value: -6.2
+    row: e_tail_end_direction_deg
+    reason: "the slab subclass's median 47.45 degrees (34.5, 35.0, 41.0,
+      53.9, 76.1, 80.5), against the serif class mean 56.93 (n 33); at
+      -6.2 the probe reads 47.81 off this build, its centreline arriving
+      at 50.9"
+  tunables.c@tail_height:
+    value: +0.093
+    row: c_tail_tip_v_over_x_height
+    reason: "the slab subclass's median 0.2732 (0.132, 0.199, 0.239,
+      0.308, 0.323, 0.336), against the serif class mean 0.2302 (n 34);
+      at +0.093 the probe reads 0.2717 off this build"
+  tunables.c@tail_direction:
+    value: +11.7
+    row: c_tail_end_direction_deg
+    reason: "the slab subclass's median 69.43 degrees (38.0, 57.3, 65.0,
+      73.9, 80.8, 86.2), against the serif class mean 60.78 (n 34); at
+      +11.7 the probe reads 69.70 off this build, its centreline arriving
+      at 70.2"
+  # The e's and the c's lower ends (2026-12-09) are held on the six slab
+  # faces' medians of tools/measure_terminal_swell.py's rows, the class
+  # column being the old-style and transitional faces' (e 0.570 class,
+  # 0.741 slab; c 0.583 class, 0.792 slab).
+  tunables.e@lower_swell:
+    value: +0.171
+    row: e_lower_terminal_swell_over_lc_stem
+    reason: "the slab subclass's median 0.7405 over its 6 faces (0.553,
+      0.569, 0.701, 0.780, 0.860, 0.893), against the serif class column
+      0.570 (n 34); the end is cut at the swell, so the dial is the
+      reading.  The n = 6 cell carries the SUBSET-POPULATION caution"
+  tunables.c@lower_swell:
+    value: +0.209
+    row: c_lower_terminal_swell_over_lc_stem
+    reason: "the slab subclass's median 0.7915 over its 6 faces (0.575,
+      0.579, 0.705, 0.878, 0.903, 0.917), against the serif class column
+      0.583 (n 34).  The n = 6 cell carries the SUBSET-POPULATION caution"
+  # The comma's tail end (2026-12-07) is held on the six slab faces'
+  # medians: the direction its cut plane gives under the square-cut rule
+  # (comma_tail_cut_plane_deg, slab median 34.53 degrees, so -124.53), and
+  # the depth of its lowest ink (comma_ink_depth_over_x_height, slab median
+  # -0.2817, against the serif class's -0.3309).
+  tunables.comma@tail_direction:
+    value: +6.134
+    row: comma_tail_cut_plane_deg
+    reason: "the slab subclass's median cut plane 34.526 degrees over its 6
+      faces (0.000, 20.206, 33.690, 35.362, 48.652, 89.064), against the
+      serif class mean 52.33 (n 32); a face at 34.526 cuts a stroke
+      travelling at -124.526 under the square-cut rule.  The n = 6 cell
+      carries the SUBSET-POPULATION caution"
+  tunables.tip_depth:
+    value: +0.010
+    row: comma_ink_depth_over_x_height
+    reason: "the slab subclass's median ink depth -0.2817 over its 6 faces
+      (-0.3282, -0.2994, -0.2874, -0.2759, -0.2707, -0.2292), against the
+      serif class mean -0.3309 (n 34).  The n = 6 cell carries the
+      SUBSET-POPULATION caution"
+  # The comma's tail leaves its head from inside it (2026-12-07) at the six
+  # slab faces' median share of the head's width
+  # (comma_tail_root_over_head_width_ratio).
+  tunables.comma@tail_root:
+    value: +0.131
+    row: comma_tail_root_over_head_width_ratio
+    reason: "the slab subclass's median 0.6846 over its 6 faces (0.330,
+      0.342, 0.597, 0.772, 0.934, 0.958), against the serif class mean
+      0.4999 (n 36).  The n = 6 cell carries the SUBSET-POPULATION caution"
+  # The round bowl's shares (2026-12-06) are held on the six slab faces'
+  # medians of tools/measure_cap_bowl.py's counter-top rows, each the value at
+  # which the probe reads that median back off this build (renderer serif,
+  # seed 7), as the long tail's dials are: the share places the end of the
+  # centreline's level run, the row reads where the counter's edge first runs
+  # within 5 degrees of level.
+  tunables.R@bowl_level_run:
+    value: +0.114
+    row: R_bowl_counter_top_straight_over_reach
+    reason: "the slab subclass's median 0.5474 over its 6 faces (0.477,
+      0.529, 0.533, 0.562, 0.572, 0.585), against the serif class mean 0.4493
+      (n 33); at share 0.627 the probe reads 0.5496 off this build.  The n =
+      6 cell carries the SUBSET-POPULATION caution"
+  tunables.P@bowl_level_run:
+    value: -0.017
+    row: P_bowl_counter_top_straight_over_reach
+    reason: "the slab subclass's median 0.5152 over its 6 faces (0.449,
+      0.469, 0.509, 0.521, 0.546, 0.569), against the serif class mean 0.4421
+      (n 27); at share 0.489 the probe reads 0.5160 off this build.  The n =
+      6 cell carries the SUBSET-POPULATION caution"
+  tunables.D@bowl_level_run:
+    value: -0.017
+    row: D_bowl_counter_top_straight_over_reach
+    reason: "the slab subclass's median 0.3993 over its 6 faces (0.365,
+      0.377, 0.397, 0.402, 0.473, 0.473), against the serif class mean 0.3587
+      (n 34); at share 0.376 the probe reads 0.3986 off this build.  The n =
+      6 cell carries the SUBSET-POPULATION caution"
+  tunables.B@bowl_level_run:
+    value: -0.074
+    row: B_upper_bowl_counter_top_straight_over_reach
+    reason: "the slab subclass's median 0.5574 over its 6 faces (0.510,
+      0.514, 0.556, 0.559, 0.590, 0.626), against the serif class mean 0.4627
+      (n 34); at share 0.452 of the clear width to the lower bowl's side the
+      probe reads 0.5607 off this build.  The n = 6 cell carries the
+      SUBSET-POPULATION caution"
+  tunables.B@waist_run:
+    value: -0.074
+    row: B_upper_bowl_counter_bottom_straight_over_reach
+    reason: "the slab subclass's median 0.5381 over its 6 faces (0.442,
+      0.509, 0.520, 0.556, 0.605, 0.626), against the serif class mean 0.4603
+      (n 34); at share 0.449 the probe reads 0.5393 off this build.  The
+      waist point moves in from 293.8 to 218.6 units; section b's
+      B.waist.fork reads 1.0978 -> 1.1241 against the serif ceiling 1.07,
+      over it before and after (tests/test_grotesque.py,
+      TANGENTIAL_FORK_FINDINGS).  The n = 6 cell carries the
+      SUBSET-POPULATION caution"
+  weights.contrast:
+    value: 0.67
+    row: o_contrast_h_over_v
+    reason: "THE SLAB DIAL.  o_contrast_h_over_v is BANDED and its serif class mean
+      is 0.4985; the slab subclass's own median is 0.67, and this dial plus
+      the three serif renderer_params are what separate slab from transitional
+      -- the serif device is dialled rather than forked.  Subclass grain
+      again: see metrics.x_height"
+
+  # --- the spacing table follows the subclass too (2026-12-05) -------------
+  # The multipliers are the area the slab faces' own designers give each
+  # side class, read with the engine's own body-line reading
+  # (tools/measure_spacing_multipliers.py).  The serif class's means are
+  # pulled up by its old-style and transitional faces: on the flat sides,
+  # where a serifed stem's sidebearing stands past the depth cap and only
+  # the serif rows decide it, every one of the six slab faces reads below
+  # the class mean (1.002-1.041 against 1.0474, sd 0.018), and the class
+  # table set the slab's n, h, i, l, m and u 0.03-0.05 x-height looser per
+  # side than the slab faces.  Each value is the median of the six slab
+  # faces' readings (five for the spanning side: one face has none); a
+  # subclass median is not in the bound artifact, and the n = 6 cell
+  # carries the SUBSET-POPULATION caution.
+  spacing.x_flat:
+    value: 1.0191
+    row: spacing_x_flat_multiplier
+    reason: "the slab subclass's median 1.01908 (1.0021-1.0412) against the
+      serif class mean 1.0474 (sd 0.0180, n 34)"
+  spacing.x_round:
+    value: 0.9312
+    row: spacing_x_round_multiplier
+    reason: "the slab subclass's median 0.93124 (0.8484-0.9465) against the
+      serif class mean 0.9307 (sd 0.0534, n 34)"
+  spacing.x_diagonal:
+    value: 0.9904
+    row: spacing_x_diagonal_multiplier
+    reason: "the slab subclass's median 0.99038 (0.9566-1.0128) against the
+      serif class mean 1.0016 (sd 0.0350, n 34)"
+  spacing.x_open:
+    value: 0.9393
+    row: spacing_x_open_multiplier
+    reason: "the slab subclass's median 0.93931 (0.9189-0.9652) against the
+      serif class mean 0.9660 (sd 0.0291, n 34) and the 72-face mean 0.9716
+      the generator reads"
+  spacing.cap_flat:
+    value: 1.0439
+    row: spacing_cap_flat_multiplier
+    reason: "the slab subclass's median 1.04386 (1.0063-1.0942) against the
+      serif class mean 1.0597 (sd 0.0241, n 34)"
+  spacing.cap_round:
+    value: 0.9920
+    row: spacing_cap_round_multiplier
+    reason: "the slab subclass's median 0.99197 (0.9188-1.0399) against the
+      serif class mean 0.9929 (sd 0.0618, n 34) and the 72-face mean 0.9999
+      the generator reads"
+  spacing.cap_diagonal:
+    value: 1.0230
+    row: spacing_cap_diagonal_multiplier
+    reason: "the slab subclass's median 1.02300 (0.9952-1.0496) against the
+      serif class mean 1.0359 (sd 0.0274, n 34)"
+  spacing.cap_open:
+    value: 0.9990
+    row: spacing_cap_open_multiplier
+    reason: "the slab subclass's median 0.99899 (0.9792-1.0205) against the
+      serif class mean 1.0286 (sd 0.0349, n 34) and the 72-face mean 1.0343
+      the generator reads"
+  spacing.spanning:
+    value: 1.0163
+    row: spacing_spanning_multiplier
+    reason: "the slab subclass's median 1.01627 over its 5 faces with a
+      spanning side (0.9533-1.0419) against the serif class mean 1.0503
+      (sd 0.0336, n 29) and the 72-face mean 1.0435 the generator reads"
+
+  # --- the held widths, restated in their own frame -----------------------
+  widths.i@width: {value: 2.6044}
+  widths.j@width: {value: 2.6813}
+  widths.n@width: {value: 0.401}   # em, not of: x_height -- see the base spec: both bars this class clears are about absolute ink
+  widths.b@width: {value: 0.8321}
+  widths.o@width: {value: 0.9160}
+  # Every capital width name DERIVES: R1 reads this class's own means
+  # straight from the population.  E@width was held here on its nine digit
+  # members, which had no row; tools/measure_digit_width.py lands them, and
+  # the base spec's hold (the grotesque class's E, and its debt) is dropped
+  # for this family: under R7 E and F lose their arms' slab reach, and under
+  # R8 the members this class does not draw alike take their own rows.
+  widths.E@width:
+  # ... and cap_wide is NOT held here.  The base spec holds it on K's arm
+  # plane, a dead band the corner probe meets on the GROTESQUE body at cap
+  # 693; this family's frame is not that one.  The restated 0.9817 was D K
+  # N's INK width, slabs included, held as their BODY -- written before R7
+  # read the slab ink off a width -- so the D drew a full slab's width too
+  # wide.  Dropped, the name derives under R1, R7 and R8 like the other five.
+  widths.cap_wide:
+  # The a's width name (a, e, v, x, y) derives too, under R1, R7 and R8:
+  # tools/measure_lc_width.py lands the a's, v's and x's rows.  Held, it
+  # drew all five at one body, 0.9532 x-height, which the class draws from
+  # 0.870 (e) to 1.097 (y), and the v, x and y drew the slab reach on their
+  # open ends on top of it.
+  widths.a@width:
+  # The m's width name (m, w) derives too, under R1, R7 and R8:
+  # tools/measure_lc_width.py lands the m's and the w's rows.  Held, it drew
+  # the two at one body, 1.3111 x-height, where the class draws the w
+  # narrower than the m (1.620 against 1.748 x-heights, each sd 0.084), so
+  # the w drew wider than the v beside it.
+  widths.m@width:
+  # The k takes its own width (2026-12-05).  It shares the n's name
+  # (`width: like(n)`), held here at 0.401 em because the name also holds
+  # the space and no row can close it; with the diagonal ends' wings the
+  # held body drew the k at 0.977 x-heights against the slab faces' 1.099.
+  # tools/measure_lc_width.py lands k_ink_width_over_x_height, and a
+  # member's own key is read before its name (R8's door, stated here by
+  # the source, R4), so the n, the h, the u and the space keep the name.
+  widths.k@width:
+    value: 0.4648
+    row: k_ink_width_over_x_height
+    reason: "the median 1.098776 of the slab subclass's six faces (values
+      1.0113, 1.0444, 1.0943, 1.1033, 1.1077, 1.1101), against the serif
+      class mean 1.1030 (sd 0.0659, n 34), x x_height 524 = 575.76 units,
+      less the 111.0 units the serif renderer draws past the k's body (R7:
+      its stem's foot slab on the left, its limbs' outer wings on the right)
+      = 464.76 units.  A subclass median is not in the bound artifact; the
+      n = 6 cell carries the SUBSET-POPULATION caution"
+  # The R takes its own width (2026-12-06), as the k does: the slab
+  # subclass's median of its own row, less the ink the serif renderer draws
+  # past its body (R7), read before the name it shares (R8's door, stated
+  # here by the source, R4), so cap_upright's H, U and Z keep their body.
+  # Derived by R1 and R8 it would stand in cap_upright at 552.5 units and
+  # draw 0.955 of the cap height.  It was held at 486.6 units while section
+  # b's R.leg.root stood under the branch band's floor of 0.95; since the
+  # R's leg root is held to its class's band read on the population's own
+  # R leg roots (serif 0.73 - 1.15) it reads 0.900 here.
+  widths.R@width:
+    value: 0.4823
+    row: R_ink_width_over_cap_height
+    reason: "the median 0.856536 of the slab subclass's six faces (values
+      0.7988, 0.8269, 0.8438, 0.8692, 0.9111, 1.0110), against the serif
+      class mean 0.9198 (sd 0.0673, n 34), x cap_height 716 = 613.28 units,
+      less the 131.0 units the serif renderer draws past the R's body (R7:
+      its stem's foot slab on the left, its leg's outer wing on the right)
+      = 482.28 units.  A subclass median is not in the bound artifact; the
+      n = 6 cell carries the SUBSET-POPULATION caution"
+
+  # --- the punctuation bodies, in this family's own frame ------------------
+  widths.period@width: {value: 1.2363}
+  # The comma's width (2026-12-06, its own row since 2026-12-07 on every
+  # style) is held on the slab subclass's median, as the k, the R and the
+  # parentheses are.  On the period's body, 1.2363 stems (the square dot's),
+  # the slab comma drew 1.21 stems of ink against a serif class whose
+  # narrowest comma is 1.38, and its tail ran 5.6 units past the body.
+  widths.comma@width:
+    value: 1.566
+    of: stem
+    row: comma_width_over_lc_stem
+    reason: "the median 1.565972 of the slab subclass's six faces (values
+      1.4822, 1.5052, 1.5444, 1.5875, 1.7429, 2.1604), against the serif
+      class mean 1.7740 (sd 0.2725, n 34).  The serif renderer draws
+      nothing past the comma's body.  A subclass median is not in the bound
+      artifact; the n = 6 cell carries the SUBSET-POPULATION caution"
+  widths.colon@width: {value: 1.3736}
+  widths.quoteright@width: {value: 1.9560}
+  widths.quotedblright@width: {value: 4.0110}
+  widths.apostrophe@width: {value: 1.0549}
+  widths.parenleft@width:
+    value: 0.3807
+    of: cap_height
+    row: parenleft_ink_width_over_cap_height
+    reason: "the smallest body that holds the bow unclipped (2026-12-06).
+      The terminals stand at 0.78 of the body (parenleft_ink_width_control)
+      and the crest a fixed reach from them (the camber on the chord and
+      half the bow's weight), so the crest's ink stands at 0.78 of the body
+      less 212.6 units on this family: at 0.37151 (266 units) it stood 5.1
+      units outside the body and the body clamp shaved the crest flat, an
+      ink-outside-body-box error on both parentheses.  At 0.3807 (272.6
+      units) both stand inside.  The ink is 252 units, 0.352 of cap, against
+      the serif class's 0.3619 (sd 0.0427, n 34): the body moves, the ink
+      does not"
+  widths.question@width: {value: 0.55447}
+  # The one's width name derives (2026-12-05), under R1 and R7: the
+  # restated 0.453073 of cap was its BODY, and the serif renderer draws
+  # its foot slab's right wing past that body, so the one drew 0.573 of
+  # cap of ink against the serif class's one_width_over_cap_height 0.4928
+  # (sd 0.0653), and the flag, which spans the body, reached 0.320 of cap
+  # past the stem's left flank against the class's 0.195.  The base spec's
+  # hold reads the grotesque class's tier-2 floor, not this one's.
+  widths.one@width:

@@ -1,0 +1,47 @@
+{
+  "$schema_note": "The owner's sign-off on each shipped build's outlines, by charstring digest.  Written ONLY by tools/specimen_signoff.py --sign, after a person has looked at the sheet that tool writes; read by tests/test_specimen_signoff.py (release), which fails for every build whose tracked digest is not the signed one.  `whole` is the same digest build-digests.json records.  A signature is a statement a person makes; nothing here is a threshold.",
+  "builds": {
+    "demo-contrast/grotesque": {
+      "whole": "6c509bff37b34678fae7bcd68203ec9514e135458b43e072ac48eae22177b670",
+      "sheet": "c0262373c60833adffad923b0efc05093ae917e3ecc8a5e083e027a08c7088a8",
+      "signed_by": "the owner",
+      "date": "2026-12-10",
+      "note": "The full sheet of each build, after the crown step on the drawn ink, the eased bowl ends, the e and c tail thickness, the flat toe cut, the folded-rail cut and the redrawn tilde."
+    },
+    "humanist/grotesque": {
+      "whole": "899421185a8c05b10aa758b7ce68450a6b0b35abb25786022d2ea51048405bfe",
+      "sheet": "651a0e99b10b8eda8b673f132f015ae9cf0c4682b900e62a0a2071777ebabd31",
+      "signed_by": "the owner",
+      "date": "2026-12-10",
+      "note": "The full sheet of each build, after the crown step on the drawn ink, the eased bowl ends, the e and c tail thickness, the flat toe cut, the folded-rail cut and the redrawn tilde."
+    },
+    "neutral-grotesque/grotesque": {
+      "whole": "df3a4f51b2bfe53141153dcc7ba15d9fc512880d0a4670bdb783db32b9eba094",
+      "sheet": "73d964f4eb9ff25a876807259d86893c941d7ec69e55679d15e54c4f3d97ee00",
+      "signed_by": "the owner",
+      "date": "2026-12-10",
+      "note": "The full sheet of each build, after the crown step on the drawn ink, the eased bowl ends, the e and c tail thickness, the flat toe cut, the folded-rail cut and the redrawn tilde."
+    },
+    "serif-slab/serif": {
+      "whole": "2cdf6d7788329f85c56c680db0d80206fba8f989df8accfa097e5bf29a4bfed8",
+      "sheet": "7346db3df7dfa4f317457e1b5ec39059bd4ed2a60af9dc015fe4cae485af532e",
+      "signed_by": "the owner",
+      "date": "2026-12-10",
+      "note": "The full sheet of each build, after the crown step on the drawn ink, the eased bowl ends, the e and c tail thickness, the flat toe cut, the folded-rail cut and the redrawn tilde."
+    },
+    "test-double-storey/grotesque": {
+      "whole": "0df4a90af79c084bbc1853598ef7078889ddba1b6faa36ae5d3535eb34597d58",
+      "sheet": "e9fd7fc9670daa4c2ba36a576dc9131a713e74fd7d0ec5f1ebe38bb967bd3d1f",
+      "signed_by": "the owner",
+      "date": "2026-12-10",
+      "note": "The full sheet of each build, after the crown step on the drawn ink, the eased bowl ends, the e and c tail thickness, the flat toe cut, the folded-rail cut and the redrawn tilde."
+    },
+    "test-single-storey/grotesque": {
+      "whole": "37c3c18bab37e42389ede8c08185c85edb63688308884b490bc0a23473c556a8",
+      "sheet": "4a18910601b57c12aa68d741a6d0135cfdbf92edb2e6b9a180c1db325e917de2",
+      "signed_by": "the owner",
+      "date": "2026-12-10",
+      "note": "The full sheet of each build, after the crown step on the drawn ink, the eased bowl ends, the e and c tail thickness, the flat toe cut, the folded-rail cut and the redrawn tilde."
+    }
+  }
+}

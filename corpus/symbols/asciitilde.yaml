@@ -1,0 +1,51 @@
+# One wave: a spine that rises to a crest and falls to a trough.  The crest and
+# the trough are the wave's extremes, so their tangents are horizontal by
+# definition and are stated: left to the chain's reflected end tangents the
+# spine reverses two or three times and the serif's inner offset pinches
+# closed at the crest.  The run between them is ONE span and its inflection
+# is the span's own: it crosses half-way between the crest's height and the
+# trough's, where the population's centreline crosses
+# (`asciitilde_centre_v_over_cap_height`), steeper than the chord from crest
+# to trough.  A node pinned there on the maths axis with the s's spine slope
+# stood under that half-way height and leaned shallower than the chord on
+# either side, so each half turned back on itself: a knob at the crest and a
+# straight run to the trough.
+#
+# Both ends are cut square to the stroke, a claim about the form: the
+# population cuts its tilde's ends across the stroke
+# (`tools/measure_tilde_ends.py`).  Left to the cap-height spine's style
+# chain they stood on the body box's edges and took the edge's upright
+# plane, a face far longer than the stroke is wide.
+#
+# Each end's span, from the crest or the trough to the cut, is about one
+# stroke width long and is drawn as a circular arc (`ends: circular`).  At
+# the spine's own fullness, set on a full-height S, it gathered its turn into
+# its middle, tighter than the stroke is wide, and the inner edge folded.
+letter: asciitilde
+codepoint: 0x7E
+frame: {vertical: cap}
+width: dof(asciitilde@width)
+default: plain
+alternates:
+  plain:
+    nodes:
+      start: {at: {h: left,
+                   v: 'axis({ref: cap_height, times: dof(asciitilde@end)})'}}
+      end:   {at: {h: right,
+                   v: 'axis({ref: cap_height, times: dof(asciitilde@tip)})'}}
+    edges:
+      spine:
+        role: spine
+        form: s_curve
+        ends: circular
+        from: start
+        to: end
+        through:
+          - {h: 'axis(dof(asciitilde@crest))',
+             v: 'axis({ref: cap_height, times: dof(asciitilde@crest_height)})',
+             tangent: horizontal}
+          - {h: 'axis(dof(asciitilde@trough))',
+             v: 'axis({ref: cap_height, times: dof(asciitilde@trough_height)})',
+             tangent: horizontal}
+    terminals: {start: {finish: {plane: cross-stroke}}, end: {finish: {plane: cross-stroke}}}
+    counters: {}

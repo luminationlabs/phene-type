@@ -1,0 +1,4796 @@
+{
+  "tool": "tools/measure_pair_gaps.py",
+  "spec": "TEST-PLAN \u00a7c pair gap; calibration pairs per TEST-PLAN \u00a70",
+  "sample_rows": 128,
+  "engine_rows": 64,
+  "band_x_heights": [
+    -0.02,
+    1.02
+  ],
+  "corpus": [
+    "hamburgevons",
+    "minimum",
+    "sphinx of black quartz judge my vow",
+    "how vexingly quick daft zebras jump",
+    "the five boxing wizards jump quickly",
+    "nn no on oo nono anon"
+  ],
+  "spacing_designs": [
+    [
+      "measure-only",
+      "measure-only"
+    ],
+    [
+      "face-78"
+    ]
+  ],
+  "band_pairs": [],
+  "clone_pairs": [
+    "measure-only_vs_measure-only"
+  ],
+  "gates": {
+    "kern_off": {
+      "mean": 0.05,
+      "max": 0.12,
+      "milestone": "M3 (no kern)"
+    },
+    "kern_on": {
+      "mean": 0.04,
+      "max": 0.1,
+      "milestone": "M4 (kerned)"
+    }
+  },
+  "targets": {
+    "mean": 0.025,
+    "max": 0.06
+  },
+  "fonts": {
+    "face-78": {
+      "label": "face-78",
+      "face_index": 0,
+      "upem": 2048,
+      "x_height": 1118.0,
+      "sample_rows": 128,
+      "band_x_heights": [
+        -0.02,
+        1.02
+      ],
+      "corpus": [
+        "hamburgevons",
+        "minimum",
+        "sphinx of black quartz judge my vow",
+        "how vexingly quick daft zebras jump",
+        "the five boxing wizards jump quickly",
+        "nn no on oo nono anon"
+      ],
+      "kern_off": {
+        "pairs": {
+          "a|c": {
+            "left": "a",
+            "right": "c",
+            "gap_units": 262.003,
+            "gap": 0.23435,
+            "advance_delta_units": 1150.0,
+            "count": 1,
+            "contexts": [
+              "sphinx of black quartz judge my vow@12"
+            ],
+            "no_vertical_overlap": false
+          },
+          "a|f": {
+            "left": "a",
+            "right": "f",
+            "gap_units": 237.592,
+            "gap": 0.21252,
+            "advance_delta_units": 1150.0,
+            "count": 1,
+            "contexts": [
+              "how vexingly quick daft zebras jump@20"
+            ],
+            "no_vertical_overlap": false
+          },
+          "a|m": {
+            "left": "a",
+            "right": "m",
+            "gap_units": 316.0,
+            "gap": 0.28265,
+            "advance_delta_units": 1150.0,
+            "count": 1,
+            "contexts": [
+              "hamburgevons@1"
+            ],
+            "no_vertical_overlap": false
+          },
+          "a|n": {
+            "left": "a",
+            "right": "n",
+            "gap_units": 316.0,
+            "gap": 0.28265,
+            "advance_delta_units": 1150.0,
+            "count": 1,
+            "contexts": [
+              "nn no on oo nono anon@17"
+            ],
+            "no_vertical_overlap": false
+          },
+          "a|r": {
+            "left": "a",
+            "right": "r",
+            "gap_units": 316.0,
+            "gap": 0.28265,
+            "advance_delta_units": 1150.0,
+            "count": 2,
+            "contexts": [
+              "sphinx of black quartz judge my vow@18",
+              "the five boxing wizards jump quickly@19"
+            ],
+            "no_vertical_overlap": false
+          },
+          "a|s": {
+            "left": "a",
+            "right": "s",
+            "gap_units": 267.562,
+            "gap": 0.23932,
+            "advance_delta_units": 1150.0,
+            "count": 1,
+            "contexts": [
+              "how vexingly quick daft zebras jump@28"
+            ],
+            "no_vertical_overlap": false
+          },
+          "b|l": {
+            "left": "b",
+            "right": "l",
+            "gap_units": 262.001,
+            "gap": 0.23435,
+            "advance_delta_units": 1254.0,
+            "count": 1,
+            "contexts": [
+              "sphinx of black quartz judge my vow@10"
+            ],
+            "no_vertical_overlap": false
+          },
+          "b|o": {
+            "left": "b",
+            "right": "o",
+            "gap_units": 208.005,
+            "gap": 0.18605,
+            "advance_delta_units": 1254.0,
+            "count": 1,
+            "contexts": [
+              "the five boxing wizards jump quickly@9"
+            ],
+            "no_vertical_overlap": false
+          },
+          "b|r": {
+            "left": "b",
+            "right": "r",
+            "gap_units": 262.001,
+            "gap": 0.23435,
+            "advance_delta_units": 1254.0,
+            "count": 1,
+            "contexts": [
+              "how vexingly quick daft zebras jump@26"
+            ],
+            "no_vertical_overlap": false
+          },
+          "b|u": {
+            "left": "b",
+            "right": "u",
+            "gap_units": 262.001,
+            "gap": 0.23435,
+            "advance_delta_units": 1254.0,
+            "count": 1,
+            "contexts": [
+              "hamburgevons@3"
+            ],
+            "no_vertical_overlap": false
+          },
+          "c|k": {
+            "left": "c",
+            "right": "k",
+            "gap_units": 258.906,
+            "gap": 0.23158,
+            "advance_delta_units": 1170.0,
+            "count": 3,
+            "contexts": [
+              "sphinx of black quartz judge my vow@13",
+              "how vexingly quick daft zebras jump@16",
+              "the five boxing wizards jump quickly@32"
+            ],
+            "no_vertical_overlap": false
+          },
+          "d|a": {
+            "left": "d",
+            "right": "a",
+            "gap_units": 248.0,
+            "gap": 0.22182,
+            "advance_delta_units": 1254.0,
+            "count": 1,
+            "contexts": [
+              "how vexingly quick daft zebras jump@19"
+            ],
+            "no_vertical_overlap": false
+          },
+          "d|g": {
+            "left": "d",
+            "right": "g",
+            "gap_units": 262.0,
+            "gap": 0.23435,
+            "advance_delta_units": 1254.0,
+            "count": 1,
+            "contexts": [
+              "sphinx of black quartz judge my vow@25"
+            ],
+            "no_vertical_overlap": false
+          },
+          "d|s": {
+            "left": "d",
+            "right": "s",
+            "gap_units": 267.562,
+            "gap": 0.23932,
+            "advance_delta_units": 1254.0,
+            "count": 1,
+            "contexts": [
+              "the five boxing wizards jump quickly@21"
+            ],
+            "no_vertical_overlap": false
+          },
+          "e|b": {
+            "left": "e",
+            "right": "b",
+            "gap_units": 258.0,
+            "gap": 0.23077,
+            "advance_delta_units": 1194.0,
+            "count": 1,
+            "contexts": [
+              "how vexingly quick daft zebras jump@25"
+            ],
+            "no_vertical_overlap": false
+          },
+          "e|v": {
+            "left": "e",
+            "right": "v",
+            "gap_units": 305.01,
+            "gap": 0.27282,
+            "advance_delta_units": 1194.0,
+            "count": 1,
+            "contexts": [
+              "hamburgevons@7"
+            ],
+            "no_vertical_overlap": false
+          },
+          "e|x": {
+            "left": "e",
+            "right": "x",
+            "gap_units": 340.902,
+            "gap": 0.30492,
+            "advance_delta_units": 1194.0,
+            "count": 1,
+            "contexts": [
+              "how vexingly quick daft zebras jump@5"
+            ],
+            "no_vertical_overlap": false
+          },
+          "f|i": {
+            "left": "f",
+            "right": "i",
+            "gap_units": 238.0,
+            "gap": 0.21288,
+            "advance_delta_units": 758.0,
+            "count": 1,
+            "contexts": [
+              "the five boxing wizards jump quickly@4"
+            ],
+            "no_vertical_overlap": false
+          },
+          "f|t": {
+            "left": "f",
+            "right": "t",
+            "gap_units": 100.0,
+            "gap": 0.08945,
+            "advance_delta_units": 758.0,
+            "count": 1,
+            "contexts": [
+              "how vexingly quick daft zebras jump@21"
+            ],
+            "no_vertical_overlap": false
+          },
+          "g|e": {
+            "left": "g",
+            "right": "e",
+            "gap_units": 262.011,
+            "gap": 0.23436,
+            "advance_delta_units": 1256.0,
+            "count": 2,
+            "contexts": [
+              "hamburgevons@6",
+              "sphinx of black quartz judge my vow@26"
+            ],
+            "no_vertical_overlap": false
+          },
+          "g|l": {
+            "left": "g",
+            "right": "l",
+            "gap_units": 316.0,
+            "gap": 0.28265,
+            "advance_delta_units": 1256.0,
+            "count": 1,
+            "contexts": [
+              "how vexingly quick daft zebras jump@9"
+            ],
+            "no_vertical_overlap": false
+          },
+          "h|a": {
+            "left": "h",
+            "right": "a",
+            "gap_units": 248.0,
+            "gap": 0.22182,
+            "advance_delta_units": 1211.0,
+            "count": 1,
+            "contexts": [
+              "hamburgevons@0"
+            ],
+            "no_vertical_overlap": false
+          },
+          "h|e": {
+            "left": "h",
+            "right": "e",
+            "gap_units": 262.011,
+            "gap": 0.23436,
+            "advance_delta_units": 1211.0,
+            "count": 1,
+            "contexts": [
+              "the five boxing wizards jump quickly@1"
+            ],
+            "no_vertical_overlap": false
+          },
+          "h|i": {
+            "left": "h",
+            "right": "i",
+            "gap_units": 316.0,
+            "gap": 0.28265,
+            "advance_delta_units": 1211.0,
+            "count": 1,
+            "contexts": [
+              "sphinx of black quartz judge my vow@2"
+            ],
+            "no_vertical_overlap": false
+          },
+          "h|o": {
+            "left": "h",
+            "right": "o",
+            "gap_units": 262.003,
+            "gap": 0.23435,
+            "advance_delta_units": 1211.0,
+            "count": 1,
+            "contexts": [
+              "how vexingly quick daft zebras jump@0"
+            ],
+            "no_vertical_overlap": false
+          },
+          "i|c": {
+            "left": "i",
+            "right": "c",
+            "gap_units": 262.003,
+            "gap": 0.23435,
+            "advance_delta_units": 496.0,
+            "count": 2,
+            "contexts": [
+              "how vexingly quick daft zebras jump@15",
+              "the five boxing wizards jump quickly@31"
+            ],
+            "no_vertical_overlap": false
+          },
+          "i|m": {
+            "left": "i",
+            "right": "m",
+            "gap_units": 316.0,
+            "gap": 0.28265,
+            "advance_delta_units": 496.0,
+            "count": 1,
+            "contexts": [
+              "minimum@3"
+            ],
+            "no_vertical_overlap": false
+          },
+          "i|n": {
+            "left": "i",
+            "right": "n",
+            "gap_units": 316.0,
+            "gap": 0.28265,
+            "advance_delta_units": 496.0,
+            "count": 4,
+            "contexts": [
+              "minimum@1",
+              "sphinx of black quartz judge my vow@3",
+              "how vexingly quick daft zebras jump@7",
+              "the five boxing wizards jump quickly@12"
+            ],
+            "no_vertical_overlap": false
+          },
+          "i|v": {
+            "left": "i",
+            "right": "v",
+            "gap_units": 212.133,
+            "gap": 0.18974,
+            "advance_delta_units": 496.0,
+            "count": 1,
+            "contexts": [
+              "the five boxing wizards jump quickly@5"
+            ],
+            "no_vertical_overlap": false
+          },
+          "i|z": {
+            "left": "i",
+            "right": "z",
+            "gap_units": 284.0,
+            "gap": 0.25403,
+            "advance_delta_units": 496.0,
+            "count": 1,
+            "contexts": [
+              "the five boxing wizards jump quickly@17"
+            ],
+            "no_vertical_overlap": false
+          },
+          "j|u": {
+            "left": "j",
+            "right": "u",
+            "gap_units": 316.0,
+            "gap": 0.28265,
+            "advance_delta_units": 496.0,
+            "count": 3,
+            "contexts": [
+              "sphinx of black quartz judge my vow@23",
+              "how vexingly quick daft zebras jump@31",
+              "the five boxing wizards jump quickly@24"
+            ],
+            "no_vertical_overlap": false
+          },
+          "k|l": {
+            "left": "k",
+            "right": "l",
+            "gap_units": 186.275,
+            "gap": 0.16661,
+            "advance_delta_units": 1124.0,
+            "count": 1,
+            "contexts": [
+              "the five boxing wizards jump quickly@33"
+            ],
+            "no_vertical_overlap": false
+          },
+          "l|a": {
+            "left": "l",
+            "right": "a",
+            "gap_units": 248.0,
+            "gap": 0.22182,
+            "advance_delta_units": 496.0,
+            "count": 1,
+            "contexts": [
+              "sphinx of black quartz judge my vow@11"
+            ],
+            "no_vertical_overlap": false
+          },
+          "l|y": {
+            "left": "l",
+            "right": "y",
+            "gap_units": 212.133,
+            "gap": 0.18974,
+            "advance_delta_units": 496.0,
+            "count": 2,
+            "contexts": [
+              "how vexingly quick daft zebras jump@10",
+              "the five boxing wizards jump quickly@34"
+            ],
+            "no_vertical_overlap": false
+          },
+          "m|b": {
+            "left": "m",
+            "right": "b",
+            "gap_units": 316.0,
+            "gap": 0.28265,
+            "advance_delta_units": 1794.0,
+            "count": 1,
+            "contexts": [
+              "hamburgevons@2"
+            ],
+            "no_vertical_overlap": false
+          },
+          "m|i": {
+            "left": "m",
+            "right": "i",
+            "gap_units": 316.0,
+            "gap": 0.28265,
+            "advance_delta_units": 1794.0,
+            "count": 1,
+            "contexts": [
+              "minimum@0"
+            ],
+            "no_vertical_overlap": false
+          },
+          "m|p": {
+            "left": "m",
+            "right": "p",
+            "gap_units": 316.0,
+            "gap": 0.28265,
+            "advance_delta_units": 1794.0,
+            "count": 2,
+            "contexts": [
+              "how vexingly quick daft zebras jump@33",
+              "the five boxing wizards jump quickly@26"
+            ],
+            "no_vertical_overlap": false
+          },
+          "m|u": {
+            "left": "m",
+            "right": "u",
+            "gap_units": 316.0,
+            "gap": 0.28265,
+            "advance_delta_units": 1794.0,
+            "count": 1,
+            "contexts": [
+              "minimum@4"
+            ],
+            "no_vertical_overlap": false
+          },
+          "m|y": {
+            "left": "m",
+            "right": "y",
+            "gap_units": 313.685,
+            "gap": 0.28058,
+            "advance_delta_units": 1794.0,
+            "count": 1,
+            "contexts": [
+              "sphinx of black quartz judge my vow@29"
+            ],
+            "no_vertical_overlap": false
+          },
+          "n|g": {
+            "left": "n",
+            "right": "g",
+            "gap_units": 262.0,
+            "gap": 0.23435,
+            "advance_delta_units": 1210.0,
+            "count": 2,
+            "contexts": [
+              "how vexingly quick daft zebras jump@8",
+              "the five boxing wizards jump quickly@13"
+            ],
+            "no_vertical_overlap": false
+          },
+          "n|i": {
+            "left": "n",
+            "right": "i",
+            "gap_units": 316.0,
+            "gap": 0.28265,
+            "advance_delta_units": 1210.0,
+            "count": 1,
+            "contexts": [
+              "minimum@2"
+            ],
+            "no_vertical_overlap": false
+          },
+          "n|n": {
+            "left": "n",
+            "right": "n",
+            "gap_units": 316.0,
+            "gap": 0.28265,
+            "advance_delta_units": 1210.0,
+            "count": 1,
+            "contexts": [
+              "nn no on oo nono anon@0"
+            ],
+            "no_vertical_overlap": false
+          },
+          "n|o": {
+            "left": "n",
+            "right": "o",
+            "gap_units": 262.003,
+            "gap": 0.23435,
+            "advance_delta_units": 1210.0,
+            "count": 4,
+            "contexts": [
+              "nn no on oo nono anon@3",
+              "nn no on oo nono anon@12",
+              "nn no on oo nono anon@14",
+              "nn no on oo nono anon@18"
+            ],
+            "no_vertical_overlap": false
+          },
+          "n|s": {
+            "left": "n",
+            "right": "s",
+            "gap_units": 267.562,
+            "gap": 0.23932,
+            "advance_delta_units": 1210.0,
+            "count": 1,
+            "contexts": [
+              "hamburgevons@10"
+            ],
+            "no_vertical_overlap": false
+          },
+          "n|x": {
+            "left": "n",
+            "right": "x",
+            "gap_units": 223.239,
+            "gap": 0.19968,
+            "advance_delta_units": 1210.0,
+            "count": 1,
+            "contexts": [
+              "sphinx of black quartz judge my vow@4"
+            ],
+            "no_vertical_overlap": false
+          },
+          "o|f": {
+            "left": "o",
+            "right": "f",
+            "gap_units": 264.296,
+            "gap": 0.2364,
+            "advance_delta_units": 1228.0,
+            "count": 1,
+            "contexts": [
+              "sphinx of black quartz judge my vow@7"
+            ],
+            "no_vertical_overlap": false
+          },
+          "o|n": {
+            "left": "o",
+            "right": "n",
+            "gap_units": 262.003,
+            "gap": 0.23435,
+            "advance_delta_units": 1228.0,
+            "count": 4,
+            "contexts": [
+              "hamburgevons@9",
+              "nn no on oo nono anon@6",
+              "nn no on oo nono anon@13",
+              "nn no on oo nono anon@19"
+            ],
+            "no_vertical_overlap": false
+          },
+          "o|o": {
+            "left": "o",
+            "right": "o",
+            "gap_units": 208.007,
+            "gap": 0.18605,
+            "advance_delta_units": 1228.0,
+            "count": 1,
+            "contexts": [
+              "nn no on oo nono anon@9"
+            ],
+            "no_vertical_overlap": false
+          },
+          "o|w": {
+            "left": "o",
+            "right": "w",
+            "gap_units": 309.963,
+            "gap": 0.27725,
+            "advance_delta_units": 1228.0,
+            "count": 2,
+            "contexts": [
+              "sphinx of black quartz judge my vow@33",
+              "how vexingly quick daft zebras jump@1"
+            ],
+            "no_vertical_overlap": false
+          },
+          "o|x": {
+            "left": "o",
+            "right": "x",
+            "gap_units": 397.628,
+            "gap": 0.35566,
+            "advance_delta_units": 1228.0,
+            "count": 1,
+            "contexts": [
+              "the five boxing wizards jump quickly@10"
+            ],
+            "no_vertical_overlap": false
+          },
+          "p|h": {
+            "left": "p",
+            "right": "h",
+            "gap_units": 262.001,
+            "gap": 0.23435,
+            "advance_delta_units": 1254.0,
+            "count": 1,
+            "contexts": [
+              "sphinx of black quartz judge my vow@1"
+            ],
+            "no_vertical_overlap": false
+          },
+          "q|u": {
+            "left": "q",
+            "right": "u",
+            "gap_units": 316.0,
+            "gap": 0.28265,
+            "advance_delta_units": 1254.0,
+            "count": 3,
+            "contexts": [
+              "sphinx of black quartz judge my vow@16",
+              "how vexingly quick daft zebras jump@13",
+              "the five boxing wizards jump quickly@29"
+            ],
+            "no_vertical_overlap": false
+          },
+          "r|a": {
+            "left": "r",
+            "right": "a",
+            "gap_units": 217.061,
+            "gap": 0.19415,
+            "advance_delta_units": 771.0,
+            "count": 1,
+            "contexts": [
+              "how vexingly quick daft zebras jump@27"
+            ],
+            "no_vertical_overlap": false
+          },
+          "r|d": {
+            "left": "r",
+            "right": "d",
+            "gap_units": 264.581,
+            "gap": 0.23666,
+            "advance_delta_units": 771.0,
+            "count": 1,
+            "contexts": [
+              "the five boxing wizards jump quickly@20"
+            ],
+            "no_vertical_overlap": false
+          },
+          "r|g": {
+            "left": "r",
+            "right": "g",
+            "gap_units": 264.545,
+            "gap": 0.23662,
+            "advance_delta_units": 771.0,
+            "count": 1,
+            "contexts": [
+              "hamburgevons@5"
+            ],
+            "no_vertical_overlap": false
+          },
+          "r|t": {
+            "left": "r",
+            "right": "t",
+            "gap_units": 66.0,
+            "gap": 0.05903,
+            "advance_delta_units": 771.0,
+            "count": 1,
+            "contexts": [
+              "sphinx of black quartz judge my vow@19"
+            ],
+            "no_vertical_overlap": false
+          },
+          "s|p": {
+            "left": "s",
+            "right": "p",
+            "gap_units": 260.015,
+            "gap": 0.23257,
+            "advance_delta_units": 1081.0,
+            "count": 1,
+            "contexts": [
+              "sphinx of black quartz judge my vow@0"
+            ],
+            "no_vertical_overlap": false
+          },
+          "t|h": {
+            "left": "t",
+            "right": "h",
+            "gap_units": 199.836,
+            "gap": 0.17874,
+            "advance_delta_units": 670.0,
+            "count": 1,
+            "contexts": [
+              "the five boxing wizards jump quickly@0"
+            ],
+            "no_vertical_overlap": false
+          },
+          "t|z": {
+            "left": "t",
+            "right": "z",
+            "gap_units": 167.836,
+            "gap": 0.15012,
+            "advance_delta_units": 670.0,
+            "count": 1,
+            "contexts": [
+              "sphinx of black quartz judge my vow@20"
+            ],
+            "no_vertical_overlap": false
+          },
+          "u|a": {
+            "left": "u",
+            "right": "a",
+            "gap_units": 248.0,
+            "gap": 0.22182,
+            "advance_delta_units": 1211.0,
+            "count": 1,
+            "contexts": [
+              "sphinx of black quartz judge my vow@17"
+            ],
+            "no_vertical_overlap": false
+          },
+          "u|d": {
+            "left": "u",
+            "right": "d",
+            "gap_units": 262.001,
+            "gap": 0.23435,
+            "advance_delta_units": 1211.0,
+            "count": 1,
+            "contexts": [
+              "sphinx of black quartz judge my vow@24"
+            ],
+            "no_vertical_overlap": false
+          },
+          "u|i": {
+            "left": "u",
+            "right": "i",
+            "gap_units": 316.0,
+            "gap": 0.28265,
+            "advance_delta_units": 1211.0,
+            "count": 2,
+            "contexts": [
+              "how vexingly quick daft zebras jump@14",
+              "the five boxing wizards jump quickly@30"
+            ],
+            "no_vertical_overlap": false
+          },
+          "u|m": {
+            "left": "u",
+            "right": "m",
+            "gap_units": 316.0,
+            "gap": 0.28265,
+            "advance_delta_units": 1211.0,
+            "count": 3,
+            "contexts": [
+              "minimum@5",
+              "how vexingly quick daft zebras jump@32",
+              "the five boxing wizards jump quickly@25"
+            ],
+            "no_vertical_overlap": false
+          },
+          "u|r": {
+            "left": "u",
+            "right": "r",
+            "gap_units": 316.0,
+            "gap": 0.28265,
+            "advance_delta_units": 1211.0,
+            "count": 1,
+            "contexts": [
+              "hamburgevons@4"
+            ],
+            "no_vertical_overlap": false
+          },
+          "v|e": {
+            "left": "v",
+            "right": "e",
+            "gap_units": 319.952,
+            "gap": 0.28618,
+            "advance_delta_units": 1151.0,
+            "count": 2,
+            "contexts": [
+              "how vexingly quick daft zebras jump@4",
+              "the five boxing wizards jump quickly@6"
+            ],
+            "no_vertical_overlap": false
+          },
+          "v|o": {
+            "left": "v",
+            "right": "o",
+            "gap_units": 319.478,
+            "gap": 0.28576,
+            "advance_delta_units": 1151.0,
+            "count": 2,
+            "contexts": [
+              "hamburgevons@8",
+              "sphinx of black quartz judge my vow@32"
+            ],
+            "no_vertical_overlap": false
+          },
+          "w|i": {
+            "left": "w",
+            "right": "i",
+            "gap_units": 228.106,
+            "gap": 0.20403,
+            "advance_delta_units": 1676.0,
+            "count": 1,
+            "contexts": [
+              "the five boxing wizards jump quickly@16"
+            ],
+            "no_vertical_overlap": false
+          },
+          "x|i": {
+            "left": "x",
+            "right": "i",
+            "gap_units": 223.243,
+            "gap": 0.19968,
+            "advance_delta_units": 1118.0,
+            "count": 2,
+            "contexts": [
+              "how vexingly quick daft zebras jump@6",
+              "the five boxing wizards jump quickly@11"
+            ],
+            "no_vertical_overlap": false
+          },
+          "z|a": {
+            "left": "z",
+            "right": "a",
+            "gap_units": 249.254,
+            "gap": 0.22295,
+            "advance_delta_units": 1131.0,
+            "count": 1,
+            "contexts": [
+              "the five boxing wizards jump quickly@18"
+            ],
+            "no_vertical_overlap": false
+          },
+          "z|e": {
+            "left": "z",
+            "right": "e",
+            "gap_units": 345.764,
+            "gap": 0.30927,
+            "advance_delta_units": 1131.0,
+            "count": 1,
+            "contexts": [
+              "how vexingly quick daft zebras jump@24"
+            ],
+            "no_vertical_overlap": false
+          }
+        },
+        "n_pairs": 70,
+        "n_measured": 70,
+        "max_context_spread_units": 0.0,
+        "min_gap": 0.05903,
+        "median_gap": 0.23436,
+        "max_gap": 0.35566,
+        "negative_gaps": []
+      },
+      "kern_on": {
+        "pairs": {
+          "a|c": {
+            "left": "a",
+            "right": "c",
+            "gap_units": 262.003,
+            "gap": 0.23435,
+            "advance_delta_units": 1150.0,
+            "count": 1,
+            "contexts": [
+              "sphinx of black quartz judge my vow@12"
+            ],
+            "no_vertical_overlap": false
+          },
+          "a|f": {
+            "left": "a",
+            "right": "f",
+            "gap_units": 237.592,
+            "gap": 0.21252,
+            "advance_delta_units": 1150.0,
+            "count": 1,
+            "contexts": [
+              "how vexingly quick daft zebras jump@20"
+            ],
+            "no_vertical_overlap": false
+          },
+          "a|m": {
+            "left": "a",
+            "right": "m",
+            "gap_units": 316.0,
+            "gap": 0.28265,
+            "advance_delta_units": 1150.0,
+            "count": 1,
+            "contexts": [
+              "hamburgevons@1"
+            ],
+            "no_vertical_overlap": false
+          },
+          "a|n": {
+            "left": "a",
+            "right": "n",
+            "gap_units": 316.0,
+            "gap": 0.28265,
+            "advance_delta_units": 1150.0,
+            "count": 1,
+            "contexts": [
+              "nn no on oo nono anon@17"
+            ],
+            "no_vertical_overlap": false
+          },
+          "a|r": {
+            "left": "a",
+            "right": "r",
+            "gap_units": 316.0,
+            "gap": 0.28265,
+            "advance_delta_units": 1150.0,
+            "count": 2,
+            "contexts": [
+              "sphinx of black quartz judge my vow@18",
+              "the five boxing wizards jump quickly@19"
+            ],
+            "no_vertical_overlap": false
+          },
+          "a|s": {
+            "left": "a",
+            "right": "s",
+            "gap_units": 267.562,
+            "gap": 0.23932,
+            "advance_delta_units": 1150.0,
+            "count": 1,
+            "contexts": [
+              "how vexingly quick daft zebras jump@28"
+            ],
+            "no_vertical_overlap": false
+          },
+          "b|l": {
+            "left": "b",
+            "right": "l",
+            "gap_units": 262.001,
+            "gap": 0.23435,
+            "advance_delta_units": 1254.0,
+            "count": 1,
+            "contexts": [
+              "sphinx of black quartz judge my vow@10"
+            ],
+            "no_vertical_overlap": false
+          },
+          "b|o": {
+            "left": "b",
+            "right": "o",
+            "gap_units": 208.005,
+            "gap": 0.18605,
+            "advance_delta_units": 1254.0,
+            "count": 1,
+            "contexts": [
+              "the five boxing wizards jump quickly@9"
+            ],
+            "no_vertical_overlap": false
+          },
+          "b|r": {
+            "left": "b",
+            "right": "r",
+            "gap_units": 262.001,
+            "gap": 0.23435,
+            "advance_delta_units": 1254.0,
+            "count": 1,
+            "contexts": [
+              "how vexingly quick daft zebras jump@26"
+            ],
+            "no_vertical_overlap": false
+          },
+          "b|u": {
+            "left": "b",
+            "right": "u",
+            "gap_units": 262.001,
+            "gap": 0.23435,
+            "advance_delta_units": 1254.0,
+            "count": 1,
+            "contexts": [
+              "hamburgevons@3"
+            ],
+            "no_vertical_overlap": false
+          },
+          "c|k": {
+            "left": "c",
+            "right": "k",
+            "gap_units": 258.906,
+            "gap": 0.23158,
+            "advance_delta_units": 1170.0,
+            "count": 3,
+            "contexts": [
+              "sphinx of black quartz judge my vow@13",
+              "how vexingly quick daft zebras jump@16",
+              "the five boxing wizards jump quickly@32"
+            ],
+            "no_vertical_overlap": false
+          },
+          "d|a": {
+            "left": "d",
+            "right": "a",
+            "gap_units": 248.0,
+            "gap": 0.22182,
+            "advance_delta_units": 1254.0,
+            "count": 1,
+            "contexts": [
+              "how vexingly quick daft zebras jump@19"
+            ],
+            "no_vertical_overlap": false
+          },
+          "d|g": {
+            "left": "d",
+            "right": "g",
+            "gap_units": 262.0,
+            "gap": 0.23435,
+            "advance_delta_units": 1254.0,
+            "count": 1,
+            "contexts": [
+              "sphinx of black quartz judge my vow@25"
+            ],
+            "no_vertical_overlap": false
+          },
+          "d|s": {
+            "left": "d",
+            "right": "s",
+            "gap_units": 267.562,
+            "gap": 0.23932,
+            "advance_delta_units": 1254.0,
+            "count": 1,
+            "contexts": [
+              "the five boxing wizards jump quickly@21"
+            ],
+            "no_vertical_overlap": false
+          },
+          "e|b": {
+            "left": "e",
+            "right": "b",
+            "gap_units": 258.0,
+            "gap": 0.23077,
+            "advance_delta_units": 1194.0,
+            "count": 1,
+            "contexts": [
+              "how vexingly quick daft zebras jump@25"
+            ],
+            "no_vertical_overlap": false
+          },
+          "e|v": {
+            "left": "e",
+            "right": "v",
+            "gap_units": 265.01,
+            "gap": 0.23704,
+            "advance_delta_units": 1154.0,
+            "count": 1,
+            "contexts": [
+              "hamburgevons@7"
+            ],
+            "no_vertical_overlap": false
+          },
+          "e|x": {
+            "left": "e",
+            "right": "x",
+            "gap_units": 294.902,
+            "gap": 0.26378,
+            "advance_delta_units": 1148.0,
+            "count": 1,
+            "contexts": [
+              "how vexingly quick daft zebras jump@5"
+            ],
+            "no_vertical_overlap": false
+          },
+          "f|i": {
+            "left": "f",
+            "right": "i",
+            "gap_units": 238.0,
+            "gap": 0.21288,
+            "advance_delta_units": 758.0,
+            "count": 1,
+            "contexts": [
+              "the five boxing wizards jump quickly@4"
+            ],
+            "no_vertical_overlap": false
+          },
+          "f|t": {
+            "left": "f",
+            "right": "t",
+            "gap_units": 30.0,
+            "gap": 0.02683,
+            "advance_delta_units": 688.0,
+            "count": 1,
+            "contexts": [
+              "how vexingly quick daft zebras jump@21"
+            ],
+            "no_vertical_overlap": false
+          },
+          "g|e": {
+            "left": "g",
+            "right": "e",
+            "gap_units": 262.011,
+            "gap": 0.23436,
+            "advance_delta_units": 1256.0,
+            "count": 2,
+            "contexts": [
+              "hamburgevons@6",
+              "sphinx of black quartz judge my vow@26"
+            ],
+            "no_vertical_overlap": false
+          },
+          "g|l": {
+            "left": "g",
+            "right": "l",
+            "gap_units": 316.0,
+            "gap": 0.28265,
+            "advance_delta_units": 1256.0,
+            "count": 1,
+            "contexts": [
+              "how vexingly quick daft zebras jump@9"
+            ],
+            "no_vertical_overlap": false
+          },
+          "h|a": {
+            "left": "h",
+            "right": "a",
+            "gap_units": 248.0,
+            "gap": 0.22182,
+            "advance_delta_units": 1211.0,
+            "count": 1,
+            "contexts": [
+              "hamburgevons@0"
+            ],
+            "no_vertical_overlap": false
+          },
+          "h|e": {
+            "left": "h",
+            "right": "e",
+            "gap_units": 262.011,
+            "gap": 0.23436,
+            "advance_delta_units": 1211.0,
+            "count": 1,
+            "contexts": [
+              "the five boxing wizards jump quickly@1"
+            ],
+            "no_vertical_overlap": false
+          },
+          "h|i": {
+            "left": "h",
+            "right": "i",
+            "gap_units": 316.0,
+            "gap": 0.28265,
+            "advance_delta_units": 1211.0,
+            "count": 1,
+            "contexts": [
+              "sphinx of black quartz judge my vow@2"
+            ],
+            "no_vertical_overlap": false
+          },
+          "h|o": {
+            "left": "h",
+            "right": "o",
+            "gap_units": 262.003,
+            "gap": 0.23435,
+            "advance_delta_units": 1211.0,
+            "count": 1,
+            "contexts": [
+              "how vexingly quick daft zebras jump@0"
+            ],
+            "no_vertical_overlap": false
+          },
+          "i|c": {
+            "left": "i",
+            "right": "c",
+            "gap_units": 262.003,
+            "gap": 0.23435,
+            "advance_delta_units": 496.0,
+            "count": 2,
+            "contexts": [
+              "how vexingly quick daft zebras jump@15",
+              "the five boxing wizards jump quickly@31"
+            ],
+            "no_vertical_overlap": false
+          },
+          "i|m": {
+            "left": "i",
+            "right": "m",
+            "gap_units": 316.0,
+            "gap": 0.28265,
+            "advance_delta_units": 496.0,
+            "count": 1,
+            "contexts": [
+              "minimum@3"
+            ],
+            "no_vertical_overlap": false
+          },
+          "i|n": {
+            "left": "i",
+            "right": "n",
+            "gap_units": 316.0,
+            "gap": 0.28265,
+            "advance_delta_units": 496.0,
+            "count": 4,
+            "contexts": [
+              "minimum@1",
+              "sphinx of black quartz judge my vow@3",
+              "how vexingly quick daft zebras jump@7",
+              "the five boxing wizards jump quickly@12"
+            ],
+            "no_vertical_overlap": false
+          },
+          "i|v": {
+            "left": "i",
+            "right": "v",
+            "gap_units": 212.133,
+            "gap": 0.18974,
+            "advance_delta_units": 496.0,
+            "count": 1,
+            "contexts": [
+              "the five boxing wizards jump quickly@5"
+            ],
+            "no_vertical_overlap": false
+          },
+          "i|z": {
+            "left": "i",
+            "right": "z",
+            "gap_units": 284.0,
+            "gap": 0.25403,
+            "advance_delta_units": 496.0,
+            "count": 1,
+            "contexts": [
+              "the five boxing wizards jump quickly@17"
+            ],
+            "no_vertical_overlap": false
+          },
+          "j|u": {
+            "left": "j",
+            "right": "u",
+            "gap_units": 316.0,
+            "gap": 0.28265,
+            "advance_delta_units": 496.0,
+            "count": 3,
+            "contexts": [
+              "sphinx of black quartz judge my vow@23",
+              "how vexingly quick daft zebras jump@31",
+              "the five boxing wizards jump quickly@24"
+            ],
+            "no_vertical_overlap": false
+          },
+          "k|l": {
+            "left": "k",
+            "right": "l",
+            "gap_units": 186.275,
+            "gap": 0.16661,
+            "advance_delta_units": 1124.0,
+            "count": 1,
+            "contexts": [
+              "the five boxing wizards jump quickly@33"
+            ],
+            "no_vertical_overlap": false
+          },
+          "l|a": {
+            "left": "l",
+            "right": "a",
+            "gap_units": 248.0,
+            "gap": 0.22182,
+            "advance_delta_units": 496.0,
+            "count": 1,
+            "contexts": [
+              "sphinx of black quartz judge my vow@11"
+            ],
+            "no_vertical_overlap": false
+          },
+          "l|y": {
+            "left": "l",
+            "right": "y",
+            "gap_units": 222.133,
+            "gap": 0.19869,
+            "advance_delta_units": 506.0,
+            "count": 2,
+            "contexts": [
+              "how vexingly quick daft zebras jump@10",
+              "the five boxing wizards jump quickly@34"
+            ],
+            "no_vertical_overlap": false
+          },
+          "m|b": {
+            "left": "m",
+            "right": "b",
+            "gap_units": 316.0,
+            "gap": 0.28265,
+            "advance_delta_units": 1794.0,
+            "count": 1,
+            "contexts": [
+              "hamburgevons@2"
+            ],
+            "no_vertical_overlap": false
+          },
+          "m|i": {
+            "left": "m",
+            "right": "i",
+            "gap_units": 316.0,
+            "gap": 0.28265,
+            "advance_delta_units": 1794.0,
+            "count": 1,
+            "contexts": [
+              "minimum@0"
+            ],
+            "no_vertical_overlap": false
+          },
+          "m|p": {
+            "left": "m",
+            "right": "p",
+            "gap_units": 316.0,
+            "gap": 0.28265,
+            "advance_delta_units": 1794.0,
+            "count": 2,
+            "contexts": [
+              "how vexingly quick daft zebras jump@33",
+              "the five boxing wizards jump quickly@26"
+            ],
+            "no_vertical_overlap": false
+          },
+          "m|u": {
+            "left": "m",
+            "right": "u",
+            "gap_units": 316.0,
+            "gap": 0.28265,
+            "advance_delta_units": 1794.0,
+            "count": 1,
+            "contexts": [
+              "minimum@4"
+            ],
+            "no_vertical_overlap": false
+          },
+          "m|y": {
+            "left": "m",
+            "right": "y",
+            "gap_units": 283.685,
+            "gap": 0.25374,
+            "advance_delta_units": 1764.0,
+            "count": 1,
+            "contexts": [
+              "sphinx of black quartz judge my vow@29"
+            ],
+            "no_vertical_overlap": false
+          },
+          "n|g": {
+            "left": "n",
+            "right": "g",
+            "gap_units": 262.0,
+            "gap": 0.23435,
+            "advance_delta_units": 1210.0,
+            "count": 2,
+            "contexts": [
+              "how vexingly quick daft zebras jump@8",
+              "the five boxing wizards jump quickly@13"
+            ],
+            "no_vertical_overlap": false
+          },
+          "n|i": {
+            "left": "n",
+            "right": "i",
+            "gap_units": 316.0,
+            "gap": 0.28265,
+            "advance_delta_units": 1210.0,
+            "count": 1,
+            "contexts": [
+              "minimum@2"
+            ],
+            "no_vertical_overlap": false
+          },
+          "n|n": {
+            "left": "n",
+            "right": "n",
+            "gap_units": 316.0,
+            "gap": 0.28265,
+            "advance_delta_units": 1210.0,
+            "count": 1,
+            "contexts": [
+              "nn no on oo nono anon@0"
+            ],
+            "no_vertical_overlap": false
+          },
+          "n|o": {
+            "left": "n",
+            "right": "o",
+            "gap_units": 262.003,
+            "gap": 0.23435,
+            "advance_delta_units": 1210.0,
+            "count": 4,
+            "contexts": [
+              "nn no on oo nono anon@3",
+              "nn no on oo nono anon@12",
+              "nn no on oo nono anon@14",
+              "nn no on oo nono anon@18"
+            ],
+            "no_vertical_overlap": false
+          },
+          "n|s": {
+            "left": "n",
+            "right": "s",
+            "gap_units": 267.562,
+            "gap": 0.23932,
+            "advance_delta_units": 1210.0,
+            "count": 1,
+            "contexts": [
+              "hamburgevons@10"
+            ],
+            "no_vertical_overlap": false
+          },
+          "n|x": {
+            "left": "n",
+            "right": "x",
+            "gap_units": 223.239,
+            "gap": 0.19968,
+            "advance_delta_units": 1210.0,
+            "count": 1,
+            "contexts": [
+              "sphinx of black quartz judge my vow@4"
+            ],
+            "no_vertical_overlap": false
+          },
+          "o|f": {
+            "left": "o",
+            "right": "f",
+            "gap_units": 264.296,
+            "gap": 0.2364,
+            "advance_delta_units": 1228.0,
+            "count": 1,
+            "contexts": [
+              "sphinx of black quartz judge my vow@7"
+            ],
+            "no_vertical_overlap": false
+          },
+          "o|n": {
+            "left": "o",
+            "right": "n",
+            "gap_units": 262.003,
+            "gap": 0.23435,
+            "advance_delta_units": 1228.0,
+            "count": 4,
+            "contexts": [
+              "hamburgevons@9",
+              "nn no on oo nono anon@6",
+              "nn no on oo nono anon@13",
+              "nn no on oo nono anon@19"
+            ],
+            "no_vertical_overlap": false
+          },
+          "o|o": {
+            "left": "o",
+            "right": "o",
+            "gap_units": 208.007,
+            "gap": 0.18605,
+            "advance_delta_units": 1228.0,
+            "count": 1,
+            "contexts": [
+              "nn no on oo nono anon@9"
+            ],
+            "no_vertical_overlap": false
+          },
+          "o|w": {
+            "left": "o",
+            "right": "w",
+            "gap_units": 272.963,
+            "gap": 0.24415,
+            "advance_delta_units": 1191.0,
+            "count": 2,
+            "contexts": [
+              "sphinx of black quartz judge my vow@33",
+              "how vexingly quick daft zebras jump@1"
+            ],
+            "no_vertical_overlap": false
+          },
+          "o|x": {
+            "left": "o",
+            "right": "x",
+            "gap_units": 351.628,
+            "gap": 0.31451,
+            "advance_delta_units": 1182.0,
+            "count": 1,
+            "contexts": [
+              "the five boxing wizards jump quickly@10"
+            ],
+            "no_vertical_overlap": false
+          },
+          "p|h": {
+            "left": "p",
+            "right": "h",
+            "gap_units": 262.001,
+            "gap": 0.23435,
+            "advance_delta_units": 1254.0,
+            "count": 1,
+            "contexts": [
+              "sphinx of black quartz judge my vow@1"
+            ],
+            "no_vertical_overlap": false
+          },
+          "q|u": {
+            "left": "q",
+            "right": "u",
+            "gap_units": 316.0,
+            "gap": 0.28265,
+            "advance_delta_units": 1254.0,
+            "count": 3,
+            "contexts": [
+              "sphinx of black quartz judge my vow@16",
+              "how vexingly quick daft zebras jump@13",
+              "the five boxing wizards jump quickly@29"
+            ],
+            "no_vertical_overlap": false
+          },
+          "r|a": {
+            "left": "r",
+            "right": "a",
+            "gap_units": 217.061,
+            "gap": 0.19415,
+            "advance_delta_units": 771.0,
+            "count": 1,
+            "contexts": [
+              "how vexingly quick daft zebras jump@27"
+            ],
+            "no_vertical_overlap": false
+          },
+          "r|d": {
+            "left": "r",
+            "right": "d",
+            "gap_units": 230.581,
+            "gap": 0.20624,
+            "advance_delta_units": 737.0,
+            "count": 1,
+            "contexts": [
+              "the five boxing wizards jump quickly@20"
+            ],
+            "no_vertical_overlap": false
+          },
+          "r|g": {
+            "left": "r",
+            "right": "g",
+            "gap_units": 230.545,
+            "gap": 0.20621,
+            "advance_delta_units": 737.0,
+            "count": 1,
+            "contexts": [
+              "hamburgevons@5"
+            ],
+            "no_vertical_overlap": false
+          },
+          "r|t": {
+            "left": "r",
+            "right": "t",
+            "gap_units": 98.0,
+            "gap": 0.08766,
+            "advance_delta_units": 803.0,
+            "count": 1,
+            "contexts": [
+              "sphinx of black quartz judge my vow@19"
+            ],
+            "no_vertical_overlap": false
+          },
+          "s|p": {
+            "left": "s",
+            "right": "p",
+            "gap_units": 260.015,
+            "gap": 0.23257,
+            "advance_delta_units": 1081.0,
+            "count": 1,
+            "contexts": [
+              "sphinx of black quartz judge my vow@0"
+            ],
+            "no_vertical_overlap": false
+          },
+          "t|h": {
+            "left": "t",
+            "right": "h",
+            "gap_units": 199.836,
+            "gap": 0.17874,
+            "advance_delta_units": 670.0,
+            "count": 1,
+            "contexts": [
+              "the five boxing wizards jump quickly@0"
+            ],
+            "no_vertical_overlap": false
+          },
+          "t|z": {
+            "left": "t",
+            "right": "z",
+            "gap_units": 167.836,
+            "gap": 0.15012,
+            "advance_delta_units": 670.0,
+            "count": 1,
+            "contexts": [
+              "sphinx of black quartz judge my vow@20"
+            ],
+            "no_vertical_overlap": false
+          },
+          "u|a": {
+            "left": "u",
+            "right": "a",
+            "gap_units": 248.0,
+            "gap": 0.22182,
+            "advance_delta_units": 1211.0,
+            "count": 1,
+            "contexts": [
+              "sphinx of black quartz judge my vow@17"
+            ],
+            "no_vertical_overlap": false
+          },
+          "u|d": {
+            "left": "u",
+            "right": "d",
+            "gap_units": 262.001,
+            "gap": 0.23435,
+            "advance_delta_units": 1211.0,
+            "count": 1,
+            "contexts": [
+              "sphinx of black quartz judge my vow@24"
+            ],
+            "no_vertical_overlap": false
+          },
+          "u|i": {
+            "left": "u",
+            "right": "i",
+            "gap_units": 316.0,
+            "gap": 0.28265,
+            "advance_delta_units": 1211.0,
+            "count": 2,
+            "contexts": [
+              "how vexingly quick daft zebras jump@14",
+              "the five boxing wizards jump quickly@30"
+            ],
+            "no_vertical_overlap": false
+          },
+          "u|m": {
+            "left": "u",
+            "right": "m",
+            "gap_units": 316.0,
+            "gap": 0.28265,
+            "advance_delta_units": 1211.0,
+            "count": 3,
+            "contexts": [
+              "minimum@5",
+              "how vexingly quick daft zebras jump@32",
+              "the five boxing wizards jump quickly@25"
+            ],
+            "no_vertical_overlap": false
+          },
+          "u|r": {
+            "left": "u",
+            "right": "r",
+            "gap_units": 316.0,
+            "gap": 0.28265,
+            "advance_delta_units": 1211.0,
+            "count": 1,
+            "contexts": [
+              "hamburgevons@4"
+            ],
+            "no_vertical_overlap": false
+          },
+          "v|e": {
+            "left": "v",
+            "right": "e",
+            "gap_units": 279.952,
+            "gap": 0.2504,
+            "advance_delta_units": 1111.0,
+            "count": 2,
+            "contexts": [
+              "how vexingly quick daft zebras jump@4",
+              "the five boxing wizards jump quickly@6"
+            ],
+            "no_vertical_overlap": false
+          },
+          "v|o": {
+            "left": "v",
+            "right": "o",
+            "gap_units": 279.478,
+            "gap": 0.24998,
+            "advance_delta_units": 1111.0,
+            "count": 2,
+            "contexts": [
+              "hamburgevons@8",
+              "sphinx of black quartz judge my vow@32"
+            ],
+            "no_vertical_overlap": false
+          },
+          "w|i": {
+            "left": "w",
+            "right": "i",
+            "gap_units": 228.106,
+            "gap": 0.20403,
+            "advance_delta_units": 1676.0,
+            "count": 1,
+            "contexts": [
+              "the five boxing wizards jump quickly@16"
+            ],
+            "no_vertical_overlap": false
+          },
+          "x|i": {
+            "left": "x",
+            "right": "i",
+            "gap_units": 223.243,
+            "gap": 0.19968,
+            "advance_delta_units": 1118.0,
+            "count": 2,
+            "contexts": [
+              "how vexingly quick daft zebras jump@6",
+              "the five boxing wizards jump quickly@11"
+            ],
+            "no_vertical_overlap": false
+          },
+          "z|a": {
+            "left": "z",
+            "right": "a",
+            "gap_units": 249.254,
+            "gap": 0.22295,
+            "advance_delta_units": 1131.0,
+            "count": 1,
+            "contexts": [
+              "the five boxing wizards jump quickly@18"
+            ],
+            "no_vertical_overlap": false
+          },
+          "z|e": {
+            "left": "z",
+            "right": "e",
+            "gap_units": 315.764,
+            "gap": 0.28244,
+            "advance_delta_units": 1101.0,
+            "count": 1,
+            "contexts": [
+              "how vexingly quick daft zebras jump@24"
+            ],
+            "no_vertical_overlap": false
+          }
+        },
+        "n_pairs": 70,
+        "n_measured": 70,
+        "max_context_spread_units": 0.0,
+        "min_gap": 0.02683,
+        "median_gap": 0.23435,
+        "max_gap": 0.31451,
+        "negative_gaps": []
+      },
+      "kern_coverage": {
+        "n_pairs_kerned": 13,
+        "n_pairs": 70,
+        "kerned_pairs_units": {
+          "e|v": -40.0,
+          "e|x": -46.0,
+          "f|t": -70.0,
+          "l|y": 10.0,
+          "m|y": -30.0,
+          "o|w": -37.0,
+          "o|x": -46.0,
+          "r|d": -34.0,
+          "r|g": -34.0,
+          "r|t": 32.0,
+          "v|e": -40.0,
+          "v|o": -40.0,
+          "z|e": -30.0
+        }
+      },
+      "structural": {
+        "nn_gap": 0.28265,
+        "nn_gap_units": 316.0,
+        "no_gap": 0.23435,
+        "no_gap_units": 262.0,
+        "on_gap": 0.23435,
+        "on_gap_units": 262.0,
+        "oo_gap": 0.18605,
+        "oo_gap_units": 208.01,
+        "n_advance": 1210.0,
+        "n_ink_width": 894,
+        "nn_gap_from_advance_units": 316.0,
+        "nn_gap_residual_units": -0.0,
+        "no_over_nn": 0.8291,
+        "on_over_nn": 0.8291,
+        "oo_over_nn": 0.6582,
+        "no_minus_on": -0.0,
+        "max_delta_vs_64_rows": 2e-06
+      }
+    }
+  },
+  "comparison": {
+    "kern_off": {
+      "pairs": {
+        "a|c": {
+          "gaps": {
+            "face-78": 0.23435
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.00364,
+          "band_sources": 2,
+          "band": 0.02343
+        },
+        "a|f": {
+          "gaps": {
+            "face-78": 0.21252
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.02001,
+          "band_sources": 2,
+          "band": 0.00763
+        },
+        "a|m": {
+          "gaps": {
+            "face-78": 0.28265
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.04488,
+          "band_sources": 2,
+          "band": 0.07344
+        },
+        "a|n": {
+          "gaps": {
+            "face-78": 0.28265
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.04488,
+          "band_sources": 2,
+          "band": 0.07344
+        },
+        "a|r": {
+          "gaps": {
+            "face-78": 0.28265
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.03833,
+          "band_sources": 2,
+          "band": 0.07532
+        },
+        "a|s": {
+          "gaps": {
+            "face-78": 0.23932
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.03222,
+          "band_sources": 2,
+          "band": 0.04434
+        },
+        "b|l": {
+          "gaps": {
+            "face-78": 0.23435
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.0017,
+          "band_sources": 2,
+          "band": 0.0319
+        },
+        "b|o": {
+          "gaps": {
+            "face-78": 0.18605
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.01483,
+          "band_sources": 2,
+          "band": 0.04286
+        },
+        "b|r": {
+          "gaps": {
+            "face-78": 0.23435
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.00359,
+          "band_sources": 2,
+          "band": 0.03001
+        },
+        "b|u": {
+          "gaps": {
+            "face-78": 0.23435
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.01011,
+          "band_sources": 2,
+          "band": 0.0319
+        },
+        "c|k": {
+          "gaps": {
+            "face-78": 0.23158
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.01818,
+          "band_sources": 2,
+          "band": 0.06695
+        },
+        "d|a": {
+          "gaps": {
+            "face-78": 0.22182
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.00737,
+          "band_sources": 2,
+          "band": 0.01276
+        },
+        "d|g": {
+          "gaps": {
+            "face-78": 0.23435
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.01943,
+          "band_sources": 2,
+          "band": 0.03284
+        },
+        "d|s": {
+          "gaps": {
+            "face-78": 0.23932
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.01275,
+          "band_sources": 2,
+          "band": 0.0396
+        },
+        "e|b": {
+          "gaps": {
+            "face-78": 0.23077
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.01294,
+          "band_sources": 2,
+          "band": 0.02455
+        },
+        "e|v": {
+          "gaps": {
+            "face-78": 0.27282
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.02006,
+          "band_sources": 2,
+          "band": 0.03119
+        },
+        "e|x": {
+          "gaps": {
+            "face-78": 0.30492
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.00451,
+          "band_sources": 2,
+          "band": 0.02656
+        },
+        "fi|v": {
+          "gaps": {},
+          "band_sources": 0,
+          "band": null
+        },
+        "f|i": {
+          "gaps": {
+            "face-78": 0.21288
+          },
+          "band_sources": 1,
+          "band": null
+        },
+        "f|t": {
+          "gaps": {
+            "face-78": 0.08945
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.01461,
+          "band_sources": 2,
+          "band": 0.03623
+        },
+        "g|e": {
+          "gaps": {
+            "face-78": 0.23436
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.00262,
+          "band_sources": 2,
+          "band": 0.03473
+        },
+        "g|l": {
+          "gaps": {
+            "face-78": 0.28265
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.00535,
+          "band_sources": 2,
+          "band": 0.02495
+        },
+        "h|a": {
+          "gaps": {
+            "face-78": 0.22182
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.00111,
+          "band_sources": 2,
+          "band": 0.02013
+        },
+        "h|e": {
+          "gaps": {
+            "face-78": 0.23436
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.00917,
+          "band_sources": 2,
+          "band": 0.03285
+        },
+        "h|i": {
+          "gaps": {
+            "face-78": 0.28265
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.01058,
+          "band_sources": 2,
+          "band": 0.0237
+        },
+        "h|o": {
+          "gaps": {
+            "face-78": 0.23435
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.01471,
+          "band_sources": 2,
+          "band": 0.03943
+        },
+        "i|c": {
+          "gaps": {
+            "face-78": 0.23435
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.0204,
+          "band_sources": 2,
+          "band": 0.02814
+        },
+        "i|m": {
+          "gaps": {
+            "face-78": 0.28265
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.00403,
+          "band_sources": 2,
+          "band": 0.02465
+        },
+        "i|n": {
+          "gaps": {
+            "face-78": 0.28265
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.00403,
+          "band_sources": 2,
+          "band": 0.02465
+        },
+        "i|v": {
+          "gaps": {
+            "face-78": 0.18974
+          },
+          "band_sources": 1,
+          "band": null
+        },
+        "i|z": {
+          "gaps": {
+            "face-78": 0.25403
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.01072,
+          "band_sources": 2,
+          "band": 0.07476
+        },
+        "j|u": {
+          "gaps": {
+            "face-78": 0.28265
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.00309,
+          "band_sources": 2,
+          "band": 0.02653
+        },
+        "k|l": {
+          "gaps": {
+            "face-78": 0.16661
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.0045,
+          "band_sources": 2,
+          "band": 0.03102
+        },
+        "l|a": {
+          "gaps": {
+            "face-78": 0.22182
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.00013,
+          "band_sources": 2,
+          "band": 0.0164
+        },
+        "l|y": {
+          "gaps": {
+            "face-78": 0.18974
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.01822,
+          "band_sources": 2,
+          "band": 0.02295
+        },
+        "m|b": {
+          "gaps": {
+            "face-78": 0.28265
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.01611,
+          "band_sources": 2,
+          "band": 0.03218
+        },
+        "m|i": {
+          "gaps": {
+            "face-78": 0.28265
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.00492,
+          "band_sources": 2,
+          "band": 0.0303
+        },
+        "m|p": {
+          "gaps": {
+            "face-78": 0.28265
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.01705,
+          "band_sources": 2,
+          "band": 0.03124
+        },
+        "m|u": {
+          "gaps": {
+            "face-78": 0.28265
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.00395,
+          "band_sources": 2,
+          "band": 0.035
+        },
+        "m|y": {
+          "gaps": {
+            "face-78": 0.28058
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.01187,
+          "band_sources": 2,
+          "band": 0.04349
+        },
+        "n|g": {
+          "gaps": {
+            "face-78": 0.23435
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.01284,
+          "band_sources": 2,
+          "band": 0.03943
+        },
+        "n|i": {
+          "gaps": {
+            "face-78": 0.28265
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.01246,
+          "band_sources": 2,
+          "band": 0.02182
+        },
+        "n|n": {
+          "gaps": {
+            "face-78": 0.28265
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.01152,
+          "band_sources": 2,
+          "band": 0.02276
+        },
+        "n|o": {
+          "gaps": {
+            "face-78": 0.23435
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.0166,
+          "band_sources": 2,
+          "band": 0.03754
+        },
+        "n|s": {
+          "gaps": {
+            "face-78": 0.23932
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.00616,
+          "band_sources": 2,
+          "band": 0.04619
+        },
+        "n|x": {
+          "gaps": {
+            "face-78": 0.19968
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.01151,
+          "band_sources": 2,
+          "band": 0.05257
+        },
+        "o|f": {
+          "gaps": {
+            "face-78": 0.2364
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.00392,
+          "band_sources": 2,
+          "band": 0.02842
+        },
+        "o|n": {
+          "gaps": {
+            "face-78": 0.23435
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.00113,
+          "band_sources": 2,
+          "band": 0.03454
+        },
+        "o|o": {
+          "gaps": {
+            "face-78": 0.18605
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.0035,
+          "band_sources": 2,
+          "band": 0.05041
+        },
+        "o|w": {
+          "gaps": {
+            "face-78": 0.27725
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.00747,
+          "band_sources": 2,
+          "band": 0.0766
+        },
+        "o|x": {
+          "gaps": {
+            "face-78": 0.35566
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.00033,
+          "band_sources": 2,
+          "band": 0.06832
+        },
+        "p|h": {
+          "gaps": {
+            "face-78": 0.23435
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.00826,
+          "band_sources": 2,
+          "band": 0.03001
+        },
+        "q|u": {
+          "gaps": {
+            "face-78": 0.28265
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.01714,
+          "band_sources": 2,
+          "band": 0.02088
+        },
+        "r|a": {
+          "gaps": {
+            "face-78": 0.19415
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.01904,
+          "band_sources": 2,
+          "band": 0.01425
+        },
+        "r|d": {
+          "gaps": {
+            "face-78": 0.23666
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.01126,
+          "band_sources": 2,
+          "band": 0.05873
+        },
+        "r|g": {
+          "gaps": {
+            "face-78": 0.23662
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.01125,
+          "band_sources": 2,
+          "band": 0.05935
+        },
+        "r|t": {
+          "gaps": {
+            "face-78": 0.05903
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.03605,
+          "band_sources": 2,
+          "band": 0.01515
+        },
+        "s|p": {
+          "gaps": {
+            "face-78": 0.23257
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.02222,
+          "band_sources": 2,
+          "band": 0.03106
+        },
+        "t|h": {
+          "gaps": {
+            "face-78": 0.17874
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.02576,
+          "band_sources": 2,
+          "band": 0.01067
+        },
+        "t|z": {
+          "gaps": {
+            "face-78": 0.15012
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.04051,
+          "band_sources": 2,
+          "band": 0.05675
+        },
+        "u|a": {
+          "gaps": {
+            "face-78": 0.22182
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.00758,
+          "band_sources": 2,
+          "band": 0.00613
+        },
+        "u|d": {
+          "gaps": {
+            "face-78": 0.23435
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.01293,
+          "band_sources": 2,
+          "band": 0.03001
+        },
+        "u|i": {
+          "gaps": {
+            "face-78": 0.28265
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.00411,
+          "band_sources": 2,
+          "band": 0.01617
+        },
+        "u|m": {
+          "gaps": {
+            "face-78": 0.28265
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.00317,
+          "band_sources": 2,
+          "band": 0.01711
+        },
+        "u|r": {
+          "gaps": {
+            "face-78": 0.28265
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.00339,
+          "band_sources": 2,
+          "band": 0.01561
+        },
+        "v|e": {
+          "gaps": {
+            "face-78": 0.28618
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.00065,
+          "band_sources": 2,
+          "band": 0.05265
+        },
+        "v|o": {
+          "gaps": {
+            "face-78": 0.28576
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.00475,
+          "band_sources": 2,
+          "band": 0.06276
+        },
+        "w|i": {
+          "gaps": {
+            "face-78": 0.20403
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.01796,
+          "band_sources": 2,
+          "band": 0.04285
+        },
+        "x|i": {
+          "gaps": {
+            "face-78": 0.19968
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.01001,
+          "band_sources": 2,
+          "band": 0.04727
+        },
+        "z|a": {
+          "gaps": {
+            "face-78": 0.22295
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.03098,
+          "band_sources": 2,
+          "band": 0.0536
+        },
+        "z|e": {
+          "gaps": {
+            "face-78": 0.30927
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.01189,
+          "band_sources": 2,
+          "band": 0.07946
+        }
+      },
+      "aggregates": {
+        "clone_pair_measure-only_vs_measure-only": {
+          "n": 68,
+          "median": 0.01125,
+          "mean": 0.01284,
+          "p95": 0.03753,
+          "max": 0.04488,
+          "role": "metric-clone control \u2014 NOT part of the band (TEST-PLAN \u00a70)"
+        },
+        "band": {
+          "n": 68,
+          "median": 0.0319,
+          "mean": 0.03678,
+          "p95": 0.0743,
+          "max": 0.07946,
+          "role": "per-pair min(measure-only_vs_face-78, measure-only_vs_face-78) over pairs every calibration pair sees \u2014 the stricter bound (TEST-PLAN \u00a70)"
+        }
+      },
+      "most_disagreeing": [
+        "z|e",
+        "o|w",
+        "a|r",
+        "i|z",
+        "a|m",
+        "a|n",
+        "o|x",
+        "c|k",
+        "v|o",
+        "r|g",
+        "r|d",
+        "t|z",
+        "z|a",
+        "v|e",
+        "n|x",
+        "o|o",
+        "x|i",
+        "n|s",
+        "a|s",
+        "m|y",
+        "b|o",
+        "w|i",
+        "d|s",
+        "h|o",
+        "n|g"
+      ],
+      "single_source_pairs": [
+        "f|i",
+        "i|v"
+      ],
+      "unshared_pairs": [
+        "fi|v"
+      ]
+    },
+    "kern_on": {
+      "pairs": {
+        "a|c": {
+          "gaps": {
+            "face-78": 0.23435
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.00364,
+          "band_sources": 2,
+          "band": 0.02343
+        },
+        "a|f": {
+          "gaps": {
+            "face-78": 0.21252
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.02001,
+          "band_sources": 2,
+          "band": 0.00763
+        },
+        "a|m": {
+          "gaps": {
+            "face-78": 0.28265
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.04488,
+          "band_sources": 2,
+          "band": 0.07344
+        },
+        "a|n": {
+          "gaps": {
+            "face-78": 0.28265
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.04488,
+          "band_sources": 2,
+          "band": 0.07344
+        },
+        "a|r": {
+          "gaps": {
+            "face-78": 0.28265
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.03833,
+          "band_sources": 2,
+          "band": 0.07532
+        },
+        "a|s": {
+          "gaps": {
+            "face-78": 0.23932
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.03222,
+          "band_sources": 2,
+          "band": 0.04434
+        },
+        "b|l": {
+          "gaps": {
+            "face-78": 0.23435
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.0017,
+          "band_sources": 2,
+          "band": 0.0319
+        },
+        "b|o": {
+          "gaps": {
+            "face-78": 0.18605
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.01483,
+          "band_sources": 2,
+          "band": 0.04286
+        },
+        "b|r": {
+          "gaps": {
+            "face-78": 0.23435
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.00359,
+          "band_sources": 2,
+          "band": 0.03001
+        },
+        "b|u": {
+          "gaps": {
+            "face-78": 0.23435
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.01011,
+          "band_sources": 2,
+          "band": 0.0319
+        },
+        "c|k": {
+          "gaps": {
+            "face-78": 0.23158
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.01818,
+          "band_sources": 2,
+          "band": 0.06695
+        },
+        "d|a": {
+          "gaps": {
+            "face-78": 0.22182
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.00737,
+          "band_sources": 2,
+          "band": 0.01276
+        },
+        "d|g": {
+          "gaps": {
+            "face-78": 0.23435
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.01943,
+          "band_sources": 2,
+          "band": 0.03284
+        },
+        "d|s": {
+          "gaps": {
+            "face-78": 0.23932
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.01275,
+          "band_sources": 2,
+          "band": 0.0396
+        },
+        "e|b": {
+          "gaps": {
+            "face-78": 0.23077
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.01294,
+          "band_sources": 2,
+          "band": 0.02455
+        },
+        "e|v": {
+          "gaps": {
+            "face-78": 0.23704
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.02006,
+          "band_sources": 2,
+          "band": 0.00459
+        },
+        "e|x": {
+          "gaps": {
+            "face-78": 0.26378
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.00451,
+          "band_sources": 2,
+          "band": 0.01007
+        },
+        "fi|v": {
+          "gaps": {},
+          "band_sources": 0,
+          "band": null
+        },
+        "f|i": {
+          "gaps": {
+            "face-78": 0.21288
+          },
+          "band_sources": 1,
+          "band": null
+        },
+        "f|t": {
+          "gaps": {
+            "face-78": 0.02683
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.01461,
+          "band_sources": 2,
+          "band": 0.01178
+        },
+        "g|e": {
+          "gaps": {
+            "face-78": 0.23436
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.00262,
+          "band_sources": 2,
+          "band": 0.03473
+        },
+        "g|l": {
+          "gaps": {
+            "face-78": 0.28265
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.00535,
+          "band_sources": 2,
+          "band": 0.02495
+        },
+        "h|a": {
+          "gaps": {
+            "face-78": 0.22182
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.00111,
+          "band_sources": 2,
+          "band": 0.02013
+        },
+        "h|e": {
+          "gaps": {
+            "face-78": 0.23436
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.00917,
+          "band_sources": 2,
+          "band": 0.03285
+        },
+        "h|i": {
+          "gaps": {
+            "face-78": 0.28265
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.01058,
+          "band_sources": 2,
+          "band": 0.0237
+        },
+        "h|o": {
+          "gaps": {
+            "face-78": 0.23435
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.01471,
+          "band_sources": 2,
+          "band": 0.03943
+        },
+        "i|c": {
+          "gaps": {
+            "face-78": 0.23435
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.0204,
+          "band_sources": 2,
+          "band": 0.02814
+        },
+        "i|m": {
+          "gaps": {
+            "face-78": 0.28265
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.00403,
+          "band_sources": 2,
+          "band": 0.02465
+        },
+        "i|n": {
+          "gaps": {
+            "face-78": 0.28265
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.00403,
+          "band_sources": 2,
+          "band": 0.02465
+        },
+        "i|v": {
+          "gaps": {
+            "face-78": 0.18974
+          },
+          "band_sources": 1,
+          "band": null
+        },
+        "i|z": {
+          "gaps": {
+            "face-78": 0.25403
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.01072,
+          "band_sources": 2,
+          "band": 0.07476
+        },
+        "j|u": {
+          "gaps": {
+            "face-78": 0.28265
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.00309,
+          "band_sources": 2,
+          "band": 0.02653
+        },
+        "k|l": {
+          "gaps": {
+            "face-78": 0.16661
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.0045,
+          "band_sources": 2,
+          "band": 0.03102
+        },
+        "l|a": {
+          "gaps": {
+            "face-78": 0.22182
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.00013,
+          "band_sources": 2,
+          "band": 0.0164
+        },
+        "l|y": {
+          "gaps": {
+            "face-78": 0.19869
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.01822,
+          "band_sources": 2,
+          "band": 0.0319
+        },
+        "m|b": {
+          "gaps": {
+            "face-78": 0.28265
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.01611,
+          "band_sources": 2,
+          "band": 0.03218
+        },
+        "m|i": {
+          "gaps": {
+            "face-78": 0.28265
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.00492,
+          "band_sources": 2,
+          "band": 0.0303
+        },
+        "m|p": {
+          "gaps": {
+            "face-78": 0.28265
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.01705,
+          "band_sources": 2,
+          "band": 0.03124
+        },
+        "m|u": {
+          "gaps": {
+            "face-78": 0.28265
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.00395,
+          "band_sources": 2,
+          "band": 0.035
+        },
+        "m|y": {
+          "gaps": {
+            "face-78": 0.25374
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.01187,
+          "band_sources": 2,
+          "band": 0.01665
+        },
+        "n|g": {
+          "gaps": {
+            "face-78": 0.23435
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.01284,
+          "band_sources": 2,
+          "band": 0.03943
+        },
+        "n|i": {
+          "gaps": {
+            "face-78": 0.28265
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.01246,
+          "band_sources": 2,
+          "band": 0.02182
+        },
+        "n|n": {
+          "gaps": {
+            "face-78": 0.28265
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.01152,
+          "band_sources": 2,
+          "band": 0.02276
+        },
+        "n|o": {
+          "gaps": {
+            "face-78": 0.23435
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.0166,
+          "band_sources": 2,
+          "band": 0.03754
+        },
+        "n|s": {
+          "gaps": {
+            "face-78": 0.23932
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.00616,
+          "band_sources": 2,
+          "band": 0.04619
+        },
+        "n|x": {
+          "gaps": {
+            "face-78": 0.19968
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.01151,
+          "band_sources": 2,
+          "band": 0.05257
+        },
+        "o|f": {
+          "gaps": {
+            "face-78": 0.2364
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.00392,
+          "band_sources": 2,
+          "band": 0.02842
+        },
+        "o|n": {
+          "gaps": {
+            "face-78": 0.23435
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.00113,
+          "band_sources": 2,
+          "band": 0.03454
+        },
+        "o|o": {
+          "gaps": {
+            "face-78": 0.18605
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.0035,
+          "band_sources": 2,
+          "band": 0.05041
+        },
+        "o|w": {
+          "gaps": {
+            "face-78": 0.24415
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.00747,
+          "band_sources": 2,
+          "band": 0.0435
+        },
+        "o|x": {
+          "gaps": {
+            "face-78": 0.31451
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.00033,
+          "band_sources": 2,
+          "band": 0.02717
+        },
+        "p|h": {
+          "gaps": {
+            "face-78": 0.23435
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.00826,
+          "band_sources": 2,
+          "band": 0.03001
+        },
+        "q|u": {
+          "gaps": {
+            "face-78": 0.28265
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.01714,
+          "band_sources": 2,
+          "band": 0.02088
+        },
+        "r|a": {
+          "gaps": {
+            "face-78": 0.19415
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.01904,
+          "band_sources": 2,
+          "band": 0.01425
+        },
+        "r|d": {
+          "gaps": {
+            "face-78": 0.20624
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.01126,
+          "band_sources": 2,
+          "band": 0.02831
+        },
+        "r|g": {
+          "gaps": {
+            "face-78": 0.20621
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.01125,
+          "band_sources": 2,
+          "band": 0.02894
+        },
+        "r|t": {
+          "gaps": {
+            "face-78": 0.08766
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.03605,
+          "band_sources": 2,
+          "band": 0.04378
+        },
+        "s|p": {
+          "gaps": {
+            "face-78": 0.23257
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.02222,
+          "band_sources": 2,
+          "band": 0.03106
+        },
+        "t|h": {
+          "gaps": {
+            "face-78": 0.17874
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.02576,
+          "band_sources": 2,
+          "band": 0.01067
+        },
+        "t|z": {
+          "gaps": {
+            "face-78": 0.15012
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.04051,
+          "band_sources": 2,
+          "band": 0.05675
+        },
+        "u|a": {
+          "gaps": {
+            "face-78": 0.22182
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.00758,
+          "band_sources": 2,
+          "band": 0.00613
+        },
+        "u|d": {
+          "gaps": {
+            "face-78": 0.23435
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.01293,
+          "band_sources": 2,
+          "band": 0.03001
+        },
+        "u|i": {
+          "gaps": {
+            "face-78": 0.28265
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.00411,
+          "band_sources": 2,
+          "band": 0.01617
+        },
+        "u|m": {
+          "gaps": {
+            "face-78": 0.28265
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.00317,
+          "band_sources": 2,
+          "band": 0.01711
+        },
+        "u|r": {
+          "gaps": {
+            "face-78": 0.28265
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.00339,
+          "band_sources": 2,
+          "band": 0.01561
+        },
+        "v|e": {
+          "gaps": {
+            "face-78": 0.2504
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.00065,
+          "band_sources": 2,
+          "band": 0.01687
+        },
+        "v|o": {
+          "gaps": {
+            "face-78": 0.24998
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.00475,
+          "band_sources": 2,
+          "band": 0.02698
+        },
+        "w|i": {
+          "gaps": {
+            "face-78": 0.20403
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.01796,
+          "band_sources": 2,
+          "band": 0.04285
+        },
+        "x|i": {
+          "gaps": {
+            "face-78": 0.19968
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.01001,
+          "band_sources": 2,
+          "band": 0.04727
+        },
+        "z|a": {
+          "gaps": {
+            "face-78": 0.22295
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.03098,
+          "band_sources": 2,
+          "band": 0.0536
+        },
+        "z|e": {
+          "gaps": {
+            "face-78": 0.28244
+          },
+          "clone_pair_measure-only_vs_measure-only": 0.01189,
+          "band_sources": 2,
+          "band": 0.05263
+        }
+      },
+      "aggregates": {
+        "clone_pair_measure-only_vs_measure-only": {
+          "n": 68,
+          "median": 0.01125,
+          "mean": 0.01284,
+          "p95": 0.03753,
+          "max": 0.04488,
+          "role": "metric-clone control \u2014 NOT part of the band (TEST-PLAN \u00a70)"
+        },
+        "band": {
+          "n": 68,
+          "median": 0.03016,
+          "mean": 0.03251,
+          "p95": 0.07117,
+          "max": 0.07532,
+          "role": "per-pair min(measure-only_vs_face-78, measure-only_vs_face-78) over pairs every calibration pair sees \u2014 the stricter bound (TEST-PLAN \u00a70)"
+        }
+      },
+      "most_disagreeing": [
+        "a|r",
+        "i|z",
+        "a|m",
+        "a|n",
+        "c|k",
+        "t|z",
+        "z|a",
+        "z|e",
+        "n|x",
+        "o|o",
+        "x|i",
+        "n|s",
+        "a|s",
+        "r|t",
+        "o|w",
+        "b|o",
+        "w|i",
+        "d|s",
+        "h|o",
+        "n|g",
+        "n|o",
+        "m|u",
+        "g|e",
+        "o|n",
+        "h|e"
+      ],
+      "single_source_pairs": [
+        "f|i",
+        "i|v"
+      ],
+      "unshared_pairs": [
+        "fi|v"
+      ]
+    }
+  },
+  "kern_probe_supplement": {
+    "note": "TEST-PLAN \u00a7c's kern-pair probe list, measured separately from the headline corpus. Reported because some of these designs kern no lowercase-lowercase pair in the running text, which leaves the kern-on comparison there almost unchanged from kern-off.",
+    "corpus": [
+      "va",
+      "av",
+      "vo",
+      "ov",
+      "wa",
+      "aw",
+      "ya",
+      "ay",
+      "ta",
+      "to",
+      "r.",
+      "r,",
+      "y.",
+      "y,",
+      "AV",
+      "AT",
+      "AY",
+      "LT",
+      "PA",
+      "TA",
+      "Ta",
+      "Te",
+      "To",
+      "Tr",
+      "Ty",
+      "VA",
+      "Va",
+      "Vo",
+      "WA",
+      "We",
+      "Yo"
+    ],
+    "fonts": {
+      "face-78": {
+        "label": "face-78",
+        "face_index": 0,
+        "upem": 2048,
+        "x_height": 1118.0,
+        "sample_rows": 128,
+        "band_x_heights": [
+          -0.02,
+          1.02
+        ],
+        "corpus": [
+          "va",
+          "av",
+          "vo",
+          "ov",
+          "wa",
+          "aw",
+          "ya",
+          "ay",
+          "ta",
+          "to",
+          "r.",
+          "r,",
+          "y.",
+          "y,",
+          "AV",
+          "AT",
+          "AY",
+          "LT",
+          "PA",
+          "TA",
+          "Ta",
+          "Te",
+          "To",
+          "Tr",
+          "Ty",
+          "VA",
+          "Va",
+          "Vo",
+          "WA",
+          "We",
+          "Yo"
+        ],
+        "kern_off": {
+          "pairs": {
+            "A|T": {
+              "left": "A",
+              "right": "T",
+              "gap_units": 619.128,
+              "gap": 0.55378,
+              "advance_delta_units": 1413.0,
+              "count": 1,
+              "contexts": [
+                "AT@0"
+              ],
+              "no_vertical_overlap": false
+            },
+            "A|V": {
+              "left": "A",
+              "right": "V",
+              "gap_units": 652.0,
+              "gap": 0.58318,
+              "advance_delta_units": 1413.0,
+              "count": 1,
+              "contexts": [
+                "AV@0"
+              ],
+              "no_vertical_overlap": false
+            },
+            "A|Y": {
+              "left": "A",
+              "right": "Y",
+              "gap_units": 652.128,
+              "gap": 0.5833,
+              "advance_delta_units": 1413.0,
+              "count": 1,
+              "contexts": [
+                "AY@0"
+              ],
+              "no_vertical_overlap": false
+            },
+            "L|T": {
+              "left": "L",
+              "right": "T",
+              "gap_units": 665.0,
+              "gap": 0.59481,
+              "advance_delta_units": 1158.0,
+              "count": 1,
+              "contexts": [
+                "LT@0"
+              ],
+              "no_vertical_overlap": false
+            },
+            "P|A": {
+              "left": "P",
+              "right": "A",
+              "gap_units": 493.505,
+              "gap": 0.44142,
+              "advance_delta_units": 1308.0,
+              "count": 1,
+              "contexts": [
+                "PA@0"
+              ],
+              "no_vertical_overlap": false
+            },
+            "T|A": {
+              "left": "T",
+              "right": "A",
+              "gap_units": 617.127,
+              "gap": 0.55199,
+              "advance_delta_units": 1322.0,
+              "count": 1,
+              "contexts": [
+                "TA@0"
+              ],
+              "no_vertical_overlap": false
+            },
+            "T|a": {
+              "left": "T",
+              "right": "a",
+              "gap_units": 655.0,
+              "gap": 0.58587,
+              "advance_delta_units": 1322.0,
+              "count": 1,
+              "contexts": [
+                "Ta@0"
+              ],
+              "no_vertical_overlap": false
+            },
+            "T|e": {
+              "left": "T",
+              "right": "e",
+              "gap_units": 669.011,
+              "gap": 0.5984,
+              "advance_delta_units": 1322.0,
+              "count": 1,
+              "contexts": [
+                "Te@0"
+              ],
+              "no_vertical_overlap": false
+            },
+            "T|o": {
+              "left": "T",
+              "right": "o",
+              "gap_units": 669.003,
+              "gap": 0.59839,
+              "advance_delta_units": 1322.0,
+              "count": 1,
+              "contexts": [
+                "To@0"
+              ],
+              "no_vertical_overlap": false
+            },
+            "T|r": {
+              "left": "T",
+              "right": "r",
+              "gap_units": 723.0,
+              "gap": 0.64669,
+              "advance_delta_units": 1322.0,
+              "count": 1,
+              "contexts": [
+                "Tr@0"
+              ],
+              "no_vertical_overlap": false
+            },
+            "T|y": {
+              "left": "T",
+              "right": "y",
+              "gap_units": 619.133,
+              "gap": 0.55379,
+              "advance_delta_units": 1322.0,
+              "count": 1,
+              "contexts": [
+                "Ty@0"
+              ],
+              "no_vertical_overlap": false
+            },
+            "V|A": {
+              "left": "V",
+              "right": "A",
+              "gap_units": 645.238,
+              "gap": 0.57714,
+              "advance_delta_units": 1413.0,
+              "count": 1,
+              "contexts": [
+                "VA@0"
+              ],
+              "no_vertical_overlap": false
+            },
+            "V|a": {
+              "left": "V",
+              "right": "a",
+              "gap_units": 400.984,
+              "gap": 0.35866,
+              "advance_delta_units": 1413.0,
+              "count": 1,
+              "contexts": [
+                "Va@0"
+              ],
+              "no_vertical_overlap": false
+            },
+            "V|o": {
+              "left": "V",
+              "right": "o",
+              "gap_units": 447.158,
+              "gap": 0.39996,
+              "advance_delta_units": 1413.0,
+              "count": 1,
+              "contexts": [
+                "Vo@0"
+              ],
+              "no_vertical_overlap": false
+            },
+            "W|A": {
+              "left": "W",
+              "right": "A",
+              "gap_units": 512.031,
+              "gap": 0.45799,
+              "advance_delta_units": 2018.0,
+              "count": 1,
+              "contexts": [
+                "WA@0"
+              ],
+              "no_vertical_overlap": false
+            },
+            "W|e": {
+              "left": "W",
+              "right": "e",
+              "gap_units": 383.683,
+              "gap": 0.34319,
+              "advance_delta_units": 2018.0,
+              "count": 1,
+              "contexts": [
+                "We@0"
+              ],
+              "no_vertical_overlap": false
+            },
+            "Y|o": {
+              "left": "Y",
+              "right": "o",
+              "gap_units": 610.444,
+              "gap": 0.54601,
+              "advance_delta_units": 1390.0,
+              "count": 1,
+              "contexts": [
+                "Yo@0"
+              ],
+              "no_vertical_overlap": false
+            },
+            "a|v": {
+              "left": "a",
+              "right": "v",
+              "gap_units": 319.82,
+              "gap": 0.28606,
+              "advance_delta_units": 1150.0,
+              "count": 1,
+              "contexts": [
+                "av@0"
+              ],
+              "no_vertical_overlap": false
+            },
+            "a|w": {
+              "left": "a",
+              "right": "w",
+              "gap_units": 318.546,
+              "gap": 0.28493,
+              "advance_delta_units": 1150.0,
+              "count": 1,
+              "contexts": [
+                "aw@0"
+              ],
+              "no_vertical_overlap": false
+            },
+            "a|y": {
+              "left": "a",
+              "right": "y",
+              "gap_units": 319.394,
+              "gap": 0.28568,
+              "advance_delta_units": 1150.0,
+              "count": 1,
+              "contexts": [
+                "ay@0"
+              ],
+              "no_vertical_overlap": false
+            },
+            "o|v": {
+              "left": "o",
+              "right": "v",
+              "gap_units": 319.68,
+              "gap": 0.28594,
+              "advance_delta_units": 1228.0,
+              "count": 1,
+              "contexts": [
+                "ov@0"
+              ],
+              "no_vertical_overlap": false
+            },
+            "r|comma": {
+              "left": "r",
+              "right": "comma",
+              "gap_units": 616.772,
+              "gap": 0.55167,
+              "advance_delta_units": 771.0,
+              "count": 1,
+              "contexts": [
+                "r,@0"
+              ],
+              "no_vertical_overlap": false
+            },
+            "r|period": {
+              "left": "r",
+              "right": "period",
+              "gap_units": 593.045,
+              "gap": 0.53045,
+              "advance_delta_units": 771.0,
+              "count": 1,
+              "contexts": [
+                "r.@0"
+              ],
+              "no_vertical_overlap": false
+            },
+            "t|a": {
+              "left": "t",
+              "right": "a",
+              "gap_units": 205.041,
+              "gap": 0.1834,
+              "advance_delta_units": 670.0,
+              "count": 1,
+              "contexts": [
+                "ta@0"
+              ],
+              "no_vertical_overlap": false
+            },
+            "t|o": {
+              "left": "t",
+              "right": "o",
+              "gap_units": 304.848,
+              "gap": 0.27267,
+              "advance_delta_units": 670.0,
+              "count": 1,
+              "contexts": [
+                "to@0"
+              ],
+              "no_vertical_overlap": false
+            },
+            "v|a": {
+              "left": "v",
+              "right": "a",
+              "gap_units": 272.129,
+              "gap": 0.24341,
+              "advance_delta_units": 1151.0,
+              "count": 1,
+              "contexts": [
+                "va@0"
+              ],
+              "no_vertical_overlap": false
+            },
+            "v|o": {
+              "left": "v",
+              "right": "o",
+              "gap_units": 319.478,
+              "gap": 0.28576,
+              "advance_delta_units": 1151.0,
+              "count": 1,
+              "contexts": [
+                "vo@0"
+              ],
+              "no_vertical_overlap": false
+            },
+            "w|a": {
+              "left": "w",
+              "right": "a",
+              "gap_units": 268.797,
+              "gap": 0.24043,
+              "advance_delta_units": 1676.0,
+              "count": 1,
+              "contexts": [
+                "wa@0"
+              ],
+              "no_vertical_overlap": false
+            },
+            "y|a": {
+              "left": "y",
+              "right": "a",
+              "gap_units": 272.171,
+              "gap": 0.24344,
+              "advance_delta_units": 1151.0,
+              "count": 1,
+              "contexts": [
+                "ya@0"
+              ],
+              "no_vertical_overlap": false
+            },
+            "y|comma": {
+              "left": "y",
+              "right": "comma",
+              "gap_units": 619.484,
+              "gap": 0.5541,
+              "advance_delta_units": 1151.0,
+              "count": 1,
+              "contexts": [
+                "y,@0"
+              ],
+              "no_vertical_overlap": false
+            },
+            "y|period": {
+              "left": "y",
+              "right": "period",
+              "gap_units": 584.917,
+              "gap": 0.52318,
+              "advance_delta_units": 1151.0,
+              "count": 1,
+              "contexts": [
+                "y.@0"
+              ],
+              "no_vertical_overlap": false
+            }
+          },
+          "n_pairs": 31,
+          "n_measured": 31,
+          "max_context_spread_units": 0.0,
+          "min_gap": 0.1834,
+          "median_gap": 0.52318,
+          "max_gap": 0.64669,
+          "negative_gaps": []
+        },
+        "kern_on": {
+          "pairs": {
+            "A|T": {
+              "left": "A",
+              "right": "T",
+              "gap_units": 445.128,
+              "gap": 0.39815,
+              "advance_delta_units": 1239.0,
+              "count": 1,
+              "contexts": [
+                "AT@0"
+              ],
+              "no_vertical_overlap": false
+            },
+            "A|V": {
+              "left": "A",
+              "right": "V",
+              "gap_units": 512.0,
+              "gap": 0.45796,
+              "advance_delta_units": 1273.0,
+              "count": 1,
+              "contexts": [
+                "AV@0"
+              ],
+              "no_vertical_overlap": false
+            },
+            "A|Y": {
+              "left": "A",
+              "right": "Y",
+              "gap_units": 501.128,
+              "gap": 0.44824,
+              "advance_delta_units": 1262.0,
+              "count": 1,
+              "contexts": [
+                "AY@0"
+              ],
+              "no_vertical_overlap": false
+            },
+            "L|T": {
+              "left": "L",
+              "right": "T",
+              "gap_units": 468.0,
+              "gap": 0.4186,
+              "advance_delta_units": 961.0,
+              "count": 1,
+              "contexts": [
+                "LT@0"
+              ],
+              "no_vertical_overlap": false
+            },
+            "P|A": {
+              "left": "P",
+              "right": "A",
+              "gap_units": 342.505,
+              "gap": 0.30636,
+              "advance_delta_units": 1157.0,
+              "count": 1,
+              "contexts": [
+                "PA@0"
+              ],
+              "no_vertical_overlap": false
+            },
+            "T|A": {
+              "left": "T",
+              "right": "A",
+              "gap_units": 443.127,
+              "gap": 0.39636,
+              "advance_delta_units": 1148.0,
+              "count": 1,
+              "contexts": [
+                "TA@0"
+              ],
+              "no_vertical_overlap": false
+            },
+            "T|a": {
+              "left": "T",
+              "right": "a",
+              "gap_units": 505.0,
+              "gap": 0.4517,
+              "advance_delta_units": 1172.0,
+              "count": 1,
+              "contexts": [
+                "Ta@0"
+              ],
+              "no_vertical_overlap": false
+            },
+            "T|e": {
+              "left": "T",
+              "right": "e",
+              "gap_units": 509.011,
+              "gap": 0.45529,
+              "advance_delta_units": 1162.0,
+              "count": 1,
+              "contexts": [
+                "Te@0"
+              ],
+              "no_vertical_overlap": false
+            },
+            "T|o": {
+              "left": "T",
+              "right": "o",
+              "gap_units": 509.003,
+              "gap": 0.45528,
+              "advance_delta_units": 1162.0,
+              "count": 1,
+              "contexts": [
+                "To@0"
+              ],
+              "no_vertical_overlap": false
+            },
+            "T|r": {
+              "left": "T",
+              "right": "r",
+              "gap_units": 607.0,
+              "gap": 0.54293,
+              "advance_delta_units": 1206.0,
+              "count": 1,
+              "contexts": [
+                "Tr@0"
+              ],
+              "no_vertical_overlap": false
+            },
+            "T|y": {
+              "left": "T",
+              "right": "y",
+              "gap_units": 491.133,
+              "gap": 0.4393,
+              "advance_delta_units": 1194.0,
+              "count": 1,
+              "contexts": [
+                "Ty@0"
+              ],
+              "no_vertical_overlap": false
+            },
+            "V|A": {
+              "left": "V",
+              "right": "A",
+              "gap_units": 505.238,
+              "gap": 0.45191,
+              "advance_delta_units": 1273.0,
+              "count": 1,
+              "contexts": [
+                "VA@0"
+              ],
+              "no_vertical_overlap": false
+            },
+            "V|a": {
+              "left": "V",
+              "right": "a",
+              "gap_units": 296.984,
+              "gap": 0.26564,
+              "advance_delta_units": 1309.0,
+              "count": 1,
+              "contexts": [
+                "Va@0"
+              ],
+              "no_vertical_overlap": false
+            },
+            "V|o": {
+              "left": "V",
+              "right": "o",
+              "gap_units": 343.158,
+              "gap": 0.30694,
+              "advance_delta_units": 1309.0,
+              "count": 1,
+              "contexts": [
+                "Vo@0"
+              ],
+              "no_vertical_overlap": false
+            },
+            "W|A": {
+              "left": "W",
+              "right": "A",
+              "gap_units": 396.031,
+              "gap": 0.35423,
+              "advance_delta_units": 1902.0,
+              "count": 1,
+              "contexts": [
+                "WA@0"
+              ],
+              "no_vertical_overlap": false
+            },
+            "W|e": {
+              "left": "W",
+              "right": "e",
+              "gap_units": 279.683,
+              "gap": 0.25016,
+              "advance_delta_units": 1914.0,
+              "count": 1,
+              "contexts": [
+                "We@0"
+              ],
+              "no_vertical_overlap": false
+            },
+            "Y|o": {
+              "left": "Y",
+              "right": "o",
+              "gap_units": 453.444,
+              "gap": 0.40558,
+              "advance_delta_units": 1233.0,
+              "count": 1,
+              "contexts": [
+                "Yo@0"
+              ],
+              "no_vertical_overlap": false
+            },
+            "a|v": {
+              "left": "a",
+              "right": "v",
+              "gap_units": 289.82,
+              "gap": 0.25923,
+              "advance_delta_units": 1120.0,
+              "count": 1,
+              "contexts": [
+                "av@0"
+              ],
+              "no_vertical_overlap": false
+            },
+            "a|w": {
+              "left": "a",
+              "right": "w",
+              "gap_units": 318.546,
+              "gap": 0.28493,
+              "advance_delta_units": 1150.0,
+              "count": 1,
+              "contexts": [
+                "aw@0"
+              ],
+              "no_vertical_overlap": false
+            },
+            "a|y": {
+              "left": "a",
+              "right": "y",
+              "gap_units": 289.394,
+              "gap": 0.25885,
+              "advance_delta_units": 1120.0,
+              "count": 1,
+              "contexts": [
+                "ay@0"
+              ],
+              "no_vertical_overlap": false
+            },
+            "o|v": {
+              "left": "o",
+              "right": "v",
+              "gap_units": 279.68,
+              "gap": 0.25016,
+              "advance_delta_units": 1188.0,
+              "count": 1,
+              "contexts": [
+                "ov@0"
+              ],
+              "no_vertical_overlap": false
+            },
+            "r|comma": {
+              "left": "r",
+              "right": "comma",
+              "gap_units": 488.772,
+              "gap": 0.43718,
+              "advance_delta_units": 643.0,
+              "count": 1,
+              "contexts": [
+                "r,@0"
+              ],
+              "no_vertical_overlap": false
+            },
+            "r|period": {
+              "left": "r",
+              "right": "period",
+              "gap_units": 465.045,
+              "gap": 0.41596,
+              "advance_delta_units": 643.0,
+              "count": 1,
+              "contexts": [
+                "r.@0"
+              ],
+              "no_vertical_overlap": false
+            },
+            "t|a": {
+              "left": "t",
+              "right": "a",
+              "gap_units": 215.041,
+              "gap": 0.19234,
+              "advance_delta_units": 680.0,
+              "count": 1,
+              "contexts": [
+                "ta@0"
+              ],
+              "no_vertical_overlap": false
+            },
+            "t|o": {
+              "left": "t",
+              "right": "o",
+              "gap_units": 284.848,
+              "gap": 0.25478,
+              "advance_delta_units": 650.0,
+              "count": 1,
+              "contexts": [
+                "to@0"
+              ],
+              "no_vertical_overlap": false
+            },
+            "v|a": {
+              "left": "v",
+              "right": "a",
+              "gap_units": 262.129,
+              "gap": 0.23446,
+              "advance_delta_units": 1141.0,
+              "count": 1,
+              "contexts": [
+                "va@0"
+              ],
+              "no_vertical_overlap": false
+            },
+            "v|o": {
+              "left": "v",
+              "right": "o",
+              "gap_units": 279.478,
+              "gap": 0.24998,
+              "advance_delta_units": 1111.0,
+              "count": 1,
+              "contexts": [
+                "vo@0"
+              ],
+              "no_vertical_overlap": false
+            },
+            "w|a": {
+              "left": "w",
+              "right": "a",
+              "gap_units": 268.797,
+              "gap": 0.24043,
+              "advance_delta_units": 1676.0,
+              "count": 1,
+              "contexts": [
+                "wa@0"
+              ],
+              "no_vertical_overlap": false
+            },
+            "y|a": {
+              "left": "y",
+              "right": "a",
+              "gap_units": 262.171,
+              "gap": 0.2345,
+              "advance_delta_units": 1141.0,
+              "count": 1,
+              "contexts": [
+                "ya@0"
+              ],
+              "no_vertical_overlap": false
+            },
+            "y|comma": {
+              "left": "y",
+              "right": "comma",
+              "gap_units": 529.484,
+              "gap": 0.4736,
+              "advance_delta_units": 1061.0,
+              "count": 1,
+              "contexts": [
+                "y,@0"
+              ],
+              "no_vertical_overlap": false
+            },
+            "y|period": {
+              "left": "y",
+              "right": "period",
+              "gap_units": 494.917,
+              "gap": 0.44268,
+              "advance_delta_units": 1061.0,
+              "count": 1,
+              "contexts": [
+                "y.@0"
+              ],
+              "no_vertical_overlap": false
+            }
+          },
+          "n_pairs": 31,
+          "n_measured": 31,
+          "max_context_spread_units": 0.0,
+          "min_gap": 0.19234,
+          "median_gap": 0.39636,
+          "max_gap": 0.54293,
+          "negative_gaps": []
+        },
+        "kern_coverage": {
+          "n_pairs_kerned": 29,
+          "n_pairs": 31,
+          "kerned_pairs_units": {
+            "A|T": -174.0,
+            "A|V": -140.0,
+            "A|Y": -151.0,
+            "L|T": -197.0,
+            "P|A": -151.0,
+            "T|A": -174.0,
+            "T|a": -150.0,
+            "T|e": -160.0,
+            "T|o": -160.0,
+            "T|r": -116.0,
+            "T|y": -128.0,
+            "V|A": -140.0,
+            "V|a": -104.0,
+            "V|o": -104.0,
+            "W|A": -116.0,
+            "W|e": -104.0,
+            "Y|o": -157.0,
+            "a|v": -30.0,
+            "a|y": -30.0,
+            "o|v": -40.0,
+            "r|comma": -128.0,
+            "r|period": -128.0,
+            "t|a": 10.0,
+            "t|o": -20.0,
+            "v|a": -10.0,
+            "v|o": -40.0,
+            "y|a": -10.0,
+            "y|comma": -90.0,
+            "y|period": -90.0
+          }
+        }
+      }
+    },
+    "comparison": {
+      "kern_off": {
+        "pairs": {
+          "A|T": {
+            "gaps": {
+              "face-78": 0.55378
+            },
+            "clone_pair_measure-only_vs_measure-only": 0.01915,
+            "band_sources": 2,
+            "band": 0.03733
+          },
+          "A|V": {
+            "gaps": {
+              "face-78": 0.58318
+            },
+            "clone_pair_measure-only_vs_measure-only": 0.02955,
+            "band_sources": 2,
+            "band": 0.01313
+          },
+          "A|Y": {
+            "gaps": {
+              "face-78": 0.5833
+            },
+            "clone_pair_measure-only_vs_measure-only": 0.04591,
+            "band_sources": 2,
+            "band": 0.00242
+          },
+          "L|T": {
+            "gaps": {
+              "face-78": 0.59481
+            },
+            "clone_pair_measure-only_vs_measure-only": 0.03839,
+            "band_sources": 2,
+            "band": 0.02607
+          },
+          "P|A": {
+            "gaps": {
+              "face-78": 0.44142
+            },
+            "clone_pair_measure-only_vs_measure-only": 0.02913,
+            "band_sources": 2,
+            "band": 0.01109
+          },
+          "T|A": {
+            "gaps": {
+              "face-78": 0.55199
+            },
+            "clone_pair_measure-only_vs_measure-only": 0.022,
+            "band_sources": 2,
+            "band": 0.0374
+          },
+          "T|a": {
+            "gaps": {
+              "face-78": 0.58587
+            },
+            "clone_pair_measure-only_vs_measure-only": 0.00196,
+            "band_sources": 2,
+            "band": 0.02088
+          },
+          "T|e": {
+            "gaps": {
+              "face-78": 0.5984
+            },
+            "clone_pair_measure-only_vs_measure-only": 0.01223,
+            "band_sources": 2,
+            "band": 0.03248
+          },
+          "T|o": {
+            "gaps": {
+              "face-78": 0.59839
+            },
+            "clone_pair_measure-only_vs_measure-only": 0.01778,
+            "band_sources": 2,
+            "band": 0.03906
+          },
+          "T|r": {
+            "gaps": {
+              "face-78": 0.64669
+            },
+            "clone_pair_measure-only_vs_measure-only": 0.00615,
+            "band_sources": 2,
+            "band": 0.02616
+          },
+          "T|y": {
+            "gaps": {
+              "face-78": 0.55379
+            },
+            "clone_pair_measure-only_vs_measure-only": 0.0203,
+            "band_sources": 2,
+            "band": 0.02731
+          },
+          "V|A": {
+            "gaps": {
+              "face-78": 0.57714
+            },
+            "clone_pair_measure-only_vs_measure-only": 0.01325,
+            "band_sources": 2,
+            "band": 0.01878
+          },
+          "V|a": {
+            "gaps": {
+              "face-78": 0.35866
+            },
+            "clone_pair_measure-only_vs_measure-only": 0.01225,
+            "band_sources": 2,
+            "band": 0.0079
+          },
+          "V|o": {
+            "gaps": {
+              "face-78": 0.39996
+            },
+            "clone_pair_measure-only_vs_measure-only": 0.00785,
+            "band_sources": 2,
+            "band": 0.03225
+          },
+          "W|A": {
+            "gaps": {
+              "face-78": 0.45799
+            },
+            "clone_pair_measure-only_vs_measure-only": 0.0172,
+            "band_sources": 2,
+            "band": 0.04339
+          },
+          "W|e": {
+            "gaps": {
+              "face-78": 0.34319
+            },
+            "clone_pair_measure-only_vs_measure-only": 0.00477,
+            "band_sources": 2,
+            "band": 0.03691
+          },
+          "Y|o": {
+            "gaps": {
+              "face-78": 0.54601
+            },
+            "clone_pair_measure-only_vs_measure-only": 0.04045,
+            "band_sources": 2,
+            "band": 0.0029
+          },
+          "a|v": {
+            "gaps": {
+              "face-78": 0.28606
+            },
+            "clone_pair_measure-only_vs_measure-only": 0.00462,
+            "band_sources": 2,
+            "band": 0.04603
+          },
+          "a|w": {
+            "gaps": {
+              "face-78": 0.28493
+            },
+            "clone_pair_measure-only_vs_measure-only": 0.01971,
+            "band_sources": 2,
+            "band": 0.05601
+          },
+          "a|y": {
+            "gaps": {
+              "face-78": 0.28568
+            },
+            "clone_pair_measure-only_vs_measure-only": 0.00307,
+            "band_sources": 2,
+            "band": 0.03932
+          },
+          "o|v": {
+            "gaps": {
+              "face-78": 0.28594
+            },
+            "clone_pair_measure-only_vs_measure-only": 0.01688,
+            "band_sources": 2,
+            "band": 0.05334
+          },
+          "r|comma": {
+            "gaps": {
+              "face-78": 0.55167
+            },
+            "clone_pair_measure-only_vs_measure-only": 0.0193,
+            "band_sources": 2,
+            "band": 0.03284
+          },
+          "r|period": {
+            "gaps": {
+              "face-78": 0.53045
+            },
+            "clone_pair_measure-only_vs_measure-only": 0.0184,
+            "band_sources": 2,
+            "band": 0.00785
+          },
+          "t|a": {
+            "gaps": {
+              "face-78": 0.1834
+            },
+            "clone_pair_measure-only_vs_measure-only": 0.01967,
+            "band_sources": 2,
+            "band": 0.03281
+          },
+          "t|o": {
+            "gaps": {
+              "face-78": 0.27267
+            },
+            "clone_pair_measure-only_vs_measure-only": 0.00221,
+            "band_sources": 2,
+            "band": 0.07096
+          },
+          "v|a": {
+            "gaps": {
+              "face-78": 0.24341
+            },
+            "clone_pair_measure-only_vs_measure-only": 0.01349,
+            "band_sources": 2,
+            "band": 0.00742
+          },
+          "v|o": {
+            "gaps": {
+              "face-78": 0.28576
+            },
+            "clone_pair_measure-only_vs_measure-only": 0.00475,
+            "band_sources": 2,
+            "band": 0.06276
+          },
+          "w|a": {
+            "gaps": {
+              "face-78": 0.24043
+            },
+            "clone_pair_measure-only_vs_measure-only": 0.03488,
+            "band_sources": 2,
+            "band": 0.00512
+          },
+          "y|a": {
+            "gaps": {
+              "face-78": 0.24344
+            },
+            "clone_pair_measure-only_vs_measure-only": 0.01938,
+            "band_sources": 2,
+            "band": 0.00815
+          },
+          "y|comma": {
+            "gaps": {
+              "face-78": 0.5541
+            },
+            "clone_pair_measure-only_vs_measure-only": 0.0238,
+            "band_sources": 2,
+            "band": 0.06172
+          },
+          "y|period": {
+            "gaps": {
+              "face-78": 0.52318
+            },
+            "clone_pair_measure-only_vs_measure-only": 0.02289,
+            "band_sources": 2,
+            "band": 0.02704
+          }
+        },
+        "aggregates": {
+          "clone_pair_measure-only_vs_measure-only": {
+            "n": 31,
+            "median": 0.0184,
+            "mean": 0.01811,
+            "p95": 0.03942,
+            "max": 0.04591,
+            "role": "metric-clone control \u2014 NOT part of the band (TEST-PLAN \u00a70)"
+          },
+          "band": {
+            "n": 31,
+            "median": 0.03225,
+            "mean": 0.0299,
+            "p95": 0.06224,
+            "max": 0.07096,
+            "role": "per-pair min(measure-only_vs_face-78, measure-only_vs_face-78) over pairs every calibration pair sees \u2014 the stricter bound (TEST-PLAN \u00a70)"
+          }
+        },
+        "most_disagreeing": [
+          "t|o",
+          "v|o",
+          "y|comma",
+          "a|w",
+          "o|v",
+          "a|v",
+          "W|A",
+          "a|y",
+          "T|o",
+          "T|A",
+          "A|T",
+          "W|e",
+          "r|comma",
+          "t|a",
+          "T|e",
+          "V|o",
+          "T|y",
+          "y|period",
+          "T|r",
+          "L|T",
+          "T|a",
+          "V|A",
+          "A|V",
+          "P|A",
+          "y|a"
+        ],
+        "single_source_pairs": [],
+        "unshared_pairs": []
+      },
+      "kern_on": {
+        "pairs": {
+          "A|T": {
+            "gaps": {
+              "face-78": 0.39815
+            },
+            "clone_pair_measure-only_vs_measure-only": 0.02128,
+            "band_sources": 2,
+            "band": 0.02269
+          },
+          "A|V": {
+            "gaps": {
+              "face-78": 0.45796
+            },
+            "clone_pair_measure-only_vs_measure-only": 0.03169,
+            "band_sources": 2,
+            "band": 0.0289
+          },
+          "A|Y": {
+            "gaps": {
+              "face-78": 0.44824
+            },
+            "clone_pair_measure-only_vs_measure-only": 0.04805,
+            "band_sources": 2,
+            "band": 0.00835
+          },
+          "L|T": {
+            "gaps": {
+              "face-78": 0.4186
+            },
+            "clone_pair_measure-only_vs_measure-only": 0.03625,
+            "band_sources": 2,
+            "band": 0.00701
+          },
+          "P|A": {
+            "gaps": {
+              "face-78": 0.30636
+            },
+            "clone_pair_measure-only_vs_measure-only": 0.03127,
+            "band_sources": 2,
+            "band": 0.00516
+          },
+          "T|A": {
+            "gaps": {
+              "face-78": 0.39636
+            },
+            "clone_pair_measure-only_vs_measure-only": 0.02414,
+            "band_sources": 2,
+            "band": 0.02276
+          },
+          "T|a": {
+            "gaps": {
+              "face-78": 0.4517
+            },
+            "clone_pair_measure-only_vs_measure-only": 0.00016,
+            "band_sources": 2,
+            "band": 0.10046
+          },
+          "T|e": {
+            "gaps": {
+              "face-78": 0.45529
+            },
+            "clone_pair_measure-only_vs_measure-only": 0.01043,
+            "band_sources": 2,
+            "band": 0.10312
+          },
+          "T|o": {
+            "gaps": {
+              "face-78": 0.45528
+            },
+            "clone_pair_measure-only_vs_measure-only": 0.01598,
+            "band_sources": 2,
+            "band": 0.1097
+          },
+          "T|r": {
+            "gaps": {
+              "face-78": 0.54293
+            },
+            "clone_pair_measure-only_vs_measure-only": 0.00461,
+            "band_sources": 2,
+            "band": 0.00142
+          },
+          "T|y": {
+            "gaps": {
+              "face-78": 0.4393
+            },
+            "clone_pair_measure-only_vs_measure-only": 0.01847,
+            "band_sources": 2,
+            "band": 0.01922
+          },
+          "V|A": {
+            "gaps": {
+              "face-78": 0.45191
+            },
+            "clone_pair_measure-only_vs_measure-only": 0.01539,
+            "band_sources": 2,
+            "band": 0.03454
+          },
+          "V|a": {
+            "gaps": {
+              "face-78": 0.26564
+            },
+            "clone_pair_measure-only_vs_measure-only": 0.01438,
+            "band_sources": 2,
+            "band": 0.02782
+          },
+          "V|o": {
+            "gaps": {
+              "face-78": 0.30694
+            },
+            "clone_pair_measure-only_vs_measure-only": 0.00603,
+            "band_sources": 2,
+            "band": 0.04563
+          },
+          "W|A": {
+            "gaps": {
+              "face-78": 0.35423
+            },
+            "clone_pair_measure-only_vs_measure-only": 0.01874,
+            "band_sources": 2,
+            "band": 0.00966
+          },
+          "W|e": {
+            "gaps": {
+              "face-78": 0.25016
+            },
+            "clone_pair_measure-only_vs_measure-only": 0.00354,
+            "band_sources": 2,
+            "band": 0.01774
+          },
+          "Y|o": {
+            "gaps": {
+              "face-78": 0.40558
+            },
+            "clone_pair_measure-only_vs_measure-only": 0.03897,
+            "band_sources": 2,
+            "band": 0.03949
+          },
+          "a|v": {
+            "gaps": {
+              "face-78": 0.25923
+            },
+            "clone_pair_measure-only_vs_measure-only": 0.00462,
+            "band_sources": 2,
+            "band": 0.0192
+          },
+          "a|w": {
+            "gaps": {
+              "face-78": 0.28493
+            },
+            "clone_pair_measure-only_vs_measure-only": 0.01971,
+            "band_sources": 2,
+            "band": 0.05601
+          },
+          "a|y": {
+            "gaps": {
+              "face-78": 0.25885
+            },
+            "clone_pair_measure-only_vs_measure-only": 0.00307,
+            "band_sources": 2,
+            "band": 0.01249
+          },
+          "o|v": {
+            "gaps": {
+              "face-78": 0.25016
+            },
+            "clone_pair_measure-only_vs_measure-only": 0.01688,
+            "band_sources": 2,
+            "band": 0.01756
+          },
+          "r|comma": {
+            "gaps": {
+              "face-78": 0.43718
+            },
+            "clone_pair_measure-only_vs_measure-only": 0.01747,
+            "band_sources": 2,
+            "band": 0.02475
+          },
+          "r|period": {
+            "gaps": {
+              "face-78": 0.41596
+            },
+            "clone_pair_measure-only_vs_measure-only": 0.01657,
+            "band_sources": 2,
+            "band": 0.00024
+          },
+          "t|a": {
+            "gaps": {
+              "face-78": 0.19234
+            },
+            "clone_pair_measure-only_vs_measure-only": 0.01967,
+            "band_sources": 2,
+            "band": 0.04175
+          },
+          "t|o": {
+            "gaps": {
+              "face-78": 0.25478
+            },
+            "clone_pair_measure-only_vs_measure-only": 0.00221,
+            "band_sources": 2,
+            "band": 0.05307
+          },
+          "v|a": {
+            "gaps": {
+              "face-78": 0.23446
+            },
+            "clone_pair_measure-only_vs_measure-only": 0.01349,
+            "band_sources": 2,
+            "band": 0.00153
+          },
+          "v|o": {
+            "gaps": {
+              "face-78": 0.24998
+            },
+            "clone_pair_measure-only_vs_measure-only": 0.00475,
+            "band_sources": 2,
+            "band": 0.02698
+          },
+          "w|a": {
+            "gaps": {
+              "face-78": 0.24043
+            },
+            "clone_pair_measure-only_vs_measure-only": 0.03488,
+            "band_sources": 2,
+            "band": 0.00512
+          },
+          "y|a": {
+            "gaps": {
+              "face-78": 0.2345
+            },
+            "clone_pair_measure-only_vs_measure-only": 0.01938,
+            "band_sources": 2,
+            "band": 0.00079
+          },
+          "y|comma": {
+            "gaps": {
+              "face-78": 0.4736
+            },
+            "clone_pair_measure-only_vs_measure-only": 0.02166,
+            "band_sources": 2,
+            "band": 0.12435
+          },
+          "y|period": {
+            "gaps": {
+              "face-78": 0.44268
+            },
+            "clone_pair_measure-only_vs_measure-only": 0.02076,
+            "band_sources": 2,
+            "band": 0.08966
+          }
+        },
+        "aggregates": {
+          "clone_pair_measure-only_vs_measure-only": {
+            "n": 31,
+            "median": 0.01747,
+            "mean": 0.01789,
+            "p95": 0.03761,
+            "max": 0.04805,
+            "role": "metric-clone control \u2014 NOT part of the band (TEST-PLAN \u00a70)"
+          },
+          "band": {
+            "n": 31,
+            "median": 0.02276,
+            "mean": 0.03475,
+            "p95": 0.10641,
+            "max": 0.12435,
+            "role": "per-pair min(measure-only_vs_face-78, measure-only_vs_face-78) over pairs every calibration pair sees \u2014 the stricter bound (TEST-PLAN \u00a70)"
+          }
+        },
+        "most_disagreeing": [
+          "y|comma",
+          "T|o",
+          "T|e",
+          "T|a",
+          "y|period",
+          "a|w",
+          "t|o",
+          "V|o",
+          "t|a",
+          "Y|o",
+          "V|A",
+          "A|V",
+          "V|a",
+          "v|o",
+          "r|comma",
+          "T|A",
+          "A|T",
+          "T|y",
+          "a|v",
+          "W|e",
+          "o|v",
+          "a|y",
+          "W|A",
+          "A|Y",
+          "L|T"
+        ],
+        "single_source_pairs": [],
+        "unshared_pairs": []
+      }
+    }
+  },
+  "missing": [],
+  "gate_sanity": {
+    "kern_off": {
+      "milestone": "M3 (no kern)",
+      "gate_mean": 0.05,
+      "gate_max": 0.12,
+      "target_mean": 0.025,
+      "target_max": 0.06,
+      "band_mean": 0.03678,
+      "band_max": 0.07946,
+      "band_p95": 0.0743,
+      "clone_mean": 0.01284,
+      "clone_max": 0.04488,
+      "mean_headroom": 0.01322,
+      "mean_gate_inside_band": false,
+      "mean_ratio_gate_over_band": 1.359,
+      "max_headroom": 0.04054,
+      "max_gate_inside_band": false,
+      "max_ratio_gate_over_band": 1.51
+    },
+    "kern_on": {
+      "milestone": "M4 (kerned)",
+      "gate_mean": 0.04,
+      "gate_max": 0.1,
+      "target_mean": 0.025,
+      "target_max": 0.06,
+      "band_mean": 0.03251,
+      "band_max": 0.07532,
+      "band_p95": 0.07117,
+      "clone_mean": 0.01284,
+      "clone_max": 0.04488,
+      "mean_headroom": 0.00749,
+      "mean_gate_inside_band": false,
+      "mean_ratio_gate_over_band": 1.23,
+      "max_headroom": 0.02468,
+      "max_gate_inside_band": false,
+      "max_ratio_gate_over_band": 1.328
+    }
+  },
+  "gate_sanity_kern_probe": {
+    "kern_off": {
+      "milestone": "M3 (no kern)",
+      "gate_mean": 0.05,
+      "gate_max": 0.12,
+      "target_mean": 0.025,
+      "target_max": 0.06,
+      "band_mean": 0.0299,
+      "band_max": 0.07096,
+      "band_p95": 0.06224,
+      "clone_mean": 0.01811,
+      "clone_max": 0.04591,
+      "mean_headroom": 0.0201,
+      "mean_gate_inside_band": false,
+      "mean_ratio_gate_over_band": 1.672,
+      "max_headroom": 0.04904,
+      "max_gate_inside_band": false,
+      "max_ratio_gate_over_band": 1.691
+    },
+    "kern_on": {
+      "milestone": "M4 (kerned)",
+      "gate_mean": 0.04,
+      "gate_max": 0.1,
+      "target_mean": 0.025,
+      "target_max": 0.06,
+      "band_mean": 0.03475,
+      "band_max": 0.12435,
+      "band_p95": 0.10641,
+      "clone_mean": 0.01789,
+      "clone_max": 0.04805,
+      "mean_headroom": 0.00525,
+      "mean_gate_inside_band": false,
+      "mean_ratio_gate_over_band": 1.151,
+      "max_headroom": -0.02435,
+      "max_gate_inside_band": true,
+      "max_ratio_gate_over_band": 0.804
+    }
+  },
+  "sanity": {
+    "checks": [
+      {
+        "check": "measure-only: nn gap == n advance \u2212 n ink width",
+        "pass": true,
+        "detail": "2 measure-only faces; their readings are withheld"
+      },
+      {
+        "check": "measure-only: no vs on differ plausibly",
+        "pass": true,
+        "detail": "2 measure-only faces; their readings are withheld"
+      },
+      {
+        "check": "measure-only: profile resolution stable at 64 rows",
+        "pass": true,
+        "detail": "2 measure-only faces; their readings are withheld"
+      },
+      {
+        "check": "measure-only/kern_off: no negative pair gap (no collision)",
+        "pass": true,
+        "detail": "2 measure-only faces; their readings are withheld"
+      },
+      {
+        "check": "measure-only/kern_off: pair gap invariant across contexts",
+        "pass": true,
+        "detail": "2 measure-only faces; their readings are withheld"
+      },
+      {
+        "check": "measure-only/kern_on: no negative pair gap (no collision)",
+        "pass": true,
+        "detail": "2 measure-only faces; their readings are withheld"
+      },
+      {
+        "check": "measure-only/kern_on: pair gap invariant across contexts",
+        "pass": true,
+        "detail": "2 measure-only faces; their readings are withheld"
+      },
+      {
+        "check": "face-78: nn gap == n advance \u2212 n ink width",
+        "pass": true,
+        "detail": "measured 316.0 units vs 316.0 expected (residual -0.0 units)"
+      },
+      {
+        "check": "face-78: no vs on differ plausibly",
+        "pass": true,
+        "detail": "no 0.23435 vs on 0.23435 x-heights (delta -0.0)"
+      },
+      {
+        "check": "face-78: profile resolution stable at 64 rows",
+        "pass": true,
+        "detail": "max n/o gap shift 2e-06 x-heights"
+      },
+      {
+        "check": "face-78/kern_off: no negative pair gap (no collision)",
+        "pass": true,
+        "detail": "none"
+      },
+      {
+        "check": "face-78/kern_off: pair gap invariant across contexts",
+        "pass": true,
+        "detail": "max spread 0.0 units"
+      },
+      {
+        "check": "face-78/kern_on: no negative pair gap (no collision)",
+        "pass": true,
+        "detail": "none"
+      },
+      {
+        "check": "face-78/kern_on: pair gap invariant across contexts",
+        "pass": true,
+        "detail": "max spread 0.0 units"
+      },
+      {
+        "check": "kern_off: clone pair measure-only\u2194measure-only disagreement is tiny",
+        "pass": true,
+        "detail": "median 0.01125, mean 0.01284, max 0.04488 x-heights"
+      },
+      {
+        "check": "kern_off: clone pair measure-only\u2194measure-only well inside the cross-design band",
+        "pass": true,
+        "detail": "clone median 0.01125 vs band median 0.0319"
+      },
+      {
+        "check": "kern_on: clone pair measure-only\u2194measure-only disagreement is tiny",
+        "pass": true,
+        "detail": "median 0.01125, mean 0.01284, max 0.04488 x-heights"
+      },
+      {
+        "check": "kern_on: clone pair measure-only\u2194measure-only well inside the cross-design band",
+        "pass": true,
+        "detail": "clone median 0.01125 vs band median 0.03016"
+      }
+    ],
+    "all_pass": true,
+    "n_failed": 0
+  },
+  "band_pairs_withheld": 2,
+  "withheld": 2,
+  "debug_renders": [
+    {
+      "path": "refdata/metrics/debug/pair-gap-face-78-nn-kernoff.png",
+      "pair": "n|n",
+      "gap_units": 316.0,
+      "gap": 0.28265,
+      "row": 20,
+      "rows": 128
+    },
+    {
+      "path": "refdata/metrics/debug/pair-gap-face-78-ni-kernoff.png",
+      "pair": "n|i",
+      "gap_units": 316.0,
+      "gap": 0.28265,
+      "row": 20,
+      "rows": 128
+    },
+    {
+      "path": "refdata/metrics/debug/pair-gap-face-78-ow-kernon.png",
+      "pair": "o|w",
+      "gap_units": 272.963,
+      "gap": 0.24415,
+      "row": 87,
+      "rows": 128
+    },
+    {
+      "path": "refdata/metrics/debug/pair-gap-face-78-ow-kernoff.png",
+      "pair": "o|w",
+      "gap_units": 309.963,
+      "gap": 0.27725,
+      "row": 87,
+      "rows": 128
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+# Reference font licensing
+
+Every reference face's licence is recorded per face in `refdata/fonts.yaml` -- `licence:`, `licence_url:` and, where the terms need saying, `licence_note:`. That manifest is the one tracked file that names a face; this note refers to the faces by role.
+
+- **The open faces** (`OFL-1.1`, `Apache-2.0` and the other permissive licences the manifest records) are fetched by `tools/fetch_fonts.py`. Their licences would allow redistribution; the repository stores none of them anyway, because no font binary is ever tracked (`.gitignore`). The OFL drop-in face is one of these, and so are the weight instances: other weights of four open population faces, pinned by `tools/fetch_fonts.py` from the same variable downloads under the same licences.
+- **The two proprietary drop-in faces** (`licence: proprietary`) are copied from a local macOS installation for LOCAL MEASUREMENT ONLY. Do NOT redistribute, do NOT commit to any public repository.
+
+Any face whose licence is not an open one is **measure-only** (`docs/BOUNDARIES.md` §3, rule of 2026-12-09). It enters the tracked tree only through statistics over sets that hold two or more measure-only faces -- the population, a population class, the drop-in group -- and never as a value, row, column, key, label or path of its own; an extreme it holds is written `measure-only`. Those statistics can, with the open faces' readings, pin the measure-only faces' readings as an unordered set; none is tied to one face. Openly licensed faces' own readings may be tracked (the open drop-in's blocks under `refdata/metrics/`, the extreme faces of a verdict row).

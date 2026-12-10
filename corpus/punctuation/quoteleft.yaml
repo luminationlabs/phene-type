@@ -1,0 +1,11 @@
+# The right single quote, turned through 180 degrees about its own extent
+# (construction).
+letter: quoteleft
+codepoint: 0x2018
+frame: {vertical: cap}
+width: like(quoteright)
+construction:
+  from: quoteright/plain
+  transform: rotate180
+  about: extent
+  strength: like

@@ -1,0 +1,9 @@
+# q is b, turned through 180 degrees (construction).
+letter: q
+codepoint: 0x71
+frame: {vertical: x}
+width: like(b)
+construction:
+  from: b/plain
+  transform: rotate180
+  strength: like
