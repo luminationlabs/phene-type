@@ -11,6 +11,11 @@ A native run cannot stand in for this: on 2026-12-08 the slab's description
 took about a second natively and minutes under Pyodide, and no other test
 saw it.
 
+Beside it, two checks of the pinned CanvasKit digests the worker enforces:
+``site/engine-digests.json`` is what ``tools/fetch_site_engine.py --pin``
+writes from the fetched engine, and the worker, given ``canvaskit.js`` or
+``canvaskit.wasm`` with one byte added, stops before running it.
+
 It needs Node on PATH and the engine fetched by
 ``python tools/fetch_site_engine.py`` (into ``build/site-engine/``, or the
 directory ``PHENE_SITE_ENGINE`` names); without either it skips, saying
@@ -98,3 +103,45 @@ def test_every_shipped_style_loads_in_the_browsers_engine_within_the_ceiling(tmp
     slow = [row["style"] for row in rows
             if row["describe"] + row["draw"] > CEILING_SECONDS]
     assert not slow, f"over {CEILING_SECONDS:g} s: {slow}\n{table}"
+
+
+def test_the_pinned_canvaskit_digests_are_the_fetched_engines():
+    """``site/engine-digests.json`` is what ``fetch_site_engine.py --pin``
+    writes from the engine the page pins, byte for byte."""
+    reason = _unavailable()
+    if reason:
+        if REQUIRED:
+            pytest.fail(f"PHENE_REQUIRE_SITE_ENGINE is set, but {reason}")
+        pytest.skip(reason)
+    tool = _tool("fetch_site_engine")
+    assert tool.DIGESTS.read_text(encoding="utf-8") == tool.digests(ENGINE / "node_modules"), \
+        "site/engine-digests.json is stale: run python tools/fetch_site_engine.py --pin"
+
+
+@pytest.mark.parametrize("file", ["canvaskit.js", "canvaskit.wasm"])
+def test_the_worker_refuses_a_canvaskit_file_that_is_not_the_pinned_one(tmp_path, file):
+    """One byte added to a CanvasKit file the worker fetches, and the worker
+    stops before running it, saying why."""
+    reason = _unavailable()
+    if reason:
+        if REQUIRED:
+            pytest.fail(f"PHENE_REQUIRE_SITE_ENGINE is set, but {reason}")
+        pytest.skip(reason)
+    # The refusal comes before the wheel is read, so the page's own files
+    # are site enough.
+    site = tmp_path / "site"
+    shutil.copytree(REPO / "site", site)
+    modules = tmp_path / "node_modules"
+    (modules / "canvaskit-wasm" / "bin").mkdir(parents=True)
+    (modules / "pyodide").symlink_to(ENGINE / "node_modules" / "pyodide")
+    real = ENGINE / "node_modules" / "canvaskit-wasm"
+    shutil.copy2(real / "package.json", modules / "canvaskit-wasm" / "package.json")
+    for name in ("canvaskit.js", "canvaskit.wasm"):
+        data = (real / "bin" / name).read_bytes()
+        (modules / "canvaskit-wasm" / "bin" / name).write_bytes(
+            data + b"\n" if name == file else data)
+    run = subprocess.run([NODE, str(HARNESS), str(site), str(modules)],
+                         capture_output=True, text=True, timeout=600)
+    assert run.returncode == 1, run.stdout[-3000:] or run.stderr[-3000:]
+    assert f"{file}: its SHA-384 is not the pinned one; refusing to run it" in run.stderr, \
+        run.stderr[-3000:]

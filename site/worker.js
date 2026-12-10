@@ -51,14 +51,42 @@ async function fetchOk(url, as) {
   return as === "text" ? response.text() : new Uint8Array(await response.arrayBuffer());
 }
 
+// A file's bytes, once their SHA-384 is the digest pinned for it (in the
+// Subresource Integrity form "sha384-<base64>"); anything else is refused.
+async function fetchPinned(url, pin) {
+  const bytes = await fetchOk(url);
+  if (typeof pin !== "string" || !pin.startsWith("sha384-")) {
+    throw new Error(`${url}: no SHA-384 is pinned for it; refusing to run it`);
+  }
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-384", bytes));
+  if (btoa(String.fromCharCode(...digest)) !== pin.slice("sha384-".length)) {
+    throw new Error(`${url}: its SHA-384 is not the pinned one; refusing to run it`);
+  }
+  return bytes;
+}
+
 // The five raw Skia calls the pathops port needs, over CanvasKit's flat
 // command arrays ([verb, x, y, ...]).  Fill type 0 is winding, 1 even-odd.
 async function installSkop() {
+  // CanvasKit's script and its WebAssembly come from the CDN and run only if
+  // their digests are those engine-digests.json records, which
+  // tools/fetch_site_engine.py --pin writes from the npm package.
+  const pins = JSON.parse(await fetchOk(here("engine-digests.json"), "text"))["canvaskit-wasm"] ?? {};
+  const [script, wasm] = await Promise.all(["canvaskit.js", "canvaskit.wasm"].map(
+    (file) => fetchPinned(CANVASKIT_BASE + file, pins[file])));
   // canvaskit.js is a classic script with no module export, and a module
-  // worker has no importScripts: evaluate it and keep the one name it defines.
-  const source = await fetchOk(CANVASKIT_BASE + "canvaskit.js", "text");
+  // worker has no importScripts: evaluate the checked bytes and keep the one
+  // name they define.  The checked WebAssembly is handed over as a blob URL,
+  // so CanvasKit does not fetch its own unchecked copy.
+  const source = new TextDecoder().decode(script);
   const CanvasKitInit = new Function(source + "\nreturn CanvasKitInit;")();
-  const CK = await CanvasKitInit({ locateFile: (file) => CANVASKIT_BASE + file });
+  const wasmURL = URL.createObjectURL(new Blob([wasm], { type: "application/wasm" }));
+  let CK;
+  try {
+    CK = await CanvasKitInit({ locateFile: () => wasmURL });
+  } finally {
+    URL.revokeObjectURL(wasmURL);
+  }
   const fillType = (f) => (f & 1 ? CK.FillType.EvenOdd : CK.FillType.Winding);
   const make = (cmds, fill) => {
     const path = CK.Path.MakeFromCmds(cmds);
@@ -114,11 +142,9 @@ async function installSkop() {
 
 async function boot() {
   const t0 = performance.now();
-  status("Loading the path engine (CanvasKit)…");
-  const skopReady = installSkop();
-  status("Loading Python (Pyodide)…");
-  py = await loadPyodide({ indexURL: PYODIDE_BASE });
-  await skopReady;
+  status("Loading Python (Pyodide) and the path engine (CanvasKit)…");
+  // Side by side; a refused CanvasKit stops the boot at once.
+  [py] = await Promise.all([loadPyodide({ indexURL: PYODIDE_BASE }), installSkop()]);
   status("Loading numpy, fontTools and PyYAML…");
   await py.loadPackage(PACKAGES);
   status("Installing the engine…");

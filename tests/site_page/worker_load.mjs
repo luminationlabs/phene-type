@@ -21,6 +21,7 @@
 // glyphs, errors}]}, times in seconds.
 
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
@@ -64,11 +65,30 @@ swap('const CANVASKIT_BASE = "[^"]*"', `const CANVASKIT_BASE = ${JSON.stringify(
 
 // What a module worker has and Node does not: self, its location, postMessage,
 // and a fetch that reads the local files.  CanvasKit's Node branch reads its
-// wasm with require("fs") from __dirname.
+// wasm with require("fs") from the path locateFile gives, and the worker
+// gives it a blob URL of the bytes it checked, which fs cannot read: here a
+// blob URL is a file holding the blob's bytes, so CanvasKit runs exactly the
+// checked bytes as it does in a browser.
 globalThis.self = globalThis;
 globalThis.location = { href: pathToFileURL(workerPath).href };
 globalThis.require = createRequire(import.meta.url);
 globalThis.__dirname = canvaskitDir;
+const blobParts = new WeakMap();
+globalThis.Blob = class extends Blob {
+  constructor(parts = [], options) {
+    super(parts, options);
+    blobParts.set(this, parts);
+  }
+};
+const blobDir = fs.mkdtempSync(path.join(os.tmpdir(), "worker-load-"));
+process.on("exit", () => fs.rmSync(blobDir, { recursive: true, force: true }));
+let blobCount = 0;
+URL.createObjectURL = (blob) => {
+  const file = path.join(blobDir, `blob-${++blobCount}`);
+  fs.writeFileSync(file, Buffer.concat(blobParts.get(blob).map((part) => Buffer.from(part))));
+  return pathToFileURL(file).href;
+};
+URL.revokeObjectURL = () => {};
 const realFetch = globalThis.fetch;
 globalThis.fetch = async (url) => {
   const href = String(url);

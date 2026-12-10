@@ -1,0 +1,8 @@
+{
+  "generated_by": "tools/fetch_site_engine.py --pin",
+  "canvaskit-wasm": {
+    "version": "0.42.0",
+    "canvaskit.js": "sha384-0Uc+w8VpcdDm/xOSxwJooJWWYupMwAjEBCrL0sNJYW4n1G/zEpOOuTDd1c0uGh01",
+    "canvaskit.wasm": "sha384-q2CnTYIb/7Se7CDF9xO6VG1OCYdimIFxxe1MpinYF90qR+DBlURTrgpnhZ2YC23d"
+  }
+}

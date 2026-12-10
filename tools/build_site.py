@@ -16,7 +16,9 @@ wheel is the one a clean clone would build -- and writes:
     ``engine.json`` naming the wheel and the version for the worker to read.
 
 Pyodide, its packages and CanvasKit come from the jsDelivr CDN at the
-versions pinned in ``site/worker.js``; nothing here downloads them.  Building
+versions pinned in ``site/worker.js``; nothing here downloads them.  The
+worker runs CanvasKit's two files only if they hash to the digests in
+``site/engine-digests.json``, copied here with the rest of ``site/``.  Building
 the wheel needs the build backend named in ``pyproject.toml``, which
 ``python -m build`` fetches into an isolated environment.
 

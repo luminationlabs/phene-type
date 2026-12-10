@@ -3,6 +3,7 @@
 
     python tools/fetch_site_engine.py            # into build/site-engine/
     python tools/fetch_site_engine.py --check    # say what is there; fetch nothing
+    python tools/fetch_site_engine.py --pin      # and write site/engine-digests.json
 
 The page (``site/worker.js``) loads Pyodide, four of its packages and
 CanvasKit from the jsDelivr CDN at the versions it pins.
@@ -17,12 +18,22 @@ engine on disk.  This tool reads the pins from ``site/worker.js`` and writes
 
 It needs ``npm`` and a network.  It is idempotent: what is already in place at
 the pinned version is kept, so a cached directory costs nothing.  ``build/``
-is gitignored; nothing tracked is written.
+is gitignored; without ``--pin`` nothing tracked is written.
+
+``--pin`` also writes ``site/engine-digests.json``: the SHA-384 of the two
+CanvasKit files the worker fetches from the CDN and runs, ``canvaskit.js``
+(evaluated as a script) and ``canvaskit.wasm``, read from the npm package
+just installed (npm checks the package against the registry's digest, and
+jsDelivr serves an npm package's files unchanged).  The worker refuses either
+file when its bytes do not hash to the digest recorded there.  The file is
+generated: after a change to the CanvasKit pin, run ``--pin`` rather than
+editing it; ``tests/test_site_load.py`` checks it against the fetched engine.
 """
 
 from __future__ import annotations
 
 import argparse
+import base64
 import hashlib
 import http.client
 import json
@@ -36,6 +47,9 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 WORKER = REPO / "site" / "worker.js"
 OUT = REPO / "build" / "site-engine"
+DIGESTS = REPO / "site" / "engine-digests.json"
+#: The CanvasKit files the worker fetches and runs, under ``bin/``.
+CANVASKIT_FILES = ("canvaskit.js", "canvaskit.wasm")
 
 
 def pins(source: str | None = None) -> dict:
@@ -78,6 +92,24 @@ def wheels(modules: Path, packages: list[str]) -> list[dict]:
 
 def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def sri(data: bytes) -> str:
+    """``data``'s SHA-384 in Subresource Integrity form, as the worker checks it."""
+    return "sha384-" + base64.b64encode(hashlib.sha384(data).digest()).decode("ascii")
+
+
+def digests(modules: Path) -> str:
+    """What ``site/engine-digests.json`` holds for the engine in ``modules``."""
+    bin_dir = modules / "canvaskit-wasm" / "bin"
+    record = {
+        "generated_by": "tools/fetch_site_engine.py --pin",
+        "canvaskit-wasm": {
+            "version": installed_version(modules, "canvaskit-wasm"),
+            **{name: sri((bin_dir / name).read_bytes()) for name in CANVASKIT_FILES},
+        },
+    }
+    return json.dumps(record, indent=2) + "\n"
 
 
 def missing(out: Path) -> list[str]:
@@ -148,7 +180,11 @@ def main(argv: list[str] | None = None) -> int:
                         help="directory to install into (default build/site-engine)")
     parser.add_argument("--check", action="store_true",
                         help="report what is missing and exit 1 if anything is")
+    parser.add_argument("--pin", action="store_true",
+                        help="also write site/engine-digests.json from the fetched engine")
     args = parser.parse_args(argv)
+    if args.check and args.pin:
+        parser.error("--check fetches nothing and writes nothing; drop --pin")
     want = pins()
     if not args.check:
         fetch(args.out)
@@ -156,6 +192,9 @@ def main(argv: list[str] | None = None) -> int:
     if gaps:
         print("missing: " + ", ".join(gaps))
         return 1
+    if args.pin:
+        DIGESTS.write_text(digests(args.out / "node_modules"), encoding="utf-8")
+        print(f"wrote {DIGESTS.relative_to(REPO).as_posix()}")
     print(f"ready: pyodide {want['pyodide']}, canvaskit-wasm {want['canvaskit']}, "
           f"packages {', '.join(want['packages'])}")
     return 0

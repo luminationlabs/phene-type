@@ -995,3 +995,19 @@ def test_a_refusal_is_said_in_plain_words():
                     "these settings break one of the style's rules"), told
     for message in (error, told):
         assert not any(word in message for word in internal), message
+
+
+def test_the_canvaskit_digests_are_pinned_for_the_version_the_worker_loads():
+    """``site/engine-digests.json`` gives a SHA-384 for each CanvasKit file the
+    worker runs, for the CanvasKit version ``site/worker.js`` pins; whether
+    they are that version's digests is checked against the fetched engine
+    (``tests/test_site_load.py``)."""
+    import json
+    record = json.loads((SITE / "engine-digests.json").read_text(encoding="utf-8"))
+    worker = (SITE / "worker.js").read_text(encoding="utf-8")
+    pinned, = re.findall(r'const CANVASKIT_BASE = "[^"]*/canvaskit-wasm@([^/"]+)/bin/";', worker)
+    entry = record["canvaskit-wasm"]
+    assert entry["version"] == pinned
+    for name in ("canvaskit.js", "canvaskit.wasm"):
+        assert re.fullmatch(r"sha384-[A-Za-z0-9+/]{64}", entry[name]), name
+        assert f'"{name}"' in worker, name
