@@ -49,6 +49,16 @@
 # The `regenerate` job runs `tools/regenerate_all.py` over the stages that
 # need no font binary, and the full run (`--full`) is inside `wide-corpus`,
 # which has the fonts.  Each job's own comment states its expected wall time.
+#
+# THE PLAYGROUND IS PUBLISHED FROM HERE, and only from a green run.  The
+# `site` and `publish` jobs build `build/site/` and deploy it with GitHub
+# Pages; they need every check job above (`wide-corpus` aside, which runs
+# only by hand), so a push to `main` whose suite, release checks, gates,
+# regeneration, wheel or provenance guard fails publishes nothing.  They run
+# on a push to `main` and on a manual run of this workflow on `main`, never
+# for a pull request.  (Rule, 2026-12-10: the deploy was a workflow of its
+# own, `pages.yml`, that ran beside this one on the same push and did not
+# wait for it.)
 
 name: CI
 
@@ -62,6 +72,11 @@ name: CI
         description: "Fetch and hash-verify the reference fonts refdata/fonts.yaml lists"
         type: boolean
         default: false
+
+# Every job reads the tree and nothing else; `publish` alone widens this to
+# what a Pages deployment needs.
+permissions:
+  contents: read
 
 env:
   PYTHON_VERSION: "3.12"
@@ -495,3 +510,83 @@ jobs:
         # runner and the per-test font readers the default run skips.  The
         # fast and `release` selections have already run in their own jobs.
         run: python -m pytest tests/ -q -rs -m slow
+
+  site:
+    name: build the site
+    # The web playground: `site/` is a static page that runs the engine in
+    # the visitor's browser (Pyodide, with the path operations done by
+    # CanvasKit; `site/py/pathops/` says why).  The only thing to build is
+    # the wheel the page installs: `tools/build_site.py` builds it from the
+    # tracked files and assembles the servable site in `build/site/`.
+    # Nothing is fetched but the build backend, and no font binary is
+    # involved: the page builds fonts on the visitor's machine and never
+    # stores one.
+    #
+    # `needs` lists every check job, and with no status function in `if`
+    # this job runs only when all of them succeeded.
+    needs: [suite, release-checks, gates, regenerate, wheel, provenance-guard]
+    if: >-
+      github.ref == 'refs/heads/main'
+      && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install the wheel builder
+        run: python -m pip install --upgrade pip build
+      - name: Assemble build/site
+        run: python tools/build_site.py
+      - name: The site carries no font binary
+        run: |
+          set -euo pipefail
+          found="$(find build/site -type f \( -name '*.otf' -o -name '*.ttf' \
+            -o -name '*.ttc' -o -name '*.woff' -o -name '*.woff2' \) -print)"
+          if [ -n "$found" ]; then
+            echo "font binary in the site:"; echo "$found"; exit 1
+          fi
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/site
+
+  publish:
+    name: publish the site
+    # ONE-TIME SETUP, in the repository's settings: Pages -> Build and
+    # deployment -> Source: "GitHub Actions".  Until that is set this job
+    # fails and nothing else is affected.
+    needs: site
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read      # the tip check below
+      pages: write
+      id-token: write
+    # One deployment at a time; a newer run waits for the one in flight
+    # rather than cancelling a half-published site.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Is this run's commit still the tip of main?
+        # Runs finish in their own time, so an older push's checks can pass
+        # after a newer push has published.  Only the tip is deployed; a run
+        # that is no longer the tip leaves the site to the newer run.
+        id: tip
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tip="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)"
+          if [ "$tip" = "$GITHUB_SHA" ]; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "main is at $tip, this run built $GITHUB_SHA: not deploying"
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+          fi
+      - id: deployment
+        if: steps.tip.outputs.deploy == 'true'
+        uses: actions/deploy-pages@v4

@@ -49,7 +49,7 @@ The reference fonts are not in the export and are not needed for any of the abov
 
 ## 4. The URL
 
-The repository is `https://github.com/luminationlabs/phene-type`. Two places name it: `README.md` (`git clone` under "Install") and `pyproject.toml`'s `[project.urls]` table. `site/index.html` links to it too, and `tools/build_site.py` refuses to build if that link is not the `Homepage` in `pyproject.toml`. The playground is published at `https://luminationlabs.github.io/phene-type/` by `.github/workflows/pages.yml`, which needs Pages' source set to "GitHub Actions" in the repository's settings, once; `README.md` links to it.
+The repository is `https://github.com/luminationlabs/phene-type`. Two places name it: `README.md` (`git clone` under "Install") and `pyproject.toml`'s `[project.urls]` table. `site/index.html` links to it too, and `tools/build_site.py` refuses to build if that link is not the `Homepage` in `pyproject.toml`. The playground is published at `https://luminationlabs.github.io/phene-type/` by the `site` and `publish` jobs of `.github/workflows/ci.yml`, which run on a push to `main` (or a manual run on `main`) only after every check job in that workflow has passed, and deploy only a commit that is still the tip of `main`. They need Pages' source set to "GitHub Actions" in the repository's settings, once; `README.md` links to it.
 
 ## 5. What carries over unchanged
 
