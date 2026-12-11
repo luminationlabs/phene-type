@@ -1,7 +1,14 @@
 """OTF compilation with fontTools ``FontBuilder`` (ARCHITECTURE §9).
 
 CFF outlines, because the whole system authors cubics (decision 11); ``cmap``
-from the corpus codepoints; metadata from the genome's metrics; no hinting.
+from the corpus codepoints; metadata from the genome's metrics.
+
+**Hints.**  The CFF private dictionary carries the font-level hints --
+alignment zones (``BlueValues``, ``OtherBlues``, ``BlueScale``,
+``BlueShift``, ``BlueFuzz``) and standard stems (``StdVW``, ``StdHW``,
+``StemSnapV``, ``StemSnapH``) -- read off the font being built by
+:mod:`phene_type.build.hints`, which states the rule.  They move no outline.
+No glyph carries a stem hint.
 
 **Kerning.**  ``build_font`` takes an optional
 :class:`~phene_type.spacing.kerning.KerningPlan`; when one is given, its ``kern``
@@ -61,6 +68,7 @@ from fontTools.pens.t2CharStringPen import T2CharStringPen
 from fontTools.ttLib import TTFont
 
 from phene_type.build.features import add_kerning
+from phene_type.build.hints import private_dict
 from phene_type.model.description import Genome
 from phene_type.model.frames import Frame
 from phene_type.render.base import Contour
@@ -332,7 +340,8 @@ def build_font(glyphs: Sequence[CompiledGlyph], *, genome: Genome,
         {"FullName": f"{family_name} {style}", "FamilyName": family_name,
          "Weight": style, "version": version},
         {glyph.name: _charstring(glyph) for glyph in ordered},
-        {},
+        private_dict(genome, {glyph.name: glyph.contours for glyph in ordered
+                              if glyph.contours}),
     )
     builder.setupHorizontalMetrics({
         glyph.name: (glyph.advance, _glyph_lsb(glyph)) for glyph in ordered
