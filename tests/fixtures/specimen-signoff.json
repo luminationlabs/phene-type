@@ -2,46 +2,46 @@
   "$schema_note": "The owner's sign-off on each shipped build's outlines, by charstring digest.  Written ONLY by tools/specimen_signoff.py --sign, after a person has looked at the sheet that tool writes; read by tests/test_specimen_signoff.py (release), which fails for every build whose tracked digest is not the signed one.  `whole` is the same digest build-digests.json records.  A signature is a statement a person makes; nothing here is a threshold.",
   "builds": {
     "demo-contrast/grotesque": {
-      "whole": "6c509bff37b34678fae7bcd68203ec9514e135458b43e072ac48eae22177b670",
-      "sheet": "c0262373c60833adffad923b0efc05093ae917e3ecc8a5e083e027a08c7088a8",
+      "whole": "d3aa4c40148eb6a89fc3047a9b07479a8b8088f1dd7698ec2712e47a1b089b60",
+      "sheet": "b97778e211dce30dbd4c8c7778c6e67ae134afccd6d028a65962fa30e1171b88",
       "signed_by": "the owner",
       "date": "2026-12-10",
-      "note": "The full sheet of each build, after the crown step on the drawn ink, the eased bowl ends, the e and c tail thickness, the flat toe cut, the folded-rail cut and the redrawn tilde."
+      "note": "Counters held to the disc they hold: G, at and question on the sans builds, ampersand on humanist, and a, ampersand, at, h, j, n, u and question on the slab."
     },
     "humanist/grotesque": {
-      "whole": "899421185a8c05b10aa758b7ce68450a6b0b35abb25786022d2ea51048405bfe",
-      "sheet": "651a0e99b10b8eda8b673f132f015ae9cf0c4682b900e62a0a2071777ebabd31",
+      "whole": "ab19c0805ad25a76d3b5261f83a31074aeeefbabac45090bf312e42def100929",
+      "sheet": "3e0dbeed00aa50c0d3b20e73fc8db9a77e6030b7d81f15ce0a6e9c1ad217333f",
       "signed_by": "the owner",
       "date": "2026-12-10",
-      "note": "The full sheet of each build, after the crown step on the drawn ink, the eased bowl ends, the e and c tail thickness, the flat toe cut, the folded-rail cut and the redrawn tilde."
+      "note": "Counters held to the disc they hold: G, at and question on the sans builds, ampersand on humanist, and a, ampersand, at, h, j, n, u and question on the slab."
     },
     "neutral-grotesque/grotesque": {
-      "whole": "df3a4f51b2bfe53141153dcc7ba15d9fc512880d0a4670bdb783db32b9eba094",
-      "sheet": "73d964f4eb9ff25a876807259d86893c941d7ec69e55679d15e54c4f3d97ee00",
+      "whole": "b568aab16695b3bfdab84c85f8811fdb2573a750dfb0c128ca19f472fd7a1995",
+      "sheet": "d7ae8a025b35f2e88df4afc4c30dee22d5fd8b2f7c652205bd3742a5e2abb2f9",
       "signed_by": "the owner",
       "date": "2026-12-10",
-      "note": "The full sheet of each build, after the crown step on the drawn ink, the eased bowl ends, the e and c tail thickness, the flat toe cut, the folded-rail cut and the redrawn tilde."
+      "note": "Counters held to the disc they hold: G, at and question on the sans builds, ampersand on humanist, and a, ampersand, at, h, j, n, u and question on the slab."
     },
     "serif-slab/serif": {
-      "whole": "2cdf6d7788329f85c56c680db0d80206fba8f989df8accfa097e5bf29a4bfed8",
-      "sheet": "7346db3df7dfa4f317457e1b5ec39059bd4ed2a60af9dc015fe4cae485af532e",
+      "whole": "7c2d0f6d16dfd0ba30c413389e7c400802909dea7b3a87f3bb01bac973da4958",
+      "sheet": "0950fbdf7f5cba8abcacdc3db1c0f2748bcac4895fa404b736b592916caaa8fe",
       "signed_by": "the owner",
       "date": "2026-12-10",
-      "note": "The full sheet of each build, after the crown step on the drawn ink, the eased bowl ends, the e and c tail thickness, the flat toe cut, the folded-rail cut and the redrawn tilde."
+      "note": "Counters held to the disc they hold: G, at and question on the sans builds, ampersand on humanist, and a, ampersand, at, h, j, n, u and question on the slab."
     },
     "test-double-storey/grotesque": {
-      "whole": "0df4a90af79c084bbc1853598ef7078889ddba1b6faa36ae5d3535eb34597d58",
-      "sheet": "e9fd7fc9670daa4c2ba36a576dc9131a713e74fd7d0ec5f1ebe38bb967bd3d1f",
+      "whole": "d3b02364249410973d3b9d2bc35cb17b32cf728de295d9851d624c90e722f496",
+      "sheet": "0587434e2bb9babf1add21dff1aa2975e801d5ffbb11b10549c81722e8b1a27a",
       "signed_by": "the owner",
       "date": "2026-12-10",
-      "note": "The full sheet of each build, after the crown step on the drawn ink, the eased bowl ends, the e and c tail thickness, the flat toe cut, the folded-rail cut and the redrawn tilde."
+      "note": "Counters held to the disc they hold: G, at and question on the sans builds, ampersand on humanist, and a, ampersand, at, h, j, n, u and question on the slab."
     },
     "test-single-storey/grotesque": {
-      "whole": "37c3c18bab37e42389ede8c08185c85edb63688308884b490bc0a23473c556a8",
-      "sheet": "4a18910601b57c12aa68d741a6d0135cfdbf92edb2e6b9a180c1db325e917de2",
+      "whole": "3050462c26100f1aed66293fa52a92aee0d8fd4a5d1c4d4256120b20bc2a89cf",
+      "sheet": "4cc970a144e9e43456c68bcc064334d47f397a5948ec048157e3f25287022afe",
       "signed_by": "the owner",
       "date": "2026-12-10",
-      "note": "The full sheet of each build, after the crown step on the drawn ink, the eased bowl ends, the e and c tail thickness, the flat toe cut, the folded-rail cut and the redrawn tilde."
+      "note": "Counters held to the disc they hold: G, at and question on the sans builds, ampersand on humanist, and a, ampersand, at, h, j, n, u and question on the slab."
     }
   }
 }
