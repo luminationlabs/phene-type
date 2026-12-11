@@ -16,6 +16,9 @@ The ordered passes of §8, in order and one function each:
 4. :func:`reduce_points` — merge collinear and coincident points and drop
    degenerate segments, moving the outline by at most
    :data:`DEFAULT_TOLERANCE` units;
+   then :func:`refit_curves` — each smooth run of curve pieces between
+   corners, lines and extremes redrawn as the fewest cubics within
+   :data:`REFIT_TOLERANCE` units;
 5. :func:`round_coordinates` — coordinates to integers;
 6. :func:`check` — closed contours, nonzero area, and the raster's enclosed
    background-component count against the ResolvedGlyph's **closed** counter
@@ -51,8 +54,10 @@ from phene_type.model.resolved import ResolvedGlyph
 from phene_type.render.base import Contour, CubicSegment, Point
 
 __all__ = [
+    "CORNER_DEGREES",
     "DEFAULT_TOLERANCE",
     "HygieneError",
+    "REFIT_TOLERANCE",
     "canonical_starts",
     "check",
     "clean",
@@ -63,6 +68,7 @@ __all__ = [
     "intersect",
     "normalize_directions",
     "reduce_points",
+    "refit_curves",
     "round_coordinates",
     "signed_area",
     "union",
@@ -937,6 +943,520 @@ def _fits_in_tolerance(contour: Contour, tolerance: float) -> bool:
 
 
 # ---------------------------------------------------------------------------
+# pass 4b: refitting smooth runs
+# ---------------------------------------------------------------------------
+
+#: How far a refitted run may stand from the run it replaces, font units,
+#: measured both ways (Hausdorff) on dense samples (§8 pass 4b).
+REFIT_TOLERANCE = 0.25
+#: A node whose two tangents part by more than this many degrees is a
+#: corner, and a refit never passes through it.
+CORNER_DEGREES = 1.0
+_CORNER_COS = math.cos(math.radians(CORNER_DEGREES))
+#: A node whose tangent lies within this sine of an axis is a horizontal or
+#: vertical extreme: a run ends there and its handle is set on the axis.
+_AXIS_SINE = 1e-3
+#: A piece is a straight line when its handles stand this close to its chord.
+_STRAIGHT = 1e-3
+#: Sample spacing along an outline for the deviation reading, font units.
+_REFIT_STEP = 2.0
+#: A least-squares fit that misses the tolerance by no more than this many
+#: times has its handle lengths searched for the smallest largest deviation.
+_REFIT_SEARCH = 3.0
+#: About this many samples are read in the search.
+_REFIT_SEARCH_SAMPLES = 40
+#: Rounds of that search, each over seventeen lengths of the first handle
+#: in a range a quarter as wide as the last.
+_REFIT_ROUNDS = 5
+_STEPS = np.arange(-8.0, 9.0) / 8.0
+
+
+def _direction(vector: tuple[float, float]) -> tuple[float, float] | None:
+    length = math.sqrt(vector[0] * vector[0] + vector[1] * vector[1])
+    if length <= 1e-9:
+        return None
+    return (vector[0] / length, vector[1] / length)
+
+
+def _leaving(cubic: CubicSegment) -> tuple[float, float] | None:
+    """Unit tangent where ``cubic`` leaves its start (first distinct point)."""
+    start = cubic[0]
+    for point in cubic[1:]:
+        found = _direction((point[0] - start[0], point[1] - start[1]))
+        if found is not None:
+            return found
+    return None
+
+
+def _arriving(cubic: CubicSegment) -> tuple[float, float] | None:
+    """Unit tangent where ``cubic`` arrives at its end."""
+    end = cubic[3]
+    for point in (cubic[2], cubic[1], cubic[0]):
+        found = _direction((end[0] - point[0], end[1] - point[1]))
+        if found is not None:
+            return found
+    return None
+
+
+def _on_axis(tangent: tuple[float, float]) -> tuple[float, float] | None:
+    """``tangent`` set exactly on the axis it lies within :data:`_AXIS_SINE`
+    of, or ``None``."""
+    if abs(tangent[1]) <= _AXIS_SINE:
+        return (1.0 if tangent[0] > 0.0 else -1.0, 0.0)
+    if abs(tangent[0]) <= _AXIS_SINE:
+        return (0.0, 1.0 if tangent[1] > 0.0 else -1.0)
+    return None
+
+
+def _bezier_points(cubics: Sequence[CubicSegment], counts: Sequence[int]
+                   ) -> np.ndarray:
+    """``counts[i]`` evenly spaced samples of each cubic, its start included,
+    and the last cubic's end."""
+    rows: list[np.ndarray] = []
+    for cubic, count in zip(cubics, counts):
+        t = np.arange(count, dtype=np.float64) / count
+        s = 1.0 - t
+        weights = np.stack((s * s * s, 3.0 * s * s * t, 3.0 * s * t * t,
+                            t * t * t), axis=1)
+        points = np.array(cubic, dtype=np.float64)
+        rows.append(weights[:, 0:1] * points[0] + weights[:, 1:2] * points[1]
+                    + weights[:, 2:3] * points[2] + weights[:, 3:4] * points[3])
+    rows.append(np.array([cubics[-1][3]], dtype=np.float64))
+    return np.concatenate(rows)
+
+
+def _sample_count(cubic: CubicSegment) -> int:
+    """Samples a cubic takes for the deviation reading: one every
+    :data:`_REFIT_STEP` units of its control polygon, at least four."""
+    length = sum(math.sqrt((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2)
+                 for a, b in zip(cubic, cubic[1:]))
+    return max(4, int(math.ceil(length / _REFIT_STEP)))
+
+
+def _distance_to_polyline(points: np.ndarray, line: np.ndarray) -> float:
+    """Largest distance from any of ``points`` to the polyline ``line``.
+
+    Elementwise IEEE arithmetic and a maximum of minima only, so the reading
+    is the same on every platform."""
+    a = line[:-1]
+    d = line[1:] - a
+    dd = d[:, 0] * d[:, 0] + d[:, 1] * d[:, 1]
+    dd = np.where(dd > 0.0, dd, 1.0)
+    px = points[:, 0:1] - a[:, 0]
+    py = points[:, 1:2] - a[:, 1]
+    t = np.clip((px * d[:, 0] + py * d[:, 1]) / dd, 0.0, 1.0)
+    ex = px - t * d[:, 0]
+    ey = py - t * d[:, 1]
+    return float(np.sqrt((ex * ex + ey * ey).min(axis=1).max()))
+
+
+_GAUSS = ((0.5 - 0.5 * math.sqrt(0.6), 5.0 / 18.0), (0.5, 8.0 / 18.0),
+          (0.5 + 0.5 * math.sqrt(0.6), 5.0 / 18.0))
+
+
+def _cubic_area(cubic: CubicSegment) -> float:
+    """The cubic's share of a closed outline's signed area, exactly: half
+    the integral of ``x dy - y dx``, a quintic, which three-point
+    Gauss-Legendre quadrature integrates without error."""
+    (x0, y0), (x1, y1), (x2, y2), (x3, y3) = cubic
+    parts = []
+    for t, weight in _GAUSS:
+        s = 1.0 - t
+        x = s * s * s * x0 + 3.0 * s * s * t * x1 + 3.0 * s * t * t * x2 \
+            + t * t * t * x3
+        y = s * s * s * y0 + 3.0 * s * s * t * y1 + 3.0 * s * t * t * y2 \
+            + t * t * t * y3
+        dx = 3.0 * s * s * (x1 - x0) + 6.0 * s * t * (x2 - x1) \
+            + 3.0 * t * t * (x3 - x2)
+        dy = 3.0 * s * s * (y1 - y0) + 6.0 * s * t * (y2 - y1) \
+            + 3.0 * t * t * (y3 - y2)
+        parts.append(weight * (x * dy - y * dx))
+    return 0.5 * math.fsum(parts)
+
+
+def _fsum_dot(a: np.ndarray, b: np.ndarray) -> float:
+    """Exactly rounded sum of products, independent of numpy's reduction."""
+    return math.fsum((a * b).ravel().tolist())
+
+
+def _fit_span(points: np.ndarray, start: Point, end: Point,
+              leaving: tuple[float, float], arriving: tuple[float, float]
+              ) -> tuple[float, float, np.ndarray] | None:
+    """Handle lengths of the cubic from ``start`` to ``end``, leaving and
+    arriving along the given unit tangents, nearest ``points`` by least
+    squares, and each sample's parameter on it (refined by Newton's
+    method).  ``None`` where no positive handle lengths fit."""
+    p0 = np.array(start, dtype=np.float64)
+    p3 = np.array(end, dtype=np.float64)
+    t0 = np.array(leaving, dtype=np.float64)
+    t3 = np.array(arriving, dtype=np.float64)
+    steps = points[1:] - points[:-1]
+    lengths = np.sqrt(steps[:, 0] * steps[:, 0] + steps[:, 1] * steps[:, 1])
+    total = math.fsum(lengths.tolist())
+    if total <= _EPS:
+        return None
+    u = np.concatenate(([0.0], np.cumsum(lengths))) / total
+    u[-1] = 1.0
+    alpha = beta = 0.0
+    for iteration in range(4):
+        s = 1.0 - u
+        b0, b1, b2, b3 = s * s * s, 3.0 * s * s * u, 3.0 * s * u * u, u * u * u
+        a1 = b1[:, None] * t0
+        a2 = -b2[:, None] * t3
+        rest = points - (b0 + b1)[:, None] * p0 - (b2 + b3)[:, None] * p3
+        c11 = _fsum_dot(a1, a1)
+        c12 = _fsum_dot(a1, a2)
+        c22 = _fsum_dot(a2, a2)
+        x1 = _fsum_dot(rest, a1)
+        x2 = _fsum_dot(rest, a2)
+        det = c11 * c22 - c12 * c12
+        if abs(det) <= _EPS * max(c11 * c22, 1.0):
+            return None
+        alpha = (x1 * c22 - x2 * c12) / det
+        beta = (c11 * x2 - c12 * x1) / det
+        if alpha <= 0.0 or beta <= 0.0:
+            return None
+        if iteration == 3:
+            break
+        c1 = p0 + alpha * t0
+        c2 = p3 - beta * t3
+        # Newton's step on each sample's parameter
+        q = (b0[:, None] * p0 + b1[:, None] * c1 + b2[:, None] * c2
+             + b3[:, None] * p3)
+        d1 = (3.0 * (s * s)[:, None] * (c1 - p0) + 6.0 * (s * u)[:, None]
+              * (c2 - c1) + 3.0 * (u * u)[:, None] * (p3 - c2))
+        d2 = 6.0 * s[:, None] * (c2 - 2.0 * c1 + p0) \
+            + 6.0 * u[:, None] * (p3 - 2.0 * c2 + c1)
+        diff = q - points
+        num = diff[:, 0] * d1[:, 0] + diff[:, 1] * d1[:, 1]
+        den = (d1[:, 0] * d1[:, 0] + d1[:, 1] * d1[:, 1]
+               + diff[:, 0] * d2[:, 0] + diff[:, 1] * d2[:, 1])
+        step = np.where(np.abs(den) > _EPS, num / np.where(den == 0.0, 1.0, den),
+                        0.0)
+        u = np.clip(u - step, 0.0, 1.0)
+        u[0], u[-1] = 0.0, 1.0
+    return alpha, beta, u
+
+
+def _projected_distances(points: np.ndarray, u: np.ndarray, p0: np.ndarray,
+                         p3: np.ndarray, t0: np.ndarray, t3: np.ndarray,
+                         alphas: np.ndarray, betas: np.ndarray,
+                         monotone: bool) -> np.ndarray:
+    """Largest distance from ``points`` to each candidate cubic, one per
+    handle-length pair, each sample read at the parameter ``u`` gives it
+    after two Newton steps towards its foot.  With ``monotone``, a
+    candidate whose x or y turns back between samples reads infinite."""
+    a = alphas[:, None, None]
+    b = betas[:, None, None]
+    c1 = p0 + a * t0                          # (K, 1, 2)
+    c2 = p3 - b * t3
+    u = np.broadcast_to(u, (len(alphas), len(u)))[..., None]
+    for _ in range(2):
+        s = 1.0 - u
+        q = s * s * s * p0 + 3.0 * s * s * u * c1 + 3.0 * s * u * u * c2 \
+            + u * u * u * p3
+        d1 = 3.0 * s * s * (c1 - p0) + 6.0 * s * u * (c2 - c1) \
+            + 3.0 * u * u * (p3 - c2)
+        d2 = 6.0 * s * (c2 - 2.0 * c1 + p0) + 6.0 * u * (p3 - 2.0 * c2 + c1)
+        diff = q - points
+        num = diff[..., 0:1] * d1[..., 0:1] + diff[..., 1:2] * d1[..., 1:2]
+        den = (d1[..., 0:1] * d1[..., 0:1] + d1[..., 1:2] * d1[..., 1:2]
+               + diff[..., 0:1] * d2[..., 0:1] + diff[..., 1:2] * d2[..., 1:2])
+        safe = np.where(den > _EPS, den, 1.0)
+        u = np.clip(u - np.where(den > _EPS, num / safe, 0.0), 0.0, 1.0)
+    s = 1.0 - u
+    q = s * s * s * p0 + 3.0 * s * s * u * c1 + 3.0 * s * u * u * c2 \
+        + u * u * u * p3
+    diff = q - points
+    out = np.sqrt((diff[..., 0] * diff[..., 0]
+                   + diff[..., 1] * diff[..., 1]).max(axis=1))
+    if monotone:
+        d1 = 3.0 * s * s * (c1 - p0) + 6.0 * s * u * (c2 - c1) \
+            + 3.0 * u * u * (p3 - c2)
+        turns = ((d1[:, 1:, :] * d1[:, :-1, :]) < 0.0).any(axis=(1, 2))
+        out = np.where(turns, np.inf, out)
+    return out
+
+
+class _Run:
+    """A smooth run of curve pieces between two nodes a refit keeps."""
+
+    def __init__(self, pieces: Sequence[CubicSegment],
+                 tangents: Sequence[tuple[float, float]]):
+        self.pieces = list(pieces)
+        self.tangents = list(tangents)      # one per node, ends included
+        self.counts = [_sample_count(piece) for piece in self.pieces]
+        self.offsets = [0]
+        for count in self.counts:
+            self.offsets.append(self.offsets[-1] + count)
+        self.points = _bezier_points(self.pieces, self.counts)
+        self.extremes = [bool(_extrema_parameters(piece))
+                         for piece in self.pieces]
+
+    def fit(self, first: int, last: int,
+            tolerance: float) -> CubicSegment | None:
+        """One cubic for pieces ``first`` up to (not including) ``last``
+        within ``tolerance``, or ``None``.
+
+        The handle lengths start at the least-squares fit and, where that
+        misses the tolerance by no more than :data:`_REFIT_SEARCH` times,
+        are searched for the smallest largest distance from the pieces'
+        samples to the cubic.  The answer is then read both ways on dense
+        samples (:func:`_distance_to_polyline`) and refused past the
+        tolerance."""
+        points = self.points[self.offsets[first]:self.offsets[last] + 1]
+        start, end = self.pieces[first][0], self.pieces[last - 1][3]
+        leaving, arriving = self.tangents[first], self.tangents[last]
+        # the fit and its search read every few samples; the answer is
+        # read on all of them
+        sparse = points[::max(1, (len(points) - 1) // _REFIT_SEARCH_SAMPLES)]
+        if not np.array_equal(sparse[-1], points[-1]):
+            sparse = np.concatenate((sparse, points[-1:]))
+        found = _fit_span(sparse, start, end, leaving, arriving)
+        if found is None:
+            return None
+        alpha, beta, u = found
+        monotone = not any(self.extremes[first:last])
+        p0 = np.array(start, dtype=np.float64)
+        p3 = np.array(end, dtype=np.float64)
+        t0 = np.array(leaving, dtype=np.float64)
+        t3 = np.array(arriving, dtype=np.float64)
+
+        def cubic(a: float, b: float) -> CubicSegment:
+            return (start, (start[0] + a * leaving[0], start[1] + a * leaving[1]),
+                    (end[0] - b * arriving[0], end[1] - b * arriving[1]), end)
+
+        best = float(_projected_distances(
+            sparse, u, p0, p3, t0, t3, np.array([alpha]), np.array([beta]),
+            monotone)[0])
+        if best > _REFIT_SEARCH * tolerance:
+            return None
+        # The answer holds the pieces' area: the area a cubic with these
+        # ends and tangents encloses against its chord is bilinear in its
+        # two handle lengths, so each length of the first handle has one
+        # length of the second that holds it.  The first is searched over a
+        # range about the least-squares length, narrowed each round.
+        target = math.fsum(_cubic_area(piece)
+                           for piece in self.pieces[first:last])
+        f00 = _cubic_area(cubic(0.0, 0.0))
+        g1 = _cubic_area(cubic(1.0, 0.0)) - f00
+        g2 = _cubic_area(cubic(0.0, 1.0)) - f00
+        g3 = _cubic_area(cubic(1.0, 1.0)) - f00 - g1 - g2
+        best, centre, span = math.inf, alpha, 0.5 * alpha
+        for _ in range(_REFIT_ROUNDS):
+            alphas = centre + span * _STEPS
+            den = g2 + g3 * alphas
+            safe = np.where(den != 0.0, den, 1.0)
+            betas = np.where(den != 0.0, (target - f00 - g1 * alphas) / safe,
+                             -1.0)
+            usable = (alphas > 0.0) & (betas > 0.0)
+            readings = _projected_distances(
+                sparse, u, p0, p3, t0, t3, np.where(usable, alphas, 1.0),
+                np.where(usable, betas, 1.0), monotone)
+            readings = np.where(usable, readings, np.inf)
+            index = int(np.argmin(readings))
+            if readings[index] < best:
+                best = float(readings[index])
+                alpha, beta = float(alphas[index]), float(betas[index])
+                centre = alpha
+            if best <= tolerance:
+                break
+            span *= 0.25
+        if best > tolerance:
+            return None
+        if monotone and _extrema_parameters(cubic(alpha, beta)):
+            return None                       # it would add an extreme
+        answer = cubic(alpha, beta)
+        drawn = _bezier_points((answer,), (max(8, len(points) - 1),))
+        if max(_distance_to_polyline(points, drawn),
+               _distance_to_polyline(drawn, points)) > tolerance:
+            return None
+        return answer
+
+    def turned(self, index: int, tolerance: float) -> CubicSegment:
+        """Piece ``index`` kept, its handles turned onto the shared tangents
+        of its two nodes where that holds the tolerance."""
+        piece = self.pieces[index]
+        p0, c1, c2, p3 = piece
+        t0, t3 = self.tangents[index], self.tangents[index + 1]
+        a = math.sqrt((c1[0] - p0[0]) ** 2 + (c1[1] - p0[1]) ** 2)
+        b = math.sqrt((p3[0] - c2[0]) ** 2 + (p3[1] - c2[1]) ** 2)
+        turned = (p0, (p0[0] + a * t0[0], p0[1] + a * t0[1]),
+                  (p3[0] - b * t3[0], p3[1] - b * t3[1]), p3)
+        if turned == piece:
+            return piece
+        points = self.points[self.offsets[index]:self.offsets[index + 1] + 1]
+        drawn = _bezier_points((turned,), (self.counts[index],))
+        if max(_distance_to_polyline(points, drawn),
+               _distance_to_polyline(drawn, points)) > tolerance:
+            return piece
+        return turned
+
+    def refit(self, tolerance: float) -> list[CubicSegment] | None:
+        """The fewest cubics, greedily from the run's start, each ending at
+        one of the run's nodes; ``None`` where that is no fewer pieces."""
+        count = len(self.pieces)
+        spans: list[tuple[int, int, CubicSegment | None]] = []
+        first = 0
+        while first < count:
+            best: tuple[int, CubicSegment | None] = (first + 1, None)
+            low, high = first + 2, count
+            while low <= high:
+                middle = (low + high) // 2
+                cubic = self.fit(first, middle, tolerance)
+                if cubic is None:
+                    high = middle - 1
+                else:
+                    best = (middle, cubic)
+                    low = middle + 1
+            spans.append((first, best[0], best[1]))
+            first = best[0]
+        if len(spans) >= count:
+            return None
+        return [cubic if cubic is not None else self.turned(first, tolerance)
+                for first, _, cubic in spans]
+
+
+def _is_flat(cubic: CubicSegment) -> bool:
+    return _is_line(cubic, _STRAIGHT)
+
+
+def _refit_contour(contour: Contour, tolerance: float,
+                   corner_cos: float) -> Contour:
+    count = len(contour)
+    if count < 3:
+        return contour
+    flat = [_is_flat(piece) for piece in contour]
+    # the tangent each node keeps, or None where it is no smooth joint
+    kept: list[tuple[float, float] | None] = []
+    anchor: list[bool] = []
+    for index in range(count):
+        before, after = contour[index - 1], contour[index]
+        arriving, leaving = _arriving(before), _leaving(after)
+        if flat[index - 1] or flat[index] or arriving is None or leaving is None:
+            anchor.append(True)
+            kept.append(None)
+            continue
+        if (arriving[0] * leaving[0] + arriving[1] * leaving[1]) < corner_cos:
+            anchor.append(True)
+            kept.append(None)
+            continue
+        shared = _direction((arriving[0] + leaving[0],
+                             arriving[1] + leaving[1]))
+        axis = _on_axis(shared) if shared is not None else None
+        anchor.append(axis is not None or shared is None)
+        kept.append(axis if axis is not None else shared)
+    if not any(anchor):
+        return contour
+    origin = anchor.index(True)
+    order = [(origin + step) % count for step in range(count)]
+    out: list[CubicSegment] = []
+    changed = False
+    position = 0
+    while position < count:
+        index = order[position]
+        if flat[index]:
+            out.append(contour[index])
+            position += 1
+            continue
+        run = [index]
+        position += 1
+        while position < count and not anchor[order[position]] \
+                and not flat[order[position]]:
+            run.append(order[position])
+            position += 1
+        if len(run) < 2:
+            out.append(contour[index])
+            continue
+        pieces = [contour[i] for i in run]
+        if all(float(value).is_integer() for piece in pieces
+               for point in piece for value in point):
+            # already on the whole-unit grid: a rounded run is finished,
+            # and refitting it again would add its deviation to the last
+            out.extend(pieces)
+            continue
+        tangents = []
+        for step, i in enumerate(run):
+            if step == 0:
+                leaving = _leaving(contour[i])
+                axis = _on_axis(leaving) if leaving is not None else None
+                tangents.append(axis or leaving)
+            else:
+                tangents.append(kept[i])
+        arriving = _arriving(contour[run[-1]])
+        axis = _on_axis(arriving) if arriving is not None else None
+        tangents.append(axis or arriving)
+        if any(tangent is None for tangent in tangents):
+            out.extend(pieces)
+            continue
+        refitted = _Run(pieces, tangents).refit(tolerance)
+        if refitted is None:
+            out.extend(pieces)
+            continue
+        out.extend(refitted)
+        changed = True
+    if not changed:
+        return contour
+    # start where the input did when that node survives, else at the first
+    # node after it that does
+    starts = {piece[0]: position for position, piece in enumerate(out)}
+    for step in range(count):
+        node = contour[(step) % count][0]
+        if node in starts:
+            at = starts[node]
+            return tuple(out[at:] + out[:at])
+    return tuple(out)  # pragma: no cover - the first anchor always survives
+
+
+def refit_curves(contours: Sequence[Contour], *,
+                 tolerance: float | None = None,
+                 corner_degrees: float = CORNER_DEGREES
+                 ) -> tuple[Contour, ...]:
+    """Refit each smooth run of curve pieces as the fewest cubics (§8 pass 4b).
+
+    Rule, 2026-12-10.  A run is a stretch of curve pieces whose every
+    interior node is smooth: its two tangents part by no more than
+    ``corner_degrees`` and neither is horizontal or vertical.  A run ends at
+    a corner, at a line and at every horizontal or vertical extreme, and
+    each of those nodes is kept with its tangents (an extreme's set exactly
+    on its axis, so its handle is horizontal or vertical).  Each run is
+    replaced, greedily from its start, by the fewest cubics that each span
+    whole pieces of it: a cubic keeps the tangents at its two ends, so every
+    node inside a refitted run is G1; it holds the pieces' own area against
+    their chord exactly; it may not turn through a horizontal or vertical
+    the pieces it replaces do not; and it stands within ``tolerance`` of
+    them both ways (Hausdorff) on samples every two units.  A piece left
+    alone between refitted ones has its handles turned onto the shared
+    tangents where that holds the tolerance.  A run that cannot be drawn in
+    fewer pieces, and a run whose every coordinate is already a whole unit,
+    is left exactly as it is, so the pass is a no-op on its own rounded
+    output and :func:`clean` stays idempotent.
+
+    The numbers.  ``corner_degrees`` 1: of the curve-to-curve nodes the six
+    shipped builds and the transitional draft carry after pass 4 (seed 7),
+    8,779 part by under 0.01 degrees and 339 by under 0.5; a break of a
+    degree or more is drawn by the renderer, not left by its sampling, and
+    is kept.  ``tolerance`` 0.25 units, read on ``serif-slab`` (renderer
+    ``serif``) and ``neutral-grotesque`` (``grotesque``): whole-font points
+    7122 and 5848 with no refit, 4983 and 4008 at 0.1, 4570 and 3491 at
+    0.25, 4239 and 3230 at 0.5: past 0.25 the deviation doubles for 7% fewer
+    points.  At 0.25 a refit moves the outline half as far as rounding a
+    point to the whole-unit grid can (0.5 along an axis); the rounded
+    outline stood at most 0.845 and 1.055 units from the unrounded one
+    without the pass and 0.703 and 0.688 with it.
+    """
+    if tolerance is None:
+        tolerance = REFIT_TOLERANCE
+    out: list[Contour] = []
+    for contour in contours:
+        out.append(_refit_contour(contour, tolerance,
+                                  math.cos(math.radians(corner_degrees))
+                                  if corner_degrees != CORNER_DEGREES
+                                  else _CORNER_COS))
+    return tuple(out)
+
+
+# ---------------------------------------------------------------------------
 # pass 5: rounding
 # ---------------------------------------------------------------------------
 
@@ -1130,13 +1650,23 @@ def clean(contours: Iterable[Contour], *, glyph: ResolvedGlyph | None = None,
     #   (the monoline `M` defect: the left stem's rail and the left
     #   diagonal's rail arrive at the cap line 0.4 units apart).
     #
+    # The refit sits between the merges and the rounding: after the union and
+    # the extrema, so the runs it reads are the final outline's and every
+    # extreme is already a node it keeps; after the merges, so a piece under
+    # half a unit is gone before it can read as a corner; and before the
+    # rounding, which then rounds long handles rather than short ones.  A
+    # rounded run is left as it is (see refit_curves), so the iteration adds
+    # no second refit on top of the first.
+    #
     # Both caps are guards, never reached in practice.
     for _ in range(_CHAIN_PASSES):
         stage = union(result)
         stage = normalize_directions(stage)
         stage = insert_extrema(stage)
         for _ in range(_REDUCE_ROUND_PASSES):
-            reduced = round_coordinates(reduce_points(stage, tolerance=tolerance))
+            reduced = round_coordinates(refit_curves(
+                reduce_points(stage, tolerance=tolerance),
+                tolerance=REFIT_TOLERANCE))
             if reduced == stage:
                 break
             stage = reduced

@@ -2,7 +2,7 @@
   "$schema_note": "The release gates' recorded bar (EVALUATION-POPULATION \u00a72.2/\u00a72.3, TEST-PLAN \u00a7'The two tier gates').  Written ONLY by tools/record_population_gates.py; read by tests/test_population_gates.py.  Every number here is a value the tree reached, never a threshold anyone chose.",
   "notes": [],
   "recorded": {
-    "commit": "91160de",
+    "commit": "e74b53a",
     "date": "2026-12-10",
     "tool": "tools/record_population_gates.py"
   },
@@ -117,8 +117,8 @@
         "glyphs_banded": 100,
         "glyphs_below_band": 0,
         "glyphs_in_band": 85,
-        "median_inside_envelope": 0.7651,
-        "median_soft_iou": 0.4222,
+        "median_inside_envelope": 0.7652,
+        "median_soft_iou": 0.4225,
         "n_faces": 75,
         "n_glyphs": 100
       },
@@ -128,8 +128,8 @@
         "glyphs_banded": 100,
         "glyphs_below_band": 0,
         "glyphs_in_band": 60,
-        "median_inside_envelope": 0.7525,
-        "median_soft_iou": 0.4494,
+        "median_inside_envelope": 0.7526,
+        "median_soft_iou": 0.4495,
         "n_faces": 75,
         "n_glyphs": 100
       },
@@ -139,8 +139,8 @@
         "glyphs_banded": 100,
         "glyphs_below_band": 0,
         "glyphs_in_band": 74,
-        "median_inside_envelope": 0.757,
-        "median_soft_iou": 0.4346,
+        "median_inside_envelope": 0.7571,
+        "median_soft_iou": 0.4347,
         "n_faces": 75,
         "n_glyphs": 100
       },
@@ -150,7 +150,7 @@
         "glyphs_banded": 100,
         "glyphs_below_band": 0,
         "glyphs_in_band": 70,
-        "median_inside_envelope": 0.6745,
+        "median_inside_envelope": 0.6744,
         "median_soft_iou": 0.4428,
         "n_faces": 75,
         "n_glyphs": 100
@@ -161,8 +161,8 @@
         "glyphs_banded": 100,
         "glyphs_below_band": 0,
         "glyphs_in_band": 74,
-        "median_inside_envelope": 0.757,
-        "median_soft_iou": 0.4346,
+        "median_inside_envelope": 0.7571,
+        "median_soft_iou": 0.4347,
         "n_faces": 75,
         "n_glyphs": 100
       },
@@ -172,7 +172,7 @@
         "glyphs_banded": 100,
         "glyphs_below_band": 0,
         "glyphs_in_band": 74,
-        "median_inside_envelope": 0.757,
+        "median_inside_envelope": 0.7571,
         "median_soft_iou": 0.4314,
         "n_faces": 75,
         "n_glyphs": 100
