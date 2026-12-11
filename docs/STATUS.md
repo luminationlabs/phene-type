@@ -8,14 +8,14 @@ Every row below is a reading, not a target: run the command and the tree says it
 | corpus | 101 characters OK | `phene-type validate` |
 | magnitudes in descriptions | 0 authored, 0 in the registry | `phene-type ledger --gate` |
 | ledger | 305 rows, 8 unmeasured | `phene-type ledger --gate` |
-| population evidence | 1,434 rows, 0 findings | `phene-type evidence` |
+| population evidence | 1,445 rows, 0 findings | `phene-type evidence` |
 | shipped genomes | 6: 4 styles (`demo-contrast`, `humanist`, `neutral-grotesque`, `serif-slab`) and 2 test variants (`test-double-storey`, `test-single-storey`); drawn 5 by `grotesque`, 1 by `serif`, the renderer each genome names | `python -c "from phene_type import api; print(api.shipped_genomes())"` |
 | preview genomes | 0 (none; a preview is installed, not shipped, not signed, not in the tier record) | `python -c "from phene_type import api; print(api.preview_genomes())"` |
 | renderers | 7: 3 standard, 4 showcase (`broadnib`, `handdrawn`, `inline`, `stencil`; built and checked, not scored) | `python -c "from phene_type import api; print(api.renderers(), api.renderers.showcase())"` |
 | reference fonts the manifest names | 102 entries: 72 population faces (2 of them proprietary, measured locally and never fetched), 24 weight instances outside the population, 6 other references (how many are on this disk: the command) | `phene-type fonts check` |
 | files naming a reference font outside `refdata/fonts.yaml` | 0 | `pytest tests/test_face_names.py` |
-| fast suite | 2,611 tests | `pytest --collect-only -q` |
-| specimen sign-off | 6 of 6 shipped builds signed on their current outlines (sheets are signed at release; last signed 2026-12-10) | `python tools/specimen_signoff.py --check` |
+| fast suite | 2,615 tests | `pytest --collect-only -q` |
+| specimen sign-off | 0 of 6 shipped builds signed on their current outlines (sheets are signed at release; last signed 2026-12-10) | `python tools/specimen_signoff.py --check` |
 | regeneration runner | 5 default stages, 8 with `--full --suite` | `python tools/regenerate_all.py --list` |
 <!-- status: end -->
 

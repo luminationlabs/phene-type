@@ -276,6 +276,32 @@ _TOUCH_TOLERANCE = 1.0
 _MIN_EXTREME_COSINE = 0.5
 #: Curvature samples per rail when looking for offset folds.
 _FOLD_SAMPLES = 96
+#: **A rail turns no tighter towards its own white than a disc of this
+#: many stems rolls** (:meth:`_Stroke.rounded_rail`, rule 2026-12-10).  The
+#: double-storey a's bowl counter is the round counter whose stroke turns
+#: tightest, and the population p05 of its least radius of curvature, read
+#: over 0.15 stems of arc either side and clear of the stem's join, is 0.527
+#: stems (``a_counter_least_radius_over_lc_stem``,
+#: ``tools/measure_bowl_modulation.py``: population mean 0.718, serif class
+#: 0.672, slab faces 0.595-0.811): nineteen faces in twenty turn their
+#: counter wider, so the rule draws no turn tighter than the references and
+#: leaves the counters they already turn wider alone.  Read by the same
+#: instrument before the rule, the slab's a turned at 0.348 stems at its own
+#: weight and 0.126 at weight 1.4, where its inner rail folded.
+COUNTER_RADIUS_STEMS = 0.527
+#: Samples per stroke when looking for where a rail turns tighter than the
+#: counter's disc (:meth:`_Stroke.rounded_rail`).
+_ROUNDING_SAMPLES = 480
+#: A disc fits where no other edge comes nearer its centre than this share
+#: of its radius, and its own rail beyond the stretch it rounds by more than
+#: this many of ``u`` either side (the rail meets the disc there).
+_DISC_FIT = 0.97
+_DISC_SLACK_U = 0.01
+#: Samples per stroke and side for the glyph's ink the disc reads.
+_INK_SAMPLES = 160
+#: A disc's arc that moves its rail by less than this many font units -- the
+#: grid the outline is rounded to -- is not drawn.
+_ROUNDING_GRID = 1.0
 #: Flattening samples per rail piece when looking for where a folded rail's
 #: two wings cross (:func:`_without_swallowtails`).
 _CROSSING_SAMPLES = 16
@@ -565,6 +591,21 @@ class _Stroke:
         dataclasses.field(default_factory=dict)
     #: the rail that faces the bowl's counter
     inner: str = "left"
+    #: the radius, in font units, of the disc a rail's white side holds
+    #: everywhere (:data:`COUNTER_RADIUS_STEMS` x the stem); 0 draws every
+    #: rail as its offset.  Set by :func:`_build_strokes`.
+    white_radius: float = 0.0
+    #: per side, the stretches where the rail turns tighter than
+    #: ``white_radius`` and takes the disc's arc instead:
+    #: ``(u_a, u_b, centre, angle at u_a, sweep, radius at u_a, at u_b)``;
+    #: filled on first use
+    roundings: dict[str, tuple[tuple[float, ...], ...]] = \
+        dataclasses.field(default_factory=dict)
+    #: the glyph's ink as the disc reads it: ``(edge points, the stroke and
+    #: side and ``u`` each lies on, centreline points, their half-weights)``
+    #: over every stroke of the glyph (:func:`_glyph_ink`); ``None`` reads no
+    #: other ink
+    ink: tuple | None = None
 
     # -- widths --------------------------------------------------------------
     def walked(self, u: float) -> float:
@@ -761,12 +802,180 @@ class _Stroke:
         a, b = self.centre(lo), self.centre(hi)
         return geom.unit((b[0] - a[0], b[1] - a[1]))
 
-    def rail_point(self, u: float, side: str) -> Point:
+    def offset_point(self, u: float, side: str) -> Point:
+        """The rail's point at ``u`` as the plain offset of the centreline."""
         normal = geom.left_normal(self.direction(u))
         distance = self.half(u, side)
         if side == "right":
             distance = -distance
         return geom.shift(self.centre(u), normal, distance)
+
+    def rail_point(self, u: float, side: str) -> Point:
+        """The rail's point at ``u``: the offset, or the disc's arc where the
+        offset turns tighter than the white side holds
+        (:meth:`rounded_rail`)."""
+        for u_a, u_b, centre, angle, sweep, r_a, r_b in self.rounded_rail(side):
+            if u_a < u < u_b:
+                share = (u - u_a) / (u_b - u_a)
+                theta = angle + sweep * share
+                # the radius each end reads, so the arc meets the offset
+                # exactly where it leaves it
+                radius = r_a + (r_b - r_a) * share
+                return (centre[0] + radius * math.cos(theta),
+                        centre[1] + radius * math.sin(theta))
+        return self.offset_point(u, side)
+
+    def rounded(self, u: float, side: str) -> bool:
+        """Whether ``u`` lies on a stretch the disc's arc replaces."""
+        return any(u_a <= u <= u_b for u_a, u_b, *_ in self.rounded_rail(side))
+
+    def _disc_is_white(self, centre: Point, radius: float, side: str,
+                       u_a: float, u_b: float) -> bool:
+        """Whether the disc about ``centre`` lies in the glyph's white: no
+        edge of any stroke inside it but this rail's own between ``u_a`` and
+        ``u_b``, and its centre in no stroke's ink.  A disc that does not fit
+        -- a counter narrower than it, or a rail running inside another
+        stroke's ink, as a bowl's does into its stem -- rounds nothing."""
+        if self.ink is None:
+            return True
+        edges, owners, centres, halves = self.ink
+        d = np.hypot(edges[:, 0] - centre[0], edges[:, 1] - centre[1])
+        mine = (owners[:, 0] == id(self)) & (owners[:, 1] == (0 if side == "left" else 1)) \
+            & (owners[:, 2] >= u_a - _DISC_SLACK_U) & (owners[:, 2] <= u_b + _DISC_SLACK_U)
+        if np.any((d < _DISC_FIT * radius) & ~mine):
+            return False
+        inside = np.hypot(centres[:, 0] - centre[0], centres[:, 1] - centre[1]) < halves
+        return not bool(np.any(inside))
+
+    def rounded_rail(self, side: str) -> tuple[tuple, ...]:
+        """Where this rail turns towards its own white tighter than a disc
+        of ``white_radius`` rolls, and the disc's arc that stands there.
+
+        **A counter is never sharper than the disc it holds** (rule,
+        2026-12-10; :data:`COUNTER_RADIUS_STEMS`).  The disc rolls along the
+        rail's white side, its centre on the rail offset again by its radius
+        along the rail's own normal; where the rail turns tighter than the
+        disc, that centre's path crosses itself, and the disc rests there
+        against the rail at the two points either side.  The rail between
+        them is the disc's arc, tangent to the rail at both ends.  The
+        offset that folds (the centreline curling tighter than the
+        half-width) is the deepest case of the same thing and takes the
+        same arc, so a fold leaves no corner.  Two stretches closer than the
+        disc's radius are one stretch.  A stretch reaching within the
+        disc's radius of either end of the stroke is left as it is: an end
+        is a cap's or a junction's, not a counter's.  A ``spine`` is never
+        rounded: its turns are its own measured fullness (``s_spine_exponent``
+        through ``$spine.tension``).  Nor is a stretch whose disc
+        does not lie in the glyph's white (:meth:`_disc_is_white`): a
+        counter narrower than the disc, or a rail running inside another
+        stroke's ink, holds no disc, and an arc there would carve the
+        counter or open a sliver at the join.
+        """
+        if side in self.roundings:
+            return self.roundings[side]
+        self.roundings[side] = ()
+        radius = self.white_radius
+        if radius <= 0.0 or self.length < 2.0 * radius or self.closed:
+            return ()
+        n = _ROUNDING_SAMPLES
+        us = [k / n for k in range(n + 1)]
+        points = [self.offset_point(u, side) for u in us]
+        centres: list[Point] = []
+        for k in range(n + 1):
+            a, b = points[max(0, k - 1)], points[min(n, k + 1)]
+            d = (b[0] - a[0], b[1] - a[1])
+            length = math.hypot(*d)
+            if length < 1e-9:
+                d = self.direction(us[k])
+                length = 1.0
+            # the white side: left of travel for the left rail
+            normal = (-d[1] / length, d[0] / length)
+            if side == "right":
+                normal = (-normal[0], -normal[1])
+            centres.append((points[k][0] + radius * normal[0],
+                            points[k][1] + radius * normal[1]))
+        # where the rail turns towards its white tighter than the disc
+        tight: list[int] = []
+        for k in range(1, n):
+            a, b, c = points[k - 1], points[k], points[k + 1]
+            cross = (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0])
+            if side == "right":
+                cross = -cross
+            ab, bc, ca = math.dist(a, b), math.dist(b, c), math.dist(a, c)
+            folded = ((b[0] - a[0]) * (c[0] - b[0]) + (b[1] - a[1]) * (c[1] - b[1])) < 0.0
+            if folded or (cross > 0.0 and 2.0 * cross * radius > ab * bc * ca):
+                tight.append(k)
+        if not tight:
+            return ()
+        # stretches closer than the disc's radius are one: the disc that
+        # rests in one reaches over the rail between
+        regions: list[list[int]] = []
+        for k in tight:
+            if regions and (k - regions[-1][1] <= 2
+                            or self.walked(us[k]) - self.walked(us[regions[-1][1]])
+                            < radius):
+                regions[-1][1] = k
+            else:
+                regions.append([k, k])
+        array = np.asarray(centres, dtype=float)
+
+        def crossing(k0: int, k1: int) -> tuple[float, float, Point] | None:
+            # the disc's centre path crosses itself around the region:
+            # walking back from the region, the first segment that crosses
+            # the path beyond it, at the nearest such crossing
+            first = k1 + 1
+            for i in range(k0 - 1, -1, -1):
+                if first > n - 1:
+                    return None
+                p0 = array[i]
+                d0 = array[i + 1] - p0
+                q0 = array[first:n]
+                d1 = array[first + 1:n + 1] - q0
+                delta = q0 - p0
+                den = d0[0] * d1[:, 1] - d0[1] * d1[:, 0]
+                usable = np.abs(den) >= 1e-12
+                safe = np.where(usable, den, 1.0)
+                s_i = (delta[:, 0] * d1[:, 1] - delta[:, 1] * d1[:, 0]) / safe
+                t_j = (delta[:, 0] * d0[1] - delta[:, 1] * d0[0]) / safe
+                hits = np.nonzero(usable & (s_i >= 0.0) & (s_i <= 1.0)
+                                  & (t_j >= 0.0) & (t_j <= 1.0))[0]
+                if len(hits):
+                    hit = int(hits[0])
+                    j = first + hit
+                    centre = (float(p0[0] + s_i[hit] * d0[0]),
+                              float(p0[1] + s_i[hit] * d0[1]))
+                    return (i + float(s_i[hit])) / n, (j + float(t_j[hit])) / n, centre
+            return None
+
+        found = [(k0, k1, crossing(k0, k1)) for k0, k1 in regions]
+        found = [f for f in found if f[2] is not None]
+        out: list[tuple] = []
+        for _k0, _k1, (u_a, u_b, centre) in found:
+            if self.walked(u_a) < radius or self.length - self.walked(u_b) < radius:
+                continue                        # runs into an end
+            if not self._disc_is_white(centre, radius, side, u_a, u_b):
+                continue                        # the disc does not fit there
+            pa, pb = self.offset_point(u_a, side), self.offset_point(u_b, side)
+            angle_a = math.atan2(pa[1] - centre[1], pa[0] - centre[0])
+            angle_b = math.atan2(pb[1] - centre[1], pb[0] - centre[0])
+            sweep = (angle_b - angle_a + math.pi) % (2.0 * math.pi) - math.pi
+            r_a, r_b = math.dist(pa, centre), math.dist(pb, centre)
+            # a stretch the arc moves by less than the integer grid the
+            # outline is rounded to is left as the offset draws it
+            moved = 0.0
+            for k in range(1, 16):
+                share = k / 16.0
+                u = u_a + (u_b - u_a) * share
+                theta = angle_a + sweep * share
+                radius_k = r_a + (r_b - r_a) * share
+                arc = (centre[0] + radius_k * math.cos(theta),
+                       centre[1] + radius_k * math.sin(theta))
+                moved = max(moved, math.dist(arc, self.offset_point(u, side)))
+            if moved < _ROUNDING_GRID:
+                continue
+            out.append((u_a, u_b, centre, angle_a, sweep, r_a, r_b))
+        self.roundings[side] = tuple(out)
+        return self.roundings[side]
 
     def curvature(self, u: float) -> float:
         """Signed curvature of the displaced centerline (positive turns left)."""
@@ -819,11 +1028,18 @@ def _rail_with_folds(stroke: _Stroke, side: str, u0: float, u1: float,
     """
     count = len(stroke.cubics)
     knots = [k / count for k in range(1, count)]
+    # a stretch the counter's disc rounds is fitted on its own: the arc
+    # meets the offset tangent, but its speed in ``u`` is not the offset's
+    stretches = [(u_a, u_b) for u_a, u_b, *_ in stroke.rounded_rail(side)]
+    rounds = sorted({u for stretch in stretches for u in stretch})
+    knots = sorted({k for k in knots
+                    if not any(a < k < b for a, b in stretches)} | set(rounds))
     bounds = [u0] + [k for k in knots if u0 + 1e-9 < k < u1 - 1e-9] + [u1]
     spans: list[list[float]] = []      # [a, b, length]
     for a, b in zip(bounds, bounds[1:]):
         length = stroke.walked(b) - stroke.walked(a)
-        if spans and (length < _RAIL_MIN_SPAN or spans[-1][2] < _RAIL_MIN_SPAN):
+        if spans and a not in rounds and (
+                length < _RAIL_MIN_SPAN or spans[-1][2] < _RAIL_MIN_SPAN):
             spans[-1][1] = b
             spans[-1][2] += length
         else:
@@ -885,6 +1101,33 @@ def _arc_length_parameter(stroke: _Stroke, u0: float, u1: float
     return u_of
 
 
+def _rail_length_parameter(stroke: _Stroke, side: str, u0: float, u1: float,
+                           samples: int = 256) -> Callable[[float], float]:
+    """``tau in [0, 1] -> u`` over ``[u0, u1]``, uniform in the RAIL's own
+    arc length.  Beside a stretch the counter's disc rounds, the rail runs
+    far slower than its centreline (the offset's speed is ``1 - h k`` of
+    it, and the disc stands where that nears 0), and a fit in the
+    centreline's parameter halves itself into slivers chasing the change
+    of speed; the rail's own length is even through it."""
+    us = [u0 + (u1 - u0) * k / samples for k in range(samples + 1)]
+    points = [stroke.rail_point(u, side) for u in us]
+    cum = [0.0]
+    for a, b in zip(points, points[1:]):
+        cum.append(cum[-1] + math.dist(a, b))
+    total = cum[-1]
+    if total <= 1e-9:
+        return lambda tau: u0 + (u1 - u0) * tau
+
+    def u_of(tau: float) -> float:
+        target = min(max(tau, 0.0), 1.0) * total
+        k = min(max(bisect.bisect_right(cum, target) - 1, 0), samples - 1)
+        span = cum[k + 1] - cum[k]
+        f = 0.0 if span <= 0.0 else (target - cum[k]) / span
+        return us[k] + (us[k + 1] - us[k]) * f
+
+    return u_of
+
+
 #: Gauss-Legendre nodes and weights on [-1, 1], eight points.
 _GAUSS = (
     (-0.9602898564975363, 0.1012285362903763), (-0.7966664774136267, 0.2223810344533745),
@@ -909,6 +1152,9 @@ def _rail_span(stroke: _Stroke, side: str, u0: float, u1: float,
     one_cubic = int(math.floor(u0 * count + 1e-9)) == int(math.ceil(u1 * count - 1e-9)) - 1
     u_of = (lambda tau: u0 + (u1 - u0) * tau) if one_cubic \
         else _arc_length_parameter(stroke, u0, u1)
+    ends = {u for u_a, u_b, *_ in stroke.rounded_rail(side) for u in (u_a, u_b)}
+    if u0 in ends or u1 in ends:
+        u_of = _rail_length_parameter(stroke, side, u0, u1)
 
     def f(tau: float) -> Point:
         return stroke.rail_point(u_of(tau), side)
@@ -921,6 +1167,8 @@ def _rail_span(stroke: _Stroke, side: str, u0: float, u1: float,
         u = u_of(tau)
         signed = stroke.half(u, side) * stroke.curvature(u)
         folded = (signed > 1.0) if side == "left" else (signed < -1.0)
+        # a stretch the counter's disc rounds is drawn as its arc, not dropped
+        folded = folded and not stroke.rounded(u, side)
         if not folded and start is None:
             start = tau
         elif folded and start is not None:
@@ -3120,6 +3368,10 @@ def _build_strokes(glyph: ResolvedGlyph) -> dict[str, _Stroke]:
             and math.dist(cubics[0][0], cubics[-1][3]) <= 1e-6,
             reliefs=tuple(reliefs),
             width_cap=_dot_width_cap(segment, cubics, glyph),
+            # a spine's turns are its own row's (`s_spine_exponent`, through
+            # `$spine.tension`), not a counter's: the disc rounds no spine
+            white_radius=0.0 if segment.role == "spine" else _renderer_number(
+                glyph, "counter_radius", COUNTER_RADIUS_STEMS) * stem,
         )
         if segment.seat is not None:
             # leaves a dot from inside it: the law, scaled to the width the
@@ -3139,7 +3391,32 @@ def _build_strokes(glyph: ResolvedGlyph) -> dict[str, _Stroke]:
     _relief_sides(glyph, strokes, attachments)
     _shoulder_ramps(glyph, strokes)
     _tangent_weights(glyph, strokes)
+    _glyph_ink(strokes)
     return strokes
+
+
+def _glyph_ink(strokes: Mapping[str, _Stroke]) -> None:
+    """Every stroke's edges and centreline, sampled, for the counter's disc
+    to read (:meth:`_Stroke._disc_is_white`); shared by the glyph's strokes."""
+    edges: list[Point] = []
+    owners: list[tuple[float, float, float]] = []
+    centres: list[Point] = []
+    halves: list[float] = []
+    if all(stroke.white_radius <= 0.0 for stroke in strokes.values()):
+        return
+    for stroke in strokes.values():
+        for k in range(_INK_SAMPLES + 1):
+            u = k / _INK_SAMPLES
+            for code, side in ((0, "left"), (1, "right")):
+                edges.append(stroke.offset_point(u, side))
+                owners.append((id(stroke), code, u))
+            centres.append(stroke.centre(u))
+            halves.append(min(stroke.half(u, "left"), stroke.half(u, "right")))
+    ink = (np.asarray(edges, dtype=float), np.asarray(owners, dtype=float),
+           np.asarray(centres, dtype=float), np.asarray(halves, dtype=float))
+    for stroke in strokes.values():
+        stroke.ink = ink
+        stroke.roundings.clear()        # read again, against the ink
 
 
 def _is_entry(glyph: ResolvedGlyph, segment: Segment, junction: Junction) -> bool:
