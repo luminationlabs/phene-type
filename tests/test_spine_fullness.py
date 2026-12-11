@@ -117,9 +117,11 @@ BUILDS = (
 #: heavier-bellied s are not a pure quadrant's ends) and land just outside
 #: their class's sd, where every one of them had read far rounder at the
 #: fitted value (humanist 1.86, five sd).  HELD as a ratchet: a reading may
-#: come no further from its class mean than it stands now.
-HELD = {"neutral-grotesque": 2.303, "demo-contrast": 2.198, "humanist": 2.259,
-        "serif-slab": 2.215,
+#: come no further from its class mean than it stands now.  2026-12-10:
+#: humanist 2.259 -> 2.252 and serif-slab 2.215 -> 2.209, read again on the
+#: refitted outline (`hygiene.refit_curves`, docs/TEST-PLAN.md section b).
+HELD = {"neutral-grotesque": 2.303, "demo-contrast": 2.198, "humanist": 2.252,
+        "serif-slab": 2.209,
         "serif-transitional": 2.229}
 
 

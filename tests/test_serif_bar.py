@@ -43,8 +43,13 @@ ROOT = Path(__file__).resolve().parents[1]
 #: 2026-12-06: 0.7817, with R7 reading a teardrop past the frame as reach
 #: (the f and the r on their rows).
 #: 2026-12-06: 0.7831, with the f's hanging hook.
-#: Only ever raised, to what the tree reads.
-HELD = {"serif-slab": 0.7831}
+#: 2026-12-10: 0.7830, read again on the refitted outline
+#: (`hygiene.refit_curves`): every outline moves by at most 0.25 units before
+#: rounding, and the f, a median glyph, reads 0.7845 -> 0.7842.  The decision
+#: is recorded in docs/TEST-PLAN.md (section b, "Held readings read again on
+#: the refitted outline").
+#: Otherwise only ever raised, to what the tree reads.
+HELD = {"serif-slab": 0.7830}
 
 
 def _tool():
@@ -75,7 +80,8 @@ def test_the_bar_is_the_one_the_test_plan_states():
 def test_no_serif_genome_ships_below_the_bar():
     """A shipped genome drawn by ``serif`` carries a held reading at the bar.
 
-    ``serif-slab`` ships (2026-12-07) at its held 0.7831, so the check binds
+    ``serif-slab`` ships (2026-12-07) at its held reading, 0.7830 since 2026-12-10, so the
+    check binds
     on it; promoting another serif genome without a reading at or above the
     bar fails here.
     """

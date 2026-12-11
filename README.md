@@ -104,7 +104,7 @@ With no `--renderer`, `build` and `eval` draw a genome with the renderer its own
 
 ## The slab serif
 
-`serif-slab` is a slab serif drawn by the `serif` renderer, which draws the grotesque renderer's strokes and adds a serif at every end that calls for one. It reads 0.7831 on the project's serif measure (the median soft IoU of its letters and figures against three slab references), over the bar of 0.75 a serif must reach to ship (`docs/TEST-PLAN.md`); the gaps that still show are listed in [`CHANGELOG.md`](CHANGELOG.md).
+`serif-slab` is a slab serif drawn by the `serif` renderer, which draws the grotesque renderer's strokes and adds a serif at every end that calls for one. It reads 0.7830 on the project's serif measure (the median soft IoU of its letters and figures against three slab references), over the bar of 0.75 a serif must reach to ship (`docs/TEST-PLAN.md`); the gaps that still show are listed in [`CHANGELOG.md`](CHANGELOG.md).
 
 ```
 .venv/bin/phene-type build --genome serif-slab    # drawn by serif, the renderer its file names

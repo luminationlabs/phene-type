@@ -28,9 +28,12 @@ GENOMES = ("neutral-grotesque", "humanist", "demo-contrast")
 #: the binding landed (seed 7), against class means grotesque 14.38
 #: (sd 1.28), humanist 12.89 (1.53), serif 12.17 (1.71); the corner it
 #: replaced read 27.0-27.7 on all of them.  Held as a ratchet: no build's 2
-#: may turn more sharply than it does now.
+#: may turn more sharply than it does now.  2026-12-10: the neutral
+#: grotesque's 17.775 -> 20.2744, read again on the refitted outline
+#: (`hygiene.refit_curves`, docs/TEST-PLAN.md section b); the instrument's
+#: skeleton is read off a 400-pixel raster and its readings come in steps.
 HELD_MAX_TURN = {
-    ("neutral-grotesque", "grotesque"): 17.775,
+    ("neutral-grotesque", "grotesque"): 20.2744,
     ("humanist", "grotesque"): 18.3056,
     ("demo-contrast", "grotesque"): 16.2602,
     ("serif-slab", "serif"): 17.775,

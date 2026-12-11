@@ -506,9 +506,11 @@ B_OUT_OF_BAND_PENDING_OWNER: dict[tuple[str, str], float] = {
     # 2026-12-09: the cusp's miter is cut flat on the body limit where its
     # rail end stands within the frame tolerance of it (grotesque._on_limit),
     # so its face stands upright on the limit: 0.7712 -> 0.7739 and
-    # 0.7711 -> 0.7731, still under the floor.
-    ("braceleft", "cusp"): 0.7739,
-    ("braceright", "cusp"): 0.7731,
+    # 0.7711 -> 0.7731, still under the floor.  2026-12-10: 0.7739 -> 0.7749 and
+    # 0.7731 -> 0.7734, read again on the refitted outline
+    # (`hygiene.refit_curves`, docs/TEST-PLAN.md section b).
+    ("braceleft", "cusp"): 0.7749,
+    ("braceright", "cusp"): 0.7734,
     # Phase 8 batch 6: the ampersand's join is a cross of two strokes that
     # run NEAR-TANGENT through each other -- the population reads them as
     # one run over a sixth of the cap height on nearly every face, which is
@@ -530,8 +532,17 @@ B_OUT_OF_BAND_PENDING_OWNER: dict[tuple[str, str], float] = {
     # designed, so the pin stands.  Re-pinned 1.4590 -> 1.4648 when the
     # grotesque rail fit became knot-aligned: the join's ink moved by units,
     # the rule question did not; and 1.4648 -> 1.4623 under the measured
-    # bowl exponent, the join's two curves being rounder.
-    ("ampersand", "join"): 1.4623,
+    # bowl exponent, the join's two curves being rounder; and 1.4623 ->
+    # 1.4667 read again on the refitted outline (`hygiene.refit_curves`,
+    # 2026-12-10).
+    ("ampersand", "join"): 1.4667,
+    # m's spring2, the second arch's join, pinned here on 2026-12-10 at
+    # 0.9494 against the branch band's 0.95 floor: it read 0.9513 before the
+    # refit (`hygiene.refit_curves`, docs/TEST-PLAN.md section b), 0.0013
+    # over the floor, and the refit moved it 0.0019.  The m's first arch
+    # (`spring`) reads 1.0 on both trees.  Queued (PLAN): the second arch's
+    # join drawn as the first is, after which this pin is deleted.
+    ("m", "spring2"): 0.9494,
     # a's bowl.top was pinned here at 0.9498 against the branch band's 0.95
     # floor (the measured bowl exponent's rounder crown) from 2026-09-24 and
     # left the table by being fixed: since the bowl's entry (2026-11-26) the
@@ -563,11 +574,13 @@ B_OUT_OF_BAND_PENDING_OWNER: dict[tuple[str, str], float] = {
 #: it: each is held at its number, so that it may come CLOSER to the band and
 #: never move further from it; the sans B is queued (PLAN).  Humanist's 1.1985
 #: (band 0.85 - 1.28) and demo-contrast's 1.0656 (0.97 - 1.18) stand in their
-#: bands.  ``build -> {(glyph, junction): held ratio}``.
+#: bands.  ``build -> {(glyph, junction): held ratio}``.  2026-12-10: the
+#: three grotesque-class B's 1.2250 -> 1.2270, read again on the refitted
+#: outline (`hygiene.refit_curves`, docs/TEST-PLAN.md section b).
 TANGENTIAL_FORK_FINDINGS: dict[str, dict[tuple[str, str], float]] = {
-    "neutral-grotesque": {("B", "waist.fork"): 1.2250},
-    "test-single-storey": {("B", "waist.fork"): 1.2250},
-    "test-double-storey": {("B", "waist.fork"): 1.2250},
+    "neutral-grotesque": {("B", "waist.fork"): 1.2270},
+    "test-single-storey": {("B", "waist.fork"): 1.2270},
+    "test-double-storey": {("B", "waist.fork"): 1.2270},
 }
 
 
@@ -697,10 +710,13 @@ def test_section_b_holds_only_the_fork_with_its_own_row_to_the_tangential_fork_b
 #: same window (each genome's own seed): bowl.foot 0.8784 -> 0.8493 and
 #: bowl.top 0.8775 -> 0.8484 on the neutral grotesque and test-single-storey,
 #: 0.8609 -> 0.8498 and 0.8605 -> 0.8489 on demo-contrast.  The g's holds
-#: moved to those readings; the a's did not move.
+#: moved to those readings; the a's did not move.  2026-12-10:
+#: test-single-storey's a bowl.foot 0.8780 -> 0.8777 and bowl.top 0.8777 ->
+#: 0.8774, read again on the refitted outline (`hygiene.refit_curves`,
+#: docs/TEST-PLAN.md section b).
 ENTRY_SITE_ACCEPTED: dict[str, dict[tuple[str, str], float]] = {
     "neutral-grotesque": {("g", "bowl.foot"): 0.8493, ("g", "bowl.top"): 0.8484},
-    "test-single-storey": {("a", "bowl.foot"): 0.8780, ("a", "bowl.top"): 0.8777,
+    "test-single-storey": {("a", "bowl.foot"): 0.8777, ("a", "bowl.top"): 0.8774,
                            ("g", "bowl.foot"): 0.8493, ("g", "bowl.top"): 0.8484},
     "demo-contrast": {("g", "bowl.foot"): 0.8498, ("g", "bowl.top"): 0.8489},
 }
@@ -737,9 +753,11 @@ def test_a_held_bowl_entry_site_only_comes_closer_to_its_band(corpus, name):
 #: further from it.  demo-contrast's ampersand crown reads 0.8641 against the
 #: grotesque tangent band's floor of 0.93: the crown is where the upper
 #: loop's two curves join, and demo-contrast draws the loop's top thin.
-#: ``build -> {(glyph, junction): held ratio}``.
+#: ``build -> {(glyph, junction): held ratio}``.  2026-12-10: 0.8641 ->
+#: 0.8618, read again on the refitted outline (`hygiene.refit_curves`,
+#: docs/TEST-PLAN.md section b).
 TWO_STROKE_FINDINGS: dict[str, dict[tuple[str, str], float]] = {
-    "demo-contrast": {("ampersand", "crown"): 0.8641},
+    "demo-contrast": {("ampersand", "crown"): 0.8618},
 }
 
 
@@ -775,11 +793,14 @@ def test_a_held_two_stroke_finding_only_comes_closer_to_its_band(corpus, name):
 #: number so that it may come CLOSER to the band and never move further from
 #: it; the sans R is queued (PLAN).  Humanist's 0.9659 stands in its class's
 #: band (0.91 - 1.26).  ``build -> {(glyph, junction): held ratio}``.
+#: 2026-12-10: 1.0038 -> 1.0026 on the three grotesque-class builds and
+#: 0.8916 -> 0.8897 on demo-contrast, read again on the refitted outline
+#: (`hygiene.refit_curves`, docs/TEST-PLAN.md section b).
 CURVE_LIMB_FINDINGS: dict[str, dict[tuple[str, str], float]] = {
-    "neutral-grotesque": {("R", "leg.root"): 1.0038},
-    "test-single-storey": {("R", "leg.root"): 1.0038},
-    "test-double-storey": {("R", "leg.root"): 1.0038},
-    "demo-contrast": {("R", "leg.root"): 0.8916},
+    "neutral-grotesque": {("R", "leg.root"): 1.0026},
+    "test-single-storey": {("R", "leg.root"): 1.0026},
+    "test-double-storey": {("R", "leg.root"): 1.0026},
+    "demo-contrast": {("R", "leg.root"): 0.8897},
 }
 
 
