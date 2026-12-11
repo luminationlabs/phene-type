@@ -297,8 +297,10 @@ _ROUNDING_SAMPLES = 480
 #: this many of ``u`` either side (the rail meets the disc there).
 _DISC_FIT = 0.97
 _DISC_SLACK_U = 0.01
-#: Samples per stroke and side for the glyph's ink the disc reads.
+#: Samples per stroke and side for the glyph's ink the disc reads: every
+#: third of the disc's own samples, whose centreline frame it shares.
 _INK_SAMPLES = 160
+assert _ROUNDING_SAMPLES % _INK_SAMPLES == 0
 #: A disc's arc that moves its rail by less than this many font units -- the
 #: grid the outline is rounded to -- is not drawn.
 _ROUNDING_GRID = 1.0
@@ -601,11 +603,20 @@ class _Stroke:
     #: filled on first use
     roundings: dict[str, tuple[tuple[float, ...], ...]] = \
         dataclasses.field(default_factory=dict)
-    #: the glyph's ink as the disc reads it: ``(edge points, the stroke and
-    #: side and ``u`` each lies on, centreline points, their half-weights)``
-    #: over every stroke of the glyph (:func:`_glyph_ink`); ``None`` reads no
-    #: other ink
-    ink: tuple | None = None
+    #: the glyph's ink as the disc reads it, shared by the glyph's strokes and
+    #: sampled only when a disc is first tested (:class:`_GlyphInk`);
+    #: ``None`` reads no other ink
+    ink: "_GlyphInk | None" = None
+    #: set once :func:`_build_strokes` has finished the stroke: from then on
+    #: its centreline, direction, nominal weight and scale are functions of
+    #: ``u`` alone, and each value is read once (:attr:`memo`)
+    sealed: bool = False
+    memo: dict = dataclasses.field(default_factory=dict)
+    #: the centreline's point and left normal at each of the
+    #: :data:`_ROUNDING_SAMPLES` + 1 even steps of ``u``, which neither the
+    #: disc's scan nor the ink's sampling changes; filled on first use once
+    #: the stroke is built (:meth:`_frame`)
+    frame_samples: tuple | None = None
 
     # -- widths --------------------------------------------------------------
     def walked(self, u: float) -> float:
@@ -628,6 +639,18 @@ class _Stroke:
         return total + _cubic_length(self.cubics[index], 0.0, position - index)
 
     def nominal(self, u: float) -> float:
+        """:meth:`_nominal`, read once per ``u`` once the stroke is built
+        (:attr:`sealed`): it reads nothing a renderer sets afterwards."""
+        if not self.sealed:
+            return self._nominal(u)
+        memo = self.memo.setdefault("nominal", {})
+        key = u
+        value = memo.get(key)
+        if value is None:
+            value = memo[key] = self._nominal(u)
+        return value
+
+    def _nominal(self, u: float) -> float:
         """Full nominal weight at ``u`` (ARCHITECTURE §7.1 with the §7.2 table).
 
         A spine reads the law at its own tangent everywhere but its WAIST,
@@ -666,6 +689,18 @@ class _Stroke:
         return weight
 
     def scale(self, u: float, side: str | None = None) -> float:
+        """:meth:`_scale`, read once per ``u`` once the stroke is built
+        (:attr:`sealed`): it reads nothing a renderer sets afterwards."""
+        if not self.sealed:
+            return self._scale(u, side)
+        memo = self.memo.setdefault("scale", {})
+        key = (u, side)
+        value = memo.get(key)
+        if value is None:
+            value = memo[key] = self._scale(u, side)
+        return value
+
+    def _scale(self, u: float, side: str | None = None) -> float:
         """Every width modulation, as one multiplier on the nominal weight.
 
         ``side`` asks for one rail's multiplier: the junction reliefs are
@@ -790,10 +825,34 @@ class _Stroke:
 
     # -- the displaced centerline -------------------------------------------
     def centre(self, u: float) -> Point:
+        """:meth:`_centre`, read once per ``u`` once the stroke is built
+        (:attr:`sealed`): it reads nothing a renderer sets afterwards."""
+        if not self.sealed:
+            return self._centre(u)
+        memo = self.memo.setdefault("centre", {})
+        key = u
+        value = memo.get(key)
+        if value is None:
+            value = memo[key] = self._centre(u)
+        return value
+
+    def _centre(self, u: float) -> Point:
         point = _point(self.cubics, u)
         return (point[0], point[1] + _displacement(self.runs, self.cubics, u))
 
     def direction(self, u: float) -> Point:
+        """:meth:`_direction`, read once per ``u`` once the stroke is built
+        (:attr:`sealed`): it reads nothing a renderer sets afterwards."""
+        if not self.sealed:
+            return self._direction(u)
+        memo = self.memo.setdefault("direction", {})
+        key = u
+        value = memo.get(key)
+        if value is None:
+            value = memo[key] = self._direction(u)
+        return value
+
+    def _direction(self, u: float) -> Point:
         """Unit tangent of the *displaced* centerline."""
         h = 1e-5
         lo, hi = max(0.0, u - h), min(1.0, u + h)
@@ -801,6 +860,17 @@ class _Stroke:
             return _tangent(self.cubics, u)
         a, b = self.centre(lo), self.centre(hi)
         return geom.unit((b[0] - a[0], b[1] - a[1]))
+
+    def _frame(self) -> tuple[list[Point], list[Point]]:
+        """The centreline's points and left normals at ``k / n`` for every
+        ``k`` up to ``n`` = :data:`_ROUNDING_SAMPLES`: what :meth:`offset_point`
+        reads at those ``u``, read once for both rails and the ink."""
+        if self.frame_samples is None:
+            n = _ROUNDING_SAMPLES
+            us = [k / n for k in range(n + 1)]
+            self.frame_samples = ([self.centre(u) for u in us],
+                                  [geom.left_normal(self.direction(u)) for u in us])
+        return self.frame_samples
 
     def offset_point(self, u: float, side: str) -> Point:
         """The rail's point at ``u`` as the plain offset of the centreline."""
@@ -838,7 +908,7 @@ class _Stroke:
         stroke's ink, as a bowl's does into its stem -- rounds nothing."""
         if self.ink is None:
             return True
-        edges, owners, centres, halves = self.ink
+        edges, owners, centres, halves = self.ink.read()
         d = np.hypot(edges[:, 0] - centre[0], edges[:, 1] - centre[1])
         mine = (owners[:, 0] == id(self)) & (owners[:, 1] == (0 if side == "left" else 1)) \
             & (owners[:, 2] >= u_a - _DISC_SLACK_U) & (owners[:, 2] <= u_b + _DISC_SLACK_U)
@@ -879,7 +949,11 @@ class _Stroke:
             return ()
         n = _ROUNDING_SAMPLES
         us = [k / n for k in range(n + 1)]
-        points = [self.offset_point(u, side) for u in us]
+        # :meth:`offset_point` at every ``us``, its centreline frame read once
+        frame_centres, frame_normals = self._frame()
+        points = [geom.shift(c, m, -self.half(u, side) if side == "right"
+                             else self.half(u, side))
+                  for u, c, m in zip(us, frame_centres, frame_normals)]
         centres: list[Point] = []
         for k in range(n + 1):
             a, b = points[max(0, k - 1)], points[min(n, k + 1)]
@@ -3391,32 +3465,70 @@ def _build_strokes(glyph: ResolvedGlyph) -> dict[str, _Stroke]:
     _relief_sides(glyph, strokes, attachments)
     _shoulder_ramps(glyph, strokes)
     _tangent_weights(glyph, strokes)
+    for stroke in strokes.values():
+        stroke.sealed = True
     _glyph_ink(strokes)
     return strokes
 
 
 def _glyph_ink(strokes: Mapping[str, _Stroke]) -> None:
-    """Every stroke's edges and centreline, sampled, for the counter's disc
-    to read (:meth:`_Stroke._disc_is_white`); shared by the glyph's strokes."""
-    edges: list[Point] = []
-    owners: list[tuple[float, float, float]] = []
-    centres: list[Point] = []
-    halves: list[float] = []
+    """Give the glyph's strokes their shared ink (:class:`_GlyphInk`), as
+    they stand now that they are built, and drop any disc read before it."""
     if all(stroke.white_radius <= 0.0 for stroke in strokes.values()):
         return
-    for stroke in strokes.values():
-        for k in range(_INK_SAMPLES + 1):
-            u = k / _INK_SAMPLES
-            for code, side in ((0, "left"), (1, "right")):
-                edges.append(stroke.offset_point(u, side))
-                owners.append((id(stroke), code, u))
-            centres.append(stroke.centre(u))
-            halves.append(min(stroke.half(u, "left"), stroke.half(u, "right")))
-    ink = (np.asarray(edges, dtype=float), np.asarray(owners, dtype=float),
-           np.asarray(centres, dtype=float), np.asarray(halves, dtype=float))
+    ink = _GlyphInk(strokes)
     for stroke in strokes.values():
         stroke.ink = ink
         stroke.roundings.clear()        # read again, against the ink
+        stroke.frame_samples = None     # read again, on the built stroke
+
+
+class _GlyphInk:
+    """Every stroke's edges and centreline, sampled, for the counter's disc
+    to read (:meth:`_Stroke._disc_is_white`): read as the strokes stood when
+    they were built, but only once a disc is first tested -- most glyphs
+    hold no stretch tight enough to ask.  The widths a renderer sets on a
+    stroke after it is built (a ball's swell, a cut end's swell, a counter's
+    regulation) are set aside while the ink is sampled."""
+
+    def __init__(self, strokes: Mapping[str, _Stroke]) -> None:
+        self.strokes = tuple(strokes.values())
+        self.built = tuple((dict(stroke.swells), dict(stroke.cut_swells),
+                            stroke.insets) for stroke in self.strokes)
+        self.arrays: tuple | None = None
+
+    def read(self) -> tuple:
+        if self.arrays is None:
+            self.arrays = self._sample()
+        return self.arrays
+
+    def _sample(self) -> tuple:
+        edges: list[Point] = []
+        owners: list[tuple[float, float, float]] = []
+        centres: list[Point] = []
+        halves: list[float] = []
+        step = _ROUNDING_SAMPLES // _INK_SAMPLES
+        for stroke, (swells, cut_swells, insets) in zip(self.strokes, self.built):
+            later = (stroke.swells, stroke.cut_swells, stroke.insets)
+            stroke.swells, stroke.cut_swells, stroke.insets = swells, cut_swells, insets
+            try:
+                frame_centres, frame_normals = stroke._frame()
+                for k in range(_INK_SAMPLES + 1):
+                    u = k / _INK_SAMPLES
+                    centre = frame_centres[k * step]
+                    normal = frame_normals[k * step]
+                    left = stroke.half(u, "left")
+                    right = stroke.half(u, "right")
+                    edges.append(geom.shift(centre, normal, left))
+                    owners.append((id(stroke), 0, u))
+                    edges.append(geom.shift(centre, normal, -right))
+                    owners.append((id(stroke), 1, u))
+                    centres.append(centre)
+                    halves.append(min(left, right))
+            finally:
+                stroke.swells, stroke.cut_swells, stroke.insets = later
+        return (np.asarray(edges, dtype=float), np.asarray(owners, dtype=float),
+                np.asarray(centres, dtype=float), np.asarray(halves, dtype=float))
 
 
 def _is_entry(glyph: ResolvedGlyph, segment: Segment, junction: Junction) -> bool:
