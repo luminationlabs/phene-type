@@ -263,6 +263,44 @@ glyph and a collision to a pair, so the pair's kern is the one place it can be
 mended without moving every other neighbour; a pair the cap cannot open is
 left at the cap and the kerned §c report still names it.
 
+The guard reads the least distance in two dimensions (2026-12-11).  Rule:
+after kerning, every pair the plan reads (every ordered pair of spaced
+glyphs sharing a band row) stands at least :data:`CLEARANCE_MARGIN` apart
+by the least distance between the two inks, within the genome cap.  The row
+reading cannot promise that on its own.  Its rows are 7.7 to 8.1 units apart
+on the shipped builds (128 across the whole ink band), and an edge running
+between two row centres is read where the nearer centre crosses it: on
+``serif-slab`` (renderer ``serif``, seed 7) the bracket's top arm ends in a
+horizontal edge at y 725.0, between the centres 723.9 and 732.0, and the
+f's hook below it leans 5.4 units further right at the edge than at the
+centre above, so the rows read f before bracketright -18.7 units of room
+where it had -24.1, the guard opened the pair by +21, and the hook ran 3.1
+units under the arm (5.3 units² of shared ink in the built font).  Ink that
+meets the other glyph on a slant, nearer than the horizontal gap says, is
+the same miss, and so is a thin end that falls between two rows altogether
+(a figure one's flag over the v before it).
+
+So, after the row guard, each pair is bounded from below by slabs: the
+whole-extent grid's rows as bands, each glyph's furthest ink inside each
+band read exactly from its cubics (a corner, a turn of x, or where the edge
+crosses a band's boundary, :func:`_slab_reach`), and the pair's least
+horizontal gap between bands within the margin of each other in height.
+Two points nearer than the margin lie in such bands, so a pair whose bound
+clears the margin at its kern clears it in two dimensions and is not read
+further; on ``serif-slab`` 75 of its 9563 pairs are not cleared by the
+bound at the planned kern.  For those the two outlines are sampled every
+:data:`EDGE_STEP` units and the least integer kern, no less than the one the
+plan applies, at which no two samples stand nearer than the margin is
+written (:func:`_least_kern`), within the cap.  The guard only ever opens,
+and a pair whose kern already holds the margin in two dimensions keeps it.
+What it moved on the six shipped builds (own renderer, seed 7): ``serif-slab``
+13 pairs (f before bracketright +21 → +27, v/w/y before one −48 → −20/−22/−20,
+the brackets before a comma, semicolon, grave and j, # and + either way),
+``humanist`` 16 (k v w x y before one −47 → −23 to −30, Y and the braceleft
+before T, Y and seven by 1 to 5 units), ``demo-contrast`` 6 (the parenleft
+before j −17 → +3, K V W X Y before seven by 1 to 6 units), and nothing on
+``neutral-grotesque`` or the two test styles.
+
 Determinism (TEST-PLAN §e)
 --------------------------
 Every iteration is over ``sorted(...)``; the only reduction is a median over a
@@ -375,15 +413,19 @@ to −0.069 (``T|``) and −0.016 to −0.032 (the rest).
 
 from __future__ import annotations
 
+import bisect
 import math
 import statistics
 from dataclasses import dataclass, field
 from typing import Mapping, Sequence
 
+import numpy as np
+
 from phene_type.model.description import Genome
 from phene_type.model.frames import Frame, VERTICAL_FRAMES
 from phene_type.render.base import PROFILE_ROWS, Contour
-from phene_type.render.profiles import row_extremes, band_bounds
+from phene_type.render.profiles import (
+    _bezier, band_bounds, cubic_roots, row_extremes)
 from phene_type.spacing.sidebearings import (
     SIDE_CLASSES,
     GlyphSpacing,
@@ -436,6 +478,11 @@ FULL_EXTENT_ROWS = 2 * PROFILE_ROWS
 #: kern itself, at most half a unit each — so a guard that aimed at exactly
 #: zero could still land one unit inside the ink.  1.5 rounded up.
 CLEARANCE_MARGIN = 2.0
+
+#: Font units between the points along an outline at which the guard reads
+#: two inks' least distance in two dimensions (:func:`_least_kern`): a point
+#: of the edge is never more than half of it from a sample.
+EDGE_STEP = 0.25
 
 
 def _round(value: float) -> int:
@@ -579,11 +626,22 @@ class SideDeficits:
     #: whole-extent reading and for the clearance guard.
     full_left: tuple[float, ...] = ()
     full_right: tuple[float, ...] = ()
+    #: The same deficits per **slab** of the whole-extent grid (the band
+    #: between two row boundaries, each row centre inside one) rather than at
+    #: the row centre: the ink's furthest reach anywhere inside the slab, read
+    #: exactly from the cubics.  A corner or a horizontal edge between two
+    #: row centres is in its slab, so these bound the pair from below where
+    #: the row readings can miss it; :func:`_clearance_bounds` reads them.
+    slab_left: tuple[float, ...] = ()
+    slab_right: tuple[float, ...] = ()
+    #: the slabs' height, font units (one for the whole font)
+    slab_height: float = 0.0
 
 
-def _full_extent_rows(outlines: Mapping[str, Sequence[Contour]],
-                      names: Sequence[str]) -> tuple[float, ...]:
-    """A font-wide row grid spanning every glyph's ink, sampled at row centres."""
+def _full_extent_bounds(outlines: Mapping[str, Sequence[Contour]],
+                        names: Sequence[str]) -> tuple[float, ...]:
+    """The font-wide grid's row boundaries: ``FULL_EXTENT_ROWS + 1`` values
+    from the lowest to the highest control point of every glyph's ink."""
     lows: list[float] = []
     highs: list[float] = []
     for name in names:
@@ -598,8 +656,155 @@ def _full_extent_rows(outlines: Mapping[str, Sequence[Contour]],
     if high <= low:
         return ()
     step = (high - low) / FULL_EXTENT_ROWS
-    return tuple(low + (index + 0.5) * step
+    return tuple(low + index * step for index in range(FULL_EXTENT_ROWS + 1))
+
+
+def _full_extent_rows(outlines: Mapping[str, Sequence[Contour]],
+                      names: Sequence[str]) -> tuple[float, ...]:
+    """A font-wide row grid spanning every glyph's ink, sampled at row centres."""
+    bounds = _full_extent_bounds(outlines, names)
+    if not bounds:
+        return ()
+    step = (bounds[-1] - bounds[0]) / FULL_EXTENT_ROWS
+    return tuple(bounds[0] + (index + 0.5) * step
                  for index in range(FULL_EXTENT_ROWS))
+
+
+def _slab_reach(contours: Sequence[Contour], bounds: Sequence[float]
+                ) -> tuple[list[float], list[float]]:
+    """Per slab between consecutive ``bounds``, the ink's least and greatest x.
+
+    Exact: the furthest point of a filled outline inside a horizontal slab
+    lies on its edge, either on one of the slab's two boundary lines (read by
+    :func:`row_extremes`) or inside the slab, where it is a segment's end or
+    a point at which the segment's x turns (``dx/dt = 0``).  A point on a
+    boundary counts for both slabs.  ``(+inf, -inf)`` marks a slab without
+    ink.
+    """
+    count = len(bounds) - 1
+    least = [math.inf] * count
+    most = [-math.inf] * count
+
+    def put(x: float, y: float) -> None:
+        index = bisect.bisect_right(bounds, y) - 1
+        for slab in (index - 1, index):
+            if 0 <= slab < count and bounds[slab] <= y <= bounds[slab + 1]:
+                if x < least[slab]:
+                    least[slab] = x
+                if x > most[slab]:
+                    most[slab] = x
+
+    for contour in contours:
+        for (x0, y0), (x1, y1), (x2, y2), (x3, y3) in contour:
+            put(x0, y0)
+            put(x3, y3)
+            # x'(t) / 3 = (A - 2B + C) t² + 2 (B - A) t + A
+            a, b, c = x1 - x0, x2 - x1, x3 - x2
+            for t in cubic_roots(0.0, a - 2.0 * b + c, 2.0 * (b - a), a):
+                put(_bezier(x0, x1, x2, x3, t), _bezier(y0, y1, y2, y3, t))
+    for y in bounds:
+        row_left, row_right = row_extremes(contours, y)
+        if math.isfinite(row_left):
+            put(row_left, y)
+            put(row_right, y)
+    return least, most
+
+
+def _edge_samples(contours: Sequence[Contour]) -> np.ndarray:
+    """Points along every outline, no more than :data:`EDGE_STEP` apart
+    (each segment's control polygon, an upper bound on its length, divided
+    evenly), every segment's start among them."""
+    cubics = np.asarray([segment for contour in contours for segment in contour],
+                        dtype=float)
+    if not len(cubics):
+        return np.zeros((0, 2))
+    polygon = np.linalg.norm(np.diff(cubics, axis=1), axis=2).sum(axis=1)
+    counts = np.maximum(1, np.ceil(polygon / EDGE_STEP)).astype(int)
+    owner = np.repeat(np.arange(len(cubics)), counts)
+    first = np.repeat(np.cumsum(counts) - counts, counts)
+    t = ((np.arange(counts.sum()) - first) / np.repeat(counts, counts))[:, None]
+    u = 1.0 - t
+    c = cubics[owner]
+    return (u * u * u * c[:, 0] + 3.0 * u * u * t * c[:, 1]
+            + 3.0 * u * t * t * c[:, 2] + t * t * t * c[:, 3])
+
+
+def _least_kern(left: np.ndarray, right: np.ndarray, offset: float,
+                applied: int) -> int:
+    """The least integer kern, no less than ``applied``, at which the two
+    inks stand at least :data:`CLEARANCE_MARGIN` apart in two dimensions.
+
+    ``left`` and ``right`` are the two glyphs' :func:`_edge_samples` in their
+    own coordinates, and ``offset`` places the right glyph where its kern-off
+    origin puts it.  Two edge points ``dy`` apart in height come nearer than
+    the margin exactly while the kern lies strictly inside
+    ``x_l - x_r - offset ± sqrt(m² - dy²)``; the answer is the least integer
+    from ``applied`` up that no such interval holds.  A pair that overlaps
+    has edges that cross, so it is caught by the same intervals.  Only the
+    points within the margin of each other in height, with the right one no
+    more than the margin right of the left one at ``applied``, can hold an
+    interval reaching past ``applied``, so only those are compared.
+    """
+    margin = CLEARANCE_MARGIN
+    if not (len(left) and len(right)):
+        return applied
+    q = right + np.array([offset + applied, 0.0])
+    p = left[left[:, 0] >= q[:, 0].min() - margin - EDGE_STEP]
+    q = q[q[:, 0] <= left[:, 0].max() + margin + EDGE_STEP]
+    if not (len(p) and len(q)):
+        return applied
+    q = q[np.lexsort((q[:, 0], q[:, 1]))]
+    low = np.searchsorted(q[:, 1], p[:, 1] - margin, side="left")
+    high = np.searchsorted(q[:, 1], p[:, 1] + margin, side="right")
+    counts = high - low
+    total = int(counts.sum())
+    if not total:
+        return applied
+    pi = np.repeat(np.arange(len(p)), counts)
+    qi = (np.arange(total) - np.repeat(np.cumsum(counts) - counts, counts)
+          + np.repeat(low, counts))
+    dy = q[qi, 1] - p[pi, 1]
+    half = np.sqrt(np.maximum(margin * margin - dy * dy, 0.0))
+    centre = p[pi, 0] - q[qi, 0]           # relative to ``applied``
+    keep = centre + half > 0.0
+    lows = centre[keep] - half[keep]
+    highs = centre[keep] + half[keep]
+    order = np.lexsort((highs, lows))
+    kern = 0
+    for start, end in zip(lows[order].tolist(), highs[order].tolist()):
+        if start >= kern:
+            break
+        if end > kern:
+            kern = math.ceil(end)
+    return applied + kern
+
+
+def _clearance_bounds(table: Mapping[str, "SideDeficits"],
+                      names: Sequence[str]) -> np.ndarray:
+    """A lower bound on every ordered pair's kern-off clearance in two
+    dimensions, ``[left index, right index]`` over ``names``.
+
+    The least horizontal gap between the left glyph's ink in one slab and
+    the right glyph's in any slab no further away than the margin in height:
+    two points nearer each other than the margin lie in such slabs, and
+    stand at least that gap apart.  ``+inf`` where no such slabs both carry
+    ink.
+    """
+    count = len(names)
+    if not count or not table[names[0]].slab_right:
+        return np.full((count, count), np.inf)
+    height = table[names[0]].slab_height
+    near = max(1, math.ceil(CLEARANCE_MARGIN / height)) if height > 0 else 1
+    rights = np.array([table[name].slab_right for name in names])
+    lefts = np.array([table[name].slab_left for name in names])
+    reach = lefts.copy()
+    for shift in range(1, near + 1):
+        reach[:, shift:] = np.minimum(reach[:, shift:], lefts[:, :-shift])
+        reach[:, :-shift] = np.minimum(reach[:, :-shift], lefts[:, shift:])
+    least = np.min(rights[:, None, :] + reach[None, :, :], axis=2)
+    sides = (np.array([table[name].right_sidebearing for name in names])[:, None]
+             + np.array([table[name].left_sidebearing for name in names])[None, :])
+    return sides + least
 
 
 def _grid_rows(frame: Frame, policy: SpacingPolicy, vertical: str
@@ -643,6 +848,8 @@ def side_deficit_table(outlines: Mapping[str, Sequence[Contour]],
     usable = [name for name in sorted(spacing)
               if outlines.get(name) and frames.get(name) is not None]
     rows = _full_extent_rows(outlines, usable)
+    bounds = _full_extent_bounds(outlines, usable)
+    slab_height = (bounds[-1] - bounds[0]) / FULL_EXTENT_ROWS if bounds else 0.0
 
     table: dict[str, SideDeficits] = {}
     for name in usable:
@@ -681,6 +888,11 @@ def side_deficit_table(outlines: Mapping[str, Sequence[Contour]],
         # hook or an f's puts outside the frame band the model reads
         full_left, full_right = _deficits(rows, measured.ink_left,
                                           measured.ink_right)
+        least, most = _slab_reach(contours, bounds)
+        slab_left = tuple(x - measured.ink_left if math.isfinite(x) else math.inf
+                          for x in least)
+        slab_right = tuple(measured.ink_right - x if math.isfinite(x) else math.inf
+                           for x in most)
         table[name] = SideDeficits(
             name=name,
             left=tuple(left), right=tuple(right),
@@ -695,6 +907,8 @@ def side_deficit_table(outlines: Mapping[str, Sequence[Contour]],
             right_class=_extreme_class(contours, frames[name], policy, vertical, "right"),
             vertical=vertical, grids=grids,
             full_left=full_left, full_right=full_right,
+            slab_left=slab_left, slab_right=slab_right,
+            slab_height=slab_height,
         )
     return table
 
@@ -990,13 +1204,34 @@ def plan(outlines: Mapping[str, Sequence[Contour]],
 
     # the guard closes what the sidebearings collide, as well as preventing
     # what a kern would (module docstring, "The clearance guard")
+    #
+    # The room is read in two dimensions wherever the slab bound cannot show
+    # the kerned pair clear (module docstring, "The clearance guard"): a
+    # corner or an edge between two of the row centres is read where it is.
     cap = _round(policy.cap(upm))
+    bounds = _clearance_bounds(table, names)
+    index = {name: number for number, name in enumerate(names)}
+    samples: dict[str, np.ndarray] = {}
     for key in sorted(clearances):
         entry = residuals[key]
         applied = pair_kerns.get(key, class_kerns.get(
             (entry.left_class, entry.right_class), 0))
         if clearances[key] + applied < CLEARANCE_MARGIN:
             pair_kerns[key] = min(cap, math.ceil(CLEARANCE_MARGIN - clearances[key]))
+            applied = pair_kerns[key]
+        if bounds[index[key[0]], index[key[1]]] + applied >= CLEARANCE_MARGIN:
+            continue
+        for name in key:
+            if name not in samples:
+                samples[name] = _edge_samples(tuple(outlines[name]))
+        left, right = table[key[0]], table[key[1]]
+        offset = (spacing[key[0]].ink_right + left.right_sidebearing
+                  + right.left_sidebearing - spacing[key[1]].ink_left)
+        needed = _least_kern(samples[key[0]], samples[key[1]], offset, applied)
+        if needed > applied:
+            # recorded as the room that kern leaves exactly the margin of
+            clearances[key] = min(clearances[key], CLEARANCE_MARGIN - needed)
+            pair_kerns[key] = min(cap, needed)
 
     return KerningPlan(
         upm=int(upm), x_height=float(x_height), policy=policy,

@@ -136,15 +136,13 @@ def readings(genome) -> dict[str, dict]:
     return out
 
 
-#: Pairs that break the rule today, recorded rather than passed (read
-#: 2026-12-11).  ``serif-slab`` (renderer ``serif``) f + bracketright: the
-#: bracket's top arm reaches 49 units left of its origin, over the f's hook
-#: terminal; the kerning guard read -18.7 units of room on its rows and
-#: opened the pair by +21, but the hook's corner between two rows still runs
-#: under the arm (least distance 0, overlap 5.3 units^2 at x 456-459,
-#: y 725-729).  The test fails when this set is not exactly what breaks, so
-#: a fix removes the entry.
-KNOWN = {"serif-slab": {"]"}}
+#: Pairs that break the rule, recorded rather than passed.  None since
+#: 2026-12-11, when the kerning guard came to read the two inks' least
+#: distance in two dimensions: ``serif-slab`` f + bracketright, where the
+#: f's hook corner fell between two of the guard's rows under the bracket's
+#: arm (overlap 5.3 units^2 at kern +21), now stands 2.8 units clear at +27.
+#: The test fails when this set is not exactly what breaks.
+KNOWN: dict[str, set[str]] = {}
 
 
 @pytest.mark.parametrize("style", api.shipped_genomes())

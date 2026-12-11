@@ -9,6 +9,7 @@ than writing it down.
 
 from __future__ import annotations
 
+import dataclasses
 import math
 
 import pytest
@@ -514,6 +515,83 @@ def test_the_guard_opens_what_the_sidebearings_collide(plan):
         if room < kn.CLEARANCE_MARGIN:
             assert plan.clearance_limited(*key), key
     assert short == []
+
+
+def _line(a, b):
+    """A straight segment as the cubic the outlines carry."""
+    return (a, (a[0] + (b[0] - a[0]) / 3, a[1] + (b[1] - a[1]) / 3),
+            (a[0] + 2 * (b[0] - a[0]) / 3, a[1] + 2 * (b[1] - a[1]) / 3), b)
+
+
+def _polygon(*points):
+    return tuple(_line(points[i], points[(i + 1) % len(points)])
+                 for i in range(len(points)))
+
+
+def _least_distance(left, right, dx):
+    """Exact least distance between two outlines of straight edges, the right
+    one moved ``dx``: zero where two edges cross, else the nearest of each
+    edge's ends to the other edge."""
+    def to_edge(p, a, b):
+        ax, ay = b[0] - a[0], b[1] - a[1]
+        t = max(0.0, min(1.0, ((p[0] - a[0]) * ax + (p[1] - a[1]) * ay)
+                         / (ax * ax + ay * ay)))
+        return math.dist(p, (a[0] + t * ax, a[1] + t * ay))
+
+    def side(a, b, p):
+        return (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])
+
+    def edges(contours, shift):
+        return [((a[0] + shift, a[1]), (b[0] + shift, b[1]))
+                for contour in contours for a, _, _, b in contour]
+
+    best = math.inf
+    for a, b in edges(left, 0.0):
+        for c, d in edges(right, dx):
+            if (side(a, b, c) * side(a, b, d) < 0
+                    and side(c, d, a) * side(c, d, b) < 0):
+                return 0.0
+            best = min(best, to_edge(a, c, d), to_edge(b, c, d),
+                       to_edge(c, a, b), to_edge(d, a, b))
+    return best
+
+
+def test_a_corner_between_two_rows_is_kept_off(result, genome):
+    """The guard reads the two inks' least distance in two dimensions, not
+    only on its rows (2026-12-11).
+
+    A spur whose point (x 140, y 600) falls between two of the whole-extent
+    rows (centres 596 and 604 on this 0-1024 grid) is read on them 24 units
+    short of its reach, so the row reading finds room where the inks
+    overlap; the kern must leave the point the margin clear of the next
+    glyph's stem, and be the least kern that does.
+    """
+    frame = result.resolved["l"].frame
+    policy = sb.SpacingPolicy.from_genome(genome)
+    stem = _polygon((0.0, 0.0), (0.0, 1024.0), (80.0, 1024.0), (80.0, 0.0))
+    spur = _polygon((80.0, 590.0), (80.0, 610.0), (140.0, 600.0))
+    outlines = {"spur": (stem, spur), "post": (stem,)}
+    spacing = {name: sb.glyph_spacing(name, contours, frame, policy, "x")
+               for name, contours in outlines.items()}
+    # one unit each side, so the point runs into the stem with no kern
+    spacing = {name: dataclasses.replace(entry, left=1.0, right=1.0)
+               for name, entry in spacing.items()}
+    plan = kn.plan(outlines, {name: frame for name in outlines}, spacing,
+                   upm=int(genome.metrics["upm"]),
+                   x_height=float(genome.metrics["x_height"]),
+                   policy=kn.KerningPolicy.from_genome(genome),
+                   spacing_policy=policy)
+    advance = spacing["spur"].ink_right + 2.0 - spacing["post"].ink_left
+    assert _least_distance(outlines["spur"], outlines["post"], advance) < 1.0, (
+        "the example must overlap with no kern")
+    rows = plan.residuals[("spur", "post")].clearance
+    assert rows > 0.0, "the rows must miss the point for the example to hold"
+    kern = plan.kern("spur", "post")
+    assert _least_distance(outlines["spur"], outlines["post"], advance + kern) >= (
+        kn.CLEARANCE_MARGIN)
+    assert _least_distance(outlines["spur"], outlines["post"], advance + kern - 1) < (
+        kn.CLEARANCE_MARGIN)
+    assert plan.clearance_limited("spur", "post")
 
 
 def test_a_hook_outside_the_band_is_measured_where_it_is(plan, shaped):
