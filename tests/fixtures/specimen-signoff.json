@@ -2,46 +2,46 @@
   "$schema_note": "The owner's sign-off on each shipped build's outlines, by charstring digest.  Written ONLY by tools/specimen_signoff.py --sign, after a person has looked at the sheet that tool writes; read by tests/test_specimen_signoff.py (release), which fails for every build whose tracked digest is not the signed one.  `whole` is the same digest build-digests.json records.  A signature is a statement a person makes; nothing here is a threshold.",
   "builds": {
     "demo-contrast/grotesque": {
-      "whole": "d3aa4c40148eb6a89fc3047a9b07479a8b8088f1dd7698ec2712e47a1b089b60",
-      "sheet": "b97778e211dce30dbd4c8c7778c6e67ae134afccd6d028a65962fa30e1171b88",
+      "whole": "c50c182369b26c690628bfd3ffb7fa057bed1ac87fa8f8211ecaf60494d7cb9e",
+      "sheet": "77768461b73464b320e3508045da9f071a62a66df0537652d0bf9a151e88b281",
       "signed_by": "the owner",
       "date": "2026-12-10",
-      "note": "Counters held to the disc they hold: G, at and question on the sans builds, ampersand on humanist, and a, ampersand, at, h, j, n, u and question on the slab."
+      "note": "Every outline redrawn as fewer, longer curves within 0.25 units; no glyph reads differently on the sheet."
     },
     "humanist/grotesque": {
-      "whole": "ab19c0805ad25a76d3b5261f83a31074aeeefbabac45090bf312e42def100929",
-      "sheet": "3e0dbeed00aa50c0d3b20e73fc8db9a77e6030b7d81f15ce0a6e9c1ad217333f",
+      "whole": "aac0a025210f88e8f1f01a39dc70d32b5cc0e9c0e7797e7637de782a283a9eea",
+      "sheet": "36147825373412cfe8f1cd8a363101d5f2fc96dcc5a52af5930e3079860de057",
       "signed_by": "the owner",
       "date": "2026-12-10",
-      "note": "Counters held to the disc they hold: G, at and question on the sans builds, ampersand on humanist, and a, ampersand, at, h, j, n, u and question on the slab."
+      "note": "Every outline redrawn as fewer, longer curves within 0.25 units; no glyph reads differently on the sheet."
     },
     "neutral-grotesque/grotesque": {
-      "whole": "b568aab16695b3bfdab84c85f8811fdb2573a750dfb0c128ca19f472fd7a1995",
-      "sheet": "d7ae8a025b35f2e88df4afc4c30dee22d5fd8b2f7c652205bd3742a5e2abb2f9",
+      "whole": "2dd066169b92581577dc5e15cfa438347963930b13939ee0a3c5c61f4c56f6d0",
+      "sheet": "e4126eaa9ea92c897939e4b51079517fcf17bccabb11b236c30ed67b83ed7cb2",
       "signed_by": "the owner",
       "date": "2026-12-10",
-      "note": "Counters held to the disc they hold: G, at and question on the sans builds, ampersand on humanist, and a, ampersand, at, h, j, n, u and question on the slab."
+      "note": "Every outline redrawn as fewer, longer curves within 0.25 units; no glyph reads differently on the sheet."
     },
     "serif-slab/serif": {
-      "whole": "7c2d0f6d16dfd0ba30c413389e7c400802909dea7b3a87f3bb01bac973da4958",
-      "sheet": "0950fbdf7f5cba8abcacdc3db1c0f2748bcac4895fa404b736b592916caaa8fe",
+      "whole": "d88f09a492c839f841ae0cd61fce9c7cc095b80dc00e5b5c36afeed26df8c607",
+      "sheet": "1afbf8bd0ea1cae7d13d0be80dd807a2c0508d936a7bb6ea7ef352d5ca05dffb",
       "signed_by": "the owner",
       "date": "2026-12-10",
-      "note": "Counters held to the disc they hold: G, at and question on the sans builds, ampersand on humanist, and a, ampersand, at, h, j, n, u and question on the slab."
+      "note": "Every outline redrawn as fewer, longer curves within 0.25 units; no glyph reads differently on the sheet."
     },
     "test-double-storey/grotesque": {
-      "whole": "d3b02364249410973d3b9d2bc35cb17b32cf728de295d9851d624c90e722f496",
-      "sheet": "0587434e2bb9babf1add21dff1aa2975e801d5ffbb11b10549c81722e8b1a27a",
+      "whole": "29d3f18335eece7c281b7c9a5b07ab21d98bf85fe42fd271856c9f2e052efae0",
+      "sheet": "56bfca77b2234610cc8e09ee6797a7ed500c30760b4e582bd37eb82dd5521839",
       "signed_by": "the owner",
       "date": "2026-12-10",
-      "note": "Counters held to the disc they hold: G, at and question on the sans builds, ampersand on humanist, and a, ampersand, at, h, j, n, u and question on the slab."
+      "note": "Every outline redrawn as fewer, longer curves within 0.25 units; no glyph reads differently on the sheet."
     },
     "test-single-storey/grotesque": {
-      "whole": "3050462c26100f1aed66293fa52a92aee0d8fd4a5d1c4d4256120b20bc2a89cf",
-      "sheet": "4cc970a144e9e43456c68bcc064334d47f397a5948ec048157e3f25287022afe",
+      "whole": "2c65a7d697297761a55a06f00a7aa7aa6323032418b0c6dc802c0847df4a6b63",
+      "sheet": "41a7c9f1a3ce0c24f4e1bd177dad19824db58d4fc2ca89827a0cec510a2cd39e",
       "signed_by": "the owner",
       "date": "2026-12-10",
-      "note": "Counters held to the disc they hold: G, at and question on the sans builds, ampersand on humanist, and a, ampersand, at, h, j, n, u and question on the slab."
+      "note": "Every outline redrawn as fewer, longer curves within 0.25 units; no glyph reads differently on the sheet."
     }
   }
 }
