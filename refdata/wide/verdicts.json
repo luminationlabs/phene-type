@@ -21470,6 +21470,63 @@
   "within_sd": 0.05494367120939546
  },
  {
+  "batch": "bowl-modulation",
+  "classes": {
+   "sans/geometric": {
+    "max": 12.0,
+    "mean": 3.1,
+    "min": -16.0,
+    "n": 10,
+    "sd": 8.040867835971163
+   },
+   "sans/grotesque": {
+    "max": 15.0,
+    "mean": 4.633333333333334,
+    "min": -9.0,
+    "n": 15,
+    "sd": 7.057080200223104
+   },
+   "sans/humanist": {
+    "max": 28.0,
+    "mean": 9.73076923076923,
+    "min": 0.5,
+    "n": 13,
+    "sd": 7.241706131313787
+   },
+   "serif": {
+    "max": 18.0,
+    "mean": 8.529411764705882,
+    "min": -0.5,
+    "n": 34,
+    "sd": 4.867861792550457
+   }
+  },
+  "corpus": "wide2",
+  "cv": 0.9203210309501848,
+  "eta2": 0.13230799876775487,
+  "flags": [],
+  "max": 28.0,
+  "max_class_dev": 0.5682785299806576,
+  "max_class_gap": 6.63076923076923,
+  "mean": 7.180555555555555,
+  "measure": "a_bowl_stress_deg",
+  "min": -16.0,
+  "n": 72,
+  "narrow": null,
+  "range": 44.0,
+  "sd": 6.608416291683966,
+  "serif": {
+   "gap": 2.5557275541795663,
+   "sans_mean": 5.973684210526316,
+   "sans_range": 44.0,
+   "serif_mean": 8.529411764705882
+  },
+  "tol": 3.0,
+  "unit": "deg",
+  "verdict": "FREE",
+  "within_sd": 6.801878990014628
+ },
+ {
   "batch": "bowl-density",
   "classes": {
    "sans/geometric": {
@@ -21525,6 +21582,126 @@
   "unit": "ratio",
   "verdict": "FREE",
   "within_sd": 0.04545854881573461
+ },
+ {
+  "batch": "bowl-modulation",
+  "classes": {
+   "sans/geometric": {
+    "max": 1.0636,
+    "mean": 1.01027,
+    "min": 0.9534,
+    "n": 10,
+    "sd": 0.042751947324069374
+   },
+   "sans/grotesque": {
+    "max": 1.144,
+    "mean": 1.0675533333333334,
+    "min": 0.9895,
+    "n": 15,
+    "sd": 0.04514698007091733
+   },
+   "sans/humanist": {
+    "max": 1.3874,
+    "mean": 1.0834538461538459,
+    "min": 0.9844,
+    "n": 13,
+    "sd": 0.10090350683850234
+   },
+   "serif": {
+    "max": 1.854,
+    "mean": 1.3931882352941176,
+    "min": 0.979,
+    "n": 34,
+    "sd": 0.18738347613950593
+   }
+  },
+  "corpus": "wide2",
+  "cv": 0.17927562103021003,
+  "eta2": 0.6072067856454018,
+  "flags": [
+   "SERIF-OUTSIDE-SANS-RANGE"
+  ],
+  "max": 1.854,
+  "max_class_dev": 0.16934998909435148,
+  "max_class_gap": 0.3829182352941176,
+  "mean": 1.2162402777777777,
+  "measure": "a_bowl_weight_22_over_o_22",
+  "min": 0.9534,
+  "n": 72,
+  "narrow": null,
+  "range": 0.9006000000000001,
+  "sd": 0.21804223112056623,
+  "serif": {
+   "gap": 0.33526981424148583,
+   "outside_sans_range": true,
+   "sans_mean": 1.0579184210526318,
+   "sans_range": 0.43399999999999994,
+   "serif_mean": 1.3931882352941176
+  },
+  "tol": 0.03,
+  "unit": "frac",
+  "verdict": "BANDED",
+  "within_sd": 0.09404647759324875
+ },
+ {
+  "batch": "bowl-modulation",
+  "classes": {
+   "sans/geometric": {
+    "max": 1.0628,
+    "mean": 1.02126,
+    "min": 0.9856,
+    "n": 10,
+    "sd": 0.026530158939089162
+   },
+   "sans/grotesque": {
+    "max": 1.1261,
+    "mean": 1.0725266666666669,
+    "min": 0.996,
+    "n": 15,
+    "sd": 0.03598266381520547
+   },
+   "sans/humanist": {
+    "max": 1.109,
+    "mean": 1.0478307692307693,
+    "min": 0.9756,
+    "n": 13,
+    "sd": 0.04110408302134523
+   },
+   "serif": {
+    "max": 1.3952,
+    "mean": 1.1546705882352941,
+    "min": 0.9494,
+    "n": 34,
+    "sd": 0.0959298403013867
+   }
+  },
+  "corpus": "wide2",
+  "cv": 0.08066520487337304,
+  "eta2": 0.3764182901366435,
+  "flags": [
+   "SERIF-OUTSIDE-SANS-RANGE"
+  ],
+  "max": 1.3952,
+  "max_class_dev": 0.07136021095943348,
+  "max_class_gap": 0.13341058823529406,
+  "mean": 1.0997375,
+  "measure": "a_bowl_weight_45_over_o_45",
+  "min": 0.9494,
+  "n": 72,
+  "narrow": null,
+  "range": 0.4458,
+  "sd": 0.0887105507444311,
+  "serif": {
+   "gap": 0.10408374613003102,
+   "outside_sans_range": true,
+   "sans_mean": 1.050586842105263,
+   "sans_range": 0.15050000000000008,
+   "serif_mean": 1.1546705882352941
+  },
+  "tol": 0.03,
+  "unit": "frac",
+  "verdict": "FREE",
+  "within_sd": 0.04988668651925664
  },
  {
   "argmax": "face-34",
@@ -21584,6 +21761,63 @@
   "unit": "frac",
   "verdict": "FREE",
   "within_sd": 0.015164662669712194
+ },
+ {
+  "batch": "bowl-modulation",
+  "classes": {
+   "sans/geometric": {
+    "max": 1.2214,
+    "mean": 0.89936,
+    "min": 0.6502,
+    "n": 5,
+    "sd": 0.22254240719467383
+   },
+   "sans/grotesque": {
+    "max": 0.9818,
+    "mean": 0.7793866666666667,
+    "min": 0.6808,
+    "n": 15,
+    "sd": 0.08764748278242358
+   },
+   "sans/humanist": {
+    "max": 0.8646,
+    "mean": 0.6960500000000001,
+    "min": 0.4722,
+    "n": 12,
+    "sd": 0.10636221560822673
+   },
+   "serif": {
+    "max": 0.941,
+    "mean": 0.6722205882352941,
+    "min": 0.4064,
+    "n": 34,
+    "sd": 0.10562314880403754
+   }
+  },
+  "corpus": "wide2",
+  "cv": 0.18084494809900825,
+  "eta2": 0.2718485737249788,
+  "flags": [],
+  "max": 1.2214,
+  "max_class_dev": 0.25238703089098813,
+  "max_class_gap": 0.22713941176470598,
+  "mean": 0.7181166666666666,
+  "measure": "a_counter_least_radius_over_lc_stem",
+  "min": 0.4064,
+  "n": 66,
+  "narrow": null,
+  "range": 0.8150000000000001,
+  "sd": 0.12986777131236613,
+  "serif": {
+   "gap": -0.09466066176470589,
+   "sans_mean": 0.76688125,
+   "sans_range": 0.7492000000000001,
+   "serif_mean": 0.6722205882352941
+  },
+  "tol": 0.1,
+  "unit": "ratio",
+  "verdict": "FREE",
+  "within_sd": 0.1305438135973404
  },
  {
   "argmax": "face-73",
@@ -30111,6 +30345,63 @@
   "within_sd": 0.48683119268646763
  },
  {
+  "batch": "bowl-modulation",
+  "classes": {
+   "sans/geometric": {
+    "max": 5.0,
+    "mean": -0.7,
+    "min": -8.0,
+    "n": 10,
+    "sd": 3.4896672875473067
+   },
+   "sans/grotesque": {
+    "max": 18.5,
+    "mean": 4.1,
+    "min": -2.5,
+    "n": 15,
+    "sd": 6.353289361762592
+   },
+   "sans/humanist": {
+    "max": 29.0,
+    "mean": 6.384615384615385,
+    "min": -1.0,
+    "n": 13,
+    "sd": 8.782448989684497
+   },
+   "serif": {
+    "max": 45.0,
+    "mean": 14.117647058823529,
+    "min": -0.5,
+    "n": 34,
+    "sd": 11.313747887662919
+   }
+  },
+  "corpus": "wide2",
+  "cv": 1.2447717729875618,
+  "eta2": 0.2802238264013774,
+  "flags": [],
+  "max": 45.0,
+  "max_class_dev": 1.0816194331983804,
+  "max_class_gap": 14.817647058823528,
+  "mean": 8.57638888888889,
+  "measure": "b_bowl_stress_deg",
+  "min": -8.0,
+  "n": 72,
+  "narrow": null,
+  "range": 53.0,
+  "sd": 10.675646803053048,
+  "serif": {
+   "gap": 10.49922600619195,
+   "sans_mean": 3.6184210526315788,
+   "sans_range": 37.0,
+   "serif_mean": 14.117647058823529
+  },
+  "tol": 3.0,
+  "unit": "deg",
+  "verdict": "FREE",
+  "within_sd": 7.484788381664329
+ },
+ {
   "batch": "bowl-density",
   "classes": {
    "sans/geometric": {
@@ -34047,6 +34338,63 @@
   "within_sd": 0.10380533155343763
  },
  {
+  "batch": "bowl-modulation",
+  "classes": {
+   "sans/geometric": {
+    "max": 39.0,
+    "mean": 4.95,
+    "min": -2.5,
+    "n": 10,
+    "sd": 12.564168628816367
+   },
+   "sans/grotesque": {
+    "max": 9.5,
+    "mean": 1.2333333333333334,
+    "min": -4.0,
+    "n": 15,
+    "sd": 3.909085875361704
+   },
+   "sans/humanist": {
+    "max": 17.5,
+    "mean": 3.9615384615384617,
+    "min": -2.0,
+    "n": 13,
+    "sd": 5.8504328132681005
+   },
+   "serif": {
+    "max": 31.5,
+    "mean": 15.5,
+    "min": -6.0,
+    "n": 34,
+    "sd": 9.190739740069727
+   }
+  },
+  "corpus": "wide2",
+  "cv": 1.1573961664994963,
+  "eta2": 0.36975075175521005,
+  "flags": [],
+  "max": 39.0,
+  "max_class_dev": 0.8626450116009281,
+  "max_class_gap": 14.266666666666666,
+  "mean": 8.979166666666666,
+  "measure": "c_stress_deg",
+  "min": -6.0,
+  "n": 72,
+  "narrow": null,
+  "range": 45.0,
+  "sd": 10.39245307836006,
+  "serif": {
+   "gap": 12.355263157894736,
+   "sans_mean": 3.1447368421052633,
+   "sans_range": 43.0,
+   "serif_mean": 15.5
+  },
+  "tol": 3.0,
+  "unit": "deg",
+  "verdict": "FREE",
+  "within_sd": 7.878606764378975
+ },
+ {
   "batch": "open-tail",
   "classes": {
    "sans/geometric": {
@@ -36796,6 +37144,63 @@
   "within_sd": 0.055674324569243885
  },
  {
+  "batch": "bowl-modulation",
+  "classes": {
+   "sans/geometric": {
+    "max": 3.0,
+    "mean": -0.45,
+    "min": -7.5,
+    "n": 10,
+    "sd": 2.9006704205905383
+   },
+   "sans/grotesque": {
+    "max": 18.5,
+    "mean": 0.8666666666666667,
+    "min": -10.0,
+    "n": 15,
+    "sd": 6.249190423757381
+   },
+   "sans/humanist": {
+    "max": 29.5,
+    "mean": 3.8461538461538463,
+    "min": -18.0,
+    "n": 13,
+    "sd": 10.93614918398423
+   },
+   "serif": {
+    "max": 34.5,
+    "mean": 12.808823529411764,
+    "min": -1.0,
+    "n": 34,
+    "sd": 10.717455816565593
+   }
+  },
+  "corpus": "wide2",
+  "cv": 1.5703945458359627,
+  "eta2": 0.2904969171621539,
+  "flags": [],
+  "max": 34.5,
+  "max_class_dev": 1.0655870445344129,
+  "max_class_gap": 13.258823529411764,
+  "mean": 6.861111111111111,
+  "measure": "d_bowl_stress_deg",
+  "min": -18.0,
+  "n": 72,
+  "narrow": null,
+  "range": 52.5,
+  "sd": 10.77465146726341,
+  "serif": {
+   "gap": 11.269349845201239,
+   "sans_mean": 1.5394736842105263,
+   "sans_range": 47.5,
+   "serif_mean": 12.808823529411764
+  },
+  "tol": 3.0,
+  "unit": "deg",
+  "verdict": "FREE",
+  "within_sd": 7.700866461224435
+ },
+ {
   "batch": "bowl-density",
   "classes": {
    "sans/geometric": {
@@ -38536,6 +38941,63 @@
   "unit": "ratio",
   "verdict": "BANDED",
   "within_sd": 0.08483556423892546
+ },
+ {
+  "batch": "bowl-modulation",
+  "classes": {
+   "sans/geometric": {
+    "max": 28.5,
+    "mean": 13.1,
+    "min": -3.5,
+    "n": 10,
+    "sd": 10.943795807061948
+   },
+   "sans/grotesque": {
+    "max": 14.5,
+    "mean": 5.133333333333334,
+    "min": -3.5,
+    "n": 15,
+    "sd": 5.0478661215361464
+   },
+   "sans/humanist": {
+    "max": 20.5,
+    "mean": 10.73076923076923,
+    "min": -4.5,
+    "n": 13,
+    "sd": 5.728639253113053
+   },
+   "serif": {
+    "max": 28.5,
+    "mean": 15.323529411764707,
+    "min": 0.5,
+    "n": 34,
+    "sd": 8.020695157038388
+   }
+  },
+  "corpus": "wide2",
+  "cv": 0.7003378719767204,
+  "eta2": 0.22016842868596462,
+  "flags": [],
+  "max": 28.5,
+  "max_class_dev": 0.5744386873920553,
+  "max_class_gap": 10.190196078431374,
+  "mean": 12.0625,
+  "measure": "e_stress_deg",
+  "min": -4.5,
+  "n": 72,
+  "narrow": null,
+  "range": 33.0,
+  "sd": 8.44782558071919,
+  "serif": {
+   "gap": 6.178792569659443,
+   "sans_mean": 9.144736842105264,
+   "sans_range": 33.0,
+   "serif_mean": 15.323529411764707
+  },
+  "tol": 3.0,
+  "unit": "deg",
+  "verdict": "FREE",
+  "within_sd": 7.435249084687385
  },
  {
   "batch": "open-tail",
@@ -58997,6 +59459,63 @@
   "within_sd": 0.08163775691561333
  },
  {
+  "batch": "bowl-modulation",
+  "classes": {
+   "sans/geometric": {
+    "max": 25.5,
+    "mean": 2.5,
+    "min": -3.0,
+    "n": 10,
+    "sd": 8.175165645620481
+   },
+   "sans/grotesque": {
+    "max": 3.5,
+    "mean": -0.03333333333333333,
+    "min": -3.5,
+    "n": 15,
+    "sd": 1.4936372989961053
+   },
+   "sans/humanist": {
+    "max": 12.0,
+    "mean": 1.8461538461538463,
+    "min": -2.0,
+    "n": 13,
+    "sd": 3.8696716881873807
+   },
+   "serif": {
+    "max": 28.5,
+    "mean": 5.9411764705882355,
+    "min": -1.0,
+    "n": 34,
+    "sd": 6.294255083711141
+   }
+  },
+  "corpus": "wide2",
+  "cv": 1.7242873206689557,
+  "eta2": 0.17040057961111255,
+  "flags": [],
+  "max": 28.5,
+  "max_class_dev": 1.0095808383233533,
+  "max_class_gap": 5.974509803921569,
+  "mean": 3.4791666666666665,
+  "measure": "o_stress_deg",
+  "min": -3.5,
+  "n": 72,
+  "narrow": null,
+  "range": 32.0,
+  "sd": 5.999082969827408,
+  "serif": {
+   "gap": 4.664860681114551,
+   "sans_mean": 1.2763157894736843,
+   "sans_range": 29.0,
+   "serif_mean": 5.9411764705882355
+  },
+  "tol": 3.0,
+  "unit": "deg",
+  "verdict": "FREE",
+  "within_sd": 4.958182429128778
+ },
+ {
   "argmax": "face-20",
   "argmin": "face-59",
   "classes": {
@@ -60290,6 +60809,63 @@
   "unit": "ratio",
   "verdict": "FREE",
   "within_sd": 0.059767085387069284
+ },
+ {
+  "batch": "bowl-modulation",
+  "classes": {
+   "sans/geometric": {
+    "max": 0.5,
+    "mean": -3.15,
+    "min": -12.5,
+    "n": 10,
+    "sd": 4.210106887004177
+   },
+   "sans/grotesque": {
+    "max": 19.0,
+    "mean": 1.8,
+    "min": -8.5,
+    "n": 15,
+    "sd": 6.3183406501571735
+   },
+   "sans/humanist": {
+    "max": 28.5,
+    "mean": 3.3076923076923075,
+    "min": -32.5,
+    "n": 13,
+    "sd": 14.236892307104895
+   },
+   "serif": {
+    "max": 45.0,
+    "mean": 14.132352941176471,
+    "min": -1.0,
+    "n": 34,
+    "sd": 11.303196667401696
+   }
+  },
+  "corpus": "wide2",
+  "cv": 1.7035590407972883,
+  "eta2": 0.31191942720725396,
+  "flags": [],
+  "max": 45.0,
+  "max_class_dev": 1.436994219653179,
+  "max_class_gap": 17.28235294117647,
+  "mean": 7.208333333333333,
+  "measure": "p_bowl_stress_deg",
+  "min": -32.5,
+  "n": 72,
+  "narrow": null,
+  "range": 77.5,
+  "sd": 12.279821419080452,
+  "serif": {
+   "gap": 13.119195046439629,
+   "sans_mean": 1.013157894736842,
+   "sans_range": 61.0,
+   "serif_mean": 14.132352941176471
+  },
+  "tol": 3.0,
+  "unit": "deg",
+  "verdict": "FREE",
+  "within_sd": 9.017134127916986
  },
  {
   "batch": "bowl-density",
@@ -64949,6 +65525,63 @@
   "unit": "ratio",
   "verdict": "BANDED",
   "within_sd": 0.057570829958251045
+ },
+ {
+  "batch": "bowl-modulation",
+  "classes": {
+   "sans/geometric": {
+    "max": 6.5,
+    "mean": 1.05,
+    "min": -3.0,
+    "n": 10,
+    "sd": 2.7126248051165005
+   },
+   "sans/grotesque": {
+    "max": 18.0,
+    "mean": 3.466666666666667,
+    "min": -7.5,
+    "n": 15,
+    "sd": 6.666726190210461
+   },
+   "sans/humanist": {
+    "max": 28.0,
+    "mean": 5.1923076923076925,
+    "min": -15.0,
+    "n": 13,
+    "sd": 10.168452974638564
+   },
+   "serif": {
+    "max": 33.0,
+    "mean": 12.529411764705882,
+    "min": -1.5,
+    "n": 34,
+    "sd": 9.97872067502445
+   }
+  },
+  "corpus": "wide2",
+  "cv": 1.2673983695441728,
+  "eta2": 0.23316560002220732,
+  "flags": [],
+  "max": 33.0,
+  "max_class_dev": 0.8640287769784173,
+  "max_class_gap": 11.479411764705882,
+  "mean": 7.722222222222222,
+  "measure": "q_bowl_stress_deg",
+  "min": -15.0,
+  "n": 72,
+  "narrow": null,
+  "range": 48.0,
+  "sd": 9.787131853702224,
+  "serif": {
+   "gap": 9.108359133126935,
+   "sans_mean": 3.4210526315789473,
+   "sans_range": 43.0,
+   "serif_mean": 12.529411764705882
+  },
+  "tol": 3.0,
+  "unit": "deg",
+  "verdict": "FREE",
+  "within_sd": 7.381631161247494
  },
  {
   "batch": "bowl-density",

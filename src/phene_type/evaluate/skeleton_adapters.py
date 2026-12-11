@@ -1497,6 +1497,9 @@ OUT_OF_SCOPE: Mapping[str, str] = {
     "u_arch_weight_at_descent_over_lc_stem": "stroke thickness — ink only, tier 2's",
     # a tail's weight through its turn and the round's beside it, read along
     # the outer edge's inward normal (tools/measure_tail_weight.py)
+    # the a's bowl's thickness through its short lower quadrant over the o's
+    # (tools/measure_bowl_modulation.py)
+    "a_bowl_weight_22_over_o_22": "stroke thickness — ink only, tier 2's",
     "g_tail_weight_45_over_lc_stem": "stroke thickness — ink only, tier 2's",
     "j_tail_weight_45_over_lc_stem": "stroke thickness — ink only, tier 2's",
     "o_round_weight_45_over_lc_stem": "stroke thickness — ink only, tier 2's",

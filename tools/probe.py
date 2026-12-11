@@ -783,6 +783,10 @@ PROBES: Tuple[Spec, ...] = (
     Spec("measure_comma_tail", ("comma-tail",),
          "where the comma's head stands across the mark, and the direction, "
          "cut and thinning of its tail's end"),
+    Spec("measure_bowl_modulation", ("bowl-modulation",),
+         "how a round stroke's thickness moves around its turn: the stress "
+         "angle around the o and the bowls, the a's short lower quadrant "
+         "over the o's, and the least radius the a's bowl counter turns at"),
 )
 
 

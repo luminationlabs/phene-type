@@ -3283,6 +3283,15 @@
    "space": "ink",
    "subject": "a"
   },
+  "a_bowl_stress_deg": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "angle",
+   "note": "the stress angle the weight law, tilted, fits best around the round stroke's free side: positive where the thick strokes lean back",
+   "reference": "vertical",
+   "space": "ink",
+   "subject": "a"
+  },
   "a_bowl_top_density_ratio": {
    "axis": "none",
    "cross_subject": false,
@@ -3292,12 +3301,39 @@
    "space": "ink",
    "subject": "a"
   },
+  "a_bowl_weight_22_over_o_22": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "weight",
+   "note": "the double-storey a's bowl's thickness where its outer edge first runs at 22.5 degrees below its left extreme, over the o's",
+   "reference": "the o's own reading by the same walk",
+   "space": "ink",
+   "subject": "a"
+  },
+  "a_bowl_weight_45_over_o_45": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "weight",
+   "note": "the double-storey a's bowl's thickness where its outer edge first runs at 45 degrees below its left extreme, over the o's",
+   "reference": "the o's own reading by the same walk",
+   "space": "ink",
+   "subject": "a"
+  },
   "a_counter_bottom_over_x_height": {
    "axis": "v",
    "cross_subject": false,
    "domain": "v-position",
    "note": "the counter's own boundary, ink domain",
    "reference": "x-height",
+   "space": "ink",
+   "subject": "a"
+  },
+  "a_counter_least_radius_over_lc_stem": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "curvature",
+   "note": "the least radius of curvature of the a's bowl counter clear of the stem's join, read over 0.15 stems of arc either side",
+   "reference": "lowercase stem",
    "space": "ink",
    "subject": "a"
   },
@@ -4629,6 +4665,15 @@
    "space": "ink",
    "subject": "b"
   },
+  "b_bowl_stress_deg": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "angle",
+   "note": "the stress angle the weight law, tilted, fits best around the round stroke's free side: positive where the thick strokes lean back",
+   "reference": "vertical",
+   "space": "ink",
+   "subject": "b"
+  },
   "b_bowl_top_density_ratio": {
    "axis": "none",
    "cross_subject": false,
@@ -5274,6 +5319,15 @@
    "space": "ink",
    "subject": "c"
   },
+  "c_stress_deg": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "angle",
+   "note": "the stress angle the weight law, tilted, fits best around the round stroke's free side: positive where the thick strokes lean back",
+   "reference": "vertical",
+   "space": "ink",
+   "subject": "c"
+  },
   "c_tail_end_direction_deg": {
    "axis": "none",
    "cross_subject": false,
@@ -5696,6 +5750,15 @@
    "space": "ink",
    "subject": "d"
   },
+  "d_bowl_stress_deg": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "angle",
+   "note": "the stress angle the weight law, tilted, fits best around the round stroke's free side: positive where the thick strokes lean back",
+   "reference": "vertical",
+   "space": "ink",
+   "subject": "d"
+  },
   "d_bowl_top_density_ratio": {
    "axis": "none",
    "cross_subject": false,
@@ -5954,6 +6017,15 @@
    "domain": "length",
    "note": "the diameter of the largest disc the e's lower terminal holds within one stem of its free end, over the lowercase stem: a ball reads about a stem, a cut reads the stroke",
    "reference": "lowercase stem",
+   "space": "ink",
+   "subject": "e"
+  },
+  "e_stress_deg": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "angle",
+   "note": "the stress angle the weight law, tilted, fits best around the round stroke's free side: positive where the thick strokes lean back",
+   "reference": "vertical",
    "space": "ink",
    "subject": "e"
   },
@@ -9095,6 +9167,15 @@
    "space": "ink",
    "subject": "o"
   },
+  "o_stress_deg": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "angle",
+   "note": "the stress angle the weight law, tilted, fits best around the round stroke's free side: positive where the thick strokes lean back",
+   "reference": "vertical",
+   "space": "ink",
+   "subject": "o"
+  },
   "o_thick_over_lc_stem": {
    "axis": "none",
    "cross_subject": false,
@@ -9299,6 +9380,15 @@
    "domain": "ratio",
    "note": "TEST-PLAN section b's junction density where p's bowl branches from its stem at its foot, read on the reference face with the evaluator's own 1.5-stem window centred on the skeleton's meeting, over the same window on the stem at its point farthest from any node",
    "reference": "the same window on the stem, farthest from any node",
+   "space": "ink",
+   "subject": "p"
+  },
+  "p_bowl_stress_deg": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "angle",
+   "note": "the stress angle the weight law, tilted, fits best around the round stroke's free side: positive where the thick strokes lean back",
+   "reference": "vertical",
    "space": "ink",
    "subject": "p"
   },
@@ -10017,6 +10107,15 @@
    "domain": "ratio",
    "note": "TEST-PLAN section b's junction density where q's bowl branches from its stem at its foot, read on the reference face with the evaluator's own 1.5-stem window centred on the skeleton's meeting, over the same window on the stem at its point farthest from any node",
    "reference": "the same window on the stem, farthest from any node",
+   "space": "ink",
+   "subject": "q"
+  },
+  "q_bowl_stress_deg": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "angle",
+   "note": "the stress angle the weight law, tilted, fits best around the round stroke's free side: positive where the thick strokes lean back",
+   "reference": "vertical",
    "space": "ink",
    "subject": "q"
   },
