@@ -138,6 +138,48 @@ def test_a_loop_wound_with_the_outline_is_kept():
     assert list(out) == list(contour)
 
 
+#: A clockwise outline whose right-hand wall runs down to a fold at
+#: (50, 10), where the chord bridging the dropped stretch runs out to
+#: (10, 0) and the far wing runs back right, passing 6.4 units under the
+#: fold without crossing the near wing: the chord and the wing cut a notch
+#: 41 units deep into the ink, wound against the outline.
+NOTCH = [(50.0, 100.0), (50.0, 10.0), (10.0, 0.0), (100.0, 8.0),
+         (100.0, -50.0), (-20.0, -50.0), (-20.0, 100.0)]
+
+
+def test_a_notch_whose_wings_do_not_cross_is_bridged():
+    """Rule, 2026-12-11: the near wing's end joins the far wing where it
+    passes nearest, when the notch runs deeper than a nick and its mouth
+    is no wider than one."""
+    contour = _outline(NOTCH)
+    out = grotesque._without_swallowtails(contour, [NOTCH[1]],
+                                          lambda p: True, 12.0)
+    starts = [piece[0] for piece in out]
+    assert NOTCH[2] not in starts, "the notch's tip is cut away"
+    assert NOTCH[1] in starts, "the near wing keeps its end"
+    # the bridge lands on the far wing, at its nearest pass to the fold
+    landing = starts[starts.index(NOTCH[1]) + 1]
+    (x0, y0), (x1, y1) = NOTCH[2], NOTCH[3]
+    run = math.hypot(x1 - x0, y1 - y0)
+    assert abs((x1 - x0) * (landing[1] - y0)
+               - (y1 - y0) * (landing[0] - x0)) < 1e-6 * run
+    share = ((NOTCH[1][0] - x0) * (x1 - x0)
+             + (NOTCH[1][1] - y0) * (y1 - y0)) / run ** 2
+    nearest = (x0 + share * (x1 - x0), y0 + share * (y1 - y0))
+    assert math.dist(landing, nearest) < 1e-3
+    assert not _crosses_itself(out)
+
+
+@pytest.mark.parametrize("nick", [50.0, 5.0])
+def test_a_nick_or_a_wide_mouth_is_not_bridged(nick):
+    """A notch no deeper than a nick is the union's nick pass's to fill,
+    and a pass wider than a nick is no notch's mouth: both are kept."""
+    contour = _outline(NOTCH)
+    out = grotesque._without_swallowtails(contour, [NOTCH[1]],
+                                          lambda p: True, nick)
+    assert list(out) == list(contour)
+
+
 def test_an_outline_that_never_folds_is_returned_as_it_is():
     contour = _outline([(0.0, 0.0), (0.0, 50.0), (50.0, 50.0), (50.0, 0.0)])
     assert list(grotesque._without_swallowtails(

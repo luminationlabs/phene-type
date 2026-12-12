@@ -597,6 +597,11 @@ class _Stroke:
     #: everywhere (:data:`COUNTER_RADIUS_STEMS` x the stem); 0 draws every
     #: rail as its offset.  Set by :func:`_build_strokes`.
     white_radius: float = 0.0
+    #: the depth, in font units, of the deepest notch the union's nick pass
+    #: fills (:data:`NICK_STEMS` x the stem, :func:`_fill_nicks`): a fold's
+    #: notch no deeper than this is left to it (:func:`_bridged_spike`).
+    #: Set by :func:`_build_strokes`.
+    nick: float = 0.0
     #: per side, the stretches where the rail turns tighter than
     #: ``white_radius`` and takes the disc's arc instead:
     #: ``(u_a, u_b, centre, angle at u_a, sweep, radius at u_a, at u_b)``;
@@ -1304,7 +1309,8 @@ def _rail_span(stroke: _Stroke, side: str, u0: float, u1: float,
 
 def _without_swallowtails(contour: Sequence[CubicSegment],
                           folds: Sequence[Point],
-                          inked: Callable[[Point], bool]
+                          inked: Callable[[Point], bool],
+                          nick: float = 0.0
                           ) -> tuple[CubicSegment, ...]:
     """A stroke's closed outline with every swallowtail its rails left cut
     away.
@@ -1333,8 +1339,15 @@ def _without_swallowtails(contour: Sequence[CubicSegment],
     the rail going round a counter -- a bowl's inner rail running into its
     stem from both ends -- and keeps its crossing.  Of the swallowtails
     around a fold the outermost is cut, so the nested loops of two folds
-    side by side go together.  An outline with no swallowtail is returned
-    as it is.
+    side by side go together.
+
+    **Where the wings do not cross, the notch the chord and the far wing
+    cut into the stroke's own ink is bridged from the near wing's end to
+    the far wing's nearest pass** (rule, 2026-12-11; :func:`_bridged_spike`),
+    when the notch runs deeper than ``nick`` -- the deepest the union's nick
+    pass fills (:func:`_fill_nicks`), which owns the shallower ones -- and
+    the gap the bridge closes is no wider.  An outline with neither is
+    returned as it is.
     """
     out = list(contour)
     for fold in folds:
@@ -1364,6 +1377,10 @@ def _without_swallowtails(contour: Sequence[CubicSegment],
         winding = _signed_area(points)
         crossing = _outermost_swallowtail(points, k, winding, inked)
         if crossing is None:
+            bridged = _bridged_spike(turned, flat, points, k, winding, inked,
+                                     nick)
+            if bridged is not None:
+                out = bridged
             continue
         i, j, (s, t) = crossing
 
@@ -1421,6 +1438,91 @@ def _outermost_swallowtail(points: Sequence[Point], k: int, winding: float,
                 best = (i, j, (float(share_i[index]), float(share_j[index])))
                 break
     return best
+
+
+def _bridged_spike(turned: Sequence[CubicSegment],
+                   flat: Sequence[tuple[int, float, Point]],
+                   points: Sequence[Point], k: int, winding: float,
+                   inked: Callable[[Point], bool], nick: float = 0.0
+                   ) -> list[CubicSegment] | None:
+    """The outline with a fold's out-and-back spike bridged, or ``None``.
+
+    Where a fold's two wings do not cross, the chord that bridges the
+    dropped stretch runs out to the far wing's start and the far wing runs
+    back past the near wing's end without meeting it: no crossing closes
+    a loop, and the chord and the wing between them cut a hairline notch
+    of white into the stroke's own ink (the at's sweep, turning under its
+    stem's foot, where the centreline's curvature steps at a knot inside
+    the fold, so the far wing starts at the knot: under a stated stress of
+    2.4 degrees the near wing's end stands 1.3 units above the far wing and
+    the notch runs 35 units back into the stroke, 0.7 units across at its
+    mouth; at 1.0 the union cut it off as a contour of its own).  The edge
+    of the ink there is the near wing to its end and then the far wing
+    from the point where it passes nearest that end; the run between, a
+    loop wound against the outline around the stroke's own ink, is cut
+    away and the gap closed by a line.  Read from the fold point ``k`` both
+    ways round the flattened outline ``points``: out to where the run stops
+    leaving the fold point (the notch's tip), then back to where it stops
+    returning (the nearest pass).  The tip must lie deeper than ``nick``
+    and the nearest pass no further than it: a shallower notch is a nick,
+    which the union's nick pass already fills (:func:`_fill_nicks` -- the
+    neutral grotesque's at, untilted, cuts one 9.5 units deep into its
+    sweep there), and a pass wider than a nick is not a notch's mouth."""
+    n = len(points)
+    fold = points[k]
+    for step in (1, -1):
+        reach = [math.dist(fold, points[m]) for m in range(k, n if step > 0 else -1, step)]
+        tip = 1
+        while tip < len(reach) and reach[tip] >= reach[tip - 1]:
+            tip += 1
+        tip -= 1
+        if tip <= 0 or tip >= len(reach) - 1 or reach[tip] <= nick:
+            continue
+        near = tip + 1
+        while near < len(reach) and reach[near] <= reach[near - 1]:
+            near += 1
+        near -= 1
+        if near >= len(reach) - 1 or reach[near] > min(nick, 0.5 * reach[tip]):
+            continue
+        m = k + step * near
+        loop = points[min(k, m):max(k, m) + 1]
+        centre = _loop_centre(loop)
+        if not (_signed_area(loop) * winding < 0.0 and inked(centre)):
+            continue
+        # the nearest pass on the piece that holds it, to the cubic's own
+        # parameter: a golden-section search between its neighbours
+        index, t, _ = flat[m]
+        lo_k, hi_k = max(0, m - 1), min(n - 1, m + 1)
+        lo = flat[lo_k][1] if flat[lo_k][0] == index else 0.0
+        hi = flat[hi_k][1] if flat[hi_k][0] == index else 1.0
+        piece = turned[index]
+        ratio = 0.5 * (math.sqrt(5.0) - 1.0)
+        a, b = lo, hi
+        for _ in range(60):
+            c, d = b - ratio * (b - a), a + ratio * (b - a)
+            if math.dist(cubic_point(piece, c), fold) < math.dist(cubic_point(piece, d), fold):
+                b = d
+            else:
+                a = c
+        t = 0.5 * (a + b)
+        fold_index, fold_t, _ = flat[k]
+        if step > 0:
+            head = list(turned[:fold_index])
+            if fold_t > 0.0:
+                head.append(split_cubic(turned[fold_index], fold_t)[0])
+            rest = [split_cubic(piece, t)[1]] if t < 1.0 else []
+            rest += list(turned[index + 1:])
+            bridge = geom.line_cubic(fold, rest[0][0] if rest else cubic_point(piece, t))
+            return list(geom.stitch(head + [bridge] + rest))
+        head = list(turned[:index])
+        if t > 0.0:
+            head.append(split_cubic(piece, t)[0])
+        rest = [split_cubic(turned[fold_index], fold_t)[1]] if fold_t > 0.0 \
+            else [turned[fold_index]]
+        rest += list(turned[fold_index + 1:])
+        bridge = geom.line_cubic(head[-1][3] if head else cubic_point(piece, t), fold)
+        return list(geom.stitch(head + [bridge] + rest))
+    return None
 
 
 def _signed_area(loop: Sequence[Point]) -> float:
@@ -2152,7 +2254,7 @@ def _stroke_contour(stroke: _Stroke, u0: float, u1: float,
     contour += _cap(stroke, u0, False, start_terminal, left[0][0], right[0][0])
     if folds:
         contour = list(_without_swallowtails(contour, folds,
-                                             _inked_by(stroke)))
+                                             _inked_by(stroke), stroke.nick))
     return geom.orient_ccw(geom.close_contour(tuple(contour)))
 
 
@@ -3477,6 +3579,7 @@ def _build_strokes(glyph: ResolvedGlyph) -> dict[str, _Stroke]:
             # `$spine.tension`), not a counter's: the disc rounds no spine
             white_radius=0.0 if segment.role == "spine" else _renderer_number(
                 glyph, "counter_radius", COUNTER_RADIUS_STEMS) * stem,
+            nick=NICK_STEMS * stem,
         )
         if segment.seat is not None:
             # leaves a dot from inside it: the law, scaled to the width the
