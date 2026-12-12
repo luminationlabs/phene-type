@@ -675,6 +675,12 @@ def lint(corpus: Corpus, *, gate: bool = False, rule: str = "spec-10.7",
                 tunables += 1
                 if not any(tag.kind == "free" for tag in value.evidence):
                     unprobed += 1
+            if value.kind == "norm" and getattr(value.form, "dial",
+                                                None) is not None:
+                # a class-indexed placement whose binding gives the genome a
+                # dial off its column: a declared DOF probed by its own row,
+                # counted as the class-indexed swell is
+                tunables += 1
             if value.kind == "scaled" and getattr(value.form, "times_tunable",
                                                   None) is not None:
                 # §7.2: g's and j's tail depths are declared DOFs written on a

@@ -83,7 +83,7 @@
 #       A source may state a member's own `<glyph>@width` (an override under R4
 #       or R5); that member is drawn at it and leaves the name's mean.
 #
-# overrides in this file: 88
+# overrides in this file: 89
 name: humanist
 version: 0
 seed: 0
@@ -796,6 +796,13 @@ tunables:
        # mean, class spread 0.0306 > tol 0.03)
   bowl_bottom_centre: +0.003  # <- g_bowl_bottom_h_over_ink_width: neutral 0.499 -> 0.5022
                       # (sans/humanist class mean, class spread 0.0447 > tol 0.03)
+  bowl_bottom_control: -0.003  # OVERRIDE row a_bowl_bottom_skeleton_centre_over_ink_width; R5, a held
+                       # reading inside the class's band (2026-12-11): the humanist class reads
+                       # 0.4026 (sd 0.0416, n 13) and the waypoint stands at 0.40, which the same
+                       # instrument reads back off this build as 0.3997, -0.07 class sd. A
+                       # waypoint within one class sd of its column stands where it stood; at the
+                       # column the a moves by 0.003 of its ink width and its soft IoU reads
+                       # 0.5245 -> 0.5244
   bowl_left_height: +0.009  # <- a_bowl_left_extreme_v_over_x_height: neutral 0.272 -> 0.2815
                     # (sans/humanist class mean, class spread 0.1636 > tol 0.03)
   bowl_tangency_control: -0.001  # OVERRIDE row G_bowl_right_tangency_over_cap_height; R5, paired with

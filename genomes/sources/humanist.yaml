@@ -38,6 +38,17 @@ overrides:
       HOOK CONSTRUCTION: the arc through this waypoint is what degrades when
       the waypoint rises, not the waypoint's height"
 
+  # --- the a's bowl bottom, held where it stood (2026-12-11) ---------------
+  tunables.bowl_bottom_control:
+    value: -0.003
+    row: a_bowl_bottom_skeleton_centre_over_ink_width
+    reason: "R5, a held reading inside the class's band (2026-12-11): the
+      humanist class reads 0.4026 (sd 0.0416, n 13) and the waypoint stands
+      at 0.40, which the same instrument reads back off this build as
+      0.3997, -0.07 class sd.  A waypoint within one class sd of its column
+      stands where it stood; at the column the a moves by 0.003 of its ink
+      width and its soft IoU reads 0.5245 -> 0.5244"
+
   # --- the capital widths ---------------------------------------------------
   # Every name but two DERIVES at this class's own means.  E@width stays in
   # the base spec (its nine digit members have no row), and so does cap_wide,

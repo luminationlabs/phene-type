@@ -89,13 +89,13 @@ observations:
       sans/grotesque: 0.868
       sans/humanist: 0.811
       serif: 0.757
-  a_bowl_bottom_centre_over_ink_width:
+  a_bowl_bottom_skeleton_centre_over_ink_width:
     kind: norm
     columns:
-      sans/geometric: 0.448
-      sans/grotesque: 0.378
-      sans/humanist: 0.376
-      serif: 0.298
+      sans/geometric: 0.466
+      sans/grotesque: 0.400
+      sans/humanist: 0.403
+      serif: 0.346
   a_stem_inset_over_ink_width:
     kind: norm
     columns:
@@ -746,17 +746,6 @@ observations:
               reason: "false derivation: the row says where the attachment
                 band STARTS and the control sets its LENGTH, so there is no
                 neutral for a correction to stand against"}
-  a_bowl_bottom_control:
-    kind: control
-    pending: "a_bowl_bottom_skeleton_centre_over_ink_width -- the bottom waypoint
-      on the centreline against the ink extreme's centre"
-    value: 0.40
-    aims_at: a_bowl_bottom_centre_over_ink_width
-    refused: {row: a_bowl_bottom_skeleton_centre_over_ink_width, read: 0.3842,
-              reason: "the skeleton row is BANDED, so what the control
-                wants from it is a norm with one column per style class and
-                not a grand mean; the re-drawing is taken one at a time
-                against the gates"}
   a_plateau_control:
     kind: control
     pending: "a_plateau_skeleton_top_over_x_height -- the stem top as a

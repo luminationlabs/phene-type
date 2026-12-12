@@ -162,6 +162,19 @@ def declarations(corpus: Corpus) -> tuple[Declaration, ...]:
                     where=f"{name}/{alternate_name}/{where}",
                     units=units, evidence=tuple(form.evidence),
                     derive=_row_derive(ledger, form)))
+            for where, value in walk_placements(alternate):
+                # a class-indexed placement a genome may hold off its column
+                dial = getattr(value.form, "dial", None)
+                if value.kind != "norm" or dial is None:
+                    continue
+                if any(where.startswith(path) for path in alternate.generated):
+                    continue
+                out.append(Declaration(
+                    feature=dial, neutral=math.nan, glyph=name,
+                    alternate=alternate_name,
+                    where=f"{name}/{alternate_name}/{where}",
+                    columns=dict(value.form.columns),
+                    norm_measure=value.form.key))
             for node_id, spec in sorted(alternate.terminals.items()):
                 # a class-indexed swell a genome may hold off its column
                 swell = getattr(spec.finish, "swell_tunable", None)

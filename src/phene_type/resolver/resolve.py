@@ -495,6 +495,10 @@ def _describe(glyph: _Glyph, value, axis: str, where: str) -> float:
                 f"through the genome's own class:, and V2 §6.3 refuses "
                 f"rather than falling back to a grand mean ("
                 f"§1.4)")
+        if form.dial is not None:
+            # `correction: genome`: the genome's delta off its own class's
+            # column, the arithmetic a terminal's class-indexed swell makes
+            column += glyph.tunables.get(form.dial, 0.0)
         return column
     if kind == "step":
         return _step(glyph, value, axis, where)

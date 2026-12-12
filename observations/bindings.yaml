@@ -157,7 +157,7 @@ bindings:
   bow: {from: row(seven_bow_over_chord), claim: free}
   bow_control: {control: row(parenleft_bow_control)}
   bowl_bottom_centre: {from: row(g_bowl_bottom_h_over_ink_width), claim: free}
-  bowl_bottom_control: {control: row(a_bowl_bottom_control)}
+  bowl_bottom_control: {measured: row(a_bowl_bottom_skeleton_centre_over_ink_width), by: class, correction: genome}
   bowl_foot: {from: row(P_bowl_foot_over_ink_height), claim: free}
   bowl_left_height: {from: row(a_bowl_left_extreme_v_over_x_height), claim: free}
   bowl_right_control: {control: row(five_bowl_right_control)}

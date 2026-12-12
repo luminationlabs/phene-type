@@ -2105,6 +2105,9 @@ def test_a_declared_tunable_moves_nothing_until_a_genome_sets_it(corpus, resolve
         "ampersand@upper_right": 0.005,
         "bowl_bottom_centre": 0.003, "four@stem_axis": 0.01, "g@bowl_crown_reach": 0.011,
         "g@turn_depth": 0.006,
+        # the a's bowl bottom held at 0.40 off the humanist column 0.403
+        # (2026-12-11; `genomes/sources/humanist.yaml`)
+        "bowl_bottom_control": -0.003,
         "aperture_floor": 0.055, "apex_reach": -0.142, "arch_end": 0.051,
         "ascender_height": 0.011, "bar_foot": -0.008, "bar_height": -0.012,
         "bar_taper": 0.1, "bar_top": -0.007, "bow": -0.011,
@@ -2212,8 +2215,10 @@ def test_a_declared_tunable_moves_nothing_until_a_genome_sets_it(corpus, resolve
     #: rule as the note above, seen from the other side.
     #: and the f's hook swell, whose humanist class mean sits 0.074 off the
     #: neutral where the grotesque's is inside the row's tolerance (2026-10)
+    #: and the a's bowl bottom, which the grotesque reads on its class
+    #: column (0.400) and the humanist holds 0.003 off its own (2026-12-11)
     assert set(HUMANIST_TUNABLES) - set(GROTESQUE_TUNABLES) == {
-        "asterisk@six_lower_tip_height", "f@hook_swell"}
+        "asterisk@six_lower_tip_height", "f@hook_swell", "bowl_bottom_control"}
     assert HUMANIST_TUNABLES["hook_ink_top"] != GROTESQUE_TUNABLES["hook_ink_top"]
     GENOME_TUNABLES = {"humanist": HUMANIST_TUNABLES,
                        "neutral-grotesque": GROTESQUE_TUNABLES,

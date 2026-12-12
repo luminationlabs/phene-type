@@ -111,6 +111,23 @@ overrides:
   # median 0.398.
   tunables.stem_centre:
 
+  # --- the a's bowl bottom, held where it stood (2026-12-11) ---------------
+  # The bottom waypoint of the a's bowl reads its class's column of
+  # a_bowl_bottom_skeleton_centre_over_ink_width (the column at which the
+  # bowl's centreline is lowest, over the ink width); the serif column is
+  # 0.346.  This family held 0.40 when the waypoint was a control, and holds
+  # it here until its a's move is signed off on its own.
+  tunables.bowl_bottom_control:
+    value: +0.054
+    row: a_bowl_bottom_skeleton_centre_over_ink_width
+    reason: "MEASURED, and held for one change (2026-12-11): the serif class
+      reads 0.3461 (sd 0.0289, n 34; the slab subclass 0.3548, sd 0.0249,
+      n 6) and the waypoint stands at 0.40, which the same instrument reads
+      back off this build as 0.3987, +1.8 class sd.  A waypoint outside one
+      class sd of its column takes the column, which moves this family's a
+      (and nothing else); a shipped outline moves in a change of its own,
+      so the hold stands until that one is signed off"
+
   # --- the teardrop terminal (2026-10)--------------------------------------
   # Every curved free end of these roles is drawn as a teardrop WHERE its
   # description declares a swell wider than the stroke there: the serif

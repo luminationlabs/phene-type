@@ -312,9 +312,9 @@ One entry per feature, in exactly one of four forms:
 | `from: row(M)` | a declared freedom; the row's value is its neutral | yes, via `tunables:` |
 | `seed: row(M)` | an unmeasured coarse choice | no |
 | `control: row(M)` | the authored value | only with `correction:` |
-| `measured: row(M)` | a population fact read straight | no |
+| `measured: row(M)` | a population fact read straight | only with `by: class` and `correction: genome` |
 
-Modifiers: `by: class` (on `measured:` only — the row is a `norm` and the genome's class picks the column); `claim: free|provisional` with `note:`; `domain:` and `note:` stating the claim about the *use*; `shared_by:` naming the characters expected to share the freedom; `correction:` (an expression over `row()`, `genome()` and `ledger()`, folded by min/max) which the genome generator turns into a delta.
+Modifiers: `by: class` (on `measured:` only — the row is a `norm` and the genome's class picks the column); `correction: genome` on such a binding (the column is the neutral and the genome's `tunables:` delta moves it, set only by an override its source spec states and reasons; read at a terminal's swell and at a placement alike); `claim: free|provisional` with `note:`; `domain:` and `note:` stating the claim about the *use*; `shared_by:` naming the characters expected to share the freedom; `correction:` (an expression over `row()`, `genome()` and `ledger()`, folded by min/max) which the genome generator turns into a delta.
 
 A shared freedom may bind a per-glyph map keyed exactly by `shared_by:`. One dial stays one dial: the genome key is the feature name and the delta reaches each sharer off that sharer's own neutral.
 
