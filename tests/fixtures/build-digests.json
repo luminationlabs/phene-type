@@ -56,22 +56,22 @@
       "otf": "7a8aafc10823bcee48d2c1f812e7a13db3904f3f54e2783e35debe9858382859"
     },
     "serif-transitional/grotesque": {
-      "whole": "62999aa4a72fcc9fa7c6b4d4c1486353b56af4a4e6770a576346c54ac3c8aad3",
-      "hmtx": "79e11782d7f61760d1d9b20219d0cb004882302804209953eb27ea1ceac09975",
-      "kern": "2c4ede4594dacf7b43eba588abfa95ac5f79e26e3c6a6df85034780debfab47f",
-      "otf": "f9640b79035224086d8af8340303a1e881d7dd456b7c6b5719f35803a5ef5cb7"
+      "whole": "6243e58b2c1d1829fb10188896bbad47a31eb888de83bbd5e5018699e49e1f0c",
+      "hmtx": "0f05a1eb82cbf7412a77d55b67ace8291b95ee217fb24d2d894191e1298ecca6",
+      "kern": "ec43b70163feb834c755db001ffc3c2a92ad90827b1999747644d42db14a7913",
+      "otf": "38241d74b895052c431cc4123d5825cbe12031abc95970b215ac0a53c2759683"
     },
     "serif-transitional/monoline": {
-      "whole": "b9e9dfd672126131984f3eef823ca37fde902c250046ee980ccf921752aaa6b5",
-      "hmtx": "d0c4c1ac9ea6c92b01cbdabf7e8d22be2400a38a656c6ac52e160b4576c161ec",
-      "kern": "bd8f5cede66bc504f6e9275cb18d7a745088915ab7f5bf1a179d60ae5f674734",
-      "otf": "33e829492cea354f2137a4dfa15ce26a85e3fad41c41363744e99d68961ede25"
+      "whole": "6b1bf2422d01563769aea97b689da455b7a1e222ea0877f8e5f2dc56c048ef61",
+      "hmtx": "7876ab83bba2837b8172ce23058091fa8099d19dbd60c897687f6ec0b89ed5a2",
+      "kern": "9f9961b2184db5d89566fb432ec94499eb6f2662704ed756a14c97ab8b3725d5",
+      "otf": "be2e628d706759c40c09c7d253d6b6d546cc9c79e71f3efee9a1a0963f196752"
     },
     "serif-transitional/serif": {
-      "whole": "5c2c14ff84bfa8f53beaddad23dedf6efbaff0b62f40acbe26b5b30271207df2",
-      "hmtx": "82a7b81b52240c19fc50c9f5c19df4bf88d63c35cdda0fb2477216920a271ba5",
-      "kern": "c3d67724f1ad08cdb7b620260896a242672da086ea95861fe640cf7c3f9cf238",
-      "otf": "e892467be0fddb1d8278cef3a433cc33debde6264b1ba24ea76c4573706ecf3d"
+      "whole": "d974fb607e48d77d27770a66ce8c2b112731b3d200c03152e919a0ee9c1d986c",
+      "hmtx": "fd471960144cc1a074cd1c0dd2306dca24c75278be32dd03c162052db7e9a6f6",
+      "kern": "1417c3c1b42339b2836d7cb32673d39f1774a12e26a63c5ee93b0d09dfa41cb0",
+      "otf": "8606e696019f4ede141e8f326387373f8faa7885876e99e16716adaeb003846c"
     },
     "test-double-storey/grotesque": {
       "whole": "29d3f18335eece7c281b7c9a5b07ab21d98bf85fe42fd271856c9f2e052efae0",

@@ -91,6 +91,12 @@ overrides:
   # subclass's median, 0.549 (sd 0.0348, n 14), lies inside one sd of the
   # class mean 0.5737, so by the same rule it keeps the class reading.
   roles.crossbar.height:
+  # The slab spec holds the a's bowl bottom at 0.40 pending sign-off
+  # (2026-12-11).  This family stands +1.9 class sd off the serif column
+  # (its waypoint read back at 0.4011 against 0.3461, sd 0.0289; the
+  # transitional subclass 0.3553, sd 0.0274, n 14), so by the rule it takes
+  # the column.
+  tunables.bowl_bottom_control:
   # ... and the long tail's held dials, which this family does not draw.
   tunables.e@tail_height:
   tunables.e@tail_direction:
