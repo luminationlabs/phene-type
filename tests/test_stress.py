@@ -142,6 +142,7 @@ def test_a_shared_heel_stays_on_its_line_under_any_stress(style):
     ``curves._LEVEL_TOL``)."""
     genome = (api.load_genome(ROOT / "genomes" / "draft" / "serif-transitional.yaml")
               if style == "draft" else api.load_genome(style))
+    genome = _with_stress(genome, 0.0)          # untilted, whatever it states
     base = api.resolve(corpus(), genome, glyphs=SHARED_ENDS)
     errors = {(d.code, d.where) for d in base.diagnostics if d.severity == "error"}
     where = {(name, junction.id): junction.position
@@ -229,6 +230,7 @@ def _outline_moves(style: str, stresses, glyphs=None) -> list[str]:
     glyph whose contour count changes, a glyph with a sliver of white it
     does not draw untilted, a diagnostic that is new."""
     genome = _genome(style)
+    genome = _with_stress(genome, 0.0)          # untilted, whatever it states
     base = api.build(corpus(), genome, renderer=RENDERER, seed=0, epoch=0,
                      glyphs=glyphs)
     known = {(d.code, d.where) for d in base.diagnostics}

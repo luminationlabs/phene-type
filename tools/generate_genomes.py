@@ -219,6 +219,8 @@ METRICS = (
 #: ``weights``: ``font_lc_stem_pm`` and ``font_cap_stem_pm`` are per-mille of the em.
 WEIGHTS_PM = (("stem", "font_lc_stem_pm"), ("cap_stem", "font_cap_stem_pm"))
 WEIGHTS_RATIO = (("contrast", "o_contrast_h_over_v"),)
+#: the row `weights.stress` is the reading of (the o's fitted stress angle)
+STRESS_ROW = "o_stress_deg"
 
 #: Which population row states each glyph's ink width, and in whose units.
 #: ``base`` names the genome quantity the row is a fraction of.
@@ -689,6 +691,11 @@ class Generator:
             ratio, why = got
             self.set(f"weights.{dial}", round(ratio, 3),
                      f"{key} {ratio:.4f} ({why})", row=key)
+        # `weights.stress` is optional (ARCHITECTURE §7.1): its row reads the
+        # o's stress by class, and a genome that states none draws the
+        # vertical axis, so it is written only where a source states it
+        if self._override("weights.stress") is not None:
+            self.set("weights.stress", None, "", row=STRESS_ROW)
 
     def widths(self) -> None:
         #: A width OF a width reads a dial this same pass writes, so the
@@ -1343,7 +1350,8 @@ def render(source: Source, dials: dict[str, Dial],
     emit("metrics", [f"metrics.{k}" for k in
                      ("upm", "x_height", "cap_height", "ascender", "descender",
                       "overshoot")])
-    emit("weights", [f"weights.{k}" for k in ("stem", "cap_stem", "contrast")])
+    emit("weights", [f"weights.{k}" for k in ("stem", "cap_stem", "contrast",
+                                              "stress")])
     width_keys = sorted(k for k in dials if k.startswith("widths."))
     out.append("widths:\n")
     for key in width_keys:

@@ -74,6 +74,12 @@ overrides:
       mean contrast is a transitional number, and a slab family reads as a
       different subclass because of it.  Subclass grain is not in the bound
       artifact, so the generator cannot reach it"
+  weights.stress:
+    value: 2.4
+    row: o_stress_deg
+    reason: "the transitional subclass's o stress, 2.4 degrees (sd 2.9), against
+      the serif class's mean of 5.9 and the slab subclass's 3.0; subclass grain
+      is not in the bound artifact, so the generator cannot reach it"
 
   # The slab spec holds the J's depth, return and width on its subclass's
   # baseline faces (2026-12-05); this family keeps the class reading, so

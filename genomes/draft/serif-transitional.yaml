@@ -83,7 +83,7 @@
 #       A source may state a member's own `<glyph>@width` (an override under R4
 #       or R5); that member is drawn at it and leaves the name's mean.
 #
-# overrides in this file: 75
+# overrides in this file: 76
 name: serif-transitional
 version: 0
 seed: 0
@@ -125,6 +125,10 @@ weights:
             # transitional number, and a slab family reads as a different subclass
             # because of it. Subclass grain is not in the bound artifact, so the
             # generator cannot reach it
+  stress: 2.4  # OVERRIDE row o_stress_deg; the transitional subclass's o stress, 2.4
+          # degrees (sd 2.9), against the serif class's mean of 5.9 and the slab
+          # subclass's 3.0; subclass grain is not in the bound artifact, so the
+          # generator cannot reach it
 widths:
   A@width: 0.5978  # <- A_ink_width_over_cap_height 1.0154 (serif class mean, class spread
            # 0.1344 > tol 0.03) x cap_height 699 less 96.0 units the serif renderer
