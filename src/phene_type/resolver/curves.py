@@ -83,6 +83,23 @@ _FALLBACK_LEG = 0.75
 #: A span whose end tangents both lie within one degree of its chord is
 #: straight (:func:`_runs_straight`): the sine of that degree.
 _STRAIGHT_TOL = math.sin(math.radians(1.0))
+#: Two coordinates closer than this, in font units, are ONE coordinate to the
+#: arc's construction: a point this close to level with its arc's end leaves
+#: it along a level run (:func:`_extreme_tangents`), and an end whose travel
+#: is this close to level arrives level (:func:`_tangent_for`).  It is the
+#: precision the resolver publishes a centreline at (six decimals,
+#: ``resolve._round_cubic``).  Two anchors stated on one line are inset each
+#: by its own reading of the weight law, and the readings agree only to the
+#: arithmetic's noise: a tangent read 4e-9 degrees off level at a waypoint
+#: and exactly level at the end beside it.  Under the untilted law that
+#: noise moves no inset, the level stroke being the law's thinnest (its
+#: slope there is zero); under a stated stress it is not, so the D's heel
+#: and the waypoint beside it stood 4e-10 (1.0 degree) to 7e-10 units (2.4)
+#: apart, the end's one-sided travel doubled that past a test at 1e-9, the
+#: run's end read as a vertical extreme and the bowl arrived at its heel
+#: upright (2026-12-11, the transitional draft at 2.4 degrees: heel 26.31
+#: -> 30.87 units, the bowl's ink 5.4 units past the body box).
+_LEVEL_TOL = 1e-6
 #: The least height, in font units, an arch's far quadrant can be drawn at:
 #: a blend closer to the crown than this stands on the crown's line, within
 #: the tolerance every renderer reads a point as standing on a metric line
@@ -338,7 +355,7 @@ def _extreme_tangents(points: Sequence[Point],
         # run, so it is the arc's y-extreme whatever the chord says: the
         # chord reads the turn before it, and on a narrow glyph that turn is
         # steeper than it is wide (j's tail, its end level with its bottom)
-        if any(abs(points[other][1] - points[index][1]) <= 1e-9
+        if any(abs(points[other][1] - points[index][1]) <= _LEVEL_TOL
                for other in (0, count - 1) if abs(other - index) == 1):
             kinds[index] = "y"
             continue
@@ -372,12 +389,12 @@ def _tangent_for(kind: str, travel: Point) -> Point:
     the chain comes out straight.
     """
     if kind == "y":
-        if abs(travel[0]) > 1e-9:
+        if abs(travel[0]) > _LEVEL_TOL:
             return (math.copysign(1.0, travel[0]), 0.0)
-        return (0.0, math.copysign(1.0, travel[1]) if abs(travel[1]) > 1e-9 else 1.0)
-    if abs(travel[1]) > 1e-9:
+        return (0.0, math.copysign(1.0, travel[1]) if abs(travel[1]) > _LEVEL_TOL else 1.0)
+    if abs(travel[1]) > _LEVEL_TOL:
         return (0.0, math.copysign(1.0, travel[1]))
-    return (math.copysign(1.0, travel[0]) if abs(travel[0]) > 1e-9 else 1.0, 0.0)
+    return (math.copysign(1.0, travel[0]) if abs(travel[0]) > _LEVEL_TOL else 1.0, 0.0)
 
 
 def _virtual_extreme(points: Sequence[Point], end_index: int, neighbour_index: int,

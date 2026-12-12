@@ -117,3 +117,42 @@ def test_the_probe_reads_a_stated_stress_back_off_the_o():
     assert abs(got["o_stress_deg"] - 3.0) <= GRID
     # and the tilt is what fits: the untilted law fits the o worse
     assert got["o_stress_fit_rms"] < got["o_stress_fit_rms0"]
+
+
+#: the glyphs whose stem and bowl share a foot or a head on a line (the
+#: bowl's level run ends where the stem does)
+SHARED_ENDS = ("B", "D", "P", "R", "b", "d", "p", "q")
+#: stresses either side of the population's: the two subclasses' (2.4, 3.0),
+#: the old-style subclass's 10.8, and the sweep's ends
+SWEEP = (-6.0, -2.4, 2.4, 3.0, 6.0, 10.8, 12.0)
+#: how far a node may move per degree of stress: the half-weight a level
+#: run gains as the tilt turns the thinnest stroke off it.  Read 2026-12-11
+#: over -6..12 degrees in half-degree steps, the most is 0.27 (the B's head
+#: on the transitional draft at 12); the heel that jumped moved 2.0 a degree
+DRIFT_PER_DEGREE = 0.5
+
+
+@pytest.mark.parametrize("style", (STYLE, "draft"))
+def test_a_shared_heel_stays_on_its_line_under_any_stress(style):
+    """A foot or head the stem and the bowl share stands where the bowl's
+    level run does, whatever the stress: no anchor turns its run's end into
+    a vertical extreme for want of a billionth of a unit (rule, 2026-12-11;
+    ``curves._LEVEL_TOL``)."""
+    genome = (api.load_genome(ROOT / "genomes" / "draft" / "serif-transitional.yaml")
+              if style == "draft" else api.load_genome(style))
+    base = api.resolve(corpus(), genome, glyphs=SHARED_ENDS)
+    errors = {(d.code, d.where) for d in base.diagnostics if d.severity == "error"}
+    where = {(name, junction.id): junction.position
+             for name, glyph in base.glyphs.items() for junction in glyph.junctions}
+    for stress in SWEEP:
+        got = api.resolve(corpus(), _with_stress(genome, stress), glyphs=SHARED_ENDS)
+        new = {(d.code, d.where) for d in got.diagnostics
+               if d.severity == "error"} - errors
+        assert not new, f"stress {stress}: {sorted(new)}"
+        for name, glyph in got.glyphs.items():
+            for junction in glyph.junctions:
+                before = where[(name, junction.id)]
+                moved = max(abs(a - b) for a, b in zip(junction.position, before))
+                assert moved <= DRIFT_PER_DEGREE * abs(stress), (
+                    f"stress {stress}: {name}'s {junction.id} moved {moved:.2f} "
+                    f"units from where it stands untilted")
