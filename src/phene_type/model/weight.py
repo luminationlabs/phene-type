@@ -44,6 +44,26 @@ round's horizontal, ``bowl_weight * contrast`` (2026-12-03,
 at the stem's weight and run as heavy as the o's bottom where they run
 horizontal.
 
+A ROUND's axis is tilted by the genome's stress angle (``weights.stress``,
+degrees, 2026-12-11)::
+
+    w(theta) = W_role * f(theta - stress) / f(90 - stress),
+    f(a) = contrast + (1 - contrast) * |sin a| ** DIAGONAL_EXPONENT
+
+on the ``bowl`` and ``loop`` roles (:data:`STRESSED_ROLES`) alone.  This is
+the form ``tools/measure_bowl_modulation.py`` fits to the population's o
+and bowls (``o_stress_deg``: positive where the thick strokes lean back,
+thick at the lower left and upper right), so the genome value is that fit's
+parameter and the instrument reads it back.  Dividing by ``f(90 - stress)``
+keeps the round's VERTICAL at ``W_role`` -- the fit's free scale, set where
+the ledger states the bowl's weight -- so a tilt redistributes the weight
+around the turn and moves no vertical tangent.  Every other role reads the
+untilted law: a stem stays the stem, a level arm and a bar stay what they
+measure, a diagonal stays on the calibration below (measured with no tilt),
+and the shoulder's ramp and the tail's turn are their own rows.  At a stress
+of 0 the tilt is not evaluated at all, so the law is exactly the untilted
+one.
+
 Units: weights are font units, angles degrees CCW from +x.
 """
 
@@ -56,6 +76,7 @@ from typing import Mapping
 __all__ = [
     "DIAGONAL_EXPONENT",
     "ROLES",
+    "STRESSED_ROLES",
     "WeightLaw",
     "role_squareness",
     "squareness_exponent",
@@ -109,6 +130,12 @@ ROLES = (
     "spine", "spur", "stem", "tail", "tittle",
 )
 
+#: The roles whose axis ``weights.stress`` tilts: the rounds the stress is
+#: measured on (``tools/measure_bowl_modulation.py``'s o, a, b, c, d, e, p
+#: and q sites are all ``bowl`` edges) and the g's loop, which the role
+#: table draws at the bowl's weight.
+STRESSED_ROLES = frozenset({"bowl", "loop"})
+
 #: Roles whose curvature is governed by ``$bowl.squareness`` — the documented
 #: aliases of ARCHITECTURE §7.2 (loop and tail co-vary with the bowl).
 _SQUARENESS_ROLES = frozenset({"bowl", "loop", "tail", "shoulder"})
@@ -159,6 +186,10 @@ class WeightLaw:
     #: baseline-framed period's.  ``None`` means "no separate stem", which is
     #: what every lowercase-framed glyph wants.
     dot_stem: float | None = None
+    #: ``weights.stress`` -- the angle, in degrees, the round's axis of
+    #: thickness is tilted by, positive where the thick strokes lean back
+    #: (the module docstring).  0, the vertical axis, is the identity.
+    stress: float = 0.0
 
     def reference_weight(self, role: str) -> float:
         """``W_role``: the role's vertical-reference stroke width, font units."""
@@ -215,6 +246,14 @@ class WeightLaw:
             # and an ink-placed node the two share (the J's and the g's
             # `turn`) is inset by the same half-weight as the stem's top.
             contrast = self.bowl_weight * self.contrast
+        if self.stress and role in STRESSED_ROLES:
+            # the round's axis tilted by the stress, its vertical kept at the
+            # role's reference weight (the module docstring)
+            tilted = abs(math.sin(math.radians(tangent_deg - self.stress)))
+            upright = abs(math.cos(math.radians(self.stress)))
+            return self.reference_weight(role) * (
+                (contrast + (1.0 - contrast) * tilted ** DIAGONAL_EXPONENT)
+                / (contrast + (1.0 - contrast) * upright ** DIAGONAL_EXPONENT))
         return self.reference_weight(role) * (
             contrast + (1.0 - contrast) * vertical_fraction ** DIAGONAL_EXPONENT)
 

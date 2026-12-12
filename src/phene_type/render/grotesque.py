@@ -3066,6 +3066,7 @@ def _weight_law(glyph: ResolvedGlyph) -> WeightLaw:
     return WeightLaw(
         stem=float(glyph.style.stem_width),
         contrast=float(glyph.style.contrast),
+        stress=float(glyph.style.stress),
         bowl_weight=float(params["bowl"]["weight"]),
         crossbar_weight=float(params["crossbar"]["weight"]),
         shoulder_taper=float(params["shoulder"]["taper"]),

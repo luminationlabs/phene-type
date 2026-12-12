@@ -345,7 +345,7 @@ renderer: <plugin name>
 seed: <int>
 axes:    {<axis name>: <t in [0,1]>}    # the shared knobs (below)
 metrics: {upm, x_height, cap_height, ascender, descender, overshoot}  # all six
-weights: {stem, contrast, cap_stem?}    # contrast: geared under axes.contrast
+weights: {stem, contrast, cap_stem?, stress?}  # contrast: geared under axes.contrast; stress: degrees, default 0
 widths:  {<width name>: <em ratio>,     # keyed by cluster or by <glyph>@width
           <width name>: stems(<k>),     # or k lowercase stems (below)
           scale: <multiplier>}          # optional, default 1.0
@@ -366,6 +366,8 @@ renderer_params: {<renderer>: {...}}
 ```
 
 `style:` must belong to the declared side — sans takes geometric, grotesque, humanist; serif takes didone, old-style, slab, transitional — and the derived class (`sans/grotesque`, `serif`, …) indexes every class-scoped table and every `norm` row's columns.
+
+`weights.stress` is the angle, in degrees, the weight law tilts a round's axis by (ARCHITECTURE §7.1; positive where the thick strokes lean back, the sign of `o_stress_deg`). It is optional, and a genome that states none draws the vertical axis: 0 is the law's identity, not a style value, which is why it has no default in `genomes/base.yaml`.
 
 `alternates:` names **tags**, never characters: for each character the candidates are the alternates whose `tags:` intersect the set; none means the `default:`, more than one is an error. `tunables:` is keyed by **feature**, and the schema admits no character name anywhere. A delta that lands a declarer outside its own observed envelope must be written `beyond-observed(+0.10)` — and a marked delta whose declarers all land inside is equally an error.
 

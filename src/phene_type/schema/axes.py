@@ -49,7 +49,7 @@ __all__ = [
 #: The genome WEIGHTS an axis may drive (``weights.<dial>``).  Every genome
 #: states its weights itself, so they are not role parameters and
 #: ``genomes/base.yaml`` holds none; the loader's own key set is the table.
-WEIGHT_DIALS = ("stem", "contrast", "cap_stem")
+WEIGHT_DIALS = ("stem", "contrast", "cap_stem", "stress")
 
 #: The ONE escape from an active axis: a genome pins a driven parameter by
 #: spelling the pin, never by writing a bare number beside the axis.

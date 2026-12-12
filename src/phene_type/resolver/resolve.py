@@ -6154,6 +6154,7 @@ def _resolve_glyph(name: str, letter: Character, alternate: Alternate, genome: G
         stem_width=law.stem,
         dot_stem=law.dot_stem,
         contrast=bridge.contrast(genome),
+        stress=law.stress,
         params={role: dict(sorted(values.items()))
                 for role, values in sorted(environment.items())},
         counters=dict(sorted(genome.counters.items())),

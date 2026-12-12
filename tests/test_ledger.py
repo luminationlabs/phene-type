@@ -1032,7 +1032,7 @@ def test_the_bridge_list_is_the_two_declared_crossings(corpus):
     # accessor in the bridge module, and was once missing from this tuple, so
     # "the complete bridge list" was one short of complete.  Nothing
     # behavioural depended on the omission, which is why it went unnoticed.
-    assert len(bridge.NOMINAL_INK) + len(bridge.TERMINAL_SHEAR) == 11
+    assert len(bridge.NOMINAL_INK) + len(bridge.TERMINAL_SHEAR) == 12
     assert "terminal.style" in bridge.TERMINAL_SHEAR
     assert "metrics.overshoot" in bridge.NOMINAL_INK
 

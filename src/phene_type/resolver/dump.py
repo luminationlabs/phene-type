@@ -55,6 +55,10 @@ def glyph_dict(glyph: ResolvedGlyph, *, renderer_params: bool = True
     for segment in data["segments"]:
         if segment.get("taper") is None:
             segment.pop("taper", None)
+    # the same rule for the style's stress: 0 is the vertical axis, the
+    # identity, which every genome that states none draws
+    if not data["style"].get("stress"):
+        data["style"].pop("stress", None)
     if not renderer_params:
         data["style"].pop("renderer_params", None)
     return data

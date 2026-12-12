@@ -208,10 +208,13 @@ What it does NOT draw, stated plainly
   modulates, and a device that adds width at its end contradicts it; that one
   rule is what keeps the serif off the apostrophe, the exclamation's bar and
   the digit one's flag without naming any of them.
-* **The stroke-modulation craft of a high-contrast face** -- the pen-angle
-  axis, the thinning of a bowl at its 45-degree quarters, the swelling of a
-  stem into its bracket.  The §7.1 law with the genome's ``contrast`` is what
-  is here.
+* **The rest of the stroke-modulation craft of a high-contrast face** -- a
+  bowl's own tilt beyond its o's, a short quadrant that stays heavy and thins
+  late toward its stem, the swelling of a stem into its bracket.  What is
+  here is the §7.1 law with the genome's ``contrast`` and, on a round, the
+  pen-angle axis tilted by the genome's ``weights.stress`` (2026-12-11:
+  :mod:`phene_type.model.weight`; the vertical axis where the genome states
+  none, which no genome does yet).
 
 The body and its serifs are unioned in
 :func:`phene_type.render.geom.canonical_order`, the same statement the other

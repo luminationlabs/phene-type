@@ -6,9 +6,10 @@ What this probe is for
 The weight law (``model/weight.py``; ARCHITECTURE §7.1) sets a stroke's
 width from its tangent's angle alone, thickest where the stroke runs plumb
 and ``contrast`` of that where it runs level: the stress axis is vertical
-and the thickness is a function of the turn, whatever the arc length the
-turn is spread over.  Three questions follow, and this probe reads each on
-the population's ink:
+(on a round, tilted by ``weights.stress`` since 2026-12-11, the angle
+question 1 fits) and the thickness is a function of the turn, whatever the
+arc length the turn is spread over.  Three questions follow, and this probe
+reads each on the population's ink:
 
 1. **Is the axis vertical?**  Fitted with the construction's own law, tilted
    by an angle -- ``w = A (c + (1 - c) |sin(theta - phi)| ** 1.5)``, ``theta``

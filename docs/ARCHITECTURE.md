@@ -325,6 +325,7 @@ class Counter:
 class StyleSlice:
     stem_width: float       # font units, vertical reference stroke
     contrast: float         # horizontal/vertical weight ratio (<=1 for grotesque)
+    stress: float = 0.0     # weights.stress: a round's axis tilt, degrees (§7.1)
     params: Mapping[str, Mapping[str, ParamValue]]  # full resolved role-param env
     counters: Mapping[str, float]   # genome counter-regulation params
                                     # (DESCRIPTION-SPEC §6: area, tolerance;
@@ -634,6 +635,14 @@ w(θ, role) = W_role × ( contrast + (1 − contrast) × |sin θ|^1.5 )
 ```
 
 where θ is the centerline tangent angle from horizontal (θ = 90° vertical → `w = W_role`; θ = 0° horizontal → `w = contrast × W_role`), `contrast` is `StyleSlice.contrast`, and `W_role` is the role's vertical-reference weight from §7.2. Renderers may deviate locally (tapering, counter regulation, optical corrections) but nominal weight is what TEST-PLAN §f2's measurements and the resolver's insets assume, within stated tolerances.
+
+**A round's axis is tilted by the genome's stress** (rule, 2026-12-11). On the `bowl` and `loop` roles the law reads the tangent against an axis tilted by `weights.stress` (degrees, `StyleSlice.stress`; positive where the thick strokes lean back, thick at the lower left and upper right), normalised so the round's vertical keeps `W_role`:
+
+```
+w(θ, role) = W_role × f(θ − stress) / f(90° − stress),   f(a) = contrast + (1 − contrast) × |sin a|^1.5
+```
+
+This is the form `tools/measure_bowl_modulation.py` fits to the population's o and bowls, so the genome value is that fit's parameter (`o_stress_deg`: sans classes −0.0 to 2.5 degrees, serif 5.9; slab subclass 3.0, transitional 2.4, old-style 10.8), and the probe reads it back off our own build (`tests/test_stress.py`: 3.0 at 3 on `serif-slab`). The tilt redistributes a round's weight around its turn and moves no vertical tangent. Every other role reads the untilted law: a stem stays the stem, a level arm and a crossbar stay what they measure, a diagonal stays on the 1.5 calibration below (measured with no tilt), and the shoulder's ramp and the tail's turn are their own rows. The resolver reads the same function for its insets, so a stated stress moves skeletons too (at most 1.0 unit under `monoline` on `serif-slab` at 3.0). `weights.stress` is optional; a genome that states none draws the vertical axis, and the tilt is then not evaluated at all, so every build that states none is byte-identical to the untilted law's. No genome states one yet (`docs/PLAN.md`, *Stroke modulation*, says what stops it).
 
 **The one description-side input to this law is `taper:`** (DESCRIPTION-SPEC, DESCRIPTION-SPEC). It **multiplies** the law's output and does not enter it: `w(s) = w(θ, role) · m(s)`, where `m` runs linearly in arc length from 1 at a stroke's wide end to the declared ratio at the end the description names, or from the ratio at both ends to 1 at the waist when both are named. The law's own module is unchanged as a function, and both documented exemptions compose correctly: `$shoulder.taper` still replaces `contrast` and the multiplier then applies to the result, and a `crossbar` still returns `crossbar_weight × stem` flat, because that absoluteness is about the **angle** and not about the arc. Multiplying rather than replacing is deliberate: `$shoulder.taper` replaces `contrast` because the measured arch apex says the law is *wrong* there, whereas nothing about a tapering bar says the law is wrong — a vertical stroke should have full weight, and the population says the *bar* narrows. The two statements stay separable, so a genome that raises `contrast` still gets a stroke whose ends stand in the declared ratio. The ratio is in (0, 1] by grammar, which is what keeps the resolver's body-box check sound while it still reads the untapered weight.
 

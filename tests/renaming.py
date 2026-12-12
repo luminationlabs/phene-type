@@ -73,7 +73,8 @@ FIELDS: dict[str, dict[str, str]] = {
     "StyleSlice": {
         "stem_width": "structure", "contrast": "structure",
         "params": "structure", "counters": "structure",
-        "renderer_params": "structure", "dot_stem": "structure"},
+        "renderer_params": "structure", "dot_stem": "structure",
+        "stress": "structure"},
     "TaperProfile": {
         "ratio": "structure", "tent": "structure", "at_start": "structure",
         "s0": "structure", "s1": "structure"},

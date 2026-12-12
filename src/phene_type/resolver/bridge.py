@@ -72,6 +72,7 @@ __all__ = [
     "shoulder_rise",
     "shoulder_taper",
     "stem_weight",
+    "stress",
     "terminal_policy",
 ]
 
@@ -82,7 +83,7 @@ __all__ = [
 #: the resolver reads must appear, or the list is not the complete one the
 #: module docstring promises.
 NOMINAL_INK = ("weights.stem", "weights.cap_stem", "weights.contrast",
-               "bowl.weight", "crossbar.weight", "shoulder.taper",
+               "weights.stress", "bowl.weight", "crossbar.weight", "shoulder.taper",
                "metrics.overshoot", "dot.width")
 #: The ``terminal-shear`` bridge, enumerated (§5.2, B3).
 TERMINAL_SHEAR = ("terminal.style", "terminal.shear_reference", "terminal.angle")
@@ -117,6 +118,13 @@ def cap_stem_weight(genome: Genome) -> float | None:
 def contrast(genome: Genome) -> float:
     """``weights.contrast`` -- the thin/thick law the ink pass consults."""
     return float(genome.weights["contrast"])
+
+
+def stress(genome: Genome) -> float:
+    """``weights.stress`` -- the angle, in degrees, the weight law tilts a
+    round's axis by (``model/weight.py``), or 0 where the genome states
+    none: 0 is the vertical axis, the identity, and not a style opinion."""
+    return float(genome.weights.get("stress", 0.0))
 
 
 def overshoot(genome: Genome) -> ParamValue:

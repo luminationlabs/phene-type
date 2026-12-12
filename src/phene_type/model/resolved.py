@@ -231,6 +231,10 @@ class StyleSlice:
     #: slice is also where a narrowed tittle would be expressed, which is why
     #: the consumers read the slice and not the two registry numbers.
     dot_stem: float | None = None
+    #: ``weights.stress``, the angle in degrees the weight law tilts a round's
+    #: axis by (``model/weight.py``); 0, the vertical axis, is the identity,
+    #: and a dump omits it there (``resolver.dump.glyph_dict``).
+    stress: float = 0.0
 
 
 @dataclass(frozen=True)

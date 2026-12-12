@@ -156,4 +156,5 @@ def weight_law(environment: Mapping[str, Mapping[str, ParamValue]],
         # carries that stem separately from the one a cap-framed glyph swaps
         # in.  Both start equal here; only the cap frame separates them.
         dot_stem=bridge.stem_weight(genome),
+        stress=bridge.stress(genome),
     )

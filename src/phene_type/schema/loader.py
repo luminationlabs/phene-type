@@ -1954,7 +1954,10 @@ def load_genome(path: Path) -> Genome:
     #: ``contrast`` is required AFTER the axes are geared: under an axis that
     #: drives ``weights.contrast`` the genome states it as a comment, or pins
     #: it ``off-axis(...)``, exactly as it does a geared role parameter.
-    _keys(weights_body, allowed=("stem", "contrast", "cap_stem"),
+    #: ``stress`` is optional: the round's axis tilt in degrees
+    #: (``model/weight.py``), and a genome that states none draws the
+    #: vertical axis, the identity (``resolver.bridge.stress``).
+    _keys(weights_body, allowed=("stem", "contrast", "cap_stem", "stress"),
           required=("stem",),
           where=f"{where}/weights")
     weights: dict[str, float | str] = dict(weights_body)
@@ -2038,7 +2041,7 @@ def load_genome(path: Path) -> Genome:
         metrics={key: _number(metrics_body[key], f"{where}/metrics/{key}")
                  for key in _METRIC_KEYS},
         weights={key: _number(weights[key], f"{where}/weights/{key}")
-                 for key in ("stem", "contrast", "cap_stem")
+                 for key in ("stem", "contrast", "cap_stem", "stress")
                  if key in weights},
         widths={key: _number(value, f"{where}/widths/{key}")
                 for key, value in widths_body.items()},
