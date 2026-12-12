@@ -536,13 +536,15 @@ B_OUT_OF_BAND_PENDING_OWNER: dict[tuple[str, str], float] = {
     # 1.4667 read again on the refitted outline (`hygiene.refit_curves`,
     # 2026-12-10).
     ("ampersand", "join"): 1.4667,
-    # m's spring2, the second arch's join, pinned here on 2026-12-10 at
-    # 0.9494 against the branch band's 0.95 floor: it read 0.9513 before the
-    # refit (`hygiene.refit_curves`, docs/TEST-PLAN.md section b), 0.0013
-    # over the floor, and the refit moved it 0.0019.  The m's first arch
-    # (`spring`) reads 1.0 on both trees.  Queued (PLAN): the second arch's
-    # join drawn as the first is, after which this pin is deleted.
-    ("m", "spring2"): 0.9494,
+    # m's spring2, the second arch's join, was pinned here at 0.9494 against
+    # the branch band's 0.95 floor from 2026-12-10 and left the table by
+    # being measured as the first arch's join is: its window held the first
+    # arch's descent alone (coverage 0.6901, as the first join's holds the
+    # stem alone), and the reference stood on that arch's crown (0.7269),
+    # the through stroke's point farthest from every node.  Since a through
+    # stroke that runs straight through its node is read on that straight
+    # run (2026-12-11), the reference is the descent's and the join reads
+    # 1.0000, as the first does; no outline moved.
     # a's bowl.top was pinned here at 0.9498 against the branch band's 0.95
     # floor (the measured bowl exponent's rounder crown) from 2026-09-24 and
     # left the table by being fixed: since the bowl's entry (2026-11-26) the
@@ -680,6 +682,48 @@ def test_section_b_holds_only_the_fork_with_its_own_row_to_the_tangential_fork_b
         else:
             assert entry.band_source == source, (name, junction, entry.band_source)
             assert entry.window_centre[0] > node.position[0], entry.window_centre
+
+
+@pytest.mark.parametrize("name", GENOMES)
+def test_b_the_m_second_springing_is_read_against_the_descent_it_stands_on(corpus, genomes, name):
+    """Section b reads a through stroke that runs straight through its node
+    on that straight run (decision 2026-12-11).  The m's second arch springs
+    from the first arch's straight descent; its reference window stands on
+    that descent below the node, not on the arch's crown, and the second
+    join reads as the first, which is read against the straight stem."""
+    genome = genomes[name]
+    glyph = resolve_with_diagnostics(corpus, genome, genome.seed).glyphs["m"]
+    contours = hygiene.clean(grotesque.render(glyph).contours, glyph=glyph)
+    readings = {entry.junction: entry for entry in junction_probe.measure_glyph(
+        glyph, contours, float(glyph.style.stem_width),
+        style_class=genome.style_class)}
+    first, second = readings["spring"], readings["spring2"]
+    node = next(j for j in glyph.junctions if j.id == "spring2").position
+    assert second.reference_point[0] == pytest.approx(node[0], abs=0.5)
+    assert second.reference_point[1] < node[1]
+    assert second.reference_clear
+    low, high = second.band
+    assert low + 0.04 <= second.ratio <= high, (name, second.ratio)
+    assert second.ratio == pytest.approx(first.ratio, abs=0.01), (
+        name, first.ratio, second.ratio)
+
+
+def test_b_a_site_with_its_own_row_keeps_its_rows_reference(neutral, outlines):
+    """The R's leg root runs off a straight piece of its bowl, but its band
+    is read on a population row whose reference is the bowl's outer extreme;
+    the straight-run reading leaves it there (decision 2026-12-11)."""
+    glyph = neutral["R"]
+    stem = float(glyph.style.stem_width)
+    node = next(j for j in glyph.junctions if j.id == "leg.root")
+    entry = next(e for e in junction_probe.measure_glyph(
+        glyph, outlines["R"], stem, style_class="sans/grotesque")
+        if e.junction == "leg.root")
+    assert entry.band_source == "curve-limb"
+    side = junction_probe.WINDOW_STEMS * stem
+    on_run, _ = junction_probe._reference_point(glyph, node, side, straight_run=True)
+    on_row, _ = junction_probe._reference_point(glyph, node, side)
+    assert on_run != on_row             # the rule would reach it ...
+    assert entry.reference_point == on_row   # ... and the row's rule stands
 
 
 #: DECISION, 2026-11-27 -- accepted ratchets,

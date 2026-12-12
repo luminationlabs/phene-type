@@ -14,7 +14,10 @@ Probe geometry (TEST-PLAN §b):
   parent edge that contributes two members to the junction, which edge
   splitting makes unambiguous.  The point taken is the sample of
   that edge farthest from every junction and terminal of the glyph, which is
-  what forces a's stem reference away from its second branch;
+  what forces a's stem reference away from its second branch; where that
+  stroke runs straight through the node, the sample is taken on that
+  straight run (decision 2026-12-11: the m's second springing stands on the
+  first arch's descent, whose farthest point is the arch's crown);
 * **band normalization** — both windows are divided by the fraction
   of their area lying inside the glyph's vertical ink band
   ``[min ink y − overshoot, max ink y]``, so a window hanging below the
@@ -304,6 +307,13 @@ HARD_CAP: Mapping[str, float] = {"low_degree": 1.40, "cross": 1.45, "star": 2.90
 NAIVE_SIGNATURE = 1.30
 #: Samples per centerline cubic when hunting for the reference point.
 _REFERENCE_SAMPLES = 24
+#: A centreline cubic is straight, and two are on one line, within this many
+#: font units (half the outline's rounding step).
+_STRAIGHT_TOLERANCE = 0.5
+#: The sites read on a population row of their own, whose reference is that
+#: row's rule and not section b's straight run (decision 2026-12-11).
+_OWN_ROW_SITES = frozenset(CURVE_LIMB_SITES) | frozenset(OBLIQUE_CROSS_SITES) \
+    | frozenset(TANGENTIAL_FORK_SITES)
 
 
 @dataclass(frozen=True)
@@ -555,8 +565,73 @@ def _cubic_point(cubic, t: float) -> tuple[float, float]:
             + 3 * s * t * t * cubic[2][1] + t ** 3 * cubic[3][1])
 
 
+def _is_straight(cubic) -> bool:
+    """A centreline cubic whose control points lie on its chord."""
+    (x0, y0), (x3, y3) = cubic[0], cubic[3]
+    chord = math.hypot(x3 - x0, y3 - y0)
+    if chord < _STRAIGHT_TOLERANCE:
+        return False
+    return all(abs((x - x0) * (y3 - y0) - (y - y0) * (x3 - x0)) / chord
+               <= _STRAIGHT_TOLERANCE for x, y in (cubic[1], cubic[2]))
+
+
+def _straight_run_through(glyph: ResolvedGlyph, junction: Junction, edge: str
+                          ) -> tuple | None:
+    """The cubics of ``edge``'s straight run through the node, or ``None``.
+
+    The through stroke runs straight through the node when two of its own
+    members meet there along one line: a straight cubic of the stroke ends at
+    the node on each side, collinear.  The run is every straight cubic of the
+    stroke on that line connected to the node -- the m's middle stem, the
+    first arch's descent from its last turn down to its foot.  A stroke that
+    is curved at the node, or that only ends there, has no such run.
+    """
+    by_id = {segment.id: segment for segment in glyph.segments}
+    if sum(1 for member in junction.members
+           if member.segment in by_id
+           and by_id[member.segment].parent_edge == edge) < 2:
+        return None
+    node = junction.position
+    cubics = [cubic for segment in glyph.segments if segment.parent_edge == edge
+              for cubic in segment.centerline if _is_straight(cubic)]
+    at_node = [cubic for cubic in cubics
+               if min(math.dist(cubic[0], node), math.dist(cubic[3], node))
+               <= _STRAIGHT_TOLERANCE]
+    if len(at_node) < 2:
+        return None
+    (x0, y0), (x3, y3) = at_node[0][0], at_node[0][3]
+    chord = math.hypot(x3 - x0, y3 - y0)
+    ux, uy = (x3 - x0) / chord, (y3 - y0) / chord
+
+    def off(point):
+        return abs((point[0] - node[0]) * uy - (point[1] - node[1]) * ux)
+
+    def along(point):
+        return (point[0] - node[0]) * ux + (point[1] - node[1]) * uy
+
+    line = [cubic for cubic in cubics
+            if off(cubic[0]) <= _STRAIGHT_TOLERANCE
+            and off(cubic[3]) <= _STRAIGHT_TOLERANCE]
+    low = high = 0.0
+    run: list = []
+    grew = True
+    while grew:
+        grew = False
+        for cubic in line:
+            if any(cubic is taken for taken in run):
+                continue
+            a, b = sorted((along(cubic[0]), along(cubic[3])))
+            if a <= high + _STRAIGHT_TOLERANCE and b >= low - _STRAIGHT_TOLERANCE:
+                run.append(cubic)
+                low, high = min(low, a), max(high, b)
+                grew = True
+    if low > -_STRAIGHT_TOLERANCE or high < _STRAIGHT_TOLERANCE:
+        return None     # the stroke turns at the node on one side
+    return tuple(run)
+
+
 def _reference_point(glyph: ResolvedGlyph, junction: Junction, side: float,
-                     edge: str | None = None
+                     edge: str | None = None, *, straight_run: bool = False
                      ) -> tuple[tuple[float, float] | None, bool]:
     """The through-stroke's point farthest from every node, and its clearance.
 
@@ -567,22 +642,32 @@ def _reference_point(glyph: ResolvedGlyph, junction: Junction, side: float,
     ``clear`` is ``False``: measuring the joint against a slightly contaminated
     stem window understates the ratio, which is the lenient direction, and is
     strictly better than leaving that junction unscored.
+
+    With ``straight_run``, a through stroke that runs straight through the
+    node is read on that straight run (:func:`_straight_run_through`;
+    TEST-PLAN section b, decision 2026-12-11): the branch band was measured
+    against a plain straight stem, and a window on the same stroke's curve
+    reads the curve, not the stroke the branch stands on.
     """
     edges = (edge,) if edge is not None else _owning_edges(glyph, junction)
     if not edges:
         return (None, False)
     nodes = [j.position for j in glyph.junctions] + [
         t.position for t in glyph.terminals]
+    run = _straight_run_through(glyph, junction, edges[0]) if straight_run else None
+    if run is not None:
+        candidates = list(run)
+    else:
+        candidates = [cubic for segment in glyph.segments
+                      if segment.parent_edge == edges[0]
+                      for cubic in segment.centerline]
     best: tuple[float, tuple[float, float]] | None = None
-    for segment in glyph.segments:
-        if segment.parent_edge != edges[0]:
-            continue
-        for cubic in segment.centerline:
-            for step in range(_REFERENCE_SAMPLES + 1):
-                point = _cubic_point(cubic, step / _REFERENCE_SAMPLES)
-                clearance = min(math.dist(point, node) for node in nodes)
-                if best is None or clearance > best[0]:
-                    best = (clearance, point)
+    for cubic in candidates:
+        for step in range(_REFERENCE_SAMPLES + 1):
+            point = _cubic_point(cubic, step / _REFERENCE_SAMPLES)
+            clearance = min(math.dist(point, node) for node in nodes)
+            if best is None or clearance > best[0]:
+                best = (clearance, point)
     if best is None:
         return (None, False)
     return (best[1], best[0] >= side * math.sqrt(2.0) / 2.0)
@@ -803,7 +888,12 @@ def measure_glyph(glyph: ResolvedGlyph, contours: Sequence[Contour],
             clear = min(math.dist(point, j.position) for j in glyph.junctions) \
                 >= side * math.sqrt(2.0) / 2.0
         else:
-            point, clear = _reference_point(glyph, junction, side)
+            # a through stroke that runs straight through the node is read
+            # on that straight run, as the branch band's plain stem was;
+            # a site with its own row keeps its row's reference
+            point, clear = _reference_point(
+                glyph, junction, side,
+                straight_run=(glyph.name, junction.id) not in _OWN_ROW_SITES)
             if point is None:
                 reference = 0.0
             else:
