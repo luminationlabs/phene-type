@@ -21,6 +21,7 @@ item.
 """
 from __future__ import annotations
 
+import dataclasses
 import importlib.util
 import json
 import sys
@@ -57,11 +58,15 @@ def corpus():
     return api.load_corpus()
 
 
-def _reading(weight: float) -> float:
-    """The a's counter's least radius, in stems, at the weight knob's ``weight``."""
+def _reading(weight: float, stress: float = 0.0, style: str = STYLE) -> float:
+    """The a's counter's least radius, in stems, at the weight knob's
+    ``weight`` and the genome's ``weights.stress`` at ``stress``."""
     import measure_bowl_modulation as probe_module
 
-    genome = api.load_genome(STYLE)
+    genome = api.load_genome(style)
+    if stress:
+        genome = dataclasses.replace(genome, weights={**genome.weights,
+                                                      "stress": stress})
     if weight != 1.0:
         genome = genome.with_params(
             {path: float(genome.weights[path.split(".")[1]]) * weight
@@ -99,6 +104,27 @@ def test_the_slab_a_counter_is_no_sharper_at_either_end_of_the_weight_slider(own
 
 def test_the_style_own_counter_turns_no_tighter_than_the_disc(own):
     assert own >= ALLOWANCE * grotesque.COUNTER_RADIUS_STEMS
+
+
+#: stated stresses: the slab subclass's fitted 3.0 either way, the old-style
+#: subclass's 10.8 on the slab, and the transitional subclass's 2.4 on the
+#: transitional draft
+STRESSED = ((STYLE, 3.0), (STYLE, -3.0), (STYLE, 10.8),
+            (str(ROOT / "genomes" / "draft" / "serif-transitional.yaml"), 2.4))
+
+
+@pytest.mark.parametrize("style, stress", STRESSED,
+                         ids=[f"{Path(s).stem}@{v}" for s, v in STRESSED])
+def test_the_style_own_counter_holds_its_disc_under_a_stated_stress(style, stress):
+    """A tilt does not take the disc away (rule, 2026-12-11): read
+    2026-12-11, seed 0, before the rule the slab's a turned at 0.362 stems
+    at 3.0 degrees, where its rail's kink at the bowl's left knot joined the
+    counter's tight stretch into one whose shared disc did not fit; after it
+    0.527, and 0.527 on the transitional draft at 2.4."""
+    got = _reading(1.0, stress, style)
+    assert got >= ALLOWANCE * grotesque.COUNTER_RADIUS_STEMS, (
+        f"stress {stress}: the a's counter turns at {got:.3f} stems, tighter "
+        f"than the disc's {grotesque.COUNTER_RADIUS_STEMS}")
 
 
 def test_the_disc_reads_the_population_row():

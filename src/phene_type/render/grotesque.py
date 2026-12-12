@@ -931,7 +931,14 @@ class _Stroke:
         offset that folds (the centreline curling tighter than the
         half-width) is the deepest case of the same thing and takes the
         same arc, so a fold leaves no corner.  Two stretches closer than the
-        disc's radius are one stretch.  A stretch reaching within the
+        disc's radius are one stretch, where the disc they would share lies
+        in the glyph's white; where it does not, each takes its own (rule,
+        2026-12-11).  A tilted weight law (``weights.stress``) puts a kink
+        in a rail where its centreline's curvature steps (the slab a's
+        bowl, at its left knot, within the disc's radius of the counter's
+        tight turn): merged, the two had no disc between them and the turn
+        lost the disc it held untilted, 0.526 -> 0.362 stems at 3 degrees.
+        A stretch reaching within the
         disc's radius of either end of the stroke is left as it is: an end
         is a cap's or a junction's, not a counter's.  A ``spine`` is never
         rounded: its turns are its own measured fullness (``s_spine_exponent``
@@ -982,15 +989,18 @@ class _Stroke:
         if not tight:
             return ()
         # stretches closer than the disc's radius are one: the disc that
-        # rests in one reaches over the rail between
-        regions: list[list[int]] = []
+        # rests in one reaches over the rail between.  Each region keeps the
+        # runs of tight samples it was made of, for where that shared disc
+        # does not lie in the white (below)
+        regions: list[list[list[int]]] = []
         for k in tight:
-            if regions and (k - regions[-1][1] <= 2
-                            or self.walked(us[k]) - self.walked(us[regions[-1][1]])
-                            < radius):
-                regions[-1][1] = k
+            if regions and k - regions[-1][-1][1] <= 2:
+                regions[-1][-1][1] = k
+            elif regions and (self.walked(us[k]) - self.walked(us[regions[-1][-1][1]])
+                              < radius):
+                regions[-1].append([k, k])
             else:
-                regions.append([k, k])
+                regions.append([[k, k]])
         array = np.asarray(centres, dtype=float)
 
         def crossing(k0: int, k1: int) -> tuple[float, float, Point] | None:
@@ -1021,14 +1031,34 @@ class _Stroke:
                     return (i + float(s_i[hit])) / n, (j + float(t_j[hit])) / n, centre
             return None
 
-        found = [(k0, k1, crossing(k0, k1)) for k0, k1 in regions]
-        found = [f for f in found if f[2] is not None]
-        out: list[tuple] = []
-        for _k0, _k1, (u_a, u_b, centre) in found:
+        def rests(k0: int, k1: int) -> tuple[float, float, Point] | None:
+            # the disc resting across tight samples k0..k1, or None where it
+            # runs into an end of the stroke or does not lie in the white
+            found = crossing(k0, k1)
+            if found is None:
+                return None
+            u_a, u_b, centre = found
             if self.walked(u_a) < radius or self.length - self.walked(u_b) < radius:
-                continue                        # runs into an end
+                return None                     # runs into an end
             if not self._disc_is_white(centre, radius, side, u_a, u_b):
-                continue                        # the disc does not fit there
+                return None                     # the disc does not fit there
+            return found
+
+        found: list[tuple[float, float, Point]] = []
+        for runs in regions:
+            shared = rests(runs[0][0], runs[-1][1])
+            if shared is not None:
+                found.append(shared)
+            elif len(runs) > 1:
+                # no disc the runs would share lies in the white, so each
+                # run takes its own; a later one that would overlap an
+                # earlier one's arc is left as the offset draws it
+                for k0, k1 in runs:
+                    own = rests(k0, k1)
+                    if own is not None and (not found or own[0] >= found[-1][1]):
+                        found.append(own)
+        out: list[tuple] = []
+        for u_a, u_b, centre in found:
             pa, pb = self.offset_point(u_a, side), self.offset_point(u_b, side)
             angle_a = math.atan2(pa[1] - centre[1], pa[0] - centre[0])
             angle_b = math.atan2(pb[1] - centre[1], pb[0] - centre[0])
