@@ -19,7 +19,7 @@ alternates:
       stem: {role: stem, form: line, from: stem.top, to: stem.foot, through: [{node: joint}]}
       arm:  {role: arm, form: line, from: joint, to: arm.end}
       leg:  {role: leg, form: line, from: joint, to: leg.end,
-             meets: {at: joint, host: arm, seat: along}}
+             meets: {at: joint, host: arm, seat: along, placed: root}}
     counters:
       upper: {type: open, bounds: [stem, arm], opening: [stem.top, arm.end], faces: up-right}
       lower: {type: open, bounds: [stem, arm, leg], opening: [leg.end, stem.foot], faces: down}

@@ -32,7 +32,7 @@ alternates:
         from: joint
         to: arm.end
       leg: {role: leg, form: line, from: joint, to: leg.end,
-           meets: {at: joint, host: arm, seat: along}}
+           meets: {at: joint, host: arm, seat: along, placed: root}}
     counters: {}
     # the plane is authored: this cut reads horizontal right across the
     # population, so it is structure, not style.

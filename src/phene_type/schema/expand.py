@@ -1637,6 +1637,10 @@ TRANSFORMED_FIELDS: Mapping[type, Mapping[str, str]] = {
                 "the glyph is turned, and a dot's middle stays its middle",
         "gap": "invariant: a magnitude, in stem widths, whose direction the "
                "resolver takes from the meeting (the walk runs away from it)",
+        "placed": "invariant: a word naming WHICH point the node's stated "
+                  "height places, the node or the root the gap along the "
+                  "host; the transform maps the height and the host alike, "
+                  "and the seat is solved on either side of the node",
         "around": "refused: an angle round the host REFLECTS -- mirror-h "
                   "takes t to 180 - t, mirror-v to -t, rotate180 to t + 180 "
                   "-- so the image would carry a number no ledger row states. "

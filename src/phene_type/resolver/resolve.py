@@ -3293,6 +3293,105 @@ def _collect_relation_targets(glyph: _Glyph,
             of_edge=relation.to or "", ratio=float(relation.value or 0.0)))
 
 
+def _collect_root_targets(glyph: _Glyph,
+                          placements: Mapping[object, _Placement]) -> None:
+    """``placed: root`` (DESCRIPTION-SPEC §3.3): a stated height read at a root.
+
+    At an ``along`` seat the member roots on its host's centreline the gap
+    away from the ``at:`` node.  Where the block says ``placed: root``, the
+    height the node's description states is the ROOT's -- where the member
+    leaves its host, which is the quantity the eye reads as the knee and the
+    population's row measures -- and the node stands the gap back along the
+    host from there.  The claim joins stage 5's fixed point as an ink claim
+    does: the node's stated height is its first guess, and each pass seats it
+    under the root on the host as built (:func:`_seat_node_under_root`).
+    """
+    for edge_id, edge in sorted(glyph.alternate.edges.items()):
+        for meets in edge.meets:
+            if meets.seat != "along" or getattr(meets, "placed",
+                                                "node") != "root":
+                continue
+            where = f"{glyph.name}/edges/{edge_id}/meets/placed"
+            node_id = meets.at
+            host_id = meets.host_edge
+            host = glyph.alternate.edges.get(host_id or "")
+            placement = placements.get(node_id)
+            if host is None or placement is None or node_id is None:
+                raise ResolveError(f"{where}: placed: root names no host or "
+                                   f"no node to seat")
+            if host.form != "line":
+                raise ResolveError(
+                    f"{where}: placed: root seats the node the gap back along "
+                    f"a straight host; {host_id!r} is a {host.form} "
+                    f"(meets-placed-root-off-a-line)")
+            stated = placement.desc["v"]
+            if stated is None or frame_limit("v", stated) is not None:
+                raise ResolveError(
+                    f"{where}: placed: root reads the height {node_id!r} "
+                    f"states, and it states none off a frame limit "
+                    f"(meets-placed-root-unstated)")
+            glyph.ink_targets.append(_InkTarget(
+                kind="root", key=node_id, axis="v", sign=1, edge=host_id,
+                target=glyph.frame_map.y(stated), where=where,
+                source="placed: root", of_edge=edge_id,
+                ratio=_limb_gap(glyph, edge, meets)))
+
+
+def _root_far_end(glyph: _Glyph, entry: _InkTarget) -> tuple[Point, Point]:
+    """The seated node's position, and its host line's other end, as built."""
+    node = glyph.nodes[entry.key].position                 # type: ignore[index]
+    cubics = glyph.built[entry.edge].cubics
+    ends = (cubics[0][0], cubics[-1][3])
+    return node, max(ends, key=lambda end: distance(end, node))
+
+
+def _root_height(glyph: _Glyph, entry: _InkTarget) -> float:
+    """Where the member roots on its host now: the gap along the line, in y.
+
+    Read on the line itself.  The along seat's own walk
+    (:func:`_walk_from`) stops at the first of 64 samples a curve past the
+    gap, so the root it draws stands up to one sample further along the host
+    than the gap; the claim is the gap's, which converges, and the seat keeps
+    the walk it has always taken.
+    """
+    node, far = _root_far_end(glyph, entry)
+    length = math.hypot(far[0] - node[0], far[1] - node[1])
+    return node[1] + entry.ratio * (far[1] - node[1]) / length
+
+
+def _seat_node_under_root(glyph: _Glyph, entry: _InkTarget) -> None:
+    """Stand the node so the root, the gap along its line host, is on target.
+
+    The host is the straight line from the node to its far end, so the root's
+    height is ``y + gap * (far_y - y) / |far - node|`` -- rising with ``y`` for
+    any gap shorter than the host -- and the node's height that puts it on the
+    target is found by bisection within one gap of the target, either side,
+    since a root stands no further than the gap from its node, above it or
+    (under a transform turning the glyph over) below.  The far
+    end moves only by its own inset as the host's angle changes, which the
+    next pass takes up.
+    """
+    node, far = _root_far_end(glyph, entry)
+    gap, target = entry.ratio, entry.target
+
+    def root_y(y: float) -> float:
+        length = math.hypot(far[0] - node[0], far[1] - y)
+        return y + gap * (far[1] - y) / length
+
+    low, high = target - gap, target + gap
+    for _ in range(60):
+        middle = 0.5 * (low + high)
+        if root_y(middle) < target:
+            low = middle
+        else:
+            high = middle
+    anchor = glyph.nodes[entry.key]                        # type: ignore[index]
+    assert anchor.authored is not None
+    height = 0.5 * (low + high)
+    anchor.authored = (anchor.authored[0], height)
+    anchor.position = anchor.authored
+
+
 def _refresh_derived_targets(glyph: _Glyph) -> None:
     """Re-read the targets that are another element's ink, not a number (§3.5)."""
     for entry in glyph.ink_targets:
@@ -3353,6 +3452,10 @@ def _adjust_ink(glyph: _Glyph, *, apply: bool = True) -> float:
             if apply:
                 glyph.boxes[edge_id][side] = (current + entry.target - achieved,
                                               is_limit)
+        elif entry.kind == "root":
+            achieved = _root_height(glyph, entry)
+            if apply:
+                _seat_node_under_root(glyph, entry)
         else:
             if entry.kind == "inset":
                 achieved = _node_ink_edge(
@@ -6077,6 +6180,7 @@ def _resolve_glyph(name: str, letter: Character, alternate: Alternate, genome: G
     # placement like any other once it has a first guess, and a's stem riders
     # solve on() a stem whose top is an ink_inset.
     _collect_ink_targets(glyph, open_placements)   # §3.4/§3.5/§3.6
+    _collect_root_targets(glyph, open_placements)  # §3.3, placed: root
     _collect_relation_targets(glyph, open_placements)          # §4.1
     _publish(glyph, open_placements)
     _solve_derived(glyph, open_placements)   # stage 4.5

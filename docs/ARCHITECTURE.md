@@ -386,6 +386,7 @@ meets:                                            # one block, or a LIST of them
   seat:    axis | rail | along | inside           # default: axis
   share:   dof(<feature>)                         # `inside` only
   gap:     $<role>.<param>                        # `along` only
+  placed:  node | root                            # `along` only
   tangent: true                                   # leaves along host's tangent
   angle:   $<role>.<param>                        # degrees off the base
   around:  dof(<feature>)                         # WHERE ROUND a ring host
@@ -414,6 +415,8 @@ meets:                                            # one block, or a LIST of them
 **`along` — on the host member's own centreline, `gap:` stem widths from the node** (was `$junction.confluence: offset` plus `$junction.confluence_offset`, spec'd at M3 closure). The member does not converge at the node at all: it roots on `host:`'s centreline, `gap:` stem widths of arc from the meeting position, and runs straight from that root to its authored far endpoint. Its end is rewritten to a synthetic `branch` junction there, and the host is split at it, so the B1 invariant — every junction is at segment ends — survives.
 
 The chain the genome policy used to *compute* — rank the attached members by the height of their far endpoints, root each on the previous — is *declared* now, one `host:` at a time. K's leg says it roots on K's arm; R's leg says it roots on R's bowl. **Reference anchor** (the reason the seat exists): measured k limb angles over the v1 fit set are 44.5–45.8° (arm) and 51.9–57.7° (leg) — a 56° leg reaching (1.0, 0) is geometrically impossible with every limb rooted on the stem, which is why rooting them all at one point plateaus at IoU ≈ 0.70 on k.
+
+**`placed: root`** (2026-12-13) says the height the `at:` node states is where the member roots, not the node's own: the resolver seats the node in stage 5's fixed point so that the root, the gap along the straight host, stands at that height (DESCRIPTION-SPEC §3.3). K's and k's legs state it, because the rows their joint's freedom reads measure the knee, where the leg parts from the arm.
 
 `gap:` defaults to the role-scoped `$junction.limb_gap`, so a genome keeps one-word control of every limb cluster at once — which is what the retired `$junction.confluence_offset` bought and what had to be bought back when the policy left the genome. Shipped values: 1.77 lowercase / 1.95 cap (`neutral-grotesque` and the two test families, and both drafts), 1.8 lowercase / 1.95 cap (`humanist`); `genomes/base.yaml` carries 3.0 as the floor nothing selects.
 

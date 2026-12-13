@@ -558,28 +558,33 @@ EXPECTED: Dict[str, Dict[str, Optional[float]]] = {
     #: where the frame-limit rule's fit condition can decline the cap plane and
     #: resolve the node VERTICAL (the diagnosis value, a sliver tall enough to
     #: count as a face).  The lateral overflow inset brings the node inboard
-    #: and the arm cuts flat on the cap line.  The serif build's arm is None:
-    #: its edge is modulated by the serif renderer's contrast law (residual
-    #: 0.044 of the cap against the 0.015 guard), not straight, so the band
-    #: guard skips it.
+    #: and the arm cuts flat on the cap line.  Until 2026-12-13 the serif
+    #: build's arm was None and the grotesque's read 0.02: the knee stood at
+    #: 0.65 of the cap height, inside the band, so the band's lowest lines
+    #: took the arm and the leg as one run (the serif's right edge fitted to
+    #: 0.044 of the cap against the 0.015 guard).  The knee stands on its
+    #: class's row now (`placed: root`), under the band, and both read flat.
     "K_arm": {"grotesque-representative": 0.0,
               "humanist-representative": 2.73,
               "geometric-representative": 0.0,
               "serif-representative": 0.0,
-              "ours/grotesque": 0.02, "ours/serif": None},  # diagnosis: 89.87
+              "ours/grotesque": 0.0, "ours/serif": 0.0},  # diagnosis: 89.87
     "K_leg": {"grotesque-representative": 0.0,
               "humanist-representative": 2.4,
               "geometric-representative": 0.0,
               "serif-representative": 0.0,
-              "ours/grotesque": 0.01, "ours/serif": 0.13},
+              # was 0.13 on the serif build until 2026-12-13
+              "ours/grotesque": 0.01, "ours/serif": 0.0},
     "k_arm": {"grotesque-representative": 0.0,
               "humanist-representative": 1.87,
               "geometric-representative": 0.0,
               "serif-representative": None,
               # was 0.01 / 0.17 until 2026-11-30, when the arm came to end
               # one step inboard of the right limit as K's does; the serif
-              # build's k now reads as its K does
-              "ours/grotesque": 0.02, "ours/serif": None},    # diagnosis: None
+              # build's k now reads as its K does.  0.02 / None until
+              # 2026-12-13: inside corners drawn sharp, and the knee on its
+              # class's row
+              "ours/grotesque": 0.0, "ours/serif": 0.03},    # diagnosis: None
     "k_leg": {"grotesque-representative": 0.0,
               "humanist-representative": 2.13,
               "geometric-representative": 0.0,

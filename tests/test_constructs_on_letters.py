@@ -1944,15 +1944,15 @@ def test_a_declared_tunable_moves_nothing_until_a_genome_sets_it(corpus, resolve
         # vertex off the baseline and takes M.l.top's junction density out of
         # its band -- the ledger row's own genome-owed reason, measured again.
         "vertex_depth": -0.065,
-        # Three dials whose FEATURE names are letter-specific.  Each states,
-        # exactly, the value its ledger row holds; `joint_height` is
-        # `beyond-observed(...)`, which is what a NEUTRAL below its row's
-        # observed floor looks like once it is a genome's delta.  B's
+        # Three dials whose FEATURE names are letter-specific.  B's
         # `stem_waist` takes its row since the B's bowls share one waist
         # bar: the 0.50 it was held at stood the lower of two stacked bars
-        # there.
+        # there.  K's and k's state where the leg roots on the arm (`placed:
+        # root`, 2026-12-13): K's is DERIVED, the grotesque class mean of
+        # its knee row less the row's neutral; k's is held where its root
+        # stood, its knee within one class sd of its column.
         "stem_centre": 0.06,
-        "cap_joint_height": -0.06, "joint_height": -0.137,
+        "cap_joint_height": 0.019, "joint_height": 0.055,
         # Two CORRECTED CONTROLS reach the tunables channel here, because
         # their binding carries a `correction:` -- the statement that this
         # genome's value differs from the population's by something only the
@@ -2128,11 +2128,12 @@ def test_a_declared_tunable_moves_nothing_until_a_genome_sets_it(corpus, resolve
         "turn_height": -0.015, "upper_terminal_end": 0.05,
         # As the grotesque table above: see its comment.
         "vertex_depth": -0.065,
-        # The same three, and the same deltas -- the three rows are held at
-        # one number by every genome, so one override in the source spec
-        # neutral-grotesque extends to all six genomes.
+        # The t's stem as the grotesque table holds it (one override in the
+        # source spec neutral-grotesque extends to all six genomes); K's and
+        # k's knees on this class's own columns of their rows (2026-12-13),
+        # the k's leaving the base spec's hold, which stood +3.1 class sd off.
         "stem_centre": 0.06,
-        "cap_joint_height": -0.06, "joint_height": -0.137,
+        "cap_joint_height": -0.018, "joint_height": -0.032,
         # G's two exactly as the grotesque genomes hold them (the hold is in
         # the base source spec and extends to every genome), and
         # `hook_ink_top` at a DIFFERENT delta, which is a gate-driven hold.

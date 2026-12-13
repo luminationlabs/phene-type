@@ -28,6 +28,7 @@ from phene_type.model.constructs import (
     SAME_TRANSFORMS,
     SHARE_MODES,
     STRENGTHS,
+    MEETS_PLACED,
     MEETS_SEATS,
     Meets,
     MeetsBand,
@@ -694,12 +695,15 @@ def load_meets(data: object, *, where: str, landmarks: frozenset[str]) -> Meets:
       position ON another edge; without a host it names no surface.
     * ``meets-gap-off-a-seat`` -- ``gap:`` is the distance along the host
       member, which only an ``along`` seat travels.
+    * ``meets-placed-off-along`` -- ``placed: root`` reads the node's stated
+      height at the member's root along its host, which only an ``along``
+      seat has.
     * ``meets-tangent-needs-a-host`` -- "leaves along the host's tangent" with
       no host named.
     """
     body = _mapping(data, where)
     _keys(body, allowed=("at", "host", "seat", "gap", "tangent", "angle",
-                         "around", "share", "evidence"),
+                         "around", "share", "placed", "evidence"),
           required=("at",), where=where)
     at, band = _load_meets_at(body["at"], where=f"{where}/at",
                               landmarks=landmarks)
@@ -724,6 +728,15 @@ def load_meets(data: object, *, where: str, landmarks: frozenset[str]) -> Meets:
                 f"seat: {seat} (meets-gap-off-a-seat)")
         gap = _load_registry_reference(body["gap"], where=f"{where}/gap",
                                        field="gap")
+    placed = "node"
+    if "placed" in body:
+        placed = _enum(body["placed"], MEETS_PLACED, f"{where}/placed")
+        if placed != "node" and seat != "along":
+            raise SchemaError(
+                f"{where}/placed: placed: root says the at: node's stated "
+                f"height is where this member roots ALONG its host, which "
+                f"only seat: along travels; this block says seat: {seat} "
+                f"(meets-placed-off-along)")
     tangent = body.get("tangent", False)
     if not isinstance(tangent, bool):
         raise SchemaError(
@@ -792,7 +805,7 @@ def load_meets(data: object, *, where: str, landmarks: frozenset[str]) -> Meets:
                                 where=f"{where}/share", landmarks=landmarks)
     return Meets(at=at, band=band, host=host, seat=seat, gap=gap,
                  tangent=tangent, angle=angle, around=around, share=share,
-                 evidence=_evidence(body, where))
+                 placed=placed, evidence=_evidence(body, where))
 
 
 def _load_registry_reference(value: object, *, where: str, field: str) -> str:

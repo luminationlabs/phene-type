@@ -83,7 +83,7 @@
 #       A source may state a member's own `<glyph>@width` (an override under R4
 #       or R5); that member is drawn at it and leaves the name's mean.
 #
-# overrides in this file: 61
+# overrides in this file: 60
 name: test-double-storey
 version: 0
 seed: 0
@@ -674,9 +674,8 @@ tunables:
                  # class mean, class spread 0.1885 > tol 0.03)
   c@upper_swell: -0.015  # <- c_upper_terminal_swell_over_lc_stem: neutral 0.972 -> 0.9570
                  # (sans/grotesque class mean, class spread 0.1469 > tol 0.1)
-  cap_joint_height: -0.06  # OVERRIDE row K_joint_height_over_body_height; R5. The row row-reads
-                    # 0.560 and the family draws 0.50. The measurement: reading the row (0.500
-                    # -> 0.560) takes K's inside-envelope share 0.6245 -> 0.5861
+  cap_joint_height: +0.019  # <- K_joint_height_over_body_height: neutral 0.56 -> 0.5794
+                    # (sans/grotesque class mean, class spread 0.0371 > tol 0.03)
   comma@tail_direction: -4.004  # <- comma_tail_cut_plane_deg: neutral -130.7 -> -134.6642 (sans/grotesque
                         # class mean, class spread 38.7290 > tol 3, through the ledger's derive:
                         # -90 - row(comma_tail_cut_plane_deg))
@@ -748,10 +747,13 @@ tunables:
                   # (sans/grotesque class mean, class spread 0.0368 > tol 0.03)
   j@tail_swell: +0.05  # <- j_tail_terminal_swell_over_lc_stem: neutral 0.908 -> 0.9583
                 # (sans/grotesque class mean, class spread 0.1010 > tol 0.1)
-  joint_height: beyond-observed(-0.137)  # OVERRIDE row k_joint_height_over_body_height; R5. The row row-reads
-                # 0.587 and the family draws 0.45. The measurement: k's two rows (this
-                # one, 0.450 -> 0.587, and k_arm_angle_deg) take k's inside-envelope share
-                # 0.7826 -> 0.7565
+  joint_height: +0.055  # OVERRIDE row k_joint_height_over_body_height; held inside its class
+                # (2026-12-13). The dial states where the k's leg roots on its arm
+                # (`placed: root`), the knee the row's instrument reads; this family's
+                # root stands at 0.642 of the x-height and the instrument reads its knee
+                # 0.631 (renderer grotesque, seed 7), against the grotesque class's 0.609
+                # (sd 0.041, n 15), +0.54 class sd. A reading within one class sd of its
+                # column stands where it stood
   loop_ink_top: +0.009  # <- six_loop_ink_top_over_cap_height: neutral 0.62 -> 0.6285
                 # (sans/grotesque class mean, class spread 0.0428 > tol 0.03)
   lower_cut_reach: -0.01  # <- five_lower_terminal_shear_h_over_ink_width: neutral 0.117 -> 0.1071

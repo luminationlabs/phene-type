@@ -111,6 +111,15 @@ overrides:
   # median 0.398.
   tunables.stem_centre:
 
+  # --- the k's knee takes this class's column (2026-12-13) -----------------
+  # The base spec holds the k's leg root where it stood, within one grotesque
+  # class sd.  Under this family the instrument reads the knee 0.631 of the
+  # x-height (renderer serif, seed 7) against the serif class's
+  # k_joint_height_over_body_height 0.597 (sd 0.031, n 34; the slab
+  # subclass's six faces 0.565, sd 0.030), +1.1 sd, so the hold is dropped
+  # and the dial derives under R0 on the class mean.
+  tunables.joint_height:
+
   # --- the teardrop terminal (2026-10)--------------------------------------
   # Every curved free end of these roles is drawn as a teardrop WHERE its
   # description declares a swell wider than the stroke there: the serif

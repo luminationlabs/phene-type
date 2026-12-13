@@ -132,6 +132,10 @@ class Landmark:
 #: stem at a ``rail`` seat and the previous limb at an ``along`` one.
 MEETS_SEATS = ("axis", "rail", "along", "inside")
 
+#: What the ``at:`` node's stated height places at an ``along`` seat: the node
+#: itself, or the ROOT, where the member leaves its host.
+MEETS_PLACED = ("node", "root")
+
 
 #: The planes a ``finish:`` may name.
 #: ``auto`` is ARCHITECTURE §5.2's chain; the other three are the complete set
@@ -343,6 +347,11 @@ class Meets:
     #: it leaves, over the host's width there, as the parsed placement value
     #: (kind ``tunable``), or ``None``.
     share: object | None = None         # PlacementValue | None
+    #: ``placed: root`` -- ``along`` only: the height the ``at:`` node states
+    #: is where this member ROOTS on its host, and the node stands the gap
+    #: back along the host from there.  ``"node"`` (the default) is the
+    #: node's own height.
+    placed: str = "node"
     evidence: tuple[Evidence, ...] = ()
 
     @property

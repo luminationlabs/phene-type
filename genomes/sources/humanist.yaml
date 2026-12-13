@@ -49,6 +49,14 @@ overrides:
       stands where it stood; at the column the a moves by 0.003 of its ink
       width and its soft IoU reads 0.5245 -> 0.5244"
 
+  # --- the k's knee takes this class's column (2026-12-13) -----------------
+  # The base spec holds the k's leg root where it stood, within one grotesque
+  # class sd.  Under this family the instrument reads the knee 0.629 of the
+  # x-height (renderer grotesque, seed 7) against the humanist class's
+  # k_joint_height_over_body_height 0.555 (sd 0.024, n 13), +3.1 sd, so the
+  # hold is dropped and the dial derives under R0 on the class mean.
+  tunables.joint_height:
+
   # --- the capital widths ---------------------------------------------------
   # Every name but two DERIVES at this class's own means.  E@width stays in
   # the base spec (its nine digit members have no row), and so does cap_wide,
