@@ -50,8 +50,12 @@ ROOT = Path(__file__).resolve().parents[1]
 #: the refitted outline").
 #: 2026-12-13: 0.7845, with the a's bowl bottom on the serif column (the a
 #: 0.7744 -> 0.7849).
+#: 2026-12-13: 0.7842, with the inside corners drawn at their class's
+#: measured radius, 0 (T 0.5937 -> 0.5915, H 0.6480 -> 0.6465, A 0.7993 ->
+#: 0.7981, K 0.6373 -> 0.6364), by the dated decision in docs/TEST-PLAN.md
+#: (section b, "inside corners drawn sharp").
 #: Otherwise only ever raised, to what the tree reads.
-HELD = {"serif-slab": 0.7845}
+HELD = {"serif-slab": 0.7842}
 
 
 def _tool():
@@ -82,7 +86,7 @@ def test_the_bar_is_the_one_the_test_plan_states():
 def test_no_serif_genome_ships_below_the_bar():
     """A shipped genome drawn by ``serif`` carries a held reading at the bar.
 
-    ``serif-slab`` ships (2026-12-07) at its held reading, 0.7845 since 2026-12-13, so the
+    ``serif-slab`` ships (2026-12-07) at its held reading, 0.7842 since 2026-12-13, so the
     check binds
     on it; promoting another serif genome without a reading at or above the
     bar fails here.
