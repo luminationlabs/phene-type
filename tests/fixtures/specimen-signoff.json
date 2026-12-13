@@ -2,46 +2,46 @@
   "$schema_note": "The owner's sign-off on each shipped build's outlines, by charstring digest.  Written ONLY by tools/specimen_signoff.py --sign, after a person has looked at the sheet that tool writes; read by tests/test_specimen_signoff.py (release), which fails for every build whose tracked digest is not the signed one.  `whole` is the same digest build-digests.json records.  A signature is a statement a person makes; nothing here is a threshold.",
   "builds": {
     "demo-contrast/grotesque": {
-      "whole": "c50c182369b26c690628bfd3ffb7fa057bed1ac87fa8f8211ecaf60494d7cb9e",
-      "sheet": "77768461b73464b320e3508045da9f071a62a66df0537652d0bf9a151e88b281",
+      "whole": "23f8d659effb9e0b39a957d8fbf9c6cb330141f7899bfba1b906e88c3dbb138e",
+      "sheet": "71ac3e410fdd2e1c22ce44266823c9df1ea822084fa558d7e7280e5a5c010575",
       "signed_by": "the owner",
-      "date": "2026-12-10",
-      "note": "Every outline redrawn as fewer, longer curves within 0.25 units; no glyph reads differently on the sheet."
+      "date": "2026-12-13",
+      "note": "Sheets of 2026-12-13: inside corners sharp, the K's and k's knees on their class's rows, the slab's a bowl bottom on its class's column."
     },
     "humanist/grotesque": {
-      "whole": "aac0a025210f88e8f1f01a39dc70d32b5cc0e9c0e7797e7637de782a283a9eea",
-      "sheet": "36147825373412cfe8f1cd8a363101d5f2fc96dcc5a52af5930e3079860de057",
+      "whole": "a1699b3da205bf56376c3b455439e7930bac7567032ae0b7557b582adad9954c",
+      "sheet": "571c662a04c43a1c2c0420d4b0301905602a918935e08af712357591e6baafd5",
       "signed_by": "the owner",
-      "date": "2026-12-10",
-      "note": "Every outline redrawn as fewer, longer curves within 0.25 units; no glyph reads differently on the sheet."
+      "date": "2026-12-13",
+      "note": "Sheets of 2026-12-13: inside corners sharp, the K's and k's knees on their class's rows, the slab's a bowl bottom on its class's column."
     },
     "neutral-grotesque/grotesque": {
-      "whole": "2dd066169b92581577dc5e15cfa438347963930b13939ee0a3c5c61f4c56f6d0",
-      "sheet": "e4126eaa9ea92c897939e4b51079517fcf17bccabb11b236c30ed67b83ed7cb2",
+      "whole": "bff7a489dd84ce8bb3c44194af9a1ad2687bdfcbbe7a90d6ed208ac824f412c7",
+      "sheet": "bce070805e03cb95e0af3369e4bdc7987ec1f41ad7209f6812ba9c388604bae0",
       "signed_by": "the owner",
-      "date": "2026-12-10",
-      "note": "Every outline redrawn as fewer, longer curves within 0.25 units; no glyph reads differently on the sheet."
+      "date": "2026-12-13",
+      "note": "Sheets of 2026-12-13: inside corners sharp, the K's and k's knees on their class's rows, the slab's a bowl bottom on its class's column."
     },
     "serif-slab/serif": {
-      "whole": "d88f09a492c839f841ae0cd61fce9c7cc095b80dc00e5b5c36afeed26df8c607",
-      "sheet": "1afbf8bd0ea1cae7d13d0be80dd807a2c0508d936a7bb6ea7ef352d5ca05dffb",
+      "whole": "7575b7da9b850fb08218e2743362328d483d176f2522e65b5265d76e91775126",
+      "sheet": "892866ac965bcd88f86a3035321ef108fa025fcf7de87d49a3415d5e200d5a09",
       "signed_by": "the owner",
-      "date": "2026-12-10",
-      "note": "Every outline redrawn as fewer, longer curves within 0.25 units; no glyph reads differently on the sheet."
+      "date": "2026-12-13",
+      "note": "Sheets of 2026-12-13: inside corners sharp, the K's and k's knees on their class's rows, the slab's a bowl bottom on its class's column."
     },
     "test-double-storey/grotesque": {
-      "whole": "29d3f18335eece7c281b7c9a5b07ab21d98bf85fe42fd271856c9f2e052efae0",
-      "sheet": "56bfca77b2234610cc8e09ee6797a7ed500c30760b4e582bd37eb82dd5521839",
+      "whole": "d30cb2703ddbd6f43623b6ff154ce1968162c438e1aa974ca497782cef4a70c5",
+      "sheet": "de4967c9a20904bdc735921c4a709fca41b30e6dfbb57ceb10f447a5d98631e5",
       "signed_by": "the owner",
-      "date": "2026-12-10",
-      "note": "Every outline redrawn as fewer, longer curves within 0.25 units; no glyph reads differently on the sheet."
+      "date": "2026-12-13",
+      "note": "Sheets of 2026-12-13: inside corners sharp, the K's and k's knees on their class's rows, the slab's a bowl bottom on its class's column."
     },
     "test-single-storey/grotesque": {
-      "whole": "2c65a7d697297761a55a06f00a7aa7aa6323032418b0c6dc802c0847df4a6b63",
-      "sheet": "41a7c9f1a3ce0c24f4e1bd177dad19824db58d4fc2ca89827a0cec510a2cd39e",
+      "whole": "98f58682c2043dd4de440bdca5195b3274e9f184b8489b93733c5c5f475230e1",
+      "sheet": "9bd24de08b3df200c196ba9c95583191a41a13672d3030015d59d3771eeab768",
       "signed_by": "the owner",
-      "date": "2026-12-10",
-      "note": "Every outline redrawn as fewer, longer curves within 0.25 units; no glyph reads differently on the sheet."
+      "date": "2026-12-13",
+      "note": "Sheets of 2026-12-13: inside corners sharp, the K's and k's knees on their class's rows, the slab's a bowl bottom on its class's column."
     }
   }
 }
