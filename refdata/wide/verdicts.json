@@ -3915,6 +3915,63 @@
   "within_sd": 0.05570532997245397
  },
  {
+  "batch": "crotch-radius",
+  "classes": {
+   "sans/geometric": {
+    "max": 0.0,
+    "mean": 0.0,
+    "min": 0.0,
+    "n": 10,
+    "sd": 0.0
+   },
+   "sans/grotesque": {
+    "max": 0.0978,
+    "mean": 0.009733333333333333,
+    "min": 0.0,
+    "n": 15,
+    "sd": 0.027343076080130584
+   },
+   "sans/humanist": {
+    "max": 0.0,
+    "mean": 0.0,
+    "min": 0.0,
+    "n": 13,
+    "sd": 0.0
+   },
+   "serif": {
+    "max": 0.2585,
+    "mean": 0.027691176470588236,
+    "min": 0.0,
+    "n": 34,
+    "sd": 0.07007493983239206
+   }
+  },
+  "corpus": "wide2",
+  "cv": 3.3665624772009095,
+  "eta2": 0.0602817907896681,
+  "flags": [],
+  "max": 0.2585,
+  "max_class_dev": 1.0,
+  "max_class_gap": 0.027691176470588236,
+  "mean": 0.015104166666666665,
+  "measure": "E_arm_corner_radius_over_cap_stem",
+  "min": 0.0,
+  "n": 72,
+  "narrow": null,
+  "range": 0.2585,
+  "sd": 0.05084912074938873,
+  "serif": {
+   "gap": 0.023849071207430343,
+   "sans_mean": 0.0038421052631578945,
+   "sans_range": 0.0978,
+   "serif_mean": 0.027691176470588236
+  },
+  "tol": 0.1,
+  "unit": "ratio",
+  "verdict": "FREE",
+  "within_sd": 0.02435450397813066
+ },
+ {
   "argmax": "face-02",
   "argmin": "face-68",
   "classes": {
@@ -4980,6 +5037,63 @@
   "unit": "ratio",
   "verdict": "FREE",
   "within_sd": 0.02772936609878776
+ },
+ {
+  "batch": "crotch-radius",
+  "classes": {
+   "sans/geometric": {
+    "max": 0.0,
+    "mean": 0.0,
+    "min": 0.0,
+    "n": 10,
+    "sd": 0.0
+   },
+   "sans/grotesque": {
+    "max": 0.0978,
+    "mean": 0.009733333333333333,
+    "min": 0.0,
+    "n": 15,
+    "sd": 0.027343076080130584
+   },
+   "sans/humanist": {
+    "max": 0.0,
+    "mean": 0.0,
+    "min": 0.0,
+    "n": 13,
+    "sd": 0.0
+   },
+   "serif": {
+    "max": 0.2555,
+    "mean": 0.02857647058823529,
+    "min": 0.0,
+    "n": 34,
+    "sd": 0.06841793606244317
+   }
+  },
+  "corpus": "wide2",
+  "cv": 3.2146376374554366,
+  "eta2": 0.06696690800599289,
+  "flags": [],
+  "max": 0.2555,
+  "max_class_dev": 1.0,
+  "max_class_gap": 0.02857647058823529,
+  "mean": 0.015522222222222222,
+  "measure": "F_arm_corner_radius_over_cap_stem",
+  "min": 0.0,
+  "n": 72,
+  "narrow": null,
+  "range": 0.2555,
+  "sd": 0.04989831977250272,
+  "serif": {
+   "gap": 0.024734365325077397,
+   "sans_mean": 0.0038421052631578945,
+   "sans_range": 0.0978,
+   "serif_mean": 0.02857647058823529
+  },
+  "tol": 0.1,
+  "unit": "ratio",
+  "verdict": "FREE",
+  "within_sd": 0.02394025303564344
  },
  {
   "batch": "cap-width",
@@ -6732,6 +6846,63 @@
   "unit": "frac",
   "verdict": "INVARIANT",
   "within_sd": 0.01071254543764916
+ },
+ {
+  "batch": "crotch-radius",
+  "classes": {
+   "sans/geometric": {
+    "max": 0.0,
+    "mean": 0.0,
+    "min": 0.0,
+    "n": 10,
+    "sd": 0.0
+   },
+   "sans/grotesque": {
+    "max": 0.0886,
+    "mean": 0.00912,
+    "min": 0.0,
+    "n": 15,
+    "sd": 0.025249588398342543
+   },
+   "sans/humanist": {
+    "max": 0.0,
+    "mean": 0.0,
+    "min": 0.0,
+    "n": 13,
+    "sd": 0.0
+   },
+   "serif": {
+    "max": 0.239,
+    "mean": 0.022788235294117644,
+    "min": 0.0,
+    "n": 34,
+    "sd": 0.059795088298874775
+   }
+  },
+  "corpus": "wide2",
+  "cv": 3.4347946387120363,
+  "eta2": 0.05482725565803117,
+  "flags": [],
+  "max": 0.239,
+  "max_class_dev": 1.0,
+  "max_class_gap": 0.022788235294117644,
+  "mean": 0.01266111111111111,
+  "measure": "H_bar_corner_radius_over_cap_stem",
+  "min": 0.0,
+  "n": 72,
+  "narrow": null,
+  "range": 0.239,
+  "sd": 0.04348831656458184,
+  "serif": {
+   "gap": 0.019188235294117645,
+   "sans_mean": 0.0036000000000000003,
+   "sans_range": 0.0886,
+   "serif_mean": 0.022788235294117644
+  },
+  "tol": 0.1,
+  "unit": "ratio",
+  "verdict": "FREE",
+  "within_sd": 0.02126116917430433
  },
  {
   "argmax": "face-72",
@@ -8770,6 +8941,63 @@
   "unit": "ratio",
   "verdict": "INVARIANT",
   "within_sd": 0.0070198398155589415
+ },
+ {
+  "batch": "crotch-radius",
+  "classes": {
+   "sans/geometric": {
+    "max": 0.0,
+    "mean": 0.0,
+    "min": 0.0,
+    "n": 10,
+    "sd": 0.0
+   },
+   "sans/grotesque": {
+    "max": 0.1165,
+    "mean": 0.012280000000000001,
+    "min": 0.0,
+    "n": 15,
+    "sd": 0.03369353901608692
+   },
+   "sans/humanist": {
+    "max": 0.0,
+    "mean": 0.0,
+    "min": 0.0,
+    "n": 13,
+    "sd": 0.0
+   },
+   "serif": {
+    "max": 0.1682,
+    "mean": 0.01388823529411765,
+    "min": 0.0,
+    "n": 34,
+    "sd": 0.038545799320759876
+   }
+  },
+  "corpus": "wide2",
+  "cv": 3.3886109096795938,
+  "eta2": 0.04185090551667521,
+  "flags": [],
+  "max": 0.1682,
+  "max_class_dev": 1.0,
+  "max_class_gap": 0.01388823529411765,
+  "mean": 0.009116666666666667,
+  "measure": "K_crotch_corner_radius_over_cap_stem",
+  "min": 0.0,
+  "n": 72,
+  "narrow": null,
+  "range": 0.1682,
+  "sd": 0.030892836126578966,
+  "serif": {
+   "gap": 0.009040866873065018,
+   "sans_mean": 0.0048473684210526315,
+   "sans_range": 0.1165,
+   "serif_mean": 0.01388823529411765
+  },
+  "tol": 0.1,
+  "unit": "ratio",
+  "verdict": "FREE",
+  "within_sd": 0.018059834584211697
  },
  {
   "batch": "cap-width",
@@ -13694,6 +13922,63 @@
   "within_sd": 0.06012969819148569
  },
  {
+  "batch": "crotch-radius",
+  "classes": {
+   "sans/geometric": {
+    "max": 0.0,
+    "mean": 0.0,
+    "min": 0.0,
+    "n": 10,
+    "sd": 0.0
+   },
+   "sans/grotesque": {
+    "max": 0.0548,
+    "mean": 0.00666,
+    "min": 0.0,
+    "n": 15,
+    "sd": 0.01767103360223811
+   },
+   "sans/humanist": {
+    "max": 0.0,
+    "mean": 0.0,
+    "min": 0.0,
+    "n": 13,
+    "sd": 0.0
+   },
+   "serif": {
+    "max": 0.169,
+    "mean": 0.013155882352941175,
+    "min": 0.0,
+    "n": 34,
+    "sd": 0.03575119570940819
+   }
+  },
+  "corpus": "wide2",
+  "cv": 3.4545969066964983,
+  "eta2": 0.04885881234687105,
+  "flags": [],
+  "max": 0.169,
+  "max_class_dev": 1.0,
+  "max_class_gap": 0.013155882352941175,
+  "mean": 0.007599999999999999,
+  "measure": "R_leg_crotch_corner_radius_over_cap_stem",
+  "min": 0.0,
+  "n": 72,
+  "narrow": null,
+  "range": 0.169,
+  "sd": 0.026254936490893385,
+  "serif": {
+   "gap": 0.010526934984520123,
+   "sans_mean": 0.0026289473684210527,
+   "sans_range": 0.0548,
+   "serif_mean": 0.013155882352941175
+  },
+  "tol": 0.1,
+  "unit": "ratio",
+  "verdict": "FREE",
+  "within_sd": 0.013355557327911575
+ },
+ {
   "batch": "diagonal-reach",
   "classes": {
    "sans/geometric": {
@@ -15985,6 +16270,120 @@
   "unit": "deg",
   "verdict": "FREE",
   "within_sd": 1.5345584260364038
+ },
+ {
+  "batch": "crotch-radius",
+  "classes": {
+   "sans/geometric": {
+    "max": 0.0,
+    "mean": 0.0,
+    "min": 0.0,
+    "n": 10,
+    "sd": 0.0
+   },
+   "sans/grotesque": {
+    "max": 0.1226,
+    "mean": 0.011793333333333333,
+    "min": 0.0,
+    "n": 15,
+    "sd": 0.03369295107854093
+   },
+   "sans/humanist": {
+    "max": 0.0188,
+    "mean": 0.0014461538461538461,
+    "min": 0.0,
+    "n": 13,
+    "sd": 0.005214181844517153
+   },
+   "serif": {
+    "max": 0.4796,
+    "mean": 0.07369696969696968,
+    "min": 0.0,
+    "n": 33,
+    "sd": 0.13300226615749938
+   }
+  },
+  "corpus": "wide2",
+  "cv": 2.636298550807798,
+  "eta2": 0.1261947029181994,
+  "flags": [],
+  "max": 0.4796,
+  "max_class_dev": 1.0,
+  "max_class_gap": 0.07369696969696968,
+  "mean": 0.03700985915492957,
+  "measure": "T_crotch_corner_radius_over_bar_depth",
+  "min": 0.0,
+  "n": 71,
+  "narrow": null,
+  "range": 0.4796,
+  "sd": 0.09756903805574153,
+  "serif": {
+   "gap": 0.06854696969696968,
+   "sans_mean": 0.00515,
+   "sans_range": 0.1226,
+   "serif_mean": 0.07369696969696968
+  },
+  "tol": 0.03,
+  "unit": "frac",
+  "verdict": "FREE",
+  "within_sd": 0.04297734977013937
+ },
+ {
+  "batch": "crotch-radius",
+  "classes": {
+   "sans/geometric": {
+    "max": 0.0,
+    "mean": 0.0,
+    "min": 0.0,
+    "n": 10,
+    "sd": 0.0
+   },
+   "sans/grotesque": {
+    "max": 0.0933,
+    "mean": 0.009433333333333332,
+    "min": 0.0,
+    "n": 15,
+    "sd": 0.026313105552357823
+   },
+   "sans/humanist": {
+    "max": 0.0138,
+    "mean": 0.0010615384615384614,
+    "min": 0.0,
+    "n": 13,
+    "sd": 0.003827431353954082
+   },
+   "serif": {
+    "max": 0.4746,
+    "mean": 0.06976060606060606,
+    "min": 0.0,
+    "n": 33,
+    "sd": 0.1279079379363189
+   }
+  },
+  "corpus": "wide2",
+  "cv": 2.697760059269508,
+  "eta2": 0.12599095419382167,
+  "flags": [],
+  "max": 0.4746,
+  "max_class_dev": 1.0155461179714458,
+  "max_class_gap": 0.06976060606060606,
+  "mean": 0.0346112676056338,
+  "measure": "T_crotch_corner_radius_over_cap_stem",
+  "min": 0.0,
+  "n": 71,
+  "narrow": null,
+  "range": 0.4746,
+  "sd": 0.09337289534716744,
+  "serif": {
+   "gap": 0.06567376395534291,
+   "sans_mean": 0.004086842105263158,
+   "sans_range": 0.0933,
+   "serif_mean": 0.06976060606060606
+  },
+  "tol": 0.1,
+  "unit": "ratio",
+  "verdict": "FREE",
+  "within_sd": 0.039512118710657705
  },
  {
   "argmax": "face-68",
@@ -41691,6 +42090,63 @@
   "within_sd": 0.012590507109408448
  },
  {
+  "batch": "crotch-radius",
+  "classes": {
+   "sans/geometric": {
+    "max": 0.0,
+    "mean": 0.0,
+    "min": 0.0,
+    "n": 10,
+    "sd": 0.0
+   },
+   "sans/grotesque": {
+    "max": 0.0865,
+    "mean": 0.008979999999999998,
+    "min": 0.0,
+    "n": 15,
+    "sd": 0.024778856194056138
+   },
+   "sans/humanist": {
+    "max": 0.0,
+    "mean": 0.0,
+    "min": 0.0,
+    "n": 13,
+    "sd": 0.0
+   },
+   "serif": {
+    "max": 0.1878,
+    "mean": 0.020917647058823527,
+    "min": 0.0,
+    "n": 34,
+    "sd": 0.05032271293084409
+   }
+  },
+  "corpus": "wide2",
+  "cv": 3.1672938504477575,
+  "eta2": 0.06253625137299108,
+  "flags": [],
+  "max": 0.1878,
+  "max_class_dev": 1.0,
+  "max_class_gap": 0.020917647058823527,
+  "mean": 0.01174861111111111,
+  "measure": "f_bar_corner_radius_over_lc_stem",
+  "min": 0.0,
+  "n": 72,
+  "narrow": null,
+  "range": 0.1878,
+  "sd": 0.037211303723524415,
+  "serif": {
+   "gap": 0.017372910216718263,
+   "sans_mean": 0.003544736842105263,
+   "sans_range": 0.0865,
+   "serif_mean": 0.020917647058823527
+  },
+  "tol": 0.1,
+  "unit": "ratio",
+  "verdict": "FREE",
+  "within_sd": 0.018775392281225056
+ },
+ {
   "argmax": "face-72",
   "argmin": "face-40",
   "classes": {
@@ -50964,6 +51420,63 @@
   "within_sd": 0.3221907122881611
  },
  {
+  "batch": "crotch-radius",
+  "classes": {
+   "sans/geometric": {
+    "max": 0.0,
+    "mean": 0.0,
+    "min": 0.0,
+    "n": 10,
+    "sd": 0.0
+   },
+   "sans/grotesque": {
+    "max": 0.0423,
+    "mean": 0.005413333333333333,
+    "min": 0.0,
+    "n": 15,
+    "sd": 0.012851840705665843
+   },
+   "sans/humanist": {
+    "max": 0.0,
+    "mean": 0.0,
+    "min": 0.0,
+    "n": 13,
+    "sd": 0.0
+   },
+   "serif": {
+    "max": 0.1247,
+    "mean": 0.012208823529411767,
+    "min": 0.0,
+    "n": 34,
+    "sd": 0.03063251755744716
+   }
+  },
+  "corpus": "wide2",
+  "cv": 3.2377410476431145,
+  "eta2": 0.05899782369657226,
+  "flags": [],
+  "max": 0.1247,
+  "max_class_dev": 1.0,
+  "max_class_gap": 0.012208823529411767,
+  "mean": 0.006893055555555557,
+  "measure": "h_spring_corner_radius_over_lc_stem",
+  "min": 0.0,
+  "n": 72,
+  "narrow": null,
+  "range": 0.1247,
+  "sd": 0.02231792891590664,
+  "serif": {
+   "gap": 0.01007198142414861,
+   "sans_mean": 0.002136842105263158,
+   "sans_range": 0.0423,
+   "serif_mean": 0.012208823529411767
+  },
+  "tol": 0.1,
+  "unit": "ratio",
+  "verdict": "FREE",
+  "within_sd": 0.010871089565778251
+ },
+ {
   "argmax": "face-43",
   "argmin": "face-30",
   "batch": "punctuation",
@@ -53252,6 +53765,63 @@
   "unit": "ratio",
   "verdict": "INVARIANT",
   "within_sd": 0.010174587047455951
+ },
+ {
+  "batch": "crotch-radius",
+  "classes": {
+   "sans/geometric": {
+    "max": 0.0,
+    "mean": 0.0,
+    "min": 0.0,
+    "n": 10,
+    "sd": 0.0
+   },
+   "sans/grotesque": {
+    "max": 0.1539,
+    "mean": 0.01454,
+    "min": 0.0,
+    "n": 15,
+    "sd": 0.04194867271865873
+   },
+   "sans/humanist": {
+    "max": 0.0104,
+    "mean": 0.0007999999999999999,
+    "min": 0.0,
+    "n": 13,
+    "sd": 0.002884441020371191
+   },
+   "serif": {
+    "max": 0.3012,
+    "mean": 0.026988235294117646,
+    "min": 0.0,
+    "n": 34,
+    "sd": 0.07428969407176403
+   }
+  },
+  "corpus": "wide2",
+  "cv": 3.469535225486083,
+  "eta2": 0.04479199309271032,
+  "flags": [],
+  "max": 0.3012,
+  "max_class_dev": 1.0,
+  "max_class_gap": 0.026988235294117646,
+  "mean": 0.015918055555555557,
+  "measure": "k_crotch_corner_radius_over_lc_stem",
+  "min": 0.0,
+  "n": 72,
+  "narrow": null,
+  "range": 0.3012,
+  "sd": 0.05522825447124445,
+  "serif": {
+   "gap": 0.020975077399380804,
+   "sans_mean": 0.006013157894736843,
+   "sans_range": 0.1539,
+   "serif_mean": 0.026988235294117646
+  },
+  "tol": 0.1,
+  "unit": "ratio",
+  "verdict": "FREE",
+  "within_sd": 0.02978070195269849
  },
  {
   "batch": "lc-width",
@@ -55991,6 +56561,63 @@
   "within_sd": 0.2027748130366557
  },
  {
+  "batch": "crotch-radius",
+  "classes": {
+   "sans/geometric": {
+    "max": 0.0,
+    "mean": 0.0,
+    "min": 0.0,
+    "n": 10,
+    "sd": 0.0
+   },
+   "sans/grotesque": {
+    "max": 0.0508,
+    "mean": 0.006393333333333333,
+    "min": 0.0,
+    "n": 15,
+    "sd": 0.01534025827062647
+   },
+   "sans/humanist": {
+    "max": 0.0,
+    "mean": 0.0,
+    "min": 0.0,
+    "n": 13,
+    "sd": 0.0
+   },
+   "serif": {
+    "max": 0.0771,
+    "mean": 0.009855882352941176,
+    "min": 0.0,
+    "n": 34,
+    "sd": 0.02162978013276604
+   }
+  },
+  "corpus": "wide2",
+  "cv": 2.808615126366495,
+  "eta2": 0.06655999698508809,
+  "flags": [],
+  "max": 0.0771,
+  "max_class_dev": 1.0,
+  "max_class_gap": 0.009855882352941176,
+  "mean": 0.005986111111111112,
+  "measure": "m_spring_corner_radius_over_lc_stem",
+  "min": 0.0,
+  "n": 72,
+  "narrow": null,
+  "range": 0.0771,
+  "sd": 0.016812682214777216,
+  "serif": {
+   "gap": 0.007332198142414861,
+   "sans_mean": 0.0025236842105263156,
+   "sans_range": 0.0508,
+   "serif_mean": 0.009855882352941176
+  },
+  "tol": 0.1,
+  "unit": "ratio",
+  "verdict": "FREE",
+  "within_sd": 0.009242509600848128
+ },
+ {
   "batch": "arch-crown",
   "classes": {
    "sans/geometric": {
@@ -56910,6 +57537,63 @@
   "unit": "ratio",
   "verdict": "FREE",
   "within_sd": 0.24005475257973835
+ },
+ {
+  "batch": "crotch-radius",
+  "classes": {
+   "sans/geometric": {
+    "max": 0.0,
+    "mean": 0.0,
+    "min": 0.0,
+    "n": 10,
+    "sd": 0.0
+   },
+   "sans/grotesque": {
+    "max": 0.0423,
+    "mean": 0.0054733333333333335,
+    "min": 0.0,
+    "n": 15,
+    "sd": 0.01287336489848415
+   },
+   "sans/humanist": {
+    "max": 0.0,
+    "mean": 0.0,
+    "min": 0.0,
+    "n": 13,
+    "sd": 0.0
+   },
+   "serif": {
+    "max": 0.1026,
+    "mean": 0.011323529411764706,
+    "min": 0.0,
+    "n": 34,
+    "sd": 0.024651646436176632
+   }
+  },
+  "corpus": "wide2",
+  "cv": 2.843011553607592,
+  "eta2": 0.07363935237110769,
+  "flags": [],
+  "max": 0.1026,
+  "max_class_dev": 1.0,
+  "max_class_gap": 0.011323529411764706,
+  "mean": 0.006487499999999999,
+  "measure": "n_spring_corner_radius_over_lc_stem",
+  "min": 0.0,
+  "n": 72,
+  "narrow": null,
+  "range": 0.1026,
+  "sd": 0.01844403745402925,
+  "serif": {
+   "gap": 0.009163003095975232,
+   "sans_mean": 0.0021605263157894734,
+   "sans_range": 0.0423,
+   "serif_mean": 0.011323529411764706
+  },
+  "tol": 0.1,
+  "unit": "ratio",
+  "verdict": "FREE",
+  "within_sd": 0.009381252833665196
  },
  {
   "argmax": "face-10",
@@ -70439,6 +71123,63 @@
   "within_sd": 0.30704048208910173
  },
  {
+  "batch": "crotch-radius",
+  "classes": {
+   "sans/geometric": {
+    "max": 0.0,
+    "mean": 0.0,
+    "min": 0.0,
+    "n": 10,
+    "sd": 0.0
+   },
+   "sans/grotesque": {
+    "max": 0.0594,
+    "mean": 0.005826666666666667,
+    "min": 0.0,
+    "n": 15,
+    "sd": 0.016481828377539507
+   },
+   "sans/humanist": {
+    "max": 0.0,
+    "mean": 0.0,
+    "min": 0.0,
+    "n": 13,
+    "sd": 0.0
+   },
+   "serif": {
+    "max": 0.0746,
+    "mean": 0.006852941176470588,
+    "min": 0.0,
+    "n": 34,
+    "sd": 0.01853495036483071
+   }
+  },
+  "corpus": "wide2",
+  "cv": 3.3544235431631217,
+  "eta2": 0.04299582313235376,
+  "flags": [],
+  "max": 0.0746,
+  "max_class_dev": 1.0,
+  "max_class_gap": 0.006852941176470588,
+  "mean": 0.00445,
+  "measure": "r_spring_corner_radius_over_lc_stem",
+  "min": 0.0,
+  "n": 72,
+  "narrow": null,
+  "range": 0.0746,
+  "sd": 0.014927184767075892,
+  "serif": {
+   "gap": 0.004552941176470588,
+   "sans_mean": 0.0023,
+   "sans_range": 0.0594,
+   "serif_mean": 0.006852941176470588
+  },
+  "tol": 0.1,
+  "unit": "ratio",
+  "verdict": "FREE",
+  "within_sd": 0.008754194685592555
+ },
+ {
   "argmax": "face-17",
   "argmin": "face-71",
   "classes": {
@@ -75724,6 +76465,63 @@
   "unit": "frac",
   "verdict": "FREE",
   "within_sd": 0.012175032544075738
+ },
+ {
+  "batch": "crotch-radius",
+  "classes": {
+   "sans/geometric": {
+    "max": 0.0,
+    "mean": 0.0,
+    "min": 0.0,
+    "n": 10,
+    "sd": 0.0
+   },
+   "sans/grotesque": {
+    "max": 0.0814,
+    "mean": 0.00864,
+    "min": 0.0,
+    "n": 15,
+    "sd": 0.023648400731188082
+   },
+   "sans/humanist": {
+    "max": 0.0,
+    "mean": 0.0,
+    "min": 0.0,
+    "n": 13,
+    "sd": 0.0
+   },
+   "serif": {
+    "max": 0.2287,
+    "mean": 0.023438235294117645,
+    "min": 0.0,
+    "n": 34,
+    "sd": 0.06307245960344188
+   }
+  },
+  "corpus": "wide2",
+  "cv": 3.5358346646969885,
+  "eta2": 0.053580361010323006,
+  "flags": [],
+  "max": 0.2287,
+  "max_class_dev": 1.0,
+  "max_class_gap": 0.023438235294117645,
+  "mean": 0.012868055555555556,
+  "measure": "t_bar_corner_radius_over_lc_stem",
+  "min": 0.0,
+  "n": 72,
+  "narrow": null,
+  "range": 0.2287,
+  "sd": 0.04549931690058,
+  "serif": {
+   "gap": 0.02002770897832817,
+   "sans_mean": 0.0034105263157894737,
+   "sans_range": 0.0814,
+   "serif_mean": 0.023438235294117645
+  },
+  "tol": 0.1,
+  "unit": "ratio",
+  "verdict": "FREE",
+  "within_sd": 0.02168021508365749
  },
  {
   "argmax": "face-01",

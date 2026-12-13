@@ -595,6 +595,15 @@
    "space": "ink",
    "subject": "D"
   },
+  "E_arm_corner_radius_over_cap_stem": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "length",
+   "note": "the E arm's concave inside corner: the radius of the circular fillet that cuts the corner as far as the outline does, from the corner's sharp point, over the stem; 0 where the outline keeps its corner",
+   "reference": "cap stem",
+   "space": "ink",
+   "subject": "E"
+  },
   "E_bot_arm_reach_over_ink_width": {
    "axis": "h",
    "cross_subject": false,
@@ -755,6 +764,15 @@
    "reference": "the same window on the straight arm's where exactly one is straight, else the longer's plain run",
    "space": "ink",
    "subject": "E"
+  },
+  "F_arm_corner_radius_over_cap_stem": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "length",
+   "note": "the F arm's concave inside corner: the radius of the circular fillet that cuts the corner as far as the outline does, from the corner's sharp point, over the stem; 0 where the outline keeps its corner",
+   "reference": "cap stem",
+   "space": "ink",
+   "subject": "F"
   },
   "F_ink_width_over_cap_height": {
    "axis": "v",
@@ -1017,6 +1035,15 @@
    "note": "the midpoint of the bar's own ink run, i.e. where the authored bar centreline lies \u2014 this is the domain the `optical_centre` registry position is stated in",
    "reference": "cap height",
    "space": "centreline",
+   "subject": "H"
+  },
+  "H_bar_corner_radius_over_cap_stem": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "length",
+   "note": "the H bar's concave inside corner: the radius of the circular fillet that cuts the corner as far as the outline does, from the corner's sharp point, over the stem; 0 where the outline keeps its corner",
+   "reference": "cap stem",
+   "space": "ink",
    "subject": "H"
   },
   "H_bar_weight_over_cap_stem": {
@@ -1325,6 +1352,15 @@
    "domain": "ratio",
    "note": "the least width of the through stroke at the tee of K, square to the stroke, 0.1 to 1.5 stems past the other stroke's edge, over the stroke's own plain run",
    "reference": "the stroke's own plain run",
+   "space": "ink",
+   "subject": "K"
+  },
+  "K_crotch_corner_radius_over_cap_stem": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "length",
+   "note": "the K crotch's concave inside corner: the radius of the circular fillet that cuts the corner as far as the outline does, from the corner's sharp point, over the stem; 0 where the outline keeps its corner",
+   "reference": "cap stem",
    "space": "ink",
    "subject": "K"
   },
@@ -2082,6 +2118,15 @@
    "space": "ink",
    "subject": "R"
   },
+  "R_leg_crotch_corner_radius_over_cap_stem": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "length",
+   "note": "the R leg crotch's concave inside corner: the radius of the circular fillet that cuts the corner as far as the outline does, from the corner's sharp point, over the stem; 0 where the outline keeps its corner",
+   "reference": "cap stem",
+   "space": "ink",
+   "subject": "R"
+  },
   "R_leg_foot_inner_reach_over_cap_stem": {
    "axis": "h",
    "cross_subject": false,
@@ -2420,6 +2465,24 @@
    "domain": "angle",
    "note": "T: the cut tilt at the bar's free right end.  The SIGNED angle from the plane SQUARE TO THE STROKE to the terminal's face, positive counter-clockwise in the glyph's own coordinates, in (-90, 90] -- the genome's $terminal.angle read back out of the ink.  The stroke here is cardinal, so the square plane is the vertical one and 0 is a face square to the frame.  A pen held at an angle tilts a foot and a head the SAME way, so the sign carries the pen and a folded magnitude would not.  Read from the terminal's outward-facing outline (slab top, cut face), brackets and the stroke's own edges weighing nothing.  Pointed terminals (face under 0.25 stroke widths) state no plane and are not in n",
    "reference": "degrees (no denominator), SIGNED",
+   "space": "ink",
+   "subject": "T"
+  },
+  "T_crotch_corner_radius_over_bar_depth": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "length",
+   "note": "the T's crotch radius (as its cap-stem row) over the depth of its bar",
+   "reference": "T bar depth",
+   "space": "ink",
+   "subject": "T"
+  },
+  "T_crotch_corner_radius_over_cap_stem": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "length",
+   "note": "the T crotch's concave inside corner: the radius of the circular fillet that cuts the corner as far as the outline does, from the corner's sharp point, over the stem; 0 where the outline keeps its corner",
+   "reference": "cap stem",
    "space": "ink",
    "subject": "T"
   },
@@ -6439,6 +6502,15 @@
    "space": "centreline",
    "subject": "f"
   },
+  "f_bar_corner_radius_over_lc_stem": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "length",
+   "note": "the f bar's concave inside corner: the radius of the circular fillet that cuts the corner as far as the outline does, from the corner's sharp point, over the stem; 0 where the outline keeps its corner",
+   "reference": "lowercase stem",
+   "space": "ink",
+   "subject": "f"
+  },
   "f_bar_weight_over_lc_stem": {
    "axis": "none",
    "cross_subject": false,
@@ -7846,6 +7918,15 @@
    "space": "ink",
    "subject": "h"
   },
+  "h_spring_corner_radius_over_lc_stem": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "length",
+   "note": "the h spring's concave inside corner: the radius of the circular fillet that cuts the corner as far as the outline does, from the corner's sharp point, over the stem; 0 where the outline keeps its corner",
+   "reference": "lowercase stem",
+   "space": "ink",
+   "subject": "h"
+  },
   "hyphen_advance_over_em": {
    "axis": "h",
    "cross_subject": false,
@@ -8193,6 +8274,15 @@
    "domain": "ratio",
    "note": "the least width of the through stroke at the tee of k, square to the stroke, 0.1 to 1.5 stems past the other stroke's edge, over the stroke's own plain run",
    "reference": "the stroke's own plain run",
+   "space": "ink",
+   "subject": "k"
+  },
+  "k_crotch_corner_radius_over_lc_stem": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "length",
+   "note": "the k crotch's concave inside corner: the radius of the circular fillet that cuts the corner as far as the outline does, from the corner's sharp point, over the stem; 0 where the outline keeps its corner",
+   "reference": "lowercase stem",
    "space": "ink",
    "subject": "k"
   },
@@ -8616,6 +8706,15 @@
    "space": "ink",
    "subject": "m"
   },
+  "m_spring_corner_radius_over_lc_stem": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "length",
+   "note": "the m spring's concave inside corner: the radius of the circular fillet that cuts the corner as far as the outline does, from the corner's sharp point, over the stem; 0 where the outline keeps its corner",
+   "reference": "lowercase stem",
+   "space": "ink",
+   "subject": "m"
+  },
   "n_arch_crown_column_over_gap": {
    "axis": "h",
    "cross_subject": false,
@@ -8755,6 +8854,15 @@
    "domain": "length",
    "note": "how far below its crown the n's arch's outer edge leaves the stem's flank, over the lowercase stem: the shoulder's notch, the visible correlate of the obliquity the arch leaves the stem with",
    "reference": "the arch's crown",
+   "space": "ink",
+   "subject": "n"
+  },
+  "n_spring_corner_radius_over_lc_stem": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "length",
+   "note": "the n spring's concave inside corner: the radius of the circular fillet that cuts the corner as far as the outline does, from the corner's sharp point, over the stem; 0 where the outline keeps its corner",
+   "reference": "lowercase stem",
    "space": "ink",
    "subject": "n"
   },
@@ -10864,6 +10972,15 @@
    "space": "ink",
    "subject": "r"
   },
+  "r_spring_corner_radius_over_lc_stem": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "length",
+   "note": "the r spring's concave inside corner: the radius of the circular fillet that cuts the corner as far as the outline does, from the corner's sharp point, over the stem; 0 where the outline keeps its corner",
+   "reference": "lowercase stem",
+   "space": "ink",
+   "subject": "r"
+  },
   "s_aperture_over_x_height": {
    "axis": "v",
    "cross_subject": false,
@@ -11663,6 +11780,15 @@
    "note": "the midpoint of the bar's own ink run, i.e. where the authored bar centreline lies \u2014 this is the domain the `optical_centre` registry position is stated in",
    "reference": "x-height",
    "space": "centreline",
+   "subject": "t"
+  },
+  "t_bar_corner_radius_over_lc_stem": {
+   "axis": "none",
+   "cross_subject": false,
+   "domain": "length",
+   "note": "the t bar's concave inside corner: the radius of the circular fillet that cuts the corner as far as the outline does, from the corner's sharp point, over the stem; 0 where the outline keeps its corner",
+   "reference": "lowercase stem",
+   "space": "ink",
    "subject": "t"
   },
   "t_bar_height_over_x_height": {

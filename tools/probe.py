@@ -787,6 +787,12 @@ PROBES: Tuple[Spec, ...] = (
          "how a round stroke's thickness moves around its turn: the stress "
          "angle around the o and the bowls, the a's short lower quadrant "
          "over the o's, and the least radius the a's bowl counter turns at"),
+    Spec("measure_crotch_radius", ("crotch-radius",),
+         "how round a concave inside corner is drawn: where a straight "
+         "stroke ends square on a straight stroke (H E F T t f) and at the "
+         "branch crotches (the n h m r springing notch, the R's leg, the "
+         "K's and k's V), as the radius of the circular fillet that cuts "
+         "the corner as far"),
 )
 
 
