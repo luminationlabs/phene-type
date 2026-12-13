@@ -713,7 +713,10 @@ def test_b_the_m_second_springing_is_read_against_the_descent_it_stands_on(corpu
 def test_b_a_site_with_its_own_row_keeps_its_rows_reference(neutral, outlines):
     """The R's leg root runs off a straight piece of its bowl, but its band
     is read on a population row whose reference is the bowl's outer extreme;
-    the straight-run reading leaves it there (decision 2026-12-11)."""
+    the straight-run reading leaves it there (decision 2026-12-11), and since
+    2026-12-13 the reference is read there, the bowl's point farthest across
+    on the leg's side, where the farthest point from every node had stood on
+    the bowl's upper shoulder."""
     glyph = neutral["R"]
     stem = float(glyph.style.stem_width)
     node = next(j for j in glyph.junctions if j.id == "leg.root")
@@ -725,7 +728,10 @@ def test_b_a_site_with_its_own_row_keeps_its_rows_reference(neutral, outlines):
     on_run, _ = junction_probe._reference_point(glyph, node, side, straight_run=True)
     on_row, _ = junction_probe._reference_point(glyph, node, side)
     assert on_run != on_row             # the rule would reach it ...
-    assert entry.reference_point == on_row   # ... and the row's rule stands
+    assert entry.reference_point not in (on_run, on_row)   # ... and the row's rule stands
+    assert entry.reference_point == junction_probe._limb_reference_point(
+        glyph, node, entry.window_centre, stem,
+        junction_probe._ink_band(outlines["R"], glyph.frame.overshoot))
 
 
 #: DECISION, 2026-11-27 -- accepted ratchets,
@@ -845,11 +851,14 @@ def test_a_held_two_stroke_finding_only_comes_closer_to_its_band(corpus, name):
 #: (`hygiene.refit_curves`, docs/TEST-PLAN.md section b).  2026-12-13:
 #: 1.0026 -> 1.0008 and 0.8897 -> 0.8863 with the inside corners drawn at
 #: their class's measured radius, 0, by a dated decision (docs/TEST-PLAN.md
-#: section b, "Inside corners drawn sharp").
+#: section b, "Inside corners drawn sharp").  2026-12-13: section b reads
+#: the site where the row reads the population -- the window at the ink's
+#: ridge meeting, the reference on the bowl at its outer extreme -- and the
+#: three grotesque-class builds read 1.0942, in band, and leave the table;
+#: demo-contrast reads 0.8680, further from the band, and is not re-pinned
+#: (docs/TEST-PLAN.md section b, "Limbs leaving a curve, read where the row
+#: reads").
 CURVE_LIMB_FINDINGS: dict[str, dict[tuple[str, str], float]] = {
-    "neutral-grotesque": {("R", "leg.root"): 1.0008},
-    "test-single-storey": {("R", "leg.root"): 1.0008},
-    "test-double-storey": {("R", "leg.root"): 1.0008},
     "demo-contrast": {("R", "leg.root"): 0.8863},
 }
 
@@ -883,7 +892,11 @@ def test_section_b_holds_only_the_limb_with_its_own_row_to_the_curve_limb_band(n
     the curve-limb band only where its site has its own population row
     (junctions.CURVE_LIMB_SITES, the R's leg); the Q's tail and the e's bar
     end, the same structure with no row, keep the branch band (decision
-    2026-12-06)."""
+    2026-12-06).  The site with a row is read where the row reads the
+    population: the window at the ink's ridge meeting, beyond the declared
+    node along the limb, and the reference on the curve at its outer
+    extreme, a stem above the window (decision 2026-12-13); the others keep
+    their declared nodes."""
     for name, junction, source in (("R", "leg.root", "curve-limb"),
                                    ("Q", "root", "kind"), ("e", "bar.left", "kind")):
         glyph = neutral[name]
@@ -893,6 +906,20 @@ def test_section_b_holds_only_the_limb_with_its_own_row_to_the_curve_limb_band(n
             glyph, outlines[name], float(glyph.style.stem_width),
             style_class="sans/grotesque") if e.junction == junction)
         assert entry.band_source == source, (name, junction, entry.band_source)
+        if source != "curve-limb":
+            assert entry.window_centre is None, (name, junction)
+            continue
+        stem = float(glyph.style.stem_width)
+        centre = entry.window_centre
+        assert centre is not None, (name, junction)
+        assert centre[0] > node.position[0], (centre, node.position)
+        assert math.dist(centre, node.position) < stem, (centre, node.position)
+        curve = [point for segment in glyph.segments if segment.form != "line"
+                 and segment.parent_edge in {s.parent_edge for s in glyph.segments
+                                             if s.id in {m.segment for m in node.members}}
+                 for cubic in segment.centerline for point in cubic]
+        assert entry.reference_point[0] >= max(p[0] for p in curve) - 0.05 * stem
+        assert entry.reference_point[1] >= centre[1] + stem
 
 
 def test_b_every_junction_is_in_band(neutral, outlines, genomes):
@@ -907,7 +934,7 @@ def test_b_every_junction_is_in_band(neutral, outlines, genomes):
             continue        # a held finding, its own test above
         if (entry.glyph, entry.junction) in ENTRY_SITE_ACCEPTED["neutral-grotesque"]:
             continue        # an accepted ratchet, its own test above
-        if (entry.glyph, entry.junction) in CURVE_LIMB_FINDINGS["neutral-grotesque"]:
+        if (entry.glyph, entry.junction) in CURVE_LIMB_FINDINGS.get("neutral-grotesque", {}):
             continue        # a held finding, its own test above
         pinned = B_OUT_OF_BAND_PENDING_OWNER.get((entry.glyph, entry.junction))
         if pinned is not None:

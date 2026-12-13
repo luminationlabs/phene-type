@@ -225,7 +225,12 @@ SQUARE_TEE_POOLED: tuple[float, float] = (0.74, 2.51)
 #: read on that row (`R_leg_root_density_ratio`, tools/measure_junction_ink.py,
 #: fourth amendment) by the method of :data:`SQUARE_CROSS_BANDS`.  Its hard
 #: cap is the band's own ceiling.  Such a site with no row of its own (the
-#: Q's tail, the e's bar end, the g's ear) keeps the limits it had.
+#: Q's tail, the e's bar end, the g's ear) keeps the limits it had.  The
+#: window is read where the probe reads the population's (decision
+#: 2026-12-13): at the ink's ridge meeting nearest the declared node
+#: (:func:`_ridge_meeting_near`), over the same window on the through stroke
+#: at its outer extreme (:func:`_limb_reference_point`) -- the declared node
+#: is where the two centrelines meet, inboard of where the ink's ridges do.
 CURVE_LIMB_BANDS: Mapping[str, tuple[float, float]] = {
     "sans/grotesque": (1.04, 1.22), "sans/humanist": (0.91, 1.26),
     "sans/geometric": (1.12, 1.23), "serif": (0.73, 1.15),
@@ -267,9 +272,10 @@ TANGENTIAL_FORK_SITES: Mapping[tuple[str, str], str] = {
 #: two members leave a node along one direction when their outgoing
 #: directions agree within this many degrees
 TANGENTIAL_DEG = 10.0
-#: the ridge meeting is sought within this many stems of the point one stem
-#: inboard of the notch, and meetings this close are one (the probe's own
-#: ANCHOR_STEMS and CLUSTER_STEMS)
+#: the ridge meeting is sought within this many stems of its anchor (the
+#: point one stem inboard of a fork's notch, a limb's declared node), and
+#: meetings this close are one (the probe's own ANCHOR_STEMS and
+#: CLUSTER_STEMS)
 FORK_ANCHOR_STEMS = 2.5
 FORK_CLUSTER_STEMS = 0.75
 #: The two-stroke junctions whose STRUCTURE the population probe does not
@@ -789,8 +795,7 @@ def _fork_window_centre(contours: Sequence[Contour], position: tuple[float, floa
     node, over the lines across that way within half a window of the node.
     Read for a fork that parts along the horizontal; any other keeps its
     declared node (``None``)."""
-    import numpy as np
-    from phene_type.evaluate.ridge import Glyph, Outline
+    from phene_type.evaluate.ridge import Outline
     if abs(direction[0]) < abs(direction[1]):
         return None
     sense = 1.0 if direction[0] > 0 else -1.0
@@ -808,6 +813,18 @@ def _fork_window_centre(contours: Sequence[Contour], position: tuple[float, floa
                     notch = (far, y)
     if notch is None:
         return None
+    return _ridge_meeting_near(geometry, (notch[0] - sense * stem, notch[1]), stem)
+
+
+def _ridge_meeting_near(geometry, anchor: tuple[float, float], stem: float
+                        ) -> tuple[float, float] | None:
+    """The ink's ridge meeting nearest ``anchor``, within
+    :data:`FORK_ANCHOR_STEMS` stems of it, meetings within
+    :data:`FORK_CLUSTER_STEMS` stems taken as one -- as the probe locates a
+    site's node on the population (tools/measure_junction_ink.py,
+    ``_clusters``).  ``geometry`` is a :class:`~phene_type.evaluate.ridge.Outline`."""
+    import numpy as np
+    from phene_type.evaluate.ridge import Glyph
     reader = Glyph(geometry, stem)
     groups: list[list] = []
     for p in reader.meet_pts:
@@ -817,12 +834,75 @@ def _fork_window_centre(contours: Sequence[Contour], position: tuple[float, floa
             [p] + [q for grp in joined for q in grp]]
     if not groups:
         return None
-    anchor = (notch[0] - sense * stem, notch[1])
     centres = [tuple(float(v) for v in np.mean(grp, axis=0)) for grp in groups]
     best = min(centres, key=lambda c: math.dist(c, anchor))
     if math.dist(best, anchor) > FORK_ANCHOR_STEMS * stem:
         return None
     return best
+
+
+def _limb_window_centre(contours: Sequence[Contour], position: tuple[float, float],
+                        stem: float) -> tuple[float, float] | None:
+    """Where the window of a limb leaving a curve stands, as the probe locates
+    the population's (tools/measure_junction_ink.py, fourth amendment): the
+    ink's ridge meeting nearest the declared node.  The declared node is
+    where the limb's centreline meets the curve's, inboard of where the two
+    strokes' ridges meet in the ink."""
+    from phene_type.evaluate.ridge import Outline
+    geometry = Outline(contours)
+    if geometry.bounds is None:
+        return None
+    return _ridge_meeting_near(geometry, position, stem)
+
+
+def _limb_reference_point(glyph: ResolvedGlyph, junction: Junction,
+                          centre: tuple[float, float], stem: float,
+                          band: tuple[float, float]) -> tuple[float, float] | None:
+    """The through stroke's reference at a limb leaving a curve, as the probe
+    reads the population's (fourth amendment): the curve at its outer
+    extreme -- the point of the through stroke's centreline farthest across,
+    on the side the limb's far end lies, among those at least a stem above or
+    below the window's centre and a stem inside the ink's height -- with the
+    window inside the ink's height.  ``None`` where no such point stands."""
+    by_id = {segment.id: segment for segment in glyph.segments}
+    ends: dict[str, set[str]] = {}
+    for member in junction.members:
+        segment = by_id.get(member.segment)
+        if segment is not None:
+            ends.setdefault(segment.parent_edge, set()).add(member.which_end)
+    ending = [e for e, found in ends.items() if len(found) == 1]
+    through = [e for e, found in ends.items() if found == {"start", "end"}]
+    if len(ending) != 1 or len(through) != 1:
+        return None
+    node = junction.position
+    limb = [_cubic_point(cubic, step / _REFERENCE_SAMPLES)
+            for segment in glyph.segments if segment.parent_edge == ending[0]
+            for cubic in segment.centerline
+            for step in range(_REFERENCE_SAMPLES + 1)]
+    if not limb:
+        return None
+    far = max(limb, key=lambda p: math.dist(p, node))
+    if abs(far[0] - node[0]) < 1e-6:
+        return None
+    sense = 1.0 if far[0] > node[0] else -1.0
+    low, high = band[0] + stem, band[1] - stem
+    best: tuple[float, tuple[float, float]] | None = None
+    for segment in glyph.segments:
+        if segment.parent_edge != through[0]:
+            continue
+        for cubic in segment.centerline:
+            for step in range(_REFERENCE_SAMPLES + 1):
+                point = _cubic_point(cubic, step / _REFERENCE_SAMPLES)
+                if abs(point[1] - centre[1]) < stem or not low <= point[1] <= high:
+                    continue
+                if best is None or sense * point[0] > best[0]:
+                    best = (sense * point[0], point)
+    if best is None:
+        return None
+    half = 0.5 * WINDOW_STEMS * stem
+    if best[1][1] - half < band[0] or best[1][1] + half > band[1]:
+        return None
+    return best[1]
 
 
 def measure_glyph(glyph: ResolvedGlyph, contours: Sequence[Contour],
@@ -863,16 +943,27 @@ def measure_glyph(glyph: ResolvedGlyph, contours: Sequence[Contour],
             fork = centre is not None and fork_reference is not None
             if not fork:
                 centre = fork_reference = None
+        limb = ((glyph.name, junction.id) in CURVE_LIMB_SITES
+                and leaves_a_curve(glyph, junction))
+        if limb:
+            # a limb leaving a curve with its own row: read where the probe
+            # reads the population's (decision 2026-12-13)
+            centre = _limb_window_centre(contours, junction.position, stem)
+            if centre is not None:
+                fork_reference = _limb_reference_point(glyph, junction, centre, stem, band)
+            if centre is None or fork_reference is None:
+                centre = fork_reference = None
         window = _window_box(centre or junction.position, side, keep)
         coverage = _coverage(contours, window, band)
         two_stroke = len(junction.members) == 2 and junction.kind in TWO_STROKE_KINDS
         arms = ridge.get(junction.id) if two_stroke else None
         prior = two_stroke and ((glyph.name, junction.id) in PRIOR_STRUCTURES or not arms)
         source = "centreline"
-        if fork:
-            # a tangential fork with its own row: the window at the ink's
-            # ridge meeting, the reference at the through stroke's outer
-            # extreme, as the probe reads the population's
+        if fork_reference is not None:
+            # a tangential fork or a limb leaving a curve with its own row:
+            # the window at the ink's ridge meeting, the reference at the
+            # through stroke's outer extreme, as the probe reads the
+            # population's
             point, clear = fork_reference, True
             reference = _coverage(contours, _window_box(point, side, keep), band)
         elif two_stroke and not prior:
@@ -915,8 +1006,7 @@ def measure_glyph(glyph: ResolvedGlyph, contours: Sequence[Contour],
                     else tees_square(glyph, junction)),
             oblique=((glyph.name, junction.id) in OBLIQUE_CROSS_SITES
                      and crosses_oblique(glyph, junction)),
-            curve_limb=((glyph.name, junction.id) in CURVE_LIMB_SITES
-                        and leaves_a_curve(glyph, junction)),
+            curve_limb=limb,
             tangential_fork=bool(fork), window_centre=centre))
     return tuple(out)
 
