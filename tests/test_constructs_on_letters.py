@@ -2624,12 +2624,15 @@ def test_the_two_sharing_answers_still_hold_on_the_migrated_corpus(corpus):
     # docs/TEST-PLAN.md section b): this reading takes the outline's on- and
     # off-curve points as samples of the edge, and fewer, longer pieces put
     # other points on the bowl's right-hand run; no outline moved by more
-    # than the refit's 0.25 units.
+    # than the refit's 0.25 units.  2026-12-13: -0.0241 -> -0.0297, toward
+    # the population's 0.048, with the inside corners drawn sharp (the B's
+    # waist and the P's bowl foot lose their fillets, which moved the points
+    # this reading samples).
     assert delta < 0.0, (
         f"P's bowl-widest is no longer LOWER than B's ({delta}); 0b answered "
         f"NO to that sharing and P must keep its own value")
-    assert delta == pytest.approx(-0.0241, abs=0.001), (
-        f"P-vs-B bowl-widest margin moved from the recorded {-0.0241} to "
+    assert delta == pytest.approx(-0.0297, abs=0.001), (
+        f"P-vs-B bowl-widest margin moved from the recorded {-0.0297} to "
         f"{delta}; re-read CAP-WIDTH.md open item 8 before re-recording")
     # ...and it sits on the population's side of the answer, not past it
     assert -0.12 < delta < 0.0

@@ -4,9 +4,10 @@
 What this probe is for
 ----------------------
 The grotesque renderer rounds every concave corner the union leaves near a
-``branch`` or ``tee`` with a circular fillet of ``FILLET_STEMS`` (0.30) of
-the stem (``render/grotesque.py``), and the serif renderer draws the same
-body.  The value was never measured.  This probe reads, on the reference
+``branch`` or ``tee`` with a circular fillet of ``FILLET_STEMS`` of the stem
+(``render/grotesque.py``), and the serif renderer draws the same body.  It
+was 0.30, never measured, until this probe's rows set it to 0 (2026-12-13);
+a genome may state another radius.  This probe reads, on the reference
 population's own outlines, how round the inside corner is where a straight
 stroke ends square on a straight stroke -- the H's crossbar, the E's and F's
 middle arm, the T's crotch, the t's and f's bar -- and, as their own sites,
@@ -1047,10 +1048,10 @@ def read_ours(fillet: Optional[float] = None, quadratic: bool = False,
 
 
 def _ours() -> int:
-    for fillet in (None, 0.0):
+    for fillet in (0.30, None):
         for quadratic in (False, True):
             got = read_ours(fillet, quadratic)
-            label = "shipped" if fillet is None else f"fillet {fillet}"
+            label = "shipped" if fillet is None else f"stated fillet {fillet}"
             print(f"  {label}{' (quadratic)' if quadratic else ''}")
             for name, row in got.items():
                 cells = "  ".join(f"{site}={row.get(row_name(site, frame), '-')}"

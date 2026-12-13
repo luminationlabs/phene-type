@@ -369,6 +369,8 @@ renderer_params: {<renderer>: {...}}
 
 `weights.stress` is the angle, in degrees, the weight law tilts a round's axis by (ARCHITECTURE §7.1; positive where the thick strokes lean back, the sign of `o_stress_deg`). It is optional, and a genome that states none draws the vertical axis: 0 is the law's identity, not a style value, which is why it has no default in `genomes/base.yaml`.
 
+`renderer_params.<renderer>.fillet`, under a renderer that draws the grotesque letter (`grotesque`, and `serif`, which draws that body), is the style's inside corner radius in stems: how round the white corner is where a stroke ends on another's side. A genome that states none draws its class's measured value, which is 0 -- a sharp corner -- in every class (`tools/measure_crotch_radius.py`, decision 2026-12-13); a stated radius lies within the population's range, which the playground's slider spans.
+
 `alternates:` names **tags**, never characters: for each character the candidates are the alternates whose `tags:` intersect the set; none means the `default:`, more than one is an error. `tunables:` is keyed by **feature**, and the schema admits no character name anywhere. A delta that lands a declarer outside its own observed envelope must be written `beyond-observed(+0.10)` — and a marked delta whose declarers all land inside is equally an error.
 
 ### Shared knobs — `axes:`

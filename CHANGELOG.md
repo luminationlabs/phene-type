@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Inside corners are drawn sharp, at their class's measured radius, and the radius is a dial (decision, 2026-12-13).** Rule: a style's inside-corner radius is its class's measured value unless its genome states one (`renderer_params.<renderer>.fillet`, in stems), and a stated radius lies within the population's range. Every class reads 0 at every site `tools/measure_crotch_radius.py` reads, so `FILLET_STEMS` goes 0.30 -> 0; a stated radius is drawn as stated at a right angle (the depth cap follows it). 25 to 27 glyphs a build move by at most 11.4-12.7 units (A B E F H K P Q R T Y a at b d e g h k m n p q r six u y), on every shipped and draft build; no contour count changes, no new diagnostic. The playground offers "Inside corner radius" on every style, from 0 to 0.248 stems (the median of the six square-tee rows' population maxima, 0.247, which no face's own square-tee median passes), starting at the style's own 0. The R's held leg-root reading moves further under its band (1.0026 -> 1.0008; `demo-contrast` 0.8897 -> 0.8863) and tier 2's moved glyphs fall 0.0001-0.0015 by the dated decision; the serif bar's reading on `serif-slab` falls 0.7845 -> 0.7842 and is not re-pinned (`docs/TEST-PLAN.md`)..
+
 - **The slab's a takes its class's bowl bottom (2026-12-13).** `serif-slab` stood +1.8 serif class sd off the column of `a_bowl_bottom_skeleton_centre_over_ink_width` (0.346) and takes it; only the a moves, under all three renderers. Its lower quadrant runs 0.349 -> 0.310 x-height from its left extreme to level (slab subclass 0.293, sd 0.032); its soft IoU 0.7744 -> 0.7849, the bar's gated median 0.7830 -> 0.7845 (the held value raised), tier 2 0.6350 -> 0.6383; section b's a sites stay in band; its counter area moves -16.0% -> -17.5% against the reference mean (limit 10%), recorded in TEST-PLAN. The slab's sheet awaits its signature.
 
 - **The transitional draft's a takes its class's bowl bottom (2026-12-11).** The draft stood +1.9 serif class sd off the column of `a_bowl_bottom_skeleton_centre_over_ink_width` (0.346) and takes it; only the a moves. Its lower quadrant runs 0.355 -> 0.300 x-height from its left extreme to level (transitional subclass 0.284, sd 0.028); its soft IoU 0.7424 -> 0.7485 (bar's median 0.7000 either way), tier 2 0.6209 -> 0.6231; section b's a sites stay in band; its counter area moves -12.2% -> -13.6% against the reference mean (limit 10%).
@@ -210,7 +212,7 @@ Each of these was measured on the 72 reference fonts first and then drawn to the
 **Sans styles**
 
 - The f's top hook is short and ends with a small tick on its inside.
-- Small notches at the joins of k, K and x, and slightly notched crotches in R, K and Q, on every style: the corner-rounding radius at a join has not been measured yet.
+- Small notches at the joins of k, K and x, and slightly notched crotches in R, K and Q, on every style: the corner-rounding radius at a join has not been measured yet. (Measured 2026-12-11 and drawn sharp, as the population draws it, since 2026-12-13: see Unreleased.)
 - G shows a thin sliver where its curve folds into the foot of its upright.
 - On `demo-contrast` (contrast turned up), the double-storey a's bowl meets its stem low (its crotch at under half a stem, where the measured grotesques stand at about 0.7), the d's counter comes to a slight point at the stem, and the 2 has a small knob at its bottom left.
 - The double-storey g's neck (the link between its bowl and loop) is drawn at full stroke weight where the measured fonts thin it.

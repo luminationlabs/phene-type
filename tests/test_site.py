@@ -212,6 +212,74 @@ def test_the_junction_narrowing_dial_runs_from_0_to_its_stated_top():
     assert f'if (path === "{path}") return "Junction narrowing";' in app
 
 
+def test_the_inside_corner_radius_is_offered_on_every_style_up_to_the_population():
+    """The inside corner radius is a slider on every style, in the block of
+    the renderer the style is written for, from 0 to the top read off the
+    square-tee rows (the median of their population maxima, which no face's
+    own median over its square tees passes), starting at the style's own
+    value -- the class's measured 0, no shipped genome stating one -- and
+    labelled in plain words by the page (decision 2026-12-13)."""
+    import statistics
+    from phene_type.render import grotesque
+    from phene_type.schema.evidence_check import load_wide
+    rows = load_wide().rows
+    top = statistics.median(rows[m]["max"] for m in playground.CORNER_ROWS)
+    assert 0.24 < top < 0.26
+    for style in playground.styles():
+        genome = api.load_genome(style)
+        path = f"renderer_params.{genome.renderer}.fillet"
+        assert playground.corner_path(style) == path
+        groups = {g["kind"]: g for g in playground.describe(style)["groups"]}
+        assert [d["path"] for d in groups["corners"]["dials"]] == [path], style
+        dial = groups["corners"]["dials"][0]
+        assert dial["value"] == grotesque.FILLET_STEMS == 0.0, style
+        assert "fillet" not in (genome.renderer_params.get(genome.renderer) or {})
+        assert dial["min"] == 0.0 and top <= dial["max"] < top + dial["step"]
+        assert dial["band"] == [0.0, top] and dial["doc"]
+        assert dial["geared"] is None
+    app = (SITE_PY.parent / "app.js").read_text()
+    assert "return \"Inside corner radius (stems)\";" in app
+
+
+def test_turning_the_inside_corner_radius_rounds_the_corners():
+    """At the slider's top the H's bar corners and the n's springing are
+    drawn round, the same as a genome stating that radius draws them; a
+    negative radius is refused in words."""
+    import dataclasses
+    style = "neutral-grotesque"
+    path = playground.corner_path(style)
+    top = playground._corner_dial(style)["max"]
+    plain = playground.draw(style, {}, "Hn")
+    round_ = playground.draw(style, {path: top}, "Hn")
+    for a, b in zip(plain["glyphs"], round_["glyphs"]):
+        assert a["d"] != b["d"], a["char"]
+    genome = api.load_genome(style)
+    stated = dataclasses.replace(genome, renderer_params={
+        **genome.renderer_params, "grotesque": {"fillet": top}})
+    built = api.build(api.load_corpus(), stated, renderer="grotesque",
+                      seed=genome.seed, epoch=0, glyphs=["H"])
+    compiled = next(g for g in built.compiled if g.name == "H")
+    shift = compiled.left_sidebearing
+    contours = [tuple(tuple((x + shift, y) for x, y in cubic) for cubic in c)
+                for c in built.outlines["H"]]
+    assert round_["glyphs"][0]["d"] == api.to_svg_path(contours)
+    refused = playground.draw(style, {path: -0.1}, "H")
+    assert "0 stems or more" in refused["glyphs"][0]["error"]
+
+
+def test_a_moved_inside_corner_radius_under_a_showcase_renderer_says_so():
+    """A showcase renderer does not read the radius; moved, the page says
+    so beside the drawing and names the renderer that draws it."""
+    style = "neutral-grotesque"
+    path = playground.corner_path(style)
+    note = playground.draw(style, {path: 0.1}, "H", "stencil")["note"]
+    assert note == ("The stencil renderer does not read the inside corner "
+                    "radius, so it is not drawn. Grotesque, the renderer "
+                    "neutral-grotesque is written for, draws it.")
+    assert playground.draw(style, {path: 0.1}, "H")["note"] is None
+    assert playground.draw(style, {}, "H", "stencil")["note"] is None
+
+
 def test_a_drawn_glyph_is_the_full_builds_glyph():
     expected = real_build("neutral-grotesque")
     compiled = {g.name: g for g in expected.compiled}

@@ -36,6 +36,11 @@ its own seed, on the 62 letters and figures:
   width and x-height together (:func:`_release_settings`) -- 117 builds,
   about 8 CPU-minutes.
 
+The inside corner radius, which moves every inside corner of a letter at
+once, is swept as a main knob is, with no diagnostic the style's own build
+does not carry: at its slider's top in the fast suite, at two points inside
+in the release suite.
+
 The per-style dials below the main knobs are held at their slider ends by
 the rule check in the fast suite and by a sampled build in the release suite
 (see the section "the per-style dials at their slider ends").
@@ -641,7 +646,8 @@ def _release_ends() -> list[tuple[str, dict]]:
         drawn = [end for end in ends
                  if end[0].startswith("spacing.") or end[0] in ARCH_DIALS
                  or end[0] in ("metrics.ascender", playground.OPENNESS)]
-        rest = [end for end in ends if end not in drawn]
+        rest = [end for end in ends if end not in drawn
+                and end[0] != playground.corner_path(style)]   # its own test
         drawn += random.Random(f"{style} 7").sample(rest, SAMPLED_ENDS)
         out += [(style, {path: value}) for path, value in drawn]
     return out
@@ -651,6 +657,68 @@ def _release_ends() -> list[tuple[str, dict]]:
 @pytest.mark.parametrize("setting", [_mark(s) for s in _release_ends()])
 def test_a_per_style_dial_at_an_end_draws_every_letter_and_figure(setting):
     found = failures(*setting)
+    assert found == [], _report(setting, found)
+
+
+# ---------------------------------------------------------------------------
+# the inside corner radius across its slider
+# ---------------------------------------------------------------------------
+#
+# The radius moves every inside corner of a letter at once (decision
+# 2026-12-13: the class's measured value, 0, unless a genome states one), so
+# it is swept as a main knob is: every letter and figure builds, keeps the
+# structure checks above, and carries no diagnostic the style's own build
+# does not.  Fast: the slider's top on every style.  Release: two points
+# inside.
+
+
+def _corner_settings(shares) -> list[tuple[str, dict]]:
+    out = []
+    for style in playground.styles():
+        dial = playground._corner_dial(style)
+        assert dial is not None, style
+        for share in shares:
+            value = _point(dial, share)
+            if abs(value - dial["value"]) >= dial["step"] / 2:
+                out.append((style, {dial["path"]: value}))
+    return out
+
+
+def _diagnostics(genome) -> set[tuple[str, str, str]]:
+    result = api.build(corpus(), genome, renderer=genome.renderer,
+                       seed=genome.seed, epoch=0, glyphs=list(glyph_names()))
+    return {(d.severity, d.code, d.where) for d in result.diagnostics}
+
+
+@lru_cache(maxsize=None)
+def _own_diagnostics(style: str) -> frozenset:
+    return frozenset(_diagnostics(api.load_genome(style)))
+
+
+def _corner_failures(style: str, params: dict) -> list[str]:
+    found = failures(style, params)
+    if found:
+        return found
+    genome = playground._genome(style, playground._key(params))
+    new = _diagnostics(genome) - _own_diagnostics(style)
+    return [f"new diagnostic: [{severity}] {code} at {where}"
+            for severity, code, where in sorted(new)]
+
+
+@pytest.mark.parametrize("setting", [pytest.param(s, id=_id(s))
+                                     for s in _corner_settings((1.0,))])
+def test_the_inside_corner_radius_at_its_top_draws_every_letter_and_figure(
+        setting):
+    found = _corner_failures(*setting)
+    assert found == [], _report(setting, found)
+
+
+@pytest.mark.release
+@pytest.mark.parametrize("setting", [pytest.param(s, id=_id(s))
+                                     for s in _corner_settings((0.25, 0.5))])
+def test_the_inside_corner_radius_across_its_slider_draws_every_letter(
+        setting):
+    found = _corner_failures(*setting)
     assert found == [], _report(setting, found)
 
 

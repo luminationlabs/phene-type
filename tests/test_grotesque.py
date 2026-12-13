@@ -579,10 +579,12 @@ B_OUT_OF_BAND_PENDING_OWNER: dict[tuple[str, str], float] = {
 #: bands.  ``build -> {(glyph, junction): held ratio}``.  2026-12-10: the
 #: three grotesque-class B's 1.2250 -> 1.2270, read again on the refitted
 #: outline (`hygiene.refit_curves`, docs/TEST-PLAN.md section b).
+#: 2026-12-13: 1.2270 -> 1.2255, toward the band, with the inside corners
+#: drawn sharp.
 TANGENTIAL_FORK_FINDINGS: dict[str, dict[tuple[str, str], float]] = {
-    "neutral-grotesque": {("B", "waist.fork"): 1.2270},
-    "test-single-storey": {("B", "waist.fork"): 1.2270},
-    "test-double-storey": {("B", "waist.fork"): 1.2270},
+    "neutral-grotesque": {("B", "waist.fork"): 1.2255},
+    "test-single-storey": {("B", "waist.fork"): 1.2255},
+    "test-double-storey": {("B", "waist.fork"): 1.2255},
 }
 
 
@@ -757,10 +759,11 @@ def test_b_a_site_with_its_own_row_keeps_its_rows_reference(neutral, outlines):
 #: moved to those readings; the a's did not move.  2026-12-10:
 #: test-single-storey's a bowl.foot 0.8780 -> 0.8777 and bowl.top 0.8777 ->
 #: 0.8774, read again on the refitted outline (`hygiene.refit_curves`,
-#: docs/TEST-PLAN.md section b).
+#: docs/TEST-PLAN.md section b).  2026-12-13: 0.8777 -> 0.8793 and 0.8774 ->
+#: 0.8790, toward the band, with the inside corners drawn sharp.
 ENTRY_SITE_ACCEPTED: dict[str, dict[tuple[str, str], float]] = {
     "neutral-grotesque": {("g", "bowl.foot"): 0.8493, ("g", "bowl.top"): 0.8484},
-    "test-single-storey": {("a", "bowl.foot"): 0.8777, ("a", "bowl.top"): 0.8774,
+    "test-single-storey": {("a", "bowl.foot"): 0.8793, ("a", "bowl.top"): 0.8790,
                            ("g", "bowl.foot"): 0.8493, ("g", "bowl.top"): 0.8484},
     "demo-contrast": {("g", "bowl.foot"): 0.8498, ("g", "bowl.top"): 0.8489},
 }
@@ -839,12 +842,15 @@ def test_a_held_two_stroke_finding_only_comes_closer_to_its_band(corpus, name):
 #: band (0.91 - 1.26).  ``build -> {(glyph, junction): held ratio}``.
 #: 2026-12-10: 1.0038 -> 1.0026 on the three grotesque-class builds and
 #: 0.8916 -> 0.8897 on demo-contrast, read again on the refitted outline
-#: (`hygiene.refit_curves`, docs/TEST-PLAN.md section b).
+#: (`hygiene.refit_curves`, docs/TEST-PLAN.md section b).  2026-12-13:
+#: 1.0026 -> 1.0008 and 0.8897 -> 0.8863 with the inside corners drawn at
+#: their class's measured radius, 0, by a dated decision (docs/TEST-PLAN.md
+#: section b, "Inside corners drawn sharp").
 CURVE_LIMB_FINDINGS: dict[str, dict[tuple[str, str], float]] = {
-    "neutral-grotesque": {("R", "leg.root"): 1.0026},
-    "test-single-storey": {("R", "leg.root"): 1.0026},
-    "test-double-storey": {("R", "leg.root"): 1.0026},
-    "demo-contrast": {("R", "leg.root"): 0.8897},
+    "neutral-grotesque": {("R", "leg.root"): 1.0008},
+    "test-single-storey": {("R", "leg.root"): 1.0008},
+    "test-double-storey": {("R", "leg.root"): 1.0008},
+    "demo-contrast": {("R", "leg.root"): 0.8863},
 }
 
 
@@ -1093,10 +1099,11 @@ def test_render_glyphs_injects_renderer_params(corpus, genomes):
     from dataclasses import replace
 
     genome = genomes["neutral-grotesque"]
-    tuned = replace(genome, renderer_params={"grotesque": {"fillet": 0.0}})
+    tuned = replace(genome, renderer_params={"grotesque": {"fillet": 0.25}})
     resolved = dict(resolve_with_diagnostics(corpus, tuned, tuned.seed).glyphs)
     _, outlines = render_glyphs(resolved, tuned, renderer="grotesque")
-    assert outlines["n"]
+    _, plain = render_glyphs(resolved, genome, renderer="grotesque")
+    assert outlines["n"] and outlines["n"] != plain["n"]
     _, monoline_outlines = render_glyphs(resolved, tuned, renderer="monoline")
     assert monoline_outlines["n"]
 

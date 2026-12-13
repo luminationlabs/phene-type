@@ -45,6 +45,8 @@ from typing import NamedTuple
 from phene_type import api
 
 #: Blocks in the order the page lists them, with the heading each one gets.
+#: ``corners`` holds the inside corner radius, which a genome states in its
+#: renderer's block (:data:`CORNER_KEY`).
 GROUPS = (
     ("weights", "Weights"),
     ("metrics", "Vertical metrics"),
@@ -52,6 +54,7 @@ GROUPS = (
     ("roles", "Roles, lowercase and figures"),
     ("cap_roles", "Roles, capitals"),
     ("counters", "Counters"),
+    ("corners", "Inside corners"),
     ("spacing", "Spacing"),
     ("kerning", "Kerning"),
     ("tunables", "Tunables (offsets from the ledger's neutral)"),
@@ -97,6 +100,31 @@ SLIDERS = {
                "crosses another; 0 keeps the full width into the joint.",
     },
 }
+
+#: The inside corner radius: how round the white corner is where a stroke
+#: ends on another's side (the H's bar, the n's arch leaving its stem, the
+#: K's crotch), in stems, as the grotesque body draws it -- under the
+#: ``grotesque`` renderer and under ``serif``, which draws that body.  A
+#: genome states it as ``renderer_params.<renderer>.fillet``; one that states
+#: none draws its class's measured value, the renderer's ``FILLET_STEMS``
+#: (0 in every class, 2026-12-13).  The page offers it on every style written
+#: for such a renderer, from 0 to the top :func:`_corner_top` reads off the
+#: population's rows, and the slider starts at the style's own value.
+CORNER_KEY = "fillet"
+#: The renderers whose letter reads the inside corner radius.
+CORNER_RENDERERS = ("grotesque", "serif")
+#: The population rows the slider's top is read from: the square tees
+#: (``tools/measure_crotch_radius.py``), each a face's radius over its stem.
+CORNER_ROWS = ("H_bar_corner_radius_over_cap_stem",
+               "E_arm_corner_radius_over_cap_stem",
+               "F_arm_corner_radius_over_cap_stem",
+               "T_crotch_corner_radius_over_cap_stem",
+               "t_bar_corner_radius_over_lc_stem",
+               "f_bar_corner_radius_over_lc_stem")
+CORNER_DOC = ("How round the inside corner is where a stroke meets another's "
+              "side (the H's bar, the n's arch leaving its stem, the K's "
+              "crotch), in stems. 0 draws it sharp, as the reference "
+              "typefaces draw it; the top is the roundest any of them draws.")
 
 #: The range a shared knob (``axes.*``) moves in.  A value outside it leaves
 #: the observed envelope and must be spelled ``beyond-observed(...)``.
@@ -290,7 +318,77 @@ def _genome(style: str, key: str):
                              f"{WEIGHT_RANGE[0]:g} to {WEIGHT_RANGE[1]:g}")
         for path in WEIGHT_DRIVES:
             params[path] = params.get(path, _own(style, path)) * scale
-    return _base(style).with_params(params) if params else _base(style)
+    corner = params.pop(corner_path(style), None)
+    genome = _base(style).with_params(params) if params else _base(style)
+    if corner is not None:
+        genome = _with_corner(genome, float(corner))
+    return genome
+
+
+def corner_path(style: str) -> str:
+    """The inside corner radius's path on ``style``: its value in the block
+    of the renderer the style is written for."""
+    return f"renderer_params.{own_renderer(style)}.{CORNER_KEY}"
+
+
+def _with_corner(genome, radius: float):
+    """``genome`` with the inside corner radius stated, in stems, in its own
+    renderer's block -- set whether or not the genome states one, which
+    ``Genome.with_params`` would refuse for a path the file does not
+    have."""
+    if not radius >= 0.0:
+        raise ValueError(f"the inside corner radius must be 0 stems or more, "
+                         f"not {radius:g}")
+    params = dict(genome.renderer_params)
+    params[genome.renderer] = {**(params.get(genome.renderer) or {}),
+                               CORNER_KEY: radius}
+    return dataclasses.replace(genome, renderer_params=params)
+
+
+def _corner_own(style: str) -> float:
+    """The inside corner radius ``style`` draws: its genome's, else the
+    renderer's measured default."""
+    from phene_type.render import grotesque             # internal: see above
+    stated = (_base(style).renderer_params.get(own_renderer(style))
+              or {}).get(CORNER_KEY)
+    return float(grotesque.FILLET_STEMS if stated is None else stated)
+
+
+@lru_cache(maxsize=1)
+def _corner_top() -> float | None:
+    """The top of the inside corner radius's slider, read off the rows: the
+    median, over the six square-tee rows (:data:`CORNER_ROWS`), of each
+    row's population maximum.  A face's own radius over its square tees,
+    the median of its readings, is never above it, since each reading is at
+    most its site's maximum; the roundest face reads exactly it (0.247
+    stems, tools/measure_crotch_radius.py, 2026-12-11).  ``None`` where the
+    rows are not installed."""
+    import statistics
+    from phene_type.schema.evidence_check import load_wide
+    try:
+        rows = load_wide().rows
+    except Exception:                                   # pragma: no cover
+        return None
+    maxima = [float(rows[m]["max"]) for m in CORNER_ROWS if m in rows]
+    if len(maxima) != len(CORNER_ROWS):
+        return None
+    return float(statistics.median(maxima))
+
+
+def _corner_dial(style: str) -> dict | None:
+    """The inside corner radius's slider on ``style``, or ``None`` where its
+    renderer does not draw the grotesque letter or the rows are missing."""
+    top = _corner_top()
+    if own_renderer(style) not in CORNER_RENDERERS or top is None:
+        return None
+    value = _corner_own(style)
+    step = _nice_step(top)
+    places = _decimals(step)
+    high = round(math.ceil(top / step - 1e-9) * step, places)
+    return {"path": corner_path(style), "value": value,
+            "min": min(0.0, value), "max": max(high, value), "step": step,
+            "band": [0.0, top], "neutral": None, "geared": None,
+            "doc": CORNER_DOC}
 
 
 @lru_cache(maxsize=None)
@@ -361,6 +459,25 @@ def renderer_note(style: str, renderer: str | None) -> str | None:
     return (f"The {renderer} renderer {how}, so {style}'s {adds} are not "
             f"drawn. {own.capitalize()}, the renderer {style} is written "
             f"for, draws them.")
+
+
+def corner_note(style: str, renderer: str | None, params) -> str | None:
+    """What the page says when the inside corner radius is moved and the
+    renderer drawing ``style`` does not read it: a showcase renderer draws
+    its own corners (``stencil`` and ``inline`` the grotesque letter's
+    measured default, ``broadnib`` and ``handdrawn`` their own strokes).
+    ``None`` when the dial is at the style's own value or the drawing reads
+    it."""
+    own = own_renderer(style)
+    renderer = renderer or own
+    path = corner_path(style)
+    moved = path in dict(params or {}) and abs(
+        float(dict(params)[path]) - _corner_own(style)) > 1e-9
+    if not moved or renderer == own:
+        return None
+    return (f"The {renderer} renderer does not read the inside corner "
+            f"radius, so it is not drawn. {own.capitalize()}, the renderer "
+            f"{style} is written for, draws it.")
 
 
 def _nice_step(span: float) -> float:
@@ -782,17 +899,26 @@ def describe(style: str) -> dict:
     ``limit``, what the page says about it in plain words.
     ``notes`` maps each renderer the page offers this style to what the page
     says beside its drawing, or ``None`` (:func:`renderer_note`).
+    A style written for a renderer that draws the grotesque letter has the
+    inside corner radius in a group of its own, ``corners``, from 0 to the
+    population's top (:func:`_corner_dial`), whether or not its genome
+    states one.
     """
     genome = _base(style)
     axes = api.load_axes()
     limits = _limits(style)
     dials = {}
+    corner = _corner_dial(style)
     for dial in api.describe_genome(genome, corpus=_corpus()):
         if dial.path in NOT_DIALS:
             continue
         if isinstance(dial.value, bool) or not isinstance(dial.value, (int, float)):
             continue
+        if corner is not None and dial.path == corner["path"]:
+            continue                      # stated: the slider below shows it
         dials[dial.path] = _dial(dial, axes, limits.get(dial.path))
+    if corner is not None:
+        dials[corner["path"]] = corner
     dials[WEIGHT] = {
         "path": WEIGHT, "value": 1.0, "min": WEIGHT_RANGE[0],
         "max": WEIGHT_RANGE[1], "step": 0.01, "band": None, "neutral": None,
@@ -802,10 +928,15 @@ def describe(style: str) -> dict:
     }
     main = [path for path in dials if path.startswith("axes.")]
     main += [WEIGHT] + [path for path in MAIN_DIALS if path in dials]
+    def block_of(path: str) -> str:
+        if corner is not None and path == corner["path"]:
+            return "corners"
+        return path.split(".", 1)[0]
+
     groups = []
     for block, label in GROUPS:
         members = [dials[path] for path in dials
-                   if path.split(".", 1)[0] == block and path not in main]
+                   if block_of(path) == block and path not in main]
         if members:
             groups.append({"kind": block, "label": label, "dials": members})
     listed = {d["path"] for g in groups for d in g["dials"]} | set(main)
@@ -1276,7 +1407,9 @@ def draw(style: str, params, text: str, renderer: str | None = None,
     sidebearing, so it is the font's own glyph) and ``advance``, or ``error``
     -- ``missing``, the characters the corpus does not describe, and
     ``note``: what the page says beside the drawing where it is not quite
-    what is selected (:func:`renderer_note`), else ``None``.  A glyph's
+    what is selected (:func:`renderer_note`; :func:`corner_note` when the
+    inside corner radius is moved under a renderer that does not read it),
+    else ``None``.  A glyph's
     ``error`` is in plain words (:func:`_plain`).
 
     ``renderer`` is one of :func:`renderers`, the style's own when ``None``,
@@ -1294,7 +1427,9 @@ def draw(style: str, params, text: str, renderer: str | None = None,
     try:
         key = _key(params)
         renderer = _renderer(style, renderer)
-        out["note"] = renderer_note(style, renderer)
+        out["note"] = " ".join(note for note in (
+            renderer_note(style, renderer),
+            corner_note(style, renderer, params)) if note) or None
         genome = _drawing(style, key, renderer, _options_key(options))
         out["metrics"] = _metrics(genome)
     except Exception as error:      # a bad path, number, renderer or option

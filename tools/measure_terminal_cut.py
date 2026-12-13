@@ -797,9 +797,12 @@ EXPECTED: Dict[str, Dict[str, Optional[float]]] = {
                # `square` (< 5 deg).  -0.14 / -0.23 until 2026-12-05, when
                # the H's bar came to keep its plain width up to the stems:
                # the head's cut is unchanged and the stem line the tilt is
-               # read against moves with the ink under it.
-               "ours/humanist": -0.37,  # was +14.06
-               "ours/grotesque": -0.43},
+               # read against moves with the ink under it.  -0.37 / -0.43
+               # until 2026-12-13, when the inside corners came to be drawn
+               # sharp: the H's bar no longer rounds into the stem the tilt
+               # is read against, and the head reads the population's 0.
+               "ours/humanist": 0.0,  # was +14.06
+               "ours/grotesque": 0.0},
     "I_head": {"grotesque-representative": 0.0,
                "humanist-representative": 0.0,
                "geometric-representative": 0.0,

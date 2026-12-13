@@ -44,11 +44,64 @@ def test_the_probe_lands_its_rows(rows):
 
 def test_the_population_draws_its_square_tees_nearly_sharp(rows):
     """Every class's mean radius at the square tees lies under a tenth of a
-    stem, a third of the renderer's 0.30 (read 2026-12-11)."""
+    stem, a third of the 0.30 the renderer drew before it was measured
+    (read 2026-12-11)."""
     for site, _ch, frame in probe_mod.SQUARE_SITES:
         row = rows[probe_mod.row_name(site, frame)]
         for klass, cell in row["classes"].items():
             assert cell["mean"] < 0.1, (site, klass, cell["mean"])
+
+
+def test_the_renderer_draws_inside_corners_at_the_rows_value(rows):
+    """Decision 2026-12-13: a style's inside-corner radius is its class's
+    measured value unless its genome states one.  The renderer's default
+    (``grotesque.FILLET_STEMS``, which ``serif`` draws through its body) is
+    that value: 0, which every class reads at every site of every landed
+    row (its least reading), and no shipped or draft genome states one."""
+    from phene_type import api
+    from phene_type.render import grotesque
+
+    assert grotesque.FILLET_STEMS == 0.0
+    for measure, row in rows.items():
+        for klass, cell in row["classes"].items():
+            assert cell["min"] <= grotesque.FILLET_STEMS <= cell["max"], (
+                measure, klass)
+            assert cell["min"] == 0.0, (measure, klass)
+    drafts = sorted((ROOT / "genomes" / "draft").glob("*.yaml"))
+    for handle in list(api.shipped_genomes()) + [str(p) for p in drafts]:
+        genome = api.load_genome(handle)
+        for block in genome.renderer_params.values():
+            assert "fillet" not in (block or {}), handle
+
+
+def test_every_class_median_is_the_renderers_radius():
+    """The decision rule, on the probe's per-face table (gitignored, so this
+    skips without it): at every site, in every class, at least half the
+    faces read sharp (under 2 per-mille of the em), so the class median is
+    0 -- the renderer's ``FILLET_STEMS``."""
+    import statistics
+    from phene_type.render import grotesque
+
+    path = ROOT / "refdata" / "wide" / "crotch_radius.json"
+    if not path.exists():
+        pytest.skip("refdata/wide/crotch_radius.json not present "
+                    "(python tools/measure_crotch_radius.py)")
+    blob = json.loads(path.read_text("utf-8"))
+    fonts, classes = blob["fonts"], blob["classes"]
+    for site, _ch, frame in probe_mod.SITES:
+        row = probe_mod.row_name(site, frame)
+        by: dict = {}
+        for label, reading in fonts.items():
+            if row in reading:
+                by.setdefault(classes[label], []).append(
+                    (reading[row], reading[f"{site}_corner_radius_pm"]))
+        assert set(by) == {"sans/geometric", "sans/grotesque",
+                           "sans/humanist", "serif"}, row
+        for klass, cells in by.items():
+            sharp = sum(1 for _r, pm in cells if pm < probe_mod.SHARP_PM)
+            assert 2 * sharp >= len(cells), (row, klass, sharp, len(cells))
+            median = statistics.median(r for r, _pm in cells)
+            assert median == grotesque.FILLET_STEMS, (row, klass, median)
 
 
 def _rect(pen, x0, y0, x1, y1):
@@ -122,10 +175,13 @@ def test_an_ink_trap_is_told_apart_from_a_fillet():
 
 @pytest.mark.parametrize("genome,renderer", (("neutral-grotesque", "grotesque"),
                                              ("serif-slab", "serif")))
-@pytest.mark.parametrize("fillet", (0.0, 0.30))
+@pytest.mark.parametrize("fillet", (0.0, 0.30, 0.47))
 def test_our_drawing_reads_back_the_fillet_it_was_drawn_with(genome, renderer, fillet):
-    """The control: a build drawn with the fillet at 0 reads 0 at every
-    square-tee corner, and at 0.30 reads 0.30 within 0.01 stems."""
+    """The control: a build drawn with the fillet stated at 0 reads 0 at
+    every square-tee corner, and stated at 0.30 reads 0.30 within 0.01
+    stems.  Stated at 0.47, under the population's roundest site reading
+    (the T's crotch, 0.4746), it reads 0.47: the depth cap follows the
+    radius stated, so a right angle is drawn as stated."""
     result = probe_mod.build_ours(genome, renderer, fillet=fillet,
                                   glyphs=["H", "E", "F", "T"])
     for site in SQUARE:

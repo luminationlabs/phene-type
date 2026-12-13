@@ -74,7 +74,9 @@ Construction, in order
    below the baseline or above the x-line that no description asks for.
 7. **Union + fillets**.  The strokes and joins are unioned and every *concave*
    corner near a junction is replaced by a tangent arc — the fillet §5.3 says
-   the renderer owns, since a branch join is G0 only.  The union's operands are
+   the renderer owns, since a branch join is G0 only — of the style's inside
+   corner radius, which is 0 (no arc: the corner stays sharp) unless the
+   genome states one (:data:`FILLET_STEMS`).  The union's operands are
    handed over in :func:`phene_type.render.geom.canonical_order`: **union input
    order is a function of geometry alone, so no rename and no reorder of a
    description can change the union's output**.  Before the fillets, every
@@ -91,8 +93,9 @@ Construction, in order
 Documented renderer policy constants (not registry parameters — they describe
 *this* renderer's joinery, and ARCHITECTURE §5.1 fixes only the taper's
 magnitude and extent as style data) can be overridden per build through
-``genome.renderer_params.grotesque``: ``fillet`` (radius in stem widths),
-``fillet_reach`` (how far from a junction a corner still counts as its), and
+``genome.renderer_params.grotesque``: ``fillet`` (the inside corner radius,
+in stem widths), ``fillet_max_depth`` (how deep the arc may cut, in stem
+widths; the right-angle cut of the radius by default), ``fillet_reach`` (how far from a junction a corner still counts as its), and
 ``cusp_pinch``/``cusp_extent`` for the ``cusped`` spine policy.  The miter
 limit and the fillet's bite cap are module constants, documented at their
 definitions.
@@ -188,8 +191,19 @@ SQUARE_CROSSING_DEG = 3.275
 #: than that reads the same angle wherever along the extent it is read.
 STRAIGHT_THROUGH_DEG = 0.3
 
-#: Fillet radius at a concave junction corner, in stem widths.
-FILLET_STEMS = 0.30
+#: Fillet radius at a concave junction corner, in stem widths: the inside
+#: corner's radius.  The population draws its inside corners sharp
+#: (tools/measure_crotch_radius.py, 2026-12-11): the class median is 0 in
+#: every class at every site the probe reads, the square tees
+#: (`H_bar_corner_radius_over_cap_stem`, `E_arm_...`, `F_arm_...`,
+#: `T_crotch_...`, `t_bar_corner_radius_over_lc_stem`, `f_bar_...`) and the
+#: branch crotches (`n_spring_...`, `h_spring_...`, `m_spring_...`,
+#: `r_spring_...`, `R_leg_crotch_...`, `K_crotch_...`, `k_crotch_...`) alike,
+#: 836 of 935 site readings under 2 per-mille of the em.  So every class
+#: draws its inside corners at 0 unless its genome states a radius
+#: (``renderer_params.<renderer>.fillet``, in stems; decision 2026-12-13).
+#: ``tests/test_crotch_radius.py`` ties this value to the rows.
+FILLET_STEMS = 0.0
 #: How far from a junction's centerline position a concave corner still belongs
 #: to it, in stem widths.  Comfortably past where a branch's outer rail leaves
 #: the through-stroke, and far short of any unrelated feature.
@@ -208,13 +222,15 @@ FILLET_MAX_BITE = 0.45
 #: inner corners.  A ``cross`` is excluded for the same reason — a reference x
 #: has four sharp notches at the crossing, not a deep rounded waist.
 FILLETED_JUNCTIONS = ("branch", "tee")
-#: How deep a fillet may bite into the ink, in stem widths.  A circular fillet
-#: of radius r at a corner turning t deep-cuts by r*(sec(t/2) - 1), which is
-#: finite at 90° and runs away as the corner sharpens: at 124° (x's crossing
-#: notch) it is 2.4x the right-angle value and at 150° (a vertex) 6.5x.  The
-#: cap is exactly the right-angle value for :data:`FILLET_STEMS`, so ordinary
-#: branch joints are untouched and only the sharp corners are held back.
-FILLET_MAX_DEPTH_STEMS = FILLET_STEMS * (math.sqrt(2.0) - 1.0)
+#: How deep a fillet may bite into the ink, per stem of its radius.  A
+#: circular fillet of radius r at a corner turning t deep-cuts by
+#: r*(sec(t/2) - 1), which is finite at 90° and runs away as the corner
+#: sharpens: at 124° (x's crossing notch) it is 2.4x the right-angle value
+#: and at 150° (a vertex) 6.5x.  The cap is exactly the right-angle value of
+#: the radius drawn, so a radius stated in a genome is drawn as stated at a
+#: right angle, and only the sharper corners are held back.  A genome may
+#: state the cap itself as ``fillet_max_depth``, in stems.
+FILLET_MAX_DEPTH_PER_RADIUS = math.sqrt(2.0) - 1.0
 #: The NICK scale, in stem widths: two corners of opposite hand closer than
 #: this along the union's outline are a step, and the crevice between them is
 #: ink (:func:`_fill_nicks`).  It is the stretch
@@ -4316,12 +4332,13 @@ def render(glyph: ResolvedGlyph, *, tolerance: float = DEFAULT_TOLERANCE,
     contours.extend(_junction_patches(glyph, strokes))
 
     stem = float(glyph.style.stem_width)
-    radius = _renderer_number(glyph, "fillet", FILLET_STEMS) * stem
+    fillet = _renderer_number(glyph, "fillet", FILLET_STEMS)
+    radius = fillet * stem
     reach = _renderer_number(glyph, "fillet_reach", FILLET_REACH_STEMS) * stem
     centres = tuple(junction.position for junction in glyph.junctions
                     if junction.kind in FILLETED_JUNCTIONS)
     max_depth = _renderer_number(
-        glyph, "fillet_max_depth", FILLET_MAX_DEPTH_STEMS) * stem
+        glyph, "fillet_max_depth", fillet * FILLET_MAX_DEPTH_PER_RADIUS) * stem
     # The union's operands are handed over in
     # `geom.canonical_order` -- by bounding box, cubic count, signed area and
     # rotation-canonical point cycle, all of them geometry.  skia resolves
