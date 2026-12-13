@@ -923,6 +923,13 @@ def reduce_points(contours: Sequence[Contour], *,
     out: list[Contour] = []
     for contour in contours:
         current = _drop_needles(_drop_degenerate(contour, tolerance), tolerance)
+        if len(current) == 2 and _is_needle(current[0], current[1],
+                                            tolerance):
+            # a contour that is one needle -- out along an edge and back
+            # along another within the tolerance -- encloses no ink and no
+            # white any rasterizer can draw: the crack a union leaves where
+            # two edges run along each other a fraction of a unit apart
+            continue
         for _ in range(len(current) + 1):
             merged = _merge_once(current, tolerance)
             if merged is None:

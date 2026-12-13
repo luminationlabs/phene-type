@@ -891,3 +891,24 @@ def test_difference_refuses_an_answer_whose_fill_is_wrong():
         hygiene._skia_difference = real
     assert len(calls) == 2
     assert hygiene._total_area(retried) == pytest.approx(5000.0, abs=1.0)
+
+
+def test_a_contour_that_is_one_needle_does_not_survive_hygiene():
+    """A union can leave a crack where two edges run along each other a
+    fraction of a unit apart: a contour of two pieces, out along one edge and
+    back along the other (the transitional draft's at sign at stress -6,
+    serif renderer: 14 units long, at most 0.27 units across, 2.3 units²).
+    It holds no ink and no white a rasterizer can draw, so the point pass
+    drops it, as it drops a needle inside a longer contour; the ink beside it
+    is untouched."""
+    crack = (((571.8, 86.1), (567.4, 85.0), (562.8, 84.2), (558.0, 83.8)),
+             ((558.0, 83.8), (562.6, 84.5), (567.2, 85.3), (571.8, 86.1)))
+    ink = tuple(hygiene._line(a, b) for a, b in (
+        ((0.0, 0.0), (800.0, 0.0)), ((800.0, 0.0), (800.0, 300.0)),
+        ((800.0, 300.0), (0.0, 300.0)), ((0.0, 300.0), (0.0, 0.0))))
+    kept = hygiene.reduce_points((ink, crack))
+    assert len(kept) == 1 and len(kept[0]) == 4
+    # a thin contour that is NOT one needle -- 3 units across -- stays
+    sliver = (((571.8, 86.1), (567.4, 83.0), (562.8, 82.2), (558.0, 83.8)),
+              ((558.0, 83.8), (562.6, 87.5), (567.2, 88.3), (571.8, 86.1)))
+    assert len(hygiene.reduce_points((ink, sliver))) == 2
