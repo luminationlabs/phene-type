@@ -83,7 +83,7 @@
 #       A source may state a member's own `<glyph>@width` (an override under R4
 #       or R5); that member is drawn at it and leaves the name's mean.
 #
-# overrides in this file: 99
+# overrides in this file: 98
 name: serif-slab
 version: 0
 seed: 0
@@ -742,14 +742,6 @@ tunables:
        # class spread 0.0306 > tol 0.03)
   bowl_bottom_centre: -0.035  # <- g_bowl_bottom_h_over_ink_width: neutral 0.499 -> 0.4636 (serif class
                       # mean, class spread 0.0447 > tol 0.03)
-  bowl_bottom_control: +0.054  # OVERRIDE row a_bowl_bottom_skeleton_centre_over_ink_width; MEASURED, and
-                       # held for one change (2026-12-11): the serif class reads 0.3461 (sd
-                       # 0.0289, n 34; the slab subclass 0.3548, sd 0.0249, n 6) and the waypoint
-                       # stands at 0.40, which the same instrument reads back off this build as
-                       # 0.3987, +1.8 class sd. A waypoint outside one class sd of its column
-                       # takes the column, which moves this family's a (and nothing else); a
-                       # shipped outline moves in a change of its own, so the hold stands until
-                       # that one is signed off
   bowl_left_height: -0.04  # <- a_bowl_left_extreme_v_over_x_height: neutral 0.272 -> 0.2324 (serif
                     # class mean, class spread 0.1636 > tol 0.03)
   bowl_tangency_control: -0.001  # OVERRIDE row G_bowl_right_tangency_over_cap_height; R5, paired with

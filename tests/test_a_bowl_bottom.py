@@ -12,11 +12,13 @@ style.  The row's own instrument (``tools/measure_ledger_offsets.py``,
 """
 from __future__ import annotations
 
+import dataclasses
 from pathlib import Path
 
 import pytest
 
 from phene_type import api
+from phene_type.model.description import TunableSetting
 from phene_type.render import grotesque
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -43,9 +45,10 @@ def _bound(corpus, genome) -> float:
 
 #: where each genome's waypoint stands, over the a's ink width
 BOUND = {"neutral-grotesque": 0.400, "demo-contrast": 0.400,
-         "test-double-storey": 0.400, "humanist": 0.400, "serif-slab": 0.400,
-         # the draft stood +1.9 class sd off the serif column and takes it
-         "serif-transitional": 0.346}
+         "test-double-storey": 0.400, "humanist": 0.400,
+         # each stood off the serif column by more than one class sd (the
+         # slab +1.8, the draft +1.9) and takes it
+         "serif-slab": 0.346, "serif-transitional": 0.346}
 
 
 @pytest.mark.parametrize("name", sorted(BOUND))
@@ -70,11 +73,14 @@ def _bottom_over_width(corpus, genome) -> float:
 
 
 def test_the_dial_moves_the_bottom_by_its_delta(corpus):
-    """The resolver reads the genome's delta off the class column: the slab's
-    hold of +0.054 over the serif column stands the bottom 0.054 of the ink
-    width further right than the column itself does."""
+    """The resolver reads the genome's delta off the class column: a delta of
+    +0.054 over the serif column (the slab's hold of 0.40 until 2026-12-13)
+    stands the bottom 0.054 of the ink width further right than the column
+    itself does, and the slab with no delta stands on the column."""
     genome = api.load_genome("serif-slab")
-    held = _bottom_over_width(corpus, genome)
-    column = _bottom_over_width(corpus, genome.with_params({f"tunables.{DIAL}": 0.0}))
+    column = _bottom_over_width(corpus, genome)
+    held = _bottom_over_width(corpus, dataclasses.replace(genome, tunables={
+        **genome.tunables, DIAL: TunableSetting(delta=0.054, source="+0.054")}))
     assert held - column == pytest.approx(0.054, abs=0.004)
+    assert column == pytest.approx(0.346, abs=0.005)
     assert held == pytest.approx(0.40, abs=0.005)
