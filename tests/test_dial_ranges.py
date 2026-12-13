@@ -562,7 +562,7 @@ def test_the_counter_turn_is_excused_only_at_the_join_corner(corpus,
     rounded = dataclasses.replace(base, renderer_params={
         **base.renderer_params, RENDERER: {"fillet": 0.30}})
     drawn = api.build(corpus, rounded, renderer=RENDERER, seed=SEED, epoch=0,
-                      glyphs=names)
+                      glyphs=names, validate="none")  # past the range: a control
     for name in names:
         glyph = drawn.resolved[name]
         got = _counter_reading(drawn.outlines[name], glyph)

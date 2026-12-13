@@ -791,3 +791,78 @@ def _registry_entry(corpus: Corpus, carrier: Carrier):
     if carrier.kind == "classtable":
         return corpus.registry.classtables.get(name)
     return corpus.registry.params.get(head, {}).get(name)
+
+
+# ---------------------------------------------------------------------------
+# the inside corner radius a genome states
+# ---------------------------------------------------------------------------
+
+#: The renderer key a genome states its inside corner radius under, in stems
+#: (``renderer_params.<renderer>.fillet``; ``render/grotesque.py``).
+INSIDE_CORNER_KEY = "fillet"
+#: The population rows the radius's range is read from: the square tees
+#: (``tools/measure_crotch_radius.py``), each a face's radius over its stem.
+INSIDE_CORNER_ROWS = ("H_bar_corner_radius_over_cap_stem",
+                      "E_arm_corner_radius_over_cap_stem",
+                      "F_arm_corner_radius_over_cap_stem",
+                      "T_crotch_corner_radius_over_cap_stem",
+                      "t_bar_corner_radius_over_lc_stem",
+                      "f_bar_corner_radius_over_lc_stem")
+
+
+def inside_corner_range(wide: WideCorpus | None
+                        ) -> tuple[float, float] | None:
+    """The population's range of the inside corner radius, in stems: from 0
+    to the median, over the six square-tee rows, of each row's population
+    maximum.  A face's own radius over its square tees (the median of its
+    readings) is never above it, since each reading is at most its site's
+    maximum, and the roundest face reads exactly it (0.247, 2026-12-11).
+    ``None`` where the rows are not installed."""
+    if wide is None:
+        return None
+    maxima = sorted(float(wide.rows[m]["max"]) for m in INSIDE_CORNER_ROWS
+                    if m in wide.rows)
+    if len(maxima) != len(INSIDE_CORNER_ROWS):
+        return None
+    middle = len(maxima) // 2
+    top = (maxima[middle] if len(maxima) % 2
+           else 0.5 * (maxima[middle - 1] + maxima[middle]))
+    return 0.0, top
+
+
+def check_inside_corner(genome: Genome, wide: WideCorpus | None
+                        ) -> tuple[Diagnostic, ...]:
+    """A stated inside corner radius lies within the population's range
+    (decision 2026-12-13): a genome that states one in any renderer's block
+    states a number from 0 to :func:`inside_corner_range`'s top."""
+    out: list[Diagnostic] = []
+    stated = [(renderer, block[INSIDE_CORNER_KEY])
+              for renderer, block in sorted(genome.renderer_params.items())
+              if isinstance(block, Mapping) and INSIDE_CORNER_KEY in block]
+    if not stated:
+        return ()
+    span = inside_corner_range(wide)
+    for renderer, value in stated:
+        at = f"{genome.name}/renderer_params/{renderer}/{INSIDE_CORNER_KEY}"
+        if isinstance(value, bool) or not isinstance(value, (int, float)) \
+                or not math.isfinite(value):
+            out.append(Diagnostic(
+                "error", "inside-corner-not-a-number", at,
+                f"the inside corner radius is a number of stems, not "
+                f"{value!r}"))
+            continue
+        if span is None:
+            out.append(Diagnostic(
+                "warning", "envelope-unchecked", at,
+                "the wide-corpus artifact is unavailable, so the inside "
+                "corner radius's range is skipped -- never silently passed"))
+            continue
+        low, high = span
+        if not low - 1e-9 <= float(value) <= high + 1e-9:
+            out.append(Diagnostic(
+                "error", "inside-corner-outside-population", at,
+                f"an inside corner radius of {float(value):g} stems lies "
+                f"outside the population's {low:g} to {high:.4g} (the median "
+                f"of the square-tee rows' maxima: "
+                f"{', '.join(INSIDE_CORNER_ROWS)})"))
+    return tuple(out)

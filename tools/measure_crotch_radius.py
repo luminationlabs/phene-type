@@ -991,8 +991,12 @@ def build_ours(genome_name: str, renderer: str, *, fillet: Optional[float] = Non
         block["fillet"] = float(fillet)
         params[renderer] = block
         genome = _with_renderer_params(genome, params)
+    # A control states radii past the population's range on purpose (0.30,
+    # 0.47), which the rule check refuses for a style; the instrument is what
+    # is under test, so the rules are not run.
     return api.build(corpus, genome, renderer=renderer, seed=seed, epoch=0,
-                     glyphs=list(glyphs) if glyphs else None)
+                     glyphs=list(glyphs) if glyphs else None,
+                     validate="none" if fillet is not None else "full")
 
 
 def _with_renderer_params(genome, params):

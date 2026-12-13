@@ -193,3 +193,34 @@ def test_our_drawing_reads_back_the_fillet_it_was_drawn_with(genome, renderer, f
             float(glyph.frame.cap_height))
         assert got is not None and got["traps"] == 0, site
         assert got["radius"] / stem == pytest.approx(fillet, abs=0.01), site
+
+
+@pytest.mark.parametrize("genome_name", ("neutral-grotesque", "serif-slab"))
+def test_a_stated_radius_lies_within_the_populations_range(genome_name):
+    """Decision 2026-12-13: a stated inside corner radius lies within the
+    population's range, 0 to the median of the square-tee rows' maxima
+    (0.247 stems).  The rule check passes a radius inside it, in the block
+    of the renderer the genome is drawn by, and refuses one past either
+    end, or one that is not a number."""
+    import dataclasses
+    from phene_type import api
+    from phene_type.schema import envelopes
+    from phene_type.schema.evidence_check import load_wide
+
+    low, high = envelopes.inside_corner_range(load_wide())
+    assert low == 0.0 and high == pytest.approx(0.24725)
+    corpus = api.load_corpus()
+    genome = api.load_genome(genome_name)
+
+    def codes(value):
+        params = dict(genome.renderer_params)
+        params[genome.renderer] = {**(params.get(genome.renderer) or {}),
+                                   "fillet": value}
+        stated = dataclasses.replace(genome, renderer_params=params)
+        return {d.code for d in api.validate(corpus, stated)
+                if d.severity == "error"}
+
+    assert codes(0.0) == set() and codes(0.2) == set() and codes(high) == set()
+    assert "inside-corner-outside-population" in codes(0.30)
+    assert "inside-corner-outside-population" in codes(-0.01)
+    assert "inside-corner-not-a-number" in codes("round")

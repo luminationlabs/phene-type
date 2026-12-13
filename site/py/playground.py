@@ -108,23 +108,17 @@ SLIDERS = {
 #: genome states it as ``renderer_params.<renderer>.fillet``; one that states
 #: none draws its class's measured value, the renderer's ``FILLET_STEMS``
 #: (0 in every class, 2026-12-13).  The page offers it on every style written
-#: for such a renderer, from 0 to the top :func:`_corner_top` reads off the
-#: population's rows, and the slider starts at the style's own value.
+#: for such a renderer, from 0 to the last step inside the population's range, the one the
+#: rule check holds a stated radius to (:func:`_corner_top`), and the slider
+#: starts at the style's own value.
 CORNER_KEY = "fillet"
 #: The renderers whose letter reads the inside corner radius.
 CORNER_RENDERERS = ("grotesque", "serif")
-#: The population rows the slider's top is read from: the square tees
-#: (``tools/measure_crotch_radius.py``), each a face's radius over its stem.
-CORNER_ROWS = ("H_bar_corner_radius_over_cap_stem",
-               "E_arm_corner_radius_over_cap_stem",
-               "F_arm_corner_radius_over_cap_stem",
-               "T_crotch_corner_radius_over_cap_stem",
-               "t_bar_corner_radius_over_lc_stem",
-               "f_bar_corner_radius_over_lc_stem")
 CORNER_DOC = ("How round the inside corner is where a stroke meets another's "
               "side (the H's bar, the n's arch leaving its stem, the K's "
               "crotch), in stems. 0 draws it sharp, as the reference "
-              "typefaces draw it; the top is the roundest any of them draws.")
+              "typefaces draw it; the top is the roundest the reference "
+              "typefaces draw their square joins.")
 
 #: The range a shared knob (``axes.*``) moves in.  A value outside it leaves
 #: the observed envelope and must be spelled ``beyond-observed(...)``.
@@ -356,23 +350,18 @@ def _corner_own(style: str) -> float:
 
 @lru_cache(maxsize=1)
 def _corner_top() -> float | None:
-    """The top of the inside corner radius's slider, read off the rows: the
-    median, over the six square-tee rows (:data:`CORNER_ROWS`), of each
-    row's population maximum.  A face's own radius over its square tees,
-    the median of its readings, is never above it, since each reading is at
-    most its site's maximum; the roundest face reads exactly it (0.247
-    stems, tools/measure_crotch_radius.py, 2026-12-11).  ``None`` where the
-    rows are not installed."""
-    import statistics
+    """The top of the inside corner radius's slider: the top of the range the
+    rule check holds a stated radius to
+    (:func:`phene_type.schema.envelopes.inside_corner_range`, the median of
+    the six square-tee rows' population maxima, 0.247 stems).  ``None``
+    where the rows are not installed."""
+    from phene_type.schema import envelopes            # internal: see above
     from phene_type.schema.evidence_check import load_wide
     try:
-        rows = load_wide().rows
+        span = envelopes.inside_corner_range(load_wide())
     except Exception:                                   # pragma: no cover
         return None
-    maxima = [float(rows[m]["max"]) for m in CORNER_ROWS if m in rows]
-    if len(maxima) != len(CORNER_ROWS):
-        return None
-    return float(statistics.median(maxima))
+    return None if span is None else span[1]
 
 
 def _corner_dial(style: str) -> dict | None:
@@ -384,7 +373,8 @@ def _corner_dial(style: str) -> dict | None:
     value = _corner_own(style)
     step = _nice_step(top)
     places = _decimals(step)
-    high = round(math.ceil(top / step - 1e-9) * step, places)
+    # the last step inside the range: the rule check refuses past its top
+    high = round(math.floor(top / step + 1e-9) * step, places)
     return {"path": corner_path(style), "value": value,
             "min": min(0.0, value), "max": max(high, value), "step": step,
             "band": [0.0, top], "neutral": None, "geared": None,

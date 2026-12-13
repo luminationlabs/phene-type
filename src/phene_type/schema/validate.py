@@ -48,7 +48,8 @@ from phene_type.model.description import (
 from phene_type.model.errors import Diagnostic, ValidationError
 from phene_type.model.placement import PlacementValue
 from phene_type.model.placement_constructs import Crossing
-from phene_type.schema.envelopes import check_tunables, generic_name_findings
+from phene_type.schema.envelopes import (check_inside_corner, check_tunables,
+                                         generic_name_findings)
 from phene_type.schema.validate_constructs import (
     check_v2,
     check_v2_genome,
@@ -989,6 +990,9 @@ def validate(corpus: Corpus, genome: Genome | None = None, *,
         # against each declaration's own implied envelope.  Labeling only --
         # a marked value resolves exactly as an unmarked one (§13.0.1, F8).
         out.extend(check_tunables(corpus, genome, _wide_corpus()))
+        # Decision 2026-12-13: a stated inside corner radius lies within the
+        # population's range.
+        out.extend(check_inside_corner(genome, _wide_corpus()))
     _check_budget(corpus, genome, out)
     return tuple(sorted(out))
 

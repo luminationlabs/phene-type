@@ -216,14 +216,17 @@ def test_the_inside_corner_radius_is_offered_on_every_style_up_to_the_population
     """The inside corner radius is a slider on every style, in the block of
     the renderer the style is written for, from 0 to the top read off the
     square-tee rows (the median of their population maxima, which no face's
-    own median over its square tees passes), starting at the style's own
+    own median over its square tees passes; the last step inside it, where
+    the rule check refuses past it), starting at the style's own
     value -- the class's measured 0, no shipped genome stating one -- and
     labelled in plain words by the page (decision 2026-12-13)."""
     import statistics
     from phene_type.render import grotesque
     from phene_type.schema.evidence_check import load_wide
     rows = load_wide().rows
-    top = statistics.median(rows[m]["max"] for m in playground.CORNER_ROWS)
+    from phene_type.schema import envelopes
+    top = statistics.median(rows[m]["max"] for m in envelopes.INSIDE_CORNER_ROWS)
+    assert envelopes.inside_corner_range(load_wide()) == (0.0, top)
     assert 0.24 < top < 0.26
     for style in playground.styles():
         genome = api.load_genome(style)
@@ -234,7 +237,7 @@ def test_the_inside_corner_radius_is_offered_on_every_style_up_to_the_population
         dial = groups["corners"]["dials"][0]
         assert dial["value"] == grotesque.FILLET_STEMS == 0.0, style
         assert "fillet" not in (genome.renderer_params.get(genome.renderer) or {})
-        assert dial["min"] == 0.0 and top <= dial["max"] < top + dial["step"]
+        assert dial["min"] == 0.0 and top - dial["step"] < dial["max"] <= top
         assert dial["band"] == [0.0, top] and dial["doc"]
         assert dial["geared"] is None
     app = (SITE_PY.parent / "app.js").read_text()
