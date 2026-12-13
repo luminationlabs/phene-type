@@ -1099,7 +1099,7 @@ def test_render_glyphs_injects_renderer_params(corpus, genomes):
     from dataclasses import replace
 
     genome = genomes["neutral-grotesque"]
-    tuned = replace(genome, renderer_params={"grotesque": {"fillet": 0.25}})
+    tuned = replace(genome, renderer_params={"grotesque": {"fillet": 0.20}})
     resolved = dict(resolve_with_diagnostics(corpus, tuned, tuned.seed).glyphs)
     _, outlines = render_glyphs(resolved, tuned, renderer="grotesque")
     _, plain = render_glyphs(resolved, genome, renderer="grotesque")
