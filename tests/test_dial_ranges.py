@@ -412,6 +412,17 @@ def _crossings(polygon, y: float) -> list[float]:
     return sorted(xs)
 
 
+#: The junction kinds where a stroke lands on another's flank and leaves a
+#: concave corner (the kinds the renderer's fillet serves), and how far from
+#: such a node, in stems, the counter's outline belongs to that corner: the
+#: corner stands on the host's rail, half a stem from the node (0.50 on the
+#: a's bowl foot, neutral-grotesque and humanist, where it turns 97-98
+#: degrees); drawn with a stated fillet of 0.30 the band glyphs read the
+#: same sharpest turn with and without the exclusion (a 4.16 and 6.98).
+JOIN_KINDS = ("branch", "tee")
+JOIN_CORNER_STEMS = 0.6
+
+
 def _counter_reading(contours, glyph):
     """The bowl's counter beside its stem: ``(side, narrowest, sharpest)``.
 
@@ -419,7 +430,13 @@ def _counter_reading(contours, glyph):
     (the counter's middle and a quarter of its height either side);
     ``narrowest`` the counter's least width over its middle half; and
     ``sharpest`` the greatest turn, in degrees, between neighbouring sides
-    of its outline at 32 points a cubic -- a counter come to a tip."""
+    of its outline at 32 points a cubic -- a counter come to a tip --
+    away from the corner a declared ``branch`` or ``tee`` junction draws.
+    Where a bowl lands on its stem's flank the counter turns a sharp corner
+    by intent (decision 2026-12-13: inside corners at their class's radius,
+    0), about half a stem from the junction's node; outline points within
+    :data:`JOIN_CORNER_STEMS` of such a node are not read for the turn, and
+    every other point is read as before."""
     areas = [geom.signed_area(contour) for contour in contours]
     outer = math.copysign(1.0, max(areas, key=abs))
     holes = [(abs(a), _flat(c)) for c, a in zip(contours, areas) if a * outer < 0.0]
@@ -441,11 +458,15 @@ def _counter_reading(contours, glyph):
     for k in range(21):
         found = _crossings(hole, middle - 0.25 * height + 0.5 * height * k / 20)
         widths.append(found[-1] - found[0])
+    joins = [j.position for j in glyph.junctions if j.kind in JOIN_KINDS]
+    reach = JOIN_CORNER_STEMS * float(glyph.style.stem_width)
     sharpest = 0.0
     for a, b, c in zip(hole[-1:] + hole[:-1], hole, hole[1:] + hole[:1]):
         u, v = (b[0] - a[0], b[1] - a[1]), (c[0] - b[0], c[1] - b[1])
         if math.hypot(*u) < 0.5 or math.hypot(*v) < 0.5:
             continue
+        if any(math.dist(b, node) <= reach for node in joins):
+            continue                # the join's own corner, drawn sharp
         sharpest = max(sharpest, abs(math.degrees(math.atan2(
             u[0] * v[1] - u[1] * v[0], u[0] * v[0] + u[1] * v[1]))))
     return side, min(widths), sharpest
@@ -509,6 +530,47 @@ def test_a_band_bowl_moves_continuously_up_the_attach_inset_band(
         if found:
             problems[inset] = found
     assert problems == {}
+
+
+@pytest.mark.parametrize("genome_name", GENOMES)
+def test_the_counter_turn_is_excused_only_at_the_join_corner(corpus,
+                                                             genome_name):
+    """The instrument above excludes the join's own corner and nothing else.
+
+    At the style's own settings the a's counter turns 97-98 degrees at its
+    bowl foot, half a stem from the ``branch`` node, and reads under
+    :data:`COUNTER_TURN` with the exclusion.  Moved two stems off the node,
+    the exclusion no longer covers the corner and the reading flags it; with
+    no junction excused at all it flags it too.  Drawn with a stated fillet
+    of 0.30, every band glyph reads exactly what it reads with no
+    exclusion, as the test read before the corners were drawn sharp."""
+    import dataclasses
+    base = api.load_genome(genome_name)
+    names = _band_glyphs(corpus, base)
+    result = api.build(corpus, base, renderer=RENDERER, seed=SEED, epoch=0,
+                       glyphs=names)
+    glyph = result.resolved["a"]
+    outline = result.outlines["a"]
+    shift = 2.0 * float(glyph.style.stem_width)
+    moved = dataclasses.replace(glyph, junctions=tuple(
+        dataclasses.replace(j, position=(j.position[0] + shift, j.position[1]))
+        for j in glyph.junctions))
+    bare = dataclasses.replace(glyph, junctions=())
+    assert _counter_reading(outline, glyph)[2] <= COUNTER_TURN
+    assert _counter_reading(outline, moved)[2] > 90.0
+    assert _counter_reading(outline, bare)[2] > 90.0
+    rounded = dataclasses.replace(base, renderer_params={
+        **base.renderer_params, RENDERER: {"fillet": 0.30}})
+    drawn = api.build(corpus, rounded, renderer=RENDERER, seed=SEED, epoch=0,
+                      glyphs=names)
+    for name in names:
+        glyph = drawn.resolved[name]
+        got = _counter_reading(drawn.outlines[name], glyph)
+        if got is None:
+            continue
+        plain = _counter_reading(drawn.outlines[name],
+                                 dataclasses.replace(glyph, junctions=()))
+        assert got[2] == plain[2] <= COUNTER_TURN, name
 
 
 def _corpus_with_turn(tmp_path, junction: str):
