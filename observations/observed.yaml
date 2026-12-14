@@ -151,6 +151,14 @@ observations:
     kind: neutral
   D_bowl_counter_top_straight_over_reach:
     kind: neutral
+  K_arm_reach_over_leg_reach:
+    kind: neutral
+    derive: "1 - row(K_arm_reach_over_leg_reach)"
+    as: "the arm's inset: how far the K's arm's ink stands in from the
+      right limit, over the ink width, which `ink_inset(right, ...)` places.
+      The keyed measure is the arm's reach over the leg's, from the ink left,
+      and the leg's ink stands on the right limit, so the inset is one less
+      the reach"
   K_joint_height_over_body_height:
     kind: neutral
   M_vertex_over_cap_height:
@@ -282,6 +290,14 @@ observations:
       tangent it draws"
   k_arm_angle_deg:
     kind: neutral
+  k_arm_reach_over_leg_reach:
+    kind: neutral
+    derive: "1 - row(k_arm_reach_over_leg_reach)"
+    as: "the arm's inset: how far the k's arm's ink stands in from the
+      right limit, over the ink width, which `ink_inset(right, ...)` places.
+      The keyed measure is the arm's reach over the leg's, from the ink left,
+      and the leg's ink stands on the right limit, so the inset is one less
+      the reach"
   k_joint_height_over_body_height:
     kind: neutral
   l_tail_terminal_over_x_height:

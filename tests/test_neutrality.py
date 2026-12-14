@@ -294,8 +294,10 @@ def test_f8_the_envelope_is_re_derived_from_the_row_not_cached(corpus, wide):
     # `derive: -row(...)` is not the identity.  (j's `tail_descent` was the
     # other, until the j's tail end came to stand level with its own bottom.)
     # And the comma's tail direction, whose `derive: -90 - row(...)` turns its
-    # cut plane into a heading (2026-12-07).
-    assert (pushed, stepped) == (12, 6)
+    # cut plane into a heading (2026-12-07).  And the k's and K's arm
+    # inset, `derive: 1 - row(...)`, which turns a reach into an inset
+    # (2026-12-14).
+    assert (pushed, stepped) == (14, 8)
 
 
 # ---------------------------------------------------------------------------

@@ -102,7 +102,7 @@ All ours: a declarative letterform grammar has no trade counterpart. The nearest
 | `mirror(<node>)` | the image of that node under the declared symmetry |
 | `offset(<value>, toward:)` | a displacement from the symmetry axis |
 | `ink(<value>)` / `axis(<value>)` | the two domain heads: which reading of the frame the value is stated in |
-| `ink_inset(<limit>, <ref>)` | an inset from the ink boundary — the spur-reach mechanism |
+| `ink_inset(<limit>, <ref>)` | an inset from the ink boundary — the spur-reach mechanism; through a freedom, the s's upper terminal and the k's and K's arm |
 | `band(<host>, inset:)` | the attachment band on a host member |
 | `{derive: aperture}` | the resolver derives this from the counter's opening |
 | `dof(<name>)` | **the one citation form**: this is a declared freedom, and `observations/bindings.yaml` says which ledger row answers it |

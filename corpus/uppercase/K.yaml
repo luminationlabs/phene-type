@@ -1,6 +1,6 @@
 # Stem, an arm branching off it at the knee, and a leg that roots ALONG the arm
-# rather than reaching the knee. The arm's ink ends on the right limit, level
-# with the leg's.
+# rather than reaching the knee. The arm's ink ends inboard of the right limit
+# by a reach of its own, as k's does.
 letter: K
 codepoint: 0x4B
 frame: {vertical: cap}
@@ -14,7 +14,7 @@ alternates:
       joint:     {junction: branch,
                   at: {h: left,
                        v: 'axis(dof(cap_joint_height))'}}
-      arm.end:   {at: {h: right, v: top}}
+      arm.end:   {at: {h: 'ink_inset(right, dof(cap_arm_inset))', v: top}}
       leg.end:   {at: {h: right, v: bottom}}
     edges:
       stem: {role: stem, form: line, from: stem.top, to: stem.foot, through: [{node: joint}]}

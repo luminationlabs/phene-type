@@ -24,6 +24,37 @@ renderer_params:
 alternates: [barless]
 
 overrides:
+  # --- the k's and K's arms end on the right limit, held (2026-12-14) -------
+  # The arm's end stands `ink_inset(right, dof(arm_inset))` in from the right
+  # limit (the K's `cap_arm_inset`), the inset bound to the arm's reach over
+  # the leg's (one less the row, the ledger's derive).  A reach of zero is
+  # the limit itself, where every build has drawn the arm.
+  tunables.arm_inset:
+    value: "beyond-observed(-0.05)"
+    row: k_arm_reach_over_leg_reach
+    reason: "MEASURED, and held for one change (2026-12-14): the delta is the row's
+      neutral, 0.050, taken off: a reach of zero, so the k's arm ends ON the
+      right limit, level with its leg, where it has always been drawn; every
+      outline byte-identical.  It stands beyond every face the row read (the
+      population's longest k arm reaches 0.998 of its leg).  The row's
+      instrument reads it 1.000 (renderer serif, the genome's own seed)
+      against the column, the 72-face mean 0.950 (the class means spread
+      0.026, under the row's tolerance of 0.03); the serif class reads 0.943
+      (sd 0.021, n 34; the transitional subclass 0.946), so this build stands
+      +2.32 class sd from its column.  A style outside one class sd of its
+      column takes the column; the draft takes it in a change of its own"
+  tunables.cap_arm_inset:
+    value: -0.044
+    row: K_arm_reach_over_leg_reach
+    reason: "MEASURED, and held for one change (2026-12-14): the delta is the row's
+      neutral, 0.044, taken off: a reach of zero, so the K's arm ends ON the
+      right limit, level with its leg, where it has always been drawn; every
+      outline byte-identical.  The row's instrument reads it 1.000 (renderer
+      serif, the genome's own seed) against the column, the serif class's mean
+      0.944 (sd 0.028, n 34; the transitional subclass 0.941): +1.99 class sd.
+      A style outside one class sd of its column takes the column; the draft
+      takes it in a change of its own"
+
 
   # --- where the R's leg roots on its bowl, held (2026-12-13) -------------
   cap_roles.junction.bowl_limb_gap:

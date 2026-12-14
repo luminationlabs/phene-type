@@ -83,6 +83,7 @@ bindings:
   nine@arc_widest: {from: row(nine_outer_extreme_v_over_ink_height), claim: free}
   arc_widest: {from: row(six_outer_extreme_v_over_ink_height), claim: free}
   arch_end: {from: row(question_arch_left_terminal_v_over_cap_height), claim: free}
+  arm_inset: {from: row(k_arm_reach_over_leg_reach), claim: free}
   ascender_height: {from: row(t_ascender_over_x_height), claim: free}
   asciicircum@apex: {from: row(asciicircum_apex_over_cap_height), claim: free}
   ampersand@top: {from: row(ampersand_top_over_cap_height), claim: free}
@@ -169,6 +170,7 @@ bindings:
   c@tail_direction: {from: row(c_tail_end_direction_deg), claim: free}
   c@tail_height: {from: row(c_tail_tip_v_over_x_height), claim: free}
   c@upper_swell: {from: row(c_upper_terminal_swell_over_lc_stem), claim: free}
+  cap_arm_inset: {from: row(K_arm_reach_over_leg_reach), claim: free}
   cap_joint_height: {from: row(K_joint_height_over_body_height), claim: free}
   corner_control: {control: row(five_corner_control)}
   crossbar_height: {seed: row(seven_crossbar_height)}

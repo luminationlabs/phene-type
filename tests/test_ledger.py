@@ -1262,11 +1262,14 @@ def test_the_computed_census_holds_its_rules(corpus):
     unmeasured column's ratchet is ``ledger_check.UNMEASURED_BASELINE``.
     """
     ledger = corpus.observations
-    # two neutrals derive: one converts a row's sign, and the comma's tail
-    # direction reads its cut plane under the square-cut rule (2026-12-07)
+    # four neutrals derive: one converts a row's sign, the comma's tail
+    # direction reads its cut plane under the square-cut rule (2026-12-07),
+    # and the k's and K's arm inset is one less the arm's reach over the
+    # leg's (2026-12-14)
     assert sorted(k for k, r in ledger.rows.items()
                   if r.kind == "neutral" and r.derive) == [
-        "comma_tail_cut_plane_deg", "g_tail_terminal_over_descender"]
+        "K_arm_reach_over_leg_reach", "comma_tail_cut_plane_deg",
+        "g_tail_terminal_over_descender", "k_arm_reach_over_leg_reach"]
     assert ledger.derive_discrepancies() == ()
     # every pending row names something, and every genome-owed one argues it
     for key in ledger.pending_rows():

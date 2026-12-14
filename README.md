@@ -165,13 +165,13 @@ The claim is that a character is described by its structure and a small set of m
 |---|---|
 | Characters | 101 |
 | Numeric values in descriptions | 0 |
-| Ledger rows (shared by all styles) | 304 (3.0 per character) |
-| — Measured from reference fonts | 239 (79%) |
+| Ledger rows (shared by all styles) | 306 (3.0 per character) |
+| — Measured from reference fonts | 239 (78%) |
 | — Derived from measured rows | 31 (10%) |
-| — Manually set | 34 (11%) |
-| Named parameters in descriptions | 275 |
+| — Manually set | 36 (12%) |
+| Named parameters in descriptions | 277 |
 | — Shared by two or more characters | 5 |
-| Style-file values (`neutral-grotesque`) | 261 |
+| Style-file values (`neutral-grotesque`) | 263 |
 <!-- numbers: end -->
 
 <picture>

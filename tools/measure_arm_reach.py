@@ -249,8 +249,12 @@ def _corpus_with_reach(reach: float, into: str) -> str:
 
 
 def read_build(genome_name: str, renderer: str, *, corpus_root: Optional[str] = None,
-               seed: Optional[int] = None, genome=None) -> Dict[str, float]:
-    """This instrument on one of our builds, compiled and read back."""
+               seed: Optional[int] = None, genome=None,
+               validate: Optional[str] = None) -> Dict[str, float]:
+    """This instrument on one of our builds, compiled and read back.  A
+    control that moves a held dial passes ``validate="none"``: the hold's
+    beyond-observed marker travels with the genome and refuses a value back
+    inside the envelope, and the instrument is what is under test."""
     from measure_wide import WideProfile
     from phene_type import api
 
@@ -258,7 +262,7 @@ def read_build(genome_name: str, renderer: str, *, corpus_root: Optional[str] = 
     g = genome if genome is not None else api.load_genome(genome_name)
     result = api.build(corpus, g, renderer=renderer,
                        seed=g.seed if seed is None else seed, epoch=0,
-                       validate="structural" if corpus_root else "full")
+                       validate=validate or ("structural" if corpus_root else "full"))
     with tempfile.TemporaryDirectory() as tmp:
         path = os.path.join(tmp, "ours.otf")
         api.save_font(result.font, path)

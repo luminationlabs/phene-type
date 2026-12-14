@@ -83,7 +83,7 @@
 #       A source may state a member's own `<glyph>@width` (an override under R4
 #       or R5); that member is drawn at it and leaves the name's mean.
 #
-# overrides in this file: 60
+# overrides in this file: 62
 name: neutral-grotesque
 version: 0
 seed: 0
@@ -593,6 +593,19 @@ tunables:
               # (sans/grotesque class mean, class spread 0.0351 > tol 0.03)
   arch_end: -0.035  # <- question_arch_left_terminal_v_over_cap_height: neutral 0.774 ->
             # 0.7390 (sans/grotesque class mean, class spread 0.0856 > tol 0.03)
+  arm_inset: beyond-observed(-0.05)  # OVERRIDE row k_arm_reach_over_leg_reach; MEASURED, and held for one
+             # change (2026-12-14): the delta is the row's neutral, 0.050, taken off: a
+             # reach of zero, so the k's arm ends ON the right limit, level with its
+             # leg, where it has always been drawn; every outline byte-identical. It
+             # stands beyond every face the row read (the population's longest k arm
+             # reaches 0.998 of its leg). The row's instrument reads it 1.000 (renderer
+             # grotesque, the genome's own seed) against the column, the 72-face mean
+             # 0.950 (the class means spread 0.026, under the row's tolerance of 0.03);
+             # the grotesque class reads 0.958 (sd 0.016, n 15), so this build stands
+             # +3.18 class sd from its column. A style outside one class sd of its
+             # column takes the column, which moves this family's k and K; a shipped
+             # outline moves in a change of its own, so the hold stands until that one
+             # is signed off
   ascender_height: -0.006  # <- t_ascender_over_x_height: neutral 1.279 -> 1.2735 (sans/grotesque
                    # class mean, class spread 0.0355 > tol 0.03)
   asciicircum@apex: -0.024  # <- asciicircum_apex_over_cap_height: neutral 0.986 -> 0.9618
@@ -676,6 +689,15 @@ tunables:
                  # class mean, class spread 0.1885 > tol 0.03)
   c@upper_swell: -0.015  # <- c_upper_terminal_swell_over_lc_stem: neutral 0.972 -> 0.9570
                  # (sans/grotesque class mean, class spread 0.1469 > tol 0.1)
+  cap_arm_inset: -0.044  # OVERRIDE row K_arm_reach_over_leg_reach; MEASURED, and held for one
+                 # change (2026-12-14): the delta is the row's neutral, 0.044, taken off: a
+                 # reach of zero, so the K's arm ends ON the right limit, level with its
+                 # leg, where it has always been drawn; every outline byte-identical. The
+                 # row's instrument reads it 1.000 (renderer grotesque, the genome's own
+                 # seed) against the column, the grotesque class's mean 0.964 (sd 0.028, n
+                 # 15): +1.25 class sd. A style outside one class sd of its column takes
+                 # the column, which moves this family's k and K; a shipped outline moves
+                 # in a change of its own, so the hold stands until that one is signed off
   cap_joint_height: +0.019  # <- K_joint_height_over_body_height: neutral 0.56 -> 0.5794
                     # (sans/grotesque class mean, class spread 0.0371 > tol 0.03)
   comma@tail_direction: -4.004  # <- comma_tail_cut_plane_deg: neutral -130.7 -> -134.6642 (sans/grotesque

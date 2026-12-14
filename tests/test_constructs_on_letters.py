@@ -1953,6 +1953,9 @@ def test_a_declared_tunable_moves_nothing_until_a_genome_sets_it(corpus, resolve
         # stood, its knee within one class sd of its column.
         "stem_centre": 0.06,
         "cap_joint_height": 0.019, "joint_height": 0.055,
+        # The k's and K's arm ends on the right limit, held (2026-12-14):
+        # each delta takes its row's derived neutral off, a reach of zero.
+        "arm_inset": -0.05, "cap_arm_inset": -0.044,
         # Two CORRECTED CONTROLS reach the tunables channel here, because
         # their binding carries a `correction:` -- the statement that this
         # genome's value differs from the population's by something only the
@@ -2134,6 +2137,9 @@ def test_a_declared_tunable_moves_nothing_until_a_genome_sets_it(corpus, resolve
         # the k's leaving the base spec's hold, which stood +3.1 class sd off.
         "stem_centre": 0.06,
         "cap_joint_height": -0.018, "joint_height": -0.032,
+        # the arm's end on the right limit, held as the grotesque genomes
+        # hold it (2026-12-14)
+        "arm_inset": -0.05, "cap_arm_inset": -0.044,
         # G's two exactly as the grotesque genomes hold them (the hold is in
         # the base source spec and extends to every genome), and
         # `hook_ink_top` at a DIFFERENT delta, which is a gate-driven hold.
