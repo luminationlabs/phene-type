@@ -103,6 +103,12 @@ roles:
     # gap still roots the limb on the host and splits it there -- it gets it
     # from a corpus that does not say `seat: along`.
     limb_gap: 3.0
+    # How far a limb leaving a bowl roots along its return, in stem widths
+    # (the R's leg's `gap:`).  Its one consumer is cap-frame, where every
+    # genome states it (`cap_roles`, bound to R_leg_root_gap_over_cap_stem);
+    # no lowercase limb leaves a bowl, so this base value is the floor
+    # nothing selects, the same 3.0 as limb_gap's.
+    bowl_limb_gap: 3.0
     # Reserved; must be 0 in v0.  A structural zero, not a measurement.
     ink_trap: 0.0
     # Weight relief where strokes meet.  The envelope's row measures what

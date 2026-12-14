@@ -102,6 +102,11 @@ envelopes:
     measure: e_bar_weight_over_lc_stem
   dot.width:
     measure: period_dot_width_over_lc_stem
+  # Where the R's leg roots along its bowl's return, from the stem's
+  # centreline in capital stems: the gap its meeting names, read along the
+  # same level run (tools/measure_junction_ink.py, sixth amendment).
+  junction.bowl_limb_gap:
+    measure: R_leg_root_gap_over_cap_stem
   # The style parameter is the RELIEF and the row measures what survives, so
   # the parameter's quantity is one minus the row's.
   junction.taper:

@@ -944,8 +944,11 @@ def test_every_declared_envelope_reads_its_range_off_the_bound_artifact(corpus,
     # and `bowl.entry_reach`, with `bowl.attach_inset` rebound to
     # `b_bowl_entry_v_over_x_height`, where the bowl's centreline crosses
     # its stem's edge; twenty-three since `shoulder.crown` bound
-    # `n_arch_crown_column_over_gap` (2026-12-03), the column an arch crowns at.
-    assert checked == 23
+    # `n_arch_crown_column_over_gap` (2026-12-03), the column an arch crowns at;
+    # twenty-four since `junction.bowl_limb_gap` bound
+    # `R_leg_root_gap_over_cap_stem` (2026-12-13), where a limb leaving a
+    # bowl roots along its return.
+    assert checked == 24
 
 
 def test_a_declaration_addressing_no_carrier_is_a_finding(corpus, wide):

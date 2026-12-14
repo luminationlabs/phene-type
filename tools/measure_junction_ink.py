@@ -899,7 +899,8 @@ METHOD: Dict[str, str] = {
         "RETURN further out; reported as each class's share.  The control, "
         "set before the population was read: on our own builds (renderer "
         "per genome, seed 7) the gap row reads back the gap the build "
-        "states (`cap_roles.junction.limb_gap`) within 0.10 stems, at the "
+        "states (`cap_roles.junction.limb_gap`, since its binding the same "
+        "day `cap_roles.junction.bowl_limb_gap`) within 0.10 stems, at the "
         "shipped value and with the gap moved to 1.5 and 2.5 stems on "
         "neutral-grotesque; a build whose root stands on its bowl's turn "
         "rather than its level return is reported, not counted, since the "
@@ -1626,6 +1627,8 @@ ROOT_OURS: Tuple[Tuple[str, str, str], ...] = (
 )
 #: the control's moved gaps, on the first of ROOT_OURS
 ROOT_CONTROL_GAPS = (1.5, 2.5)
+#: the dial the R's leg roots by (the shared limb gap until 2026-12-13)
+ROOT_DIAL = "cap_roles.junction.bowl_limb_gap"
 ROOT_CONTROL_STEMS = 0.10
 
 
@@ -1647,7 +1650,7 @@ def read_root_ours(genome: str, renderer: str, seed: int = 7, **params) -> Dict[
         if junction.id == "leg.root":
             out["_stated_root_h"] = round((junction.position[0] - x0) / (x1 - x0), 6)
     out["_stated_gap"] = float(g.cap_roles.get("junction", {}).get(
-        "limb_gap", g.roles.get("junction", {}).get("limb_gap", float("nan"))))
+        ROOT_DIAL.rsplit(".", 1)[1], float("nan")))
     return out
 
 
@@ -1690,7 +1693,7 @@ def _root_main() -> int:
     name, renderer, genome = ROOT_OURS[0]
     print(f"control: {name}, the gap moved")
     for gap in ROOT_CONTROL_GAPS:
-        got = read_root_ours(genome, renderer, **{"cap_roles.junction.limb_gap": gap})
+        got = read_root_ours(genome, renderer, **{ROOT_DIAL: gap})
         miss = float(got.get(R_ROOT_GAP, float("nan"))) - gap
         print(f"  gap {gap:.2f}: reads {got.get(R_ROOT_GAP)}  miss {miss:+.4f} "
               f"({'within' if abs(miss) <= ROOT_CONTROL_STEMS else 'OUTSIDE'} "

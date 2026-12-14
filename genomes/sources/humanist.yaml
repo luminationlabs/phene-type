@@ -49,6 +49,18 @@ overrides:
       stands where it stood; at the column the a moves by 0.003 of its ink
       width and its soft IoU reads 0.5245 -> 0.5244"
 
+  # --- where the R's leg roots on its bowl, held (2026-12-13) -------------
+  cap_roles.junction.bowl_limb_gap:
+    value: 1.95
+    row: R_leg_root_gap_over_cap_stem
+    reason: "R5, a held reading inside the class's band (2026-12-13): the
+      humanist class roots the R's leg 2.321 capital stems from the stem's
+      centreline (sd 0.490, n 13) and this build's leg roots at 1.95, which
+      the row's own instrument reads back as 1.997, -0.66 class sd (the
+      ridge meeting at 0.496 of the ink width against the class's 0.531, sd
+      0.054).  A style within one class sd of its column stands where it
+      stood"
+
   # --- the k's knee takes this class's column (2026-12-13) -----------------
   # The base spec holds the k's leg root where it stood, within one grotesque
   # class sd.  Under this family the instrument reads the knee 0.629 of the

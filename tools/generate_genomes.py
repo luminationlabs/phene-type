@@ -382,6 +382,10 @@ ROLE_ROWS = (
     # value fitted by sweep until it was measured
     (("roles", "spine", "tension"), "s_spine_exponent"),
     (("cap_roles", "crossbar", "weight"), "H_bar_weight_over_cap_stem"),
+    # where a limb leaving a bowl roots along its return, from the stem's
+    # centreline in capital stems (tools/measure_junction_ink.py, sixth
+    # amendment, 2026-12-13); the R's leg is the one such limb
+    (("cap_roles", "junction", "bowl_limb_gap"), "R_leg_root_gap_over_cap_stem"),
 )
 
 

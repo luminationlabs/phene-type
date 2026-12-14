@@ -41,7 +41,7 @@ The taxonomy is ours: no glossary enumerates meetings by degree.
 | `cross` | 4 | ours. The trade names the event (*cross stroke*) and no meeting kind |
 | *`confluence`* | 3+ | **retired.** The five nodes that carried it are `branch`, and each member says how it seats (`meets: seat:`) |
 
-Related registry keys: `$junction.ink_trap` (standard — *ink trap*, negative space opened at a stroke intersection), `$junction.taper`, `$junction.taper_extent` (standard-adjacent — the trade tapers a stroke *end*, not a joint), `$junction.limb_gap` (ours: how far along a host member an `along`-seated limb roots, in stem widths). `meets: seat: inside` with `share:` (ordinary words: a stroke leaving a dot from inside it, at a share of the dot's width, its outer edge on the dot's edge; DESCRIPTION-SPEC §3.3).
+Related registry keys: `$junction.ink_trap` (standard — *ink trap*, negative space opened at a stroke intersection), `$junction.taper`, `$junction.taper_extent` (standard-adjacent — the trade tapers a stroke *end*, not a joint), `$junction.limb_gap` (ours: how far along a host member an `along`-seated limb roots, in stem widths), `$junction.bowl_limb_gap` (ours: the same for a limb leaving a bowl along its return, the R's leg, bound to its own row). `meets: seat: inside` with `share:` (ordinary words: a stroke leaving a dot from inside it, at a share of the dot's width, its outer edge on the dot's edge; DESCRIPTION-SPEC §3.3).
 
 ## Terminal styles — the closed 7 (`TERMINAL_STYLES`)
 

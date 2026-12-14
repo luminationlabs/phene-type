@@ -83,7 +83,7 @@
 #       A source may state a member's own `<glyph>@width` (an override under R4
 #       or R5); that member is drawn at it and leaves the name's mean.
 #
-# overrides in this file: 87
+# overrides in this file: 88
 name: humanist
 version: 0
 seed: 0
@@ -522,6 +522,13 @@ cap_roles:
     weight: 0.837  # <- H_bar_weight_over_cap_stem 0.8375 (sans/humanist class mean, class
             # spread 0.3462 > tol 0.1)
   junction:
+    bowl_limb_gap: 1.95  # OVERRIDE row R_leg_root_gap_over_cap_stem; R5, a held reading inside
+                   # the class's band (2026-12-13): the humanist class roots the R's leg
+                   # 2.321 capital stems from the stem's centreline (sd 0.490, n 13) and
+                   # this build's leg roots at 1.95, which the row's own instrument reads
+                   # back as 1.997, -0.66 class sd (the ridge meeting at 0.496 of the ink
+                   # width against the class's 0.531, sd 0.054). A style within one class
+                   # sd of its column stands where it stood
     limb_gap: 1.95  # OVERRIDE no row; no row, as roles.junction.limb_gap
   shoulder:
     fall_weight: 1.0  # OVERRIDE no row; no row: as cap_roles.shoulder.rise_weight
