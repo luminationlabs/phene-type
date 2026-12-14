@@ -80,10 +80,8 @@ def test_the_instrument_reads_a_drawn_reach(arm_right, leg_right):
 
 def test_our_arm_reads_level_with_the_leg():
     """The arm's cut corner stands on the body's right limit, as the leg's
-    does.  The arm's end is authored a lattice step inboard of the limit,
-    where its level cut face would cross the limit, so the resolver brings
-    it further in until the face's corner lands on the limit, and the row
-    reads 1 (neutral-grotesque, renderer grotesque, its own seed)."""
+    does, and the row reads 1 (neutral-grotesque, renderer grotesque, its
+    own seed)."""
     got = probe_mod.read_build("neutral-grotesque", "grotesque")
     for measure in probe_mod.LANDED:
         assert got[measure] == pytest.approx(1.0, abs=0.0005), measure

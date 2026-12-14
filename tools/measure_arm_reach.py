@@ -8,8 +8,7 @@ The k's and the K's arm leave the stem at the knee and end on the x-height
 the arm's reach over the leg's holds within a few per cent at every width
 while the arm's angle falls as the letter widens (TEST-PLAN, decision of
 2026-11-30), so the reach is the arm's structure and the angle is what the
-knee and the width make of it.  Our descriptions end the arm
-``inboard(right)``; no row read where it ends.  This probe reads it on the
+knee and the width make of it.  No row read where the arm ends.  This probe reads it on the
 population's ink and lands it as two rows.
 
 The instrument
