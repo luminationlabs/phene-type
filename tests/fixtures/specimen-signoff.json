@@ -2,11 +2,11 @@
   "$schema_note": "The owner's sign-off on each shipped build's outlines, by charstring digest.  Written ONLY by tools/specimen_signoff.py --sign, after a person has looked at the sheet that tool writes; read by tests/test_specimen_signoff.py (release), which fails for every build whose tracked digest is not the signed one.  `whole` is the same digest build-digests.json records.  A signature is a statement a person makes; nothing here is a threshold.",
   "builds": {
     "demo-contrast/grotesque": {
-      "whole": "23f8d659effb9e0b39a957d8fbf9c6cb330141f7899bfba1b906e88c3dbb138e",
-      "sheet": "71ac3e410fdd2e1c22ce44266823c9df1ea822084fa558d7e7280e5a5c010575",
+      "whole": "1cbbac92da5dc13facacf85b68bed42d1962edb6ccca54f8ed3a20ff9e88635a",
+      "sheet": "d161842ab5e79205429d655d649b9d4001dae1348b5e026317681fd02ab3844d",
       "signed_by": "the owner",
-      "date": "2026-12-13",
-      "note": "Sheets of 2026-12-13: inside corners sharp, the K's and k's knees on their class's rows, the slab's a bowl bottom on its class's column."
+      "date": "2026-12-14",
+      "note": "Sheets of 2026-12-14: the R's leg root on its class's column."
     },
     "humanist/grotesque": {
       "whole": "a1699b3da205bf56376c3b455439e7930bac7567032ae0b7557b582adad9954c",
@@ -16,11 +16,11 @@
       "note": "Sheets of 2026-12-13: inside corners sharp, the K's and k's knees on their class's rows, the slab's a bowl bottom on its class's column."
     },
     "neutral-grotesque/grotesque": {
-      "whole": "bff7a489dd84ce8bb3c44194af9a1ad2687bdfcbbe7a90d6ed208ac824f412c7",
-      "sheet": "bce070805e03cb95e0af3369e4bdc7987ec1f41ad7209f6812ba9c388604bae0",
+      "whole": "2b08502eb74dd95880aba5cfcc09f5922eab1b01548db633d2a6027f19b6ccda",
+      "sheet": "6ab73b0bf4927afa3fa05be2b1e224ee370b816a48e74c9e185de72d0ee220c3",
       "signed_by": "the owner",
-      "date": "2026-12-13",
-      "note": "Sheets of 2026-12-13: inside corners sharp, the K's and k's knees on their class's rows, the slab's a bowl bottom on its class's column."
+      "date": "2026-12-14",
+      "note": "Sheets of 2026-12-14: the R's leg root on its class's column."
     },
     "serif-slab/serif": {
       "whole": "7575b7da9b850fb08218e2743362328d483d176f2522e65b5265d76e91775126",
@@ -30,18 +30,18 @@
       "note": "Sheets of 2026-12-13: inside corners sharp, the K's and k's knees on their class's rows, the slab's a bowl bottom on its class's column."
     },
     "test-double-storey/grotesque": {
-      "whole": "d30cb2703ddbd6f43623b6ff154ce1968162c438e1aa974ca497782cef4a70c5",
-      "sheet": "de4967c9a20904bdc735921c4a709fca41b30e6dfbb57ceb10f447a5d98631e5",
+      "whole": "a69723aede92e04e08dd0e394d48a6f8b347062fd3748c4485b36c1c32237cc9",
+      "sheet": "bde115607726ff0b8ef17acf297c0e205c3608f6b20d0abc0fa8a1c9ee56bdfb",
       "signed_by": "the owner",
-      "date": "2026-12-13",
-      "note": "Sheets of 2026-12-13: inside corners sharp, the K's and k's knees on their class's rows, the slab's a bowl bottom on its class's column."
+      "date": "2026-12-14",
+      "note": "Sheets of 2026-12-14: the R's leg root on its class's column."
     },
     "test-single-storey/grotesque": {
-      "whole": "98f58682c2043dd4de440bdca5195b3274e9f184b8489b93733c5c5f475230e1",
-      "sheet": "9bd24de08b3df200c196ba9c95583191a41a13672d3030015d59d3771eeab768",
+      "whole": "c4f3428883663bc5fce2a3f7f9b7583492f1d1a889469b959c1a1c0320199e26",
+      "sheet": "8ae2b1b7700d8ef8df4cab1453be1c568eedbff73a190ae2532033dcca08d269",
       "signed_by": "the owner",
-      "date": "2026-12-13",
-      "note": "Sheets of 2026-12-13: inside corners sharp, the K's and k's knees on their class's rows, the slab's a bowl bottom on its class's column."
+      "date": "2026-12-14",
+      "note": "Sheets of 2026-12-14: the R's leg root on its class's column."
     }
   }
 }
