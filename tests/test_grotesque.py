@@ -710,18 +710,22 @@ def test_b_the_m_second_springing_is_read_against_the_descent_it_stands_on(corpu
         name, first.ratio, second.ratio)
 
 
-def test_b_a_site_with_its_own_row_keeps_its_rows_reference(neutral, outlines):
-    """The R's leg root runs off a straight piece of its bowl, but its band
-    is read on a population row whose reference is the bowl's outer extreme;
-    the straight-run reading leaves it there (decision 2026-12-11), and since
-    2026-12-13 the reference is read there, the bowl's point farthest across
-    on the leg's side, where the farthest point from every node had stood on
-    the bowl's upper shoulder."""
-    glyph = neutral["R"]
+def test_b_a_site_with_its_own_row_keeps_its_rows_reference(resolved):
+    """The humanist R's leg root runs off a straight piece of its bowl, but
+    its band is read on a population row whose reference is the bowl's outer
+    extreme; the straight-run reading leaves it there (decision 2026-12-11),
+    and since 2026-12-13 the reference is read there, the bowl's point
+    farthest across on the leg's side, where the farthest point from every
+    node had stood on the bowl's upper shoulder.  Read on the humanist: since
+    2026-12-14 the grotesque R roots at its class's column, 2.956 capital
+    stems out, past the end of its bowl's level run (2.73), where no straight
+    piece is left for the rule to reach."""
+    glyph = resolved["humanist"]["R"]
+    contours = hygiene.clean(grotesque.render(glyph).contours, glyph=glyph)
     stem = float(glyph.style.stem_width)
     node = next(j for j in glyph.junctions if j.id == "leg.root")
     entry = next(e for e in junction_probe.measure_glyph(
-        glyph, outlines["R"], stem, style_class="sans/grotesque")
+        glyph, contours, stem, style_class="sans/humanist")
         if e.junction == "leg.root")
     assert entry.band_source == "curve-limb"
     side = junction_probe.WINDOW_STEMS * stem
@@ -731,7 +735,7 @@ def test_b_a_site_with_its_own_row_keeps_its_rows_reference(neutral, outlines):
     assert entry.reference_point not in (on_run, on_row)   # ... and the row's rule stands
     assert entry.reference_point == junction_probe._limb_reference_point(
         glyph, node, entry.window_centre, stem,
-        junction_probe._ink_band(outlines["R"], glyph.frame.overshoot))
+        junction_probe._ink_band(contours, glyph.frame.overshoot))
 
 
 #: DECISION, 2026-11-27 -- accepted ratchets,
@@ -859,8 +863,13 @@ def test_a_held_two_stroke_finding_only_comes_closer_to_its_band(corpus, name):
 #: the same dated decision (docs/TEST-PLAN.md section b, "Limbs leaving a
 #: curve, read where the row reads"): the row falls with contrast and the
 #: style's 0.52 lies under every face the band was read on.
+#: 2026-12-14: the grotesque genomes' R takes its class's column of
+#: R_leg_root_gap_over_cap_stem (2.956 capital stems; it stood at 1.95), and
+#: demo-contrast's root, further out along the bowl's return, reads
+#: 0.8680 -> 0.9238, toward its band and still under it (docs/TEST-PLAN.md
+#: section b, "The grotesque R's leg takes its class's column").
 CURVE_LIMB_FINDINGS: dict[str, dict[tuple[str, str], float]] = {
-    "demo-contrast": {("R", "leg.root"): 0.8680},
+    "demo-contrast": {("R", "leg.root"): 0.9238},
 }
 
 

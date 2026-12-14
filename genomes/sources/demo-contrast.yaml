@@ -35,18 +35,3 @@ target: genomes/shipped/demo-contrast.yaml
 
 axes:
   contrast: 0.8
-
-overrides:
-  # --- where the R's leg roots on its bowl, held (2026-12-13) -------------
-  cap_roles.junction.bowl_limb_gap:
-    value: 1.95
-    row: R_leg_root_gap_over_cap_stem
-    reason: "MEASURED, and held for one change (2026-12-13): the grotesque
-      class roots the R's leg 2.956 capital stems from the stem's centreline
-      (sd 0.616, n 15; 1.88-4.13) and this build's leg roots at the stated
-      1.95, which the row's own instrument reads back as 1.944, -1.64 class
-      sd (the ridge meeting at 0.473 of the ink width against the class's
-      0.603, sd 0.062).  A style outside one class sd of its column takes the
-      column, which moves this family's R (and nothing else); a shipped
-      outline moves in a change of its own, so the hold stands until that
-      one is signed off"

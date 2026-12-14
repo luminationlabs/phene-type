@@ -28,11 +28,12 @@ import measure_junction_ink as junction_ink  # noqa: E402
 ROW = "R_leg_root_gap_over_cap_stem"
 
 #: where each genome's R's leg roots, in capital stems from the stem's
-#: centreline: every one holds the 1.95 it rooted at under the shared limb
-#: gap (the grotesque genomes for one change, outside one class sd; the
-#: humanist, the slab and the transitional draft within one sd)
-BOUND = {"neutral-grotesque": 1.95, "demo-contrast": 1.95,
-         "test-single-storey": 1.95, "test-double-storey": 1.95,
+#: centreline: the grotesque genomes stood outside one class sd of their
+#: column at the shared limb gap's 1.95 and take it (2026-12-14, 2.956);
+#: the humanist, the slab and the transitional draft stand within one sd
+#: and hold the 1.95 they rooted at
+BOUND = {"neutral-grotesque": 2.956, "demo-contrast": 2.956,
+         "test-single-storey": 2.956, "test-double-storey": 2.956,
          "humanist": 1.95, "serif-slab": 1.95, "serif-transitional": 1.95}
 
 
@@ -63,19 +64,18 @@ def test_the_r_names_the_gap_of_a_limb_leaving_a_bowl():
 
 
 def test_the_gap_moves_the_r_alone_and_the_row_reads_it_back():
-    """At the grotesque column the leg roots where the row's instrument
-    reads the column back, within the control's 0.10 stems, and no glyph but
-    the R moves."""
+    """The grotesque genome roots its leg at its class's column, which the
+    row's instrument reads back within the control's 0.10 stems; at the 1.95
+    the shared limb gap gave it, only the R differs."""
     corpus = api.load_corpus()
     genome = api.load_genome("neutral-grotesque")
     column = round(_column(genome.style_class), 3)
-    held = api.build(corpus, genome, renderer="grotesque", seed=7, epoch=0)
-    moved = api.build(corpus, genome.with_params(
-        {"cap_roles.junction.bowl_limb_gap": column}),
+    assert genome.cap_roles["junction"]["bowl_limb_gap"] == pytest.approx(column)
+    bound = api.build(corpus, genome, renderer="grotesque", seed=7, epoch=0)
+    shared = api.build(corpus, genome.with_params(
+        {"cap_roles.junction.bowl_limb_gap": 1.95}),
         renderer="grotesque", seed=7, epoch=0)
-    assert sorted(n for n in held.outlines
-                  if held.outlines[n] != moved.outlines.get(n)) == ["R"]
-    got = junction_ink.read_root_ours(
-        "neutral-grotesque", "grotesque",
-        **{"cap_roles.junction.bowl_limb_gap": column})
+    assert sorted(n for n in bound.outlines
+                  if bound.outlines[n] != shared.outlines.get(n)) == ["R"]
+    got = junction_ink.read_root_ours("neutral-grotesque", "grotesque")
     assert got[ROW] == pytest.approx(column, abs=junction_ink.ROOT_CONTROL_STEMS)
