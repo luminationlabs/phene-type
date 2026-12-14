@@ -855,11 +855,12 @@ def test_a_held_two_stroke_finding_only_comes_closer_to_its_band(corpus, name):
 #: the site where the row reads the population -- the window at the ink's
 #: ridge meeting, the reference on the bowl at its outer extreme -- and the
 #: three grotesque-class builds read 1.0942, in band, and leave the table;
-#: demo-contrast reads 0.8680, further from the band, and is not re-pinned
-#: (docs/TEST-PLAN.md section b, "Limbs leaving a curve, read where the row
-#: reads").
+#: demo-contrast reads 0.8680 on the row's instrument and is held there by
+#: the same dated decision (docs/TEST-PLAN.md section b, "Limbs leaving a
+#: curve, read where the row reads"): the row falls with contrast and the
+#: style's 0.52 lies under every face the band was read on.
 CURVE_LIMB_FINDINGS: dict[str, dict[tuple[str, str], float]] = {
-    "demo-contrast": {("R", "leg.root"): 0.8863},
+    "demo-contrast": {("R", "leg.root"): 0.8680},
 }
 
 
