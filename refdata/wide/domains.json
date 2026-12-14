@@ -2154,6 +2154,33 @@
    "space": "ink",
    "subject": "R"
   },
+  "R_leg_root_gap_over_cap_stem": {
+   "axis": "h",
+   "cross_subject": false,
+   "domain": "length",
+   "note": "where the R's leg roots: its ridge line, fitted 0.6 to 2 stems out, crossed with the bowl's return line (else the meeting's height), from the stem's centreline at half the meeting's height, over the capital stem",
+   "reference": "the capital stem",
+   "space": "ink",
+   "subject": "R"
+  },
+  "R_leg_root_h_over_ink_width": {
+   "axis": "h",
+   "cross_subject": false,
+   "domain": "h-position",
+   "note": "where the R's leg leaves its bowl: the ridge meeting nearest the R_leg site's anchor (the node R_leg_root_density_ratio's window is centred on), its x from the ink box's left over the ink width",
+   "reference": "own ink width",
+   "space": "ink",
+   "subject": "R"
+  },
+  "R_leg_root_v_over_cap_height": {
+   "axis": "v",
+   "cross_subject": false,
+   "domain": "v-position",
+   "note": "where the R's leg leaves its bowl: the same ridge meeting's height over the cap height",
+   "reference": "cap height",
+   "space": "ink",
+   "subject": "R"
+  },
   "R_outline_nick_over_lc_stem": {
    "axis": "none",
    "cross_subject": false,

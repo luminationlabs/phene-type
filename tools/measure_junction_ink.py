@@ -68,9 +68,18 @@ Amended a fifth time 2026-12-06 (METHOD, "fifth amendment"): section b's
 junction density where the B's two bowls part at the waist.  No reading an
 earlier run landed changes.
 
+Amended a sixth time 2026-12-13 (METHOD, "sixth amendment"): where the R's
+leg leaves its bowl -- the ridge meeting the fourth amendment locates, over
+the ink width and over the cap height, and how far from the stem's
+centreline the leg's own line roots, in capital stems -- with a census of
+what the leg leaves (the stem, the bowl's join to it, or the bowl's return)
+and a control on our own builds.  No reading an earlier run landed changes.
+
     python tools/measure_junction_ink.py --check   # reproduction guard
     python tools/measure_junction_ink.py           # -> junction_ink.json
     python tools/measure_junction_ink.py --ours    # our five shipped builds
+    python tools/measure_junction_ink.py --root    # sixth amendment: by class
+                                                   # and subclass, and our builds
 
 The rows reach ``verdicts.json`` through ``tools/regenerate_evidence.py``.
 """
@@ -164,6 +173,24 @@ _CROSS_DENSITY = frozenset(prefix for prefix, _ch, expect, _a in SITES if expect
 #: the ridge meeting is sought nearest to (the R_leg site's own)
 R_ROOT = "R_leg_root_density_ratio"
 R_ROOT_ANCHOR = (0.45, 0.45)
+
+#: where the R's leg leaves its bowl (sixth amendment, 2026-12-13): the ridge
+#: meeting R_ROOT is read at, over the ink width and over the cap height, and
+#: where the leg's own line roots, from the stem's centreline in capital stems
+R_ROOT_H = "R_leg_root_h_over_ink_width"
+R_ROOT_V = "R_leg_root_v_over_cap_height"
+R_ROOT_GAP = "R_leg_root_gap_over_cap_stem"
+#: the leg is the meeting's one arm running down (its direction's y under
+#: -LEG_DOWN) and to the right (its x over LEG_RIGHT); the bowl's return is an
+#: arm running left within RETURN_DEG of level
+LEG_DOWN, LEG_RIGHT, RETURN_DEG = 0.3, 0.15, 30.0
+#: the stem is the leftmost ink run at STEM_AT of the meeting's height, read
+#: where it is narrower than STEM_ALONE capital stems (the stem alone)
+STEM_AT, STEM_ALONE = 0.5, 1.6
+#: the census: the leg's line roots on the STEM where it stands at or inside
+#: the stem's right edge, on the JOIN of the bowl to the stem within
+#: JOIN_STEMS of it, and on the bowl's RETURN further out
+JOIN_STEMS = 1.0
 
 #: the B's waist fork (fifth amendment, 2026-12-06): the row
 B_FORK = "B_waist_fork_density_ratio"
@@ -644,7 +671,8 @@ LANDED: Tuple[str, ...] = tuple(
     f"{prefix}_{reading}" for prefix, _ch, _own in DENSITY_SITES
     if prefix not in _CROSS_DENSITY for reading in ("angle_deg", "density_ratio")
 ) + tuple(f"{prefix}_density_ratio" for prefix, _ch, _own in DENSITY_SITES
-          if prefix in _CROSS_DENSITY and prefix != "four_cross") + (R_ROOT, B_FORK)
+          if prefix in _CROSS_DENSITY and prefix != "four_cross") + (R_ROOT, B_FORK) + (
+    R_ROOT_H, R_ROOT_V, R_ROOT_GAP)
 
 METHOD: Dict[str, str] = {
     "conventions": (
@@ -844,6 +872,38 @@ METHOD: Dict[str, str] = {
         "window of it, and the reference on the through stroke at its outer "
         "extreme, on its centreline.  The band holds the B's waist only, the site this "
         "row was read at; any other keeps the limits it had."),
+    "sixth amendment (2026-12-13)": (
+        "three readings added where the R's leg leaves its bowl, at the node "
+        "the fourth amendment locates (the ridge meeting nearest the R_leg "
+        "site's anchor, 0.45 / 0.45 of the ink box, within 2.5 capital "
+        "stems), so that the place and section b's window are one point: "
+        "`R_leg_root_h_over_ink_width`, the node's x from the ink box's left "
+        "over the ink width; `R_leg_root_v_over_cap_height`, its height over "
+        "the cap height (the H's, measure_wide's); and "
+        "`R_leg_root_gap_over_cap_stem`, where the leg's own line roots, from "
+        "the stem's centreline, in capital stems -- the quantity a "
+        "description's `meets: seat: along` states as its gap.  The leg is "
+        "the node's one arm whose fitted direction runs down (y under -0.3) "
+        "and right (x over 0.15); its line is the arm's ridge fitted 0.6 to "
+        "2.0 stems out, as every arm's here.  It roots where that line "
+        "crosses the line of the bowl's return, the node's arm running left "
+        "within 30 degrees of level, where the node carries one, else where "
+        "it crosses the node's own height.  The stem's centreline is the "
+        "middle of the leftmost ink run at half the node's height, read only "
+        "where that run is narrower than 1.6 capital stems (the stem alone, "
+        "the leg clear of it).  A face with no node, no single leg arm or no "
+        "stem run so read is absent from the rows that need it.  The census "
+        "(the sidecar, not landed): the leg's line roots on the STEM where it "
+        "stands at or inside the stem run's right edge, on the bowl's JOIN "
+        "to the stem within one capital stem outside it, and on the bowl's "
+        "RETURN further out; reported as each class's share.  The control, "
+        "set before the population was read: on our own builds (renderer "
+        "per genome, seed 7) the gap row reads back the gap the build "
+        "states (`cap_roles.junction.limb_gap`) within 0.10 stems, at the "
+        "shipped value and with the gap moved to 1.5 and 2.5 stems on "
+        "neutral-grotesque; a build whose root stands on its bowl's turn "
+        "rather than its level return is reported, not counted, since the "
+        "gap is read along the host and the row across."),
     "the decision rule": (
         "pre-registered 2026-12-04 before the population was read (module "
         "docstring): per style class, N = median control - median least "
@@ -915,6 +975,24 @@ DOMAINS[R_ROOT] = {
              "outer extreme"),
     "reference": "the same window on the bowl, at its outer extreme",
     "space": "ink", "subject": "R"}
+DOMAINS[R_ROOT_H] = {
+    "axis": "h", "cross_subject": False, "domain": "h-position",
+    "note": ("where the R's leg leaves its bowl: the ridge meeting nearest the R_leg "
+             "site's anchor (the node R_leg_root_density_ratio's window is centred "
+             "on), its x from the ink box's left over the ink width"),
+    "reference": "own ink width", "space": "ink", "subject": "R"}
+DOMAINS[R_ROOT_V] = {
+    "axis": "v", "cross_subject": False, "domain": "v-position",
+    "note": ("where the R's leg leaves its bowl: the same ridge meeting's height over "
+             "the cap height"),
+    "reference": "cap height", "space": "ink", "subject": "R"}
+DOMAINS[R_ROOT_GAP] = {
+    "axis": "h", "cross_subject": False, "domain": "length",
+    "note": ("where the R's leg roots: its ridge line, fitted 0.6 to 2 stems out, "
+             "crossed with the bowl's return line (else the meeting's height), from "
+             "the stem's centreline at half the meeting's height, over the capital "
+             "stem"),
+    "reference": "the capital stem", "space": "ink", "subject": "R"}
 DOMAINS[B_FORK] = {
     "axis": "none", "cross_subject": False, "domain": "ratio",
     "note": ("TEST-PLAN section b's junction density where the B's two bowls part at "
@@ -1020,6 +1098,18 @@ EXPECTED: Dict[str, Dict[str, float]] = {'B_waist_fork_density_ratio': {'geometr
                               'grotesque-representative': 1.220694,
                               'humanist-representative': 1.093733,
                               'serif-representative': 0.611025},
+ 'R_leg_root_gap_over_cap_stem': {'geometric-representative': 3.82307,
+                                  'grotesque-representative': 2.70102,
+                                  'humanist-representative': 1.858156,
+                                  'serif-representative': 2.036976},
+ 'R_leg_root_h_over_ink_width': {'geometric-representative': 0.62008,
+                                 'grotesque-representative': 0.60396,
+                                 'humanist-representative': 0.470864,
+                                 'serif-representative': 0.500327},
+ 'R_leg_root_v_over_cap_height': {'geometric-representative': 0.435811,
+                                  'grotesque-representative': 0.440878,
+                                  'humanist-representative': 0.459797,
+                                  'serif-representative': 0.494995},
  'R_leg_through_least_width_ratio': {'geometric-representative': 0.922222,
                                      'serif-representative': 0.501299},
  'T_tee_angle_deg': {'geometric-representative': 90.0,
@@ -1258,6 +1348,7 @@ def measure_face(profile) -> Dict[str, object]:
     density = b_fork_density(profile)
     if density is not None:
         out[B_FORK] = round(density, 6)
+    out.update(r_root_place(profile.g("R"), profile.cap_stem, profile.cap))
     for prefix, reason in why.items():
         out[f"{prefix}_not_read"] = reason
     return out
@@ -1298,6 +1389,67 @@ def r_root_density(profile) -> Optional[float]:
     if den <= 0.0:
         return None
     return js._coverage(gg, node[0], node[1], side) / den
+
+
+def r_root_place(gg, stem: float, cap: float) -> Dict[str, object]:
+    """Where the R's leg leaves its bowl (METHOD, "sixth amendment"): the
+    ridge meeting the fourth amendment's window is centred on, over the ink
+    width and the cap height; where the leg's line roots, from the stem's
+    centreline in stems; and the census word.  Empty where no node is found."""
+    out: Dict[str, object] = {}
+    if gg is None or gg.bounds is None or not stem or not cap:
+        return out
+    x0, y0, x1, y1 = gg.bounds
+    if x1 - x0 <= 0 or y1 - y0 <= 0:
+        return out
+    g = Glyph(gg, stem)
+    clusters = _clusters(g)
+    if not clusters:
+        return out
+    point = np.array((x0 + R_ROOT_ANCHOR[0] * (x1 - x0), y0 + R_ROOT_ANCHOR[1] * (y1 - y0)))
+    best = min(clusters, key=lambda c: float(np.hypot(*(c["pos"] - point))))
+    if np.hypot(*(best["pos"] - point)) > ANCHOR_STEMS * stem:
+        return out
+    node = best["pos"]
+    out[R_ROOT_H] = round(float((node[0] - x0) / (x1 - x0)), 6)
+    out[R_ROOT_V] = round(float(node[1] / cap), 6)
+    legs, returns = [], []
+    level = math.cos(math.radians(RETURN_DEG))
+    for bi, forward in best["arms"]:
+        pts = _arm_points(g, bi, forward, node)
+        fit = _direction(pts, stem) if len(pts) else None
+        if fit is None:
+            continue
+        centre, d = fit
+        if d[1] < -LEG_DOWN and d[0] > LEG_RIGHT:
+            legs.append(fit)
+        elif d[0] < -level:
+            returns.append(fit)
+    if len(legs) != 1:
+        out["_R_leg_root_not_read"] = f"{len(legs)} leg arm(s)"
+        return out
+    centre, d = legs[0]
+    root = None
+    if len(returns) == 1:
+        root = _intersect(centre, d, returns[0][0], returns[0][1])
+        out["_R_leg_root_on"] = "return line"
+    if root is None:
+        t = (node[1] - centre[1]) / d[1]
+        root = centre + t * d
+        out["_R_leg_root_on"] = "node height"
+    out["_R_leg_line_root"] = [round(float(v), 3) for v in root]
+    out["_R_leg_line_root_h"] = round(float((root[0] - x0) / (x1 - x0)), 6)
+    runs = mw.runs_at(gg, STEM_AT * float(node[1]))
+    if not runs or runs[0][1] - runs[0][0] >= STEM_ALONE * stem:
+        out["_R_leg_root_not_read"] = "no stem run alone"
+        return out
+    lo, hi = runs[0]
+    out[R_ROOT_GAP] = round(float((root[0] - 0.5 * (lo + hi)) / stem), 6)
+    clear = float((root[0] - hi) / stem)
+    out["_R_leg_root_clear_stems"] = round(clear, 4)
+    out["_R_leg_root_leaves"] = ("stem" if clear <= 0.0 else
+                                 "join" if clear <= JOIN_STEMS else "return")
+    return out
 
 
 def b_notch(gg) -> Optional[Tuple[float, float]]:
@@ -1461,7 +1613,94 @@ def _ours_main() -> int:
     return 0
 
 
+#: the sixth amendment's control and read-back: (name, renderer, genome)
+ROOT_OURS: Tuple[Tuple[str, str, str], ...] = (
+    ("neutral-grotesque", "grotesque", "neutral-grotesque"),
+    ("humanist", "grotesque", "humanist"),
+    ("demo-contrast", "grotesque", "demo-contrast"),
+    ("test-single-storey", "grotesque", "test-single-storey"),
+    ("test-double-storey", "grotesque", "test-double-storey"),
+    ("serif-slab", "serif", "serif-slab"),
+    ("serif-transitional", "serif",
+     os.path.join(probe.ROOT, "genomes", "draft", "serif-transitional.yaml")),
+)
+#: the control's moved gaps, on the first of ROOT_OURS
+ROOT_CONTROL_GAPS = (1.5, 2.5)
+ROOT_CONTROL_STEMS = 0.10
+
+
+def read_root_ours(genome: str, renderer: str, seed: int = 7, **params) -> Dict[str, object]:
+    """The sixth amendment's readings off one of our builds, with the gap the
+    build states and the leg root's own place (``_stated_*``)."""
+    from phene_type import api
+    corpus = api.load_corpus()
+    g = api.load_genome(genome)
+    if params:
+        g = g.with_params(params)
+    result = api.build(corpus, g, renderer=renderer, seed=seed, epoch=0, glyphs=["R"])
+    geometry = Outline(result.outlines["R"])
+    glyph = result.resolved["R"]
+    stem = float(glyph.style.stem_width)
+    out = r_root_place(geometry, stem, float(g.metrics["cap_height"]))
+    x0, _y0, x1, _y1 = geometry.bounds
+    for junction in glyph.junctions:
+        if junction.id == "leg.root":
+            out["_stated_root_h"] = round((junction.position[0] - x0) / (x1 - x0), 6)
+    out["_stated_gap"] = float(g.cap_roles.get("junction", {}).get(
+        "limb_gap", g.roles.get("junction", {}).get("limb_gap", float("nan"))))
+    return out
+
+
+def _root_main() -> int:
+    """Each sixth-amendment row by class and by serif subclass, the census,
+    and the control and read-back on our own builds."""
+    import json
+    import statistics
+    faces = json.loads(open(os.path.join(probe.WIDE, "faces.json")).read())
+    sweep = PROBE.sweep()
+    groups: Dict[str, List[Dict[str, object]]] = {}
+    for label, row in sweep.measures.items():
+        klass = sweep.classes[label]
+        groups.setdefault(klass, []).append(row)
+        if klass == "serif":
+            groups.setdefault(f"serif/{faces.get(label, {}).get('style')}", []).append(row)
+    for measure in (R_ROOT_H, R_ROOT_V, R_ROOT_GAP, "_R_leg_line_root_h"):
+        print(measure)
+        for group, rows in sorted(groups.items()):
+            vals = sorted(float(r[measure]) for r in rows if measure in r)
+            if vals:
+                sd = statistics.stdev(vals) if len(vals) > 1 else 0.0
+                print(f"  {group:22s} mean {statistics.mean(vals):.4f} sd {sd:.4f} "
+                      f"n {len(vals):2d}  {vals[0]:.3f} to {vals[-1]:.3f}")
+    print("what the leg leaves (census)")
+    for group, rows in sorted(groups.items()):
+        words = [r.get("_R_leg_root_leaves") for r in rows]
+        read = [w for w in words if w]
+        if read:
+            print(f"  {group:22s} n {len(read):2d}  " + "  ".join(
+                f"{w} {sum(1 for x in read if x == w) / len(read):.2f}"
+                for w in ("stem", "join", "return")))
+    print("our builds (seed 7)")
+    for name, renderer, genome in ROOT_OURS:
+        got = read_root_ours(genome, renderer)
+        print(f"  {name:20s} {renderer:9s} " + "  ".join(
+            f"{k} {got[k]:.4f}" for k in (R_ROOT_H, R_ROOT_V, R_ROOT_GAP,
+                                          "_stated_root_h", "_stated_gap")
+            if k in got) + f"  leaves {got.get('_R_leg_root_leaves')}")
+    name, renderer, genome = ROOT_OURS[0]
+    print(f"control: {name}, the gap moved")
+    for gap in ROOT_CONTROL_GAPS:
+        got = read_root_ours(genome, renderer, **{"cap_roles.junction.limb_gap": gap})
+        miss = float(got.get(R_ROOT_GAP, float("nan"))) - gap
+        print(f"  gap {gap:.2f}: reads {got.get(R_ROOT_GAP)}  miss {miss:+.4f} "
+              f"({'within' if abs(miss) <= ROOT_CONTROL_STEMS else 'OUTSIDE'} "
+              f"{ROOT_CONTROL_STEMS} stems)")
+    return 0
+
+
 if __name__ == "__main__":
     if "--ours" in sys.argv:
         raise SystemExit(_ours_main())
+    if "--root" in sys.argv:
+        raise SystemExit(_root_main())
     raise SystemExit(PROBE.main())

@@ -35,10 +35,10 @@ def _n(rows, measure, klass):
 
 
 def test_the_probe_lands_its_rows(rows):
-    """Forty-nine rows; the t's and f's crossings, the k's and K's arms, the
+    """Fifty-two rows; the t's and f's crossings, the k's and K's arms, the
     R's leg and the E's and F's tee densities are read on too few faces to
     clear the population bar."""
-    assert len(rows) == 49
+    assert len(rows) == 52
     assert rows["B_waist_fork_density_ratio"]["n"] == 72
     assert rows["R_leg_root_density_ratio"]["n"] == 71
     assert rows["x_cross_density_ratio"]["n"] == 69
@@ -46,6 +46,22 @@ def test_the_probe_lands_its_rows(rows):
     assert rows["plus_cross_stem_least_width_ratio"]["n"] == 64
     assert rows["four_cross_stem_least_width_ratio"]["n"] == 51
     assert "t_cross_stem_least_width_ratio" not in rows
+    for measure in ("R_leg_root_h_over_ink_width", "R_leg_root_v_over_cap_height",
+                    "R_leg_root_gap_over_cap_stem"):
+        assert rows[measure]["n"] == 71, measure
+
+
+def test_the_r_leg_roots_off_its_bowl_further_out_in_a_grotesque(rows):
+    """Sixth amendment (2026-12-13): where the R's leg leaves its bowl.  The
+    grotesque class roots it furthest from the stem, the serif class
+    nearest, in the ink width and in capital stems alike."""
+    h = rows["R_leg_root_h_over_ink_width"]["classes"]
+    gap = rows["R_leg_root_gap_over_cap_stem"]["classes"]
+    for cells in (h, gap):
+        assert cells["sans/grotesque"]["mean"] == max(c["mean"] for c in cells.values())
+        assert cells["serif"]["mean"] < cells["sans/geometric"]["mean"]
+    assert gap["sans/grotesque"]["mean"] == pytest.approx(2.956, abs=0.001)
+    assert gap["serif"]["mean"] == pytest.approx(2.159, abs=0.001)
 
 
 def test_the_control_reads_a_plain_stem_as_plain(rows):
