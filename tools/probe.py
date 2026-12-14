@@ -793,6 +793,10 @@ PROBES: Tuple[Spec, ...] = (
          "branch crotches (the n h m r springing notch, the R's leg, the "
          "K's and k's V), as the radius of the circular fillet that cuts "
          "the corner as far"),
+    Spec("measure_arm_reach", ("arm-reach",),
+         "how far the k's and K's arm reaches against the leg: the arm's "
+         "rightmost ink near the x-height (cap height) over the leg's near "
+         "the baseline"),
 )
 
 

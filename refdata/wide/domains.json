@@ -1337,6 +1337,15 @@
    "space": "centreline",
    "subject": "K"
   },
+  "K_arm_reach_over_leg_reach": {
+   "axis": "h",
+   "cross_subject": false,
+   "domain": "right-reach-ratio",
+   "note": "the K's arm's rightmost ink from 0.85 of the cap height to the ink top, over its leg's rightmost ink from the ink bottom to 0.15 of the cap height, both from the ink left",
+   "reference": "the K's leg reach",
+   "space": "ink",
+   "subject": "K"
+  },
   "K_arm_shear_plane_deg": {
    "axis": "none",
    "cross_subject": false,
@@ -8284,6 +8293,15 @@
    "note": "the direction of the stroke's CENTRELINE, ccw from +x travelling upward; an ink-edge angle is a different number on a modulated face",
    "reference": "degrees (no denominator)",
    "space": "centreline",
+   "subject": "k"
+  },
+  "k_arm_reach_over_leg_reach": {
+   "axis": "h",
+   "cross_subject": false,
+   "domain": "right-reach-ratio",
+   "note": "the k's arm's rightmost ink from 0.85 of the x-height to the ink top, over its leg's rightmost ink from the ink bottom to 0.15 of the x-height, both from the ink left",
+   "reference": "the k's leg reach",
+   "space": "ink",
    "subject": "k"
   },
   "k_arm_shear_plane_deg": {

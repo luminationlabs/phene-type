@@ -143,6 +143,7 @@ refdata/wide/open_tail.json
 refdata/wide/comma_tail.json
 refdata/wide/bowl_modulation.json
 refdata/wide/crotch_radius.json
+refdata/wide/arm_reach.json
 # per-font tables, regenerated locally by their probe.
 refdata/wide/corner-orientation.json
 refdata/wide/terminal-cut.json
