@@ -99,9 +99,7 @@ def _neutral(measure: str) -> float:
 def _genomes():
     from phene_type import api
 
-    names = list(api.shipped_genomes())
-    drafts = sorted((ROOT / "genomes" / "draft").glob("*.yaml"))
-    return [api.load_genome(n) for n in names] + [api.load_genome(p) for p in drafts]
+    return [api.load_genome(n) for n in api.shipped_genomes()]
 
 
 def test_the_descriptions_place_the_arm_end_from_its_row():
@@ -114,9 +112,9 @@ def test_the_descriptions_place_the_arm_end_from_its_row():
 
 
 def test_every_genome_holds_its_arm_on_the_limit():
-    """Every shipped and draft genome holds a reach of zero (the delta takes
-    the neutral off), so the arm stands where it was drawn before the reach
-    was a freedom.  A genome that takes its column changes this test."""
+    """Every shipped genome holds a reach of zero (the delta takes the
+    neutral off), so the arm stands where it was drawn before the reach was
+    a freedom.  A shipped genome that takes its column changes this test."""
     for genome in _genomes():
         for feature, row in (("arm_inset", "k_arm_reach_over_leg_reach"),
                              ("cap_arm_inset", "K_arm_reach_over_leg_reach")):
@@ -144,3 +142,25 @@ def test_the_inset_reads_back_at_the_column():
                                genome=genome.with_params(params), validate="none")
     assert got["k_arm_reach_over_leg_reach"] == pytest.approx(k_col, abs=0.005)
     assert got["K_arm_reach_over_leg_reach"] == pytest.approx(K_col, abs=0.005)
+
+
+def test_the_transitional_draft_takes_its_column():
+    """Decision 2026-12-14: the draft stood outside one class sd of its
+    column and takes it -- the k at the neutral (R0's 72-face mean), the K at
+    the serif class's mean -- and its k and K read back within one class sd
+    (renderer serif; the slabs stand past the body, so both read long)."""
+    from phene_type import api
+
+    genome = api.load_genome(ROOT / "genomes" / "draft" / "serif-transitional.yaml")
+    assert "arm_inset" not in genome.tunables
+    data = json.loads((ROOT / "refdata" / "wide" / "verdicts.json")
+                      .read_text("utf-8"))
+    rows = {r["measure"]: r for r in data if r.get("batch") == "arm-reach"}
+    K_col = rows["K_arm_reach_over_leg_reach"]["classes"]["serif"]["mean"]
+    assert genome.tunables["cap_arm_inset"].delta == pytest.approx(
+        round((1 - K_col) - _neutral("K_arm_reach_over_leg_reach"), 3))
+    got = probe_mod.read_build("serif-transitional", "serif", genome=genome)
+    for measure, column in (("k_arm_reach_over_leg_reach", rows["k_arm_reach_over_leg_reach"]["mean"]),
+                            ("K_arm_reach_over_leg_reach", K_col)):
+        sd = rows[measure]["classes"]["serif"]["sd"]
+        assert abs(got[measure] - column) < sd, measure

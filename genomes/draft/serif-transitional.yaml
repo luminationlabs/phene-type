@@ -662,18 +662,13 @@ tunables:
               # class mean, class spread 0.0351 > tol 0.03)
   arch_end: +0.002  # <- question_arch_left_terminal_v_over_cap_height: neutral 0.774 ->
             # 0.7759 (serif class mean, class spread 0.0856 > tol 0.03)
-  arm_inset: beyond-observed(-0.05)  # OVERRIDE row k_arm_reach_over_leg_reach; MEASURED, and held for one
-             # change (2026-12-14): the delta is the row's neutral, 0.050, taken off: a
-             # reach of zero, so the k's arm ends ON the right limit, level with its
-             # leg, where it has always been drawn; every outline byte-identical. It
-             # stands beyond every face the row read (the population's longest k arm
-             # reaches 0.998 of its leg). The row's instrument reads it 1.000 (renderer
-             # serif, the genome's own seed) against the column, the 72-face mean 0.950
-             # (the class means spread 0.026, under the row's tolerance of 0.03); the
-             # serif class reads 0.943 (sd 0.021, n 34; the transitional subclass
-             # 0.946), so this build stands +2.32 class sd from its column. A style
-             # outside one class sd of its column takes the column; the draft takes it
-             # in a change of its own
+  # arm_inset: NOT STATED (override)
+  #   the column (2026-12-14): the row's 72-face mean 0.950 is R0's column
+  #   for every class (the class means spread 0.026, under the row's
+  #   tolerance of 0.03), and it is the neutral, so the dial is left unset.
+  #   On the limit this draft's k read 1.000, +2.32 serif class sd (0.943,
+  #   sd 0.021) from it; at the column it reads 0.962 (renderer serif, seed
+  #   7), the slabs standing past the body
   ascender_height: -0.01  # <- t_ascender_over_x_height: neutral 1.279 -> 1.2694 (serif class mean,
                    # class spread 0.0355 > tol 0.03)
   asciicircum@apex: +0.009  # <- asciicircum_apex_over_cap_height: neutral 0.986 -> 0.9951 (serif
@@ -762,15 +757,11 @@ tunables:
                  # mean, class spread 0.1885 > tol 0.03)
   c@upper_swell: +0.057  # <- c_upper_terminal_swell_over_lc_stem: neutral 0.972 -> 1.0290 (serif
                  # class mean, class spread 0.1469 > tol 0.1)
-  cap_arm_inset: -0.044  # OVERRIDE row K_arm_reach_over_leg_reach; MEASURED, and held for one
-                 # change (2026-12-14): the delta is the row's neutral, 0.044, taken off: a
-                 # reach of zero, so the K's arm ends ON the right limit, level with its
-                 # leg, where it has always been drawn; every outline byte-identical. The
-                 # row's instrument reads it 1.000 (renderer serif, the genome's own seed)
-                 # against the column, the serif class's mean 0.944 (sd 0.028, n 34; the
-                 # transitional subclass 0.941): +1.99 class sd. A style outside one class
-                 # sd of its column takes the column; the draft takes it in a change of its
-                 # own
+  cap_arm_inset: +0.012  # OVERRIDE row K_arm_reach_over_leg_reach; the column (2026-12-14): the
+                 # serif class's mean 0.944 (sd 0.028, n 34), an inset of 0.056 against the
+                 # neutral 0.044, restated so the slab's hold does not reach this draft. On
+                 # the limit this draft's K read 1.000, +1.99 class sd; at the column it
+                 # reads 0.955 (renderer serif, seed 7)
   cap_joint_height: +0.002  # <- K_joint_height_over_body_height: neutral 0.56 -> 0.5619 (serif class
                     # mean, class spread 0.0371 > tol 0.03)
   comma@tail_direction: -11.668  # <- comma_tail_cut_plane_deg: neutral -130.7 -> -142.3284 (serif class
