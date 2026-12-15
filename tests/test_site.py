@@ -347,16 +347,21 @@ def test_the_weight_knob_is_both_stem_weights_times_one_number():
 
 
 def test_a_font_leaves_out_a_glyph_the_engine_cannot_draw_and_says_so():
-    """At 1.4 times its weight, the top of the knob, the neutral grotesque's
-    caret does not resolve (renderer grotesque, seed 0); the font is built
-    without it, and with every other glyph."""
-    report = playground.font_report("neutral-grotesque",
-                                    {"playground.weight": 1.4})
-    assert report["omitted"] == ["^"]
+    """At the top of its turn-height dial (+0.288) the slab's f does not
+    resolve (renderer serif, seed 0: its ink pass does not converge, a
+    residual of 0.057 frame units); the font is built without it, and with
+    every other glyph.  The neutral grotesque's caret, which at 1.4 times its
+    weight took five ink passes and was left out under the cap of four,
+    draws since the cap is eight (2026-12-14)."""
+    report = playground.font_report("serif-slab",
+                                    {"tunables.f@turn_height": 0.288})
+    assert report["omitted"] == ["f"]
     font = TTFont(io.BytesIO(report["bytes"]))
-    assert "asciicircum" not in font.getGlyphOrder()
+    assert "f" not in font.getGlyphOrder()
     assert len(font.getGlyphOrder()) == len(corpus().characters)
-    assert playground.font_report("neutral-grotesque", {})["omitted"] == []
+    assert playground.font_report("serif-slab", {})["omitted"] == []
+    assert playground.font_report("neutral-grotesque",
+                                  {"playground.weight": 1.4})["omitted"] == []
 
 
 # ---------------------------------------------------------------------------

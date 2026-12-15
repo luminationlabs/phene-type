@@ -2785,8 +2785,12 @@ def _build_all(glyph: _Glyph, *, collect: bool = False) -> None:
 
 #: §3.4/§3.5's convergence contract: a third pass of the existing two-pass
 #: inset machinery, monotone for the superellipse family, ≤3 iterations.
-#: Failure to converge is a resolver error, never silence (§3.5).
-_INK_ITERATIONS = 4
+#: Failure to converge is a resolver error, never silence (§3.5).  The loop
+#: stops at convergence, so the cap only decides how long a slow glyph may
+#: take before it is refused: 8 since 2026-12-14, when the k's arm placed by
+#: its inset at the heavy, narrow corners of the playground's knobs (weight
+#: 1.4 with width 0.7 or 1.3) took 5 passes against the 4 the cap allowed.
+_INK_ITERATIONS = 8
 #: Measured ink extremes equal authored ink() values within this many frame
 #: units.
 _INK_TOLERANCE = 0.005

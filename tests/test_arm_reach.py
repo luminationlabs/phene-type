@@ -164,3 +164,36 @@ def test_the_transitional_draft_takes_its_column():
                             ("K_arm_reach_over_leg_reach", K_col)):
         sd = rows[measure]["classes"]["serif"]["sd"]
         assert abs(got[measure] - column) < sd, measure
+
+
+def test_a_heavy_narrow_k_takes_more_than_four_ink_passes(monkeypatch):
+    """The ink pass stops at convergence and refuses a glyph that has not
+    converged by its cap (``resolve._INK_ITERATIONS``, 8 since 2026-12-14).
+    The k's arm placed by its inset at the grotesque column, at the heavy,
+    narrow corner of the playground's knobs (weight 1.4, width 0.7, x-height
+    362), takes five passes: it builds under the cap and is refused under
+    the 4 the cap allowed before."""
+    import importlib.util
+
+    from phene_type import api
+    from phene_type.resolver import resolve
+
+    spec = importlib.util.spec_from_file_location(
+        "arm_reach_playground", ROOT / "site" / "py" / "playground.py")
+    playground = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(playground)
+    corner = {"playground.weight": 1.4, "widths.scale": 0.7, "metrics.x_height": 362}
+    genome = playground._genome("neutral-grotesque", playground._key(corner))
+    genome = genome.with_params({"tunables.arm_inset": 0.0,
+                                 "tunables.cap_arm_inset": -0.008})
+    corpus = api.load_corpus()
+
+    def build():
+        return api.build(corpus, genome, renderer="grotesque", seed=0, epoch=0,
+                         glyphs=["k"], validate="none")
+
+    assert resolve._INK_ITERATIONS == 8
+    build()
+    monkeypatch.setattr(resolve, "_INK_ITERATIONS", 4)
+    with pytest.raises(resolve.ResolveError, match="did not converge in 4 passes"):
+        build()

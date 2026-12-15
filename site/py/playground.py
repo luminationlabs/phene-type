@@ -69,7 +69,8 @@ WEIGHT = "playground.weight"
 WEIGHT_DRIVES = ("weights.stem", "weights.cap_stem")
 #: The top of the range is where the engine still draws every letter of every
 #: shipped style: past 1.4 an f, a j or a g stops resolving on one style or
-#: another, and from about 1.2 the caret already has (see :func:`font_report`).
+#: another.  The caret, which from about 1.2 took more ink passes than the
+#: resolver allowed, draws to 1.4 since the cap is eight (2026-12-14).
 WEIGHT_RANGE = (0.4, 1.4)
 
 #: Dials shown as the main knobs after the style's own axes, when it has them.

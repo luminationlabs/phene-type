@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **The ink pass may take eight passes (2026-12-14).** The pass stops at convergence and refuses a glyph that has not converged by its cap, so every glyph that converged under four is drawn as before (every build byte-identical). Raised from four to eight: the caret at 1.4 times the weight took five, and is no longer left out of the playground's font there; the k's arm placed by its inset at the heavy, narrow corners of the knobs takes five.
+
 - **The transitional draft's k and K arms take their column (2026-12-14).** The draft stood +2.32 (k) and +1.99 (K) serif class sd from its columns with both arms on the right limit; it takes them (the k at the 72-face mean 0.950, the K at the serif class's 0.944) and reads back 0.962 and 0.955 under `serif`, the slabs standing past the body. Only the k and K move, by at most 25 and 31 units; their advances narrow 9 and 16 units and 58 kern pairs move under `serif`. Tier 2 rises on both (k 0.3896 -> 0.3907 soft IoU, K 0.3051 -> 0.3146); no shipped build moves.
 
 - **The k's and K's arm end placed from its row (2026-12-14).** The arm's end stands `ink_inset(right, dof(arm_inset))` in from the right limit (the K's `cap_arm_inset`), the inset one less the arm's reach over the leg's (`k_arm_reach_over_leg_reach`, `K_arm_reach_over_leg_reach`, through the ledger's derive); `tools/generate_genomes.py` binds it by class under R0 and R3. Every genome holds a reach of zero, the limit where its arm is drawn, so every build is byte-identical. Every build stands outside one class sd of its column (k +1.08 to +3.18, K +1.25 to +1.99): the shipped styles are held pending sign-off, with their evidence in `docs/PLAN.md`.
