@@ -2,46 +2,46 @@
   "$schema_note": "The owner's sign-off on each shipped build's outlines, by charstring digest.  Written ONLY by tools/specimen_signoff.py --sign, after a person has looked at the sheet that tool writes; read by tests/test_specimen_signoff.py (release), which fails for every build whose tracked digest is not the signed one.  `whole` is the same digest build-digests.json records.  A signature is a statement a person makes; nothing here is a threshold.",
   "builds": {
     "demo-contrast/grotesque": {
-      "whole": "1cbbac92da5dc13facacf85b68bed42d1962edb6ccca54f8ed3a20ff9e88635a",
-      "sheet": "d161842ab5e79205429d655d649b9d4001dae1348b5e026317681fd02ab3844d",
+      "whole": "733dc8a40e6ee8b40a22318a683b08f514f809b07f1cc30bac6114bdc1867dd5",
+      "sheet": "513fa529374490abaebc20c6308d27b8160b265d02dbc6a443eda1dc987c4c40",
       "signed_by": "the owner",
       "date": "2026-12-14",
-      "note": "Sheets of 2026-12-14: the R's leg root on its class's column."
+      "note": "Outlines of 2026-12-14: the k's and K's arm stands on its column"
     },
     "humanist/grotesque": {
-      "whole": "a1699b3da205bf56376c3b455439e7930bac7567032ae0b7557b582adad9954c",
-      "sheet": "571c662a04c43a1c2c0420d4b0301905602a918935e08af712357591e6baafd5",
+      "whole": "72f1c4959ab0c26354baf7220f93dd3e25e07e396d2609a64f3664b4902f3200",
+      "sheet": "30a8576624f6fbb961715f5a679c88a47629f2e35680a3cfdbf19a01e62e6488",
       "signed_by": "the owner",
-      "date": "2026-12-13",
-      "note": "Sheets of 2026-12-13: inside corners sharp, the K's and k's knees on their class's rows, the slab's a bowl bottom on its class's column."
+      "date": "2026-12-14",
+      "note": "Outlines of 2026-12-14: the k's and K's arm stands on its column"
     },
     "neutral-grotesque/grotesque": {
-      "whole": "2b08502eb74dd95880aba5cfcc09f5922eab1b01548db633d2a6027f19b6ccda",
-      "sheet": "6ab73b0bf4927afa3fa05be2b1e224ee370b816a48e74c9e185de72d0ee220c3",
+      "whole": "65aecd9ebb4db23f07660db751602f2718592214620646cdc6fa41a1866cd1e0",
+      "sheet": "9e5e1b1af7d7e00a4fec07af2d9bd2a063b84d5a6a081a5eeaf722ea3e5b05ef",
       "signed_by": "the owner",
       "date": "2026-12-14",
-      "note": "Sheets of 2026-12-14: the R's leg root on its class's column."
+      "note": "Outlines of 2026-12-14: the k's and K's arm stands on its column"
     },
     "serif-slab/serif": {
-      "whole": "7575b7da9b850fb08218e2743362328d483d176f2522e65b5265d76e91775126",
-      "sheet": "892866ac965bcd88f86a3035321ef108fa025fcf7de87d49a3415d5e200d5a09",
+      "whole": "19584d626bebbb99470faae86e4d89c87e47772c4855a2c9e760db979f72a7ef",
+      "sheet": "5573a9727855c1e062d3daf8c625c8d356046a06f97cbe7203642659fe152a0a",
       "signed_by": "the owner",
-      "date": "2026-12-13",
-      "note": "Sheets of 2026-12-13: inside corners sharp, the K's and k's knees on their class's rows, the slab's a bowl bottom on its class's column."
+      "date": "2026-12-14",
+      "note": "Outlines of 2026-12-14: the k's and K's arm stands on its column"
     },
     "test-double-storey/grotesque": {
-      "whole": "a69723aede92e04e08dd0e394d48a6f8b347062fd3748c4485b36c1c32237cc9",
-      "sheet": "bde115607726ff0b8ef17acf297c0e205c3608f6b20d0abc0fa8a1c9ee56bdfb",
+      "whole": "0f03a38a8ea7eb16d5b88792e5154a50dfee675ac9d63a8104077c073c3bb670",
+      "sheet": "988433f24956964c4e9c2bd3526583a4b32acaab20917a42f669ea0603a97c5a",
       "signed_by": "the owner",
       "date": "2026-12-14",
-      "note": "Sheets of 2026-12-14: the R's leg root on its class's column."
+      "note": "Outlines of 2026-12-14: the k's and K's arm stands on its column"
     },
     "test-single-storey/grotesque": {
-      "whole": "c4f3428883663bc5fce2a3f7f9b7583492f1d1a889469b959c1a1c0320199e26",
-      "sheet": "8ae2b1b7700d8ef8df4cab1453be1c568eedbff73a190ae2532033dcca08d269",
+      "whole": "e44ca53135ec91e2f71343c708a6c825c06038c274fcd3bad468ee0d8940c497",
+      "sheet": "ef3b7150d1a6c15886b99fe729acbee7baf184a0ad3531ff8fcf55ebeb8bbae2",
       "signed_by": "the owner",
       "date": "2026-12-14",
-      "note": "Sheets of 2026-12-14: the R's leg root on its class's column."
+      "note": "Outlines of 2026-12-14: the k's and K's arm stands on its column"
     }
   }
 }
