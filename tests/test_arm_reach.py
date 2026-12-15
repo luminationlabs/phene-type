@@ -78,15 +78,6 @@ def test_the_instrument_reads_a_drawn_reach(arm_right, leg_right):
     assert width == pytest.approx(max(arm_right, leg_right))
 
 
-def test_our_arm_reads_level_with_the_leg():
-    """The arm's cut corner stands on the body's right limit, as the leg's
-    does, and the row reads 1 (neutral-grotesque, renderer grotesque, its
-    own seed)."""
-    got = probe_mod.read_build("neutral-grotesque", "grotesque")
-    for measure in probe_mod.LANDED:
-        assert got[measure] == pytest.approx(1.0, abs=0.0005), measure
-
-
 def _neutral(measure: str) -> float:
     """The ledger's neutral for the inset: one less the row's mean at the
     ledger's three decimals."""
@@ -111,37 +102,45 @@ def test_the_descriptions_place_the_arm_end_from_its_row():
     assert "arm.end:   {at: {h: 'ink_inset(right, dof(cap_arm_inset))', v: top}}" in K
 
 
-def test_every_genome_holds_its_arm_on_the_limit():
-    """Every shipped genome holds a reach of zero (the delta takes the
-    neutral off), so the arm stands where it was drawn before the reach was
-    a freedom.  A shipped genome that takes its column changes this test."""
-    for genome in _genomes():
-        for feature, row in (("arm_inset", "k_arm_reach_over_leg_reach"),
-                             ("cap_arm_inset", "K_arm_reach_over_leg_reach")):
-            setting = genome.tunables[feature]
-            assert abs(_neutral(row) + setting.delta) < 1e-9, (genome.name, feature)
-
-
-def test_the_inset_reads_back_at_the_column():
-    """The control on the mechanism: stated at the grotesque column, the
-    row reads the reach back within 0.005 (neutral-grotesque, renderer
-    grotesque, its own seed)."""
-    from phene_type import api
-
-    genome = api.load_genome("neutral-grotesque")
+def _rows():
     data = json.loads((ROOT / "refdata" / "wide" / "verdicts.json")
                       .read_text("utf-8"))
-    rows = {r["measure"]: r for r in data if r.get("batch") == "arm-reach"}
-    k_col = rows["k_arm_reach_over_leg_reach"]["mean"]
-    K_col = rows["K_arm_reach_over_leg_reach"]["classes"]["sans/grotesque"]["mean"]
-    params = {
-        "tunables.arm_inset": round((1 - k_col) - _neutral("k_arm_reach_over_leg_reach"), 3),
-        "tunables.cap_arm_inset": round((1 - K_col) - _neutral("K_arm_reach_over_leg_reach"), 3),
-    }
-    got = probe_mod.read_build("neutral-grotesque", "grotesque",
-                               genome=genome.with_params(params), validate="none")
-    assert got["k_arm_reach_over_leg_reach"] == pytest.approx(k_col, abs=0.005)
-    assert got["K_arm_reach_over_leg_reach"] == pytest.approx(K_col, abs=0.005)
+    return {r["measure"]: r for r in data if r.get("batch") == "arm-reach"}
+
+
+def _column(row, style_class: str) -> float:
+    """R0: the class mean where the class means spread past the row's
+    tolerance, else the 72-face mean."""
+    means = [c["mean"] for c in row["classes"].values()]
+    if max(means) - min(means) > row["tol"]:
+        return row["classes"][style_class]["mean"]
+    return row["mean"]
+
+
+def test_every_shipped_genome_takes_its_column():
+    """Decision 2026-12-14: every shipped genome's k and K arm takes its
+    row's column -- the k's is the 72-face mean, the neutral, so its dial is
+    unset; the K's is the genome's class mean, which R0 and R3 derive."""
+    rows = _rows()
+    for genome in _genomes():
+        assert "arm_inset" not in genome.tunables, genome.name
+        K_col = _column(rows["K_arm_reach_over_leg_reach"], genome.style_class)
+        assert genome.tunables["cap_arm_inset"].delta == pytest.approx(
+            round((1 - K_col) - _neutral("K_arm_reach_over_leg_reach"), 3)), genome.name
+
+
+@pytest.mark.parametrize("name", ["neutral-grotesque", "humanist"])
+def test_the_arm_reads_its_column_back(name):
+    """The control on the mechanism: drawn at its column, the row reads the
+    reach back within 0.005 (renderer grotesque, the genome's own seed)."""
+    from phene_type import api
+
+    genome = api.load_genome(name)
+    rows = _rows()
+    got = probe_mod.read_build(name, "grotesque")
+    for measure in probe_mod.LANDED:
+        column = _column(rows[measure], genome.style_class)
+        assert got[measure] == pytest.approx(column, abs=0.005), (name, measure)
 
 
 def test_the_transitional_draft_takes_its_column():
@@ -169,7 +168,7 @@ def test_the_transitional_draft_takes_its_column():
 def test_a_heavy_narrow_k_takes_more_than_four_ink_passes(monkeypatch):
     """The ink pass stops at convergence and refuses a glyph that has not
     converged by its cap (``resolve._INK_ITERATIONS``, 8 since 2026-12-14).
-    The k's arm placed by its inset at the grotesque column, at the heavy,
+    The k's arm placed by its inset at its column, at the heavy,
     narrow corner of the playground's knobs (weight 1.4, width 0.7, x-height
     362), takes five passes: it builds under the cap and is refused under
     the 4 the cap allowed before."""
@@ -184,8 +183,6 @@ def test_a_heavy_narrow_k_takes_more_than_four_ink_passes(monkeypatch):
     spec.loader.exec_module(playground)
     corner = {"playground.weight": 1.4, "widths.scale": 0.7, "metrics.x_height": 362}
     genome = playground._genome("neutral-grotesque", playground._key(corner))
-    genome = genome.with_params({"tunables.arm_inset": 0.0,
-                                 "tunables.cap_arm_inset": -0.008})
     corpus = api.load_corpus()
 
     def build():

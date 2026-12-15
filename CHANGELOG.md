@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Every shipped style's k and K arm takes its column (decision, 2026-12-14).** The source specs release the reach-of-zero holds, so the k's arm ends at the 72-face column of `k_arm_reach_over_leg_reach` (0.950) and the K's at its class's column of `K_arm_reach_over_leg_reach` (grotesque 0.964, humanist 0.958, serif 0.944), where every build stood 1.08-3.18 class sd long with both arms on the right limit. Only the k and K move, by at most 21 / 22 units on the sans builds and 26 / 32 on `serif-slab`; their advances narrow 7-16 units and the kerning of pairs they lead moves by up to 13 units. The sans styles' own k and K tier-2 readings fall slightly (`neutral-grotesque` k inside-envelope 0.8065 -> 0.7982) and the slab's rise; no median or gate moves. The six sheets are signed again before release.
+
 - **The f's turn-height slider stops where the f can be drawn (2026-12-14).** Below a delta of -0.164 the f's turn, where its stem ends, would stand under the bar the stem passes through on the x-height, and the f has no solution (`on(stem)`); the playground's envelope reached -0.309. A slider whose tunable places the end of a straight stroke now stops with that end level with a node the stroke passes through at a stated height, and says so. No outline moves.
 
 - **The ink pass may take eight passes (2026-12-14).** The pass stops at convergence and refuses a glyph that has not converged by its cap, so every glyph that converged under four is drawn as before (every build byte-identical). Raised from four to eight: the caret at 1.4 times the weight took five, and is no longer left out of the playground's font there; the k's arm placed by its inset at the heavy, narrow corners of the knobs takes five.

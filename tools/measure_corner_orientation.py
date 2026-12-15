@@ -554,7 +554,8 @@ DOMAINS: Dict[str, Dict[str, object]] = {
 #: flat, the largest cell being 0.13 degrees against the kind's own
 #: 22.5-degree band.
 EXPECTED: Dict[str, Dict[str, Optional[float]]] = {
-    #: K's arm is THE row: the corpus authors it at {h: inboard(right), v: top},
+    #: K's arm is THE row: the corpus authored it at {h: inboard(right), v: top}
+    #: until 2026-12-14,
     #: where the frame-limit rule's fit condition can decline the cap plane and
     #: resolve the node VERTICAL (the diagnosis value, a sliver tall enough to
     #: count as a face).  The lateral overflow inset brings the node inboard
@@ -568,7 +569,9 @@ EXPECTED: Dict[str, Dict[str, Optional[float]]] = {
               "humanist-representative": 2.73,
               "geometric-representative": 0.0,
               "serif-representative": 0.0,
-              "ours/grotesque": 0.0, "ours/serif": 0.0},  # diagnosis: 89.87
+              # 0.0 on the grotesque build until 2026-12-14, when the arm's
+              # end came in from the right limit to its row's column
+              "ours/grotesque": 0.01, "ours/serif": 0.0},  # diagnosis: 89.87
     "K_leg": {"grotesque-representative": 0.0,
               "humanist-representative": 2.4,
               "geometric-representative": 0.0,
@@ -583,15 +586,18 @@ EXPECTED: Dict[str, Dict[str, Optional[float]]] = {
               # one step inboard of the right limit as K's does; the serif
               # build's k now reads as its K does.  0.02 / None until
               # 2026-12-13: inside corners drawn sharp, and the knee on its
-              # class's row
-              "ours/grotesque": 0.0, "ours/serif": 0.03},    # diagnosis: None
+              # class's row.  0.0 on the grotesque build until 2026-12-14,
+              # when the arm's end came in to its row's column
+              "ours/grotesque": 0.01, "ours/serif": 0.03},    # diagnosis: None
     "k_leg": {"grotesque-representative": 0.0,
               "humanist-representative": 2.13,
               "geometric-representative": 0.0,
               "serif-representative": 0.0,
               # was 0.0 / 0.03 until 2026-11-30: the leg roots along the
-              # arm, and the arm came to end inboard of the right limit
-              "ours/grotesque": 0.01, "ours/serif": 0.0},     # diagnosis: 0.03
+              # arm, and the arm came to end inboard of the right limit.
+              # 0.01 on the grotesque build until 2026-12-14, when the arm's
+              # end came in to its row's column
+              "ours/grotesque": 0.0, "ours/serif": 0.0},     # diagnosis: 0.03
     "x_nw": {"grotesque-representative": 0.0,
              "humanist-representative": 1.68,
              "geometric-representative": 0.0,
