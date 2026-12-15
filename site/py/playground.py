@@ -519,7 +519,7 @@ def _geared(kind: str) -> str | None:
 # ---------------------------------------------------------------------------
 #
 # A setting that cannot be drawn is not offered silently (rule, 2026-12-07).
-# Five kinds of dial have ends the style cannot draw, and for each the page
+# Six kinds of dial have ends the style cannot draw, and for each the page
 # reads the limit from the check or the construction that refuses it, never
 # from a table of its own: a tunable from the rule check's own envelopes, a
 # spacing dial from the spacing solver's own condition, the arch's two
@@ -527,7 +527,10 @@ def _geared(kind: str) -> str | None:
 # renderer that draws head serifs, from that renderer's own reading of
 # where a head serif's wing is lost (:func:`_head_limits`), and the
 # openness, under a renderer that draws balls at a mouth, from its reading
-# of where a ball closes on its bowl (:func:`_ball_limits`).  Each limit is read at the
+# of where a ball closes on its bowl (:func:`_ball_limits`), and a tunable
+# placing the end of a straight stroke from the stroke's own description:
+# the end stays on its side of a node the stroke passes through at a stated
+# height (:func:`_through_limits`).  Each limit is read at the
 # style's own settings: one dial moved alone always draws, and a combination
 # a limit does not cover is refused in plain words when drawn (:func:`_plain`).
 
@@ -560,6 +563,11 @@ LIMIT_OPENNESS_BALL = ("This range stops where the round end of a letter's "
                        "this style's other settings.")
 
 
+LIMIT_THROUGH = ("This range stops where the end of a stroke would pass the "
+                 "point where another stroke crosses it, which the letter "
+                 "cannot draw.")
+
+
 class _Limit(NamedTuple):
     """Where one dial can be drawn on a style: ``low`` and ``high`` (``None``
     where that side is free), whether the dial may sit on each of them
@@ -575,9 +583,66 @@ class _Limit(NamedTuple):
 @lru_cache(maxsize=None)
 def _limits(style: str) -> dict[str, _Limit]:
     """Every per-style limit of ``style``'s dials, by path."""
-    return {**_tunable_limits(style), **_spacing_limits(style),
-            **_arch_limits(style), **_head_limits(style),
-            **_ball_limits(style)}
+    out = {**_tunable_limits(style), **_spacing_limits(style),
+           **_arch_limits(style), **_head_limits(style),
+           **_ball_limits(style)}
+    for path, through in _through_limits(style).items():
+        out[path] = _narrowed(out.get(path), through)
+    return out
+
+
+def _narrowed(limit: "_Limit | None", inner: "_Limit") -> "_Limit":
+    """``limit`` cut to ``inner`` on each side ``inner`` is the tighter, the
+    side's own closure and words taken with it."""
+    if limit is None:
+        return inner
+    low, high = limit.low, limit.high
+    closed, why = list(limit.closed), limit.why
+    if inner.low is not None and (low is None or inner.low > low):
+        low, closed[0], why = inner.low, inner.closed[0], inner.why
+    if inner.high is not None and (high is None or inner.high < high):
+        high, closed[1], why = inner.high, inner.closed[1], inner.why
+    return _Limit(low, high, (closed[0], closed[1]), why)
+
+
+def _through_limits(style: str) -> dict[str, _Limit]:
+    """A straight stroke whose end a tunable places (``axis(dof(...))``)
+    cannot end past a node it passes through at a stated height: the node
+    is placed ``on()`` the stroke, and the stroke no longer reaches it (the
+    f's turn below its bar, ``f/nodes/cross/at/h: on(stem) has no
+    solution``).  The end may stand level with that node and no further,
+    on the side it stands at the style's own settings.  Read from every
+    alternate's description, the tunable's neutral and the style's own
+    delta."""
+    genome = _base(style)
+    out: dict[str, list] = {}
+    for character in _corpus().characters.values():
+        for alternate in character.alternates.values():
+            for edge in alternate.edges.values():
+                if edge.form != "line" or not edge.through:
+                    continue
+                for end_id in (edge.from_node, edge.to_node):
+                    end = alternate.nodes.get(end_id)
+                    at = end.at_v if end is not None else None
+                    if (at is None or at.kind != "tunable" or at.domain != "axis"
+                            or not at.source.startswith("axis(")):
+                        continue
+                    feature, neutral = at.form.name, float(at.form.default)
+                    setting = genome.tunables.get(feature)
+                    own = neutral + (setting.delta if setting is not None else 0.0)
+                    for ref in edge.through:
+                        mid = alternate.nodes.get(getattr(ref, "node", None))
+                        fixed = mid.at_v if mid is not None else None
+                        if fixed is None or fixed.number is None:
+                            continue
+                        bound = float(fixed.number) - neutral
+                        side = out.setdefault(f"tunables.{feature}", [None, None])
+                        if own > float(fixed.number):
+                            side[0] = bound if side[0] is None else max(side[0], bound)
+                        elif own < float(fixed.number):
+                            side[1] = bound if side[1] is None else min(side[1], bound)
+    return {path: _Limit(low, high, (True, True), LIMIT_THROUGH)
+            for path, (low, high) in out.items()}
 
 
 def _tunable_limits(style: str) -> dict[str, _Limit]:

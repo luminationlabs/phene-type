@@ -513,6 +513,27 @@ def _refused_by_its_check(path: str, genome) -> list[str]:
     return _unresolved(genome)
 
 
+def _stroke_unresolved(path: str, genome) -> list[str]:
+    """The glyphs whose descriptions place a node by the tunable ``path``
+    names that ``genome`` cannot resolve: what a stroke's own limit reads
+    (``playground._through_limits``)."""
+    feature = path.split(".", 1)[1]
+    names = sorted(
+        name for name, character in corpus().characters.items()
+        for alternate in character.alternates.values()
+        for node in alternate.nodes.values()
+        if node.at_v is not None and node.at_v.kind == "tunable"
+        and getattr(node.at_v.form, "name", None) == feature)
+    out = []
+    for name in dict.fromkeys(names):
+        try:
+            api.resolve(corpus(), genome, seed=genome.seed, validate="none",
+                        glyphs=[name])
+        except Exception as error:
+            out.append(f"{name}: {_first_line(error)}")
+    return out
+
+
 def _balls_closed(genome) -> list[str]:
     """The glyphs whose aperture mouth ends in a ball at the style's own
     settings that ``genome`` cannot build: what the openness limit reads
@@ -569,6 +590,7 @@ def test_one_step_past_an_end_a_limit_set_is_refused(style, lint_once):
     it: a step past an end the style's limit set, the check the limit was
     read from refuses."""
     limits = playground._limits(style)
+    through = playground._through_limits(style)
     checked = 0
     for group in playground.describe(style)["groups"]:
         for dial in group["dials"]:
@@ -576,14 +598,19 @@ def test_one_step_past_an_end_a_limit_set_is_refused(style, lint_once):
             if limit is None:
                 continue
             step = dial["step"]
-            for bound, end, past in ((limit.low, dial["min"], -step),
-                                     (limit.high, dial["max"], step)):
+            own = through.get(dial["path"])
+            for bound, end, past, mine in (
+                    (limit.low, dial["min"], -step, own.low if own else None),
+                    (limit.high, dial["max"], step, own.high if own else None)):
                 if bound is None or abs(end - bound) > step + 1e-9:
                     continue                # the slider's own end, not the limit's
                 value = round(end + past, 10)
                 genome = playground._genome(
                     style, playground._key({dial["path"]: value}))
-                assert _refused_by_its_check(dial["path"], genome), (
+                refused = (_stroke_unresolved(dial["path"], genome)
+                           if mine is not None and bound == mine
+                           else _refused_by_its_check(dial["path"], genome))
+                assert refused, (
                     f"{style}: {dial['path']} {value:g}, one step past the "
                     f"end {end:g} its limit set, is not refused")
                 checked += 1
@@ -656,6 +683,45 @@ def _release_ends() -> list[tuple[str, dict]]:
 @pytest.mark.release
 @pytest.mark.parametrize("setting", [_mark(s) for s in _release_ends()])
 def test_a_per_style_dial_at_an_end_draws_every_letter_and_figure(setting):
+    found = failures(*setting)
+    assert found == [], _report(setting, found)
+
+
+def _through_ends() -> list[tuple[str, dict]]:
+    """Each style's dials whose slider a stroke's own description ends
+    (``playground._through_limits``, the binding limit on that side), at that
+    end: read every time, never left to the seeded sample above."""
+    out = []
+    for style in playground.styles():
+        limits = playground._limits(style)
+        through = playground._through_limits(style)
+        for group in playground.describe(style)["groups"]:
+            for dial in group["dials"]:
+                own, limit = through.get(dial["path"]), limits.get(dial["path"])
+                if own is None or limit is None:
+                    continue
+                for mine, bound, end in ((own.low, limit.low, dial["min"]),
+                                         (own.high, limit.high, dial["max"])):
+                    if mine is not None and bound == mine:
+                        out.append((style, {dial["path"]: end}))
+    return out
+
+
+def test_the_f_turn_is_limited_where_its_stem_meets_its_bar():
+    """Decision 2026-12-14: the f's stem ends at its turn and passes through
+    the bar's cross on the x-height, so the turn cannot stand below the bar
+    (``on(stem) has no solution``).  The dial stops with the turn level with
+    the bar: the neutral 1.164 less 1.0, a delta of -0.164 on every style,
+    where the population's envelope reached -0.309."""
+    for style in playground.styles():
+        limit = playground._limits(style)["tunables.f@turn_height"]
+        assert limit.low == pytest.approx(-0.164), style
+        assert limit.why == playground.LIMIT_THROUGH, style
+
+
+@pytest.mark.release
+@pytest.mark.parametrize("setting", [_mark(s) for s in _through_ends()])
+def test_a_dial_at_its_stroke_limit_draws_every_letter_and_figure(setting):
     found = failures(*setting)
     assert found == [], _report(setting, found)
 
